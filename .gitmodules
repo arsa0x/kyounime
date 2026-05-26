@@ -1,0 +1,3 @@
+[submodule "packages/kyounime_scraper"]
+	path = packages/kyounime_scraper
+	url = git@github.com:arsa0x/kyounime_scraper.git
