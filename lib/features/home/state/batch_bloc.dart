@@ -10,7 +10,7 @@ class BatchBloc extends Bloc<BatchEvent, BatchState> {
     on<FetchBatch>((event, emit) async {
       try {
         emit(BatchLoding());
-        final result = await repository.otakudesu.batch(page: event.page);
+        final result = await repository.getBatch(page: event.page);
         emit(BatchLoaded(result));
       } catch (e) {
         emit(BatchError(e.toString()));

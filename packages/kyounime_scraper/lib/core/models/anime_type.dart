@@ -12,4 +12,13 @@ enum AnimeType {
         return AnimeType.unknown;
     }
   }
+
+  static String toTypeString(AnimeType type) {
+    switch (type) {
+      case series:
+        return "series";
+      default:
+        return "unknown";
+    }
+  }
 }

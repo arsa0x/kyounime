@@ -4,6 +4,7 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
 class Client {
   final BaseOptions options;
+  late Dio dio;
 
   Client({BaseOptions? options}) : options = options ?? BaseOptions();
 
@@ -12,7 +13,7 @@ class Client {
     Map<String, dynamic>? headers,
     bool useCookie = false,
   }) {
-    final dio = Dio(
+    dio = Dio(
       options.copyWith(
         baseUrl: baseUrl,
         headers: {...options.headers, ...?headers},

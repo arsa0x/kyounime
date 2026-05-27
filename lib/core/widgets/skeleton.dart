@@ -26,8 +26,8 @@ class Skeleton extends StatelessWidget {
             color ??
             adaptiveColor(
               context,
-              dark: AppColors.darkMuted,
-              light: AppColors.darkMuted,
+              dark: AppColors.darkSkeleton,
+              light: AppColors.lightSkeleton,
             ),
         borderRadius: BorderRadius.circular(radius),
       ),

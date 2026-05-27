@@ -12,8 +12,8 @@ class AnimeItem {
   final String? episode;
   final String? studio;
   final String? score;
-  final AnimeStatus? status;
-  final AnimeType? animeType;
+  final AnimeStatus status;
+  final AnimeType animeType;
   final DateTime? releaseDate;
   final List<String> genre;
 
@@ -23,8 +23,8 @@ class AnimeItem {
     required this.url,
     required this.poster,
     required this.source,
-    this.status,
-    this.animeType,
+    required this.status,
+    required this.animeType,
     this.episode,
     this.cover,
     this.studio,

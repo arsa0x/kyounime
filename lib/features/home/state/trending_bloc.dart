@@ -10,7 +10,7 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
     on<FetchTrending>((event, emit) async {
       try {
         emit(TrendingLoding());
-        final result = await repository.animein.trending();
+        final result = await repository.getTrend();
         emit(TrendingLoaded(result));
       } catch (e) {
         emit(TrendingError(e.toString()));

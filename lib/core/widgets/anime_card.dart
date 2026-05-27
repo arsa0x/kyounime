@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/widgets/skeleton.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
+import "package:cached_network_image_ce/cached_network_image.dart";
 
 class AnimeCard extends StatelessWidget {
   static const width = 130.0;
@@ -49,7 +50,14 @@ class AnimeCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: AspectRatio(
                 aspectRatio: aspectRatio,
-                child: Image.network(item.poster, fit: BoxFit.cover),
+                child: CachedNetworkImage(
+                  imageUrl: item.poster,
+                  fit: BoxFit.cover,
+                  httpHeaders: {
+                    "User-Agent":
+                        "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
+                  },
+                ),
               ),
             ),
             Column(

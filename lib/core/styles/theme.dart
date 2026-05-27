@@ -7,6 +7,8 @@ class AppTheme {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
       brightness: Brightness.light,
+
+      iconTheme: IconThemeData(color: AppColors.lightText),
       scaffoldBackgroundColor: AppColors.lightBase,
       canvasColor: AppColors.lightBase,
       appBarTheme: AppBarTheme(backgroundColor: AppColors.lightBase),
@@ -35,6 +37,8 @@ class AppTheme {
 
     return base.copyWith(
       brightness: Brightness.dark,
+
+      iconTheme: IconThemeData(color: AppColors.darkText),
 
       scaffoldBackgroundColor: AppColors.darkBase,
       canvasColor: AppColors.darkBase,

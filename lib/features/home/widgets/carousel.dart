@@ -6,6 +6,36 @@ class Carousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = adaptiveColor(
+      context,
+      dark: AppColors.darkText,
+      light: AppColors.lightText,
+    );
+
+    final surfaceColor = adaptiveColor(
+      context,
+      dark: AppColors.darkSurface,
+      light: AppColors.lightSurface,
+    );
+
+    final baseColor = adaptiveColor(
+      context,
+      dark: AppColors.darkBase,
+      light: AppColors.lightBase,
+    );
+
+    final overlayColor = adaptiveColor(
+      context,
+      dark: AppColors.darkOverlay,
+      light: AppColors.lightOverlay,
+    );
+
+    final primaryColor = adaptiveColor(
+      context,
+      dark: AppColors.darkPrimary,
+      light: AppColors.lightPrimary,
+    );
+
     return CarouselSlider(
       options: CarouselOptions(
         height: 420,
@@ -29,20 +59,54 @@ class Carousel extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   SizedBox.expand(
-                    child: Image.network(
-                      item.poster,
-                      fit: BoxFit.cover,
-                      headers: {
-                        "Accept":
-                            "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
-                        "Accept-Encoding": "gzip, deflate, br, zstd",
-                        "Accept-Language": "en-US,en;q=0.9",
-                        "Host": "xyz-api.animein.net",
-                        "Referer": "https://animeinweb.com/",
-                        "User-Agent":
-                            "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
-                      },
-                    ),
+                    child:
+                        // Image(
+                        //   fit: BoxFit.cover,
+                        //   image: CachedNetworkImageProvider(
+                        //     item.poster.replaceAll("//ass", "/ass"),
+                        //     headers: {
+                        //       "Accept":
+                        //           "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+                        //       "Accept-Encoding": "gzip, deflate, br, zstd",
+                        //       "Accept-Language": "en-US,en;q=0.9",
+                        //       "Host": "xyz-api.animein.net",
+                        //       "Referer": "https://animeinweb.com/",
+                        //       "User-Agent":
+                        //           "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
+                        //     },
+                        //   ),
+                        // ),
+                        // CachedNetworkImage(
+                        //   imageUrl: item.poster,
+                        //   placeholder: (context, url) =>
+                        //       Center(child: CircularProgressIndicator()),
+                        //   errorWidget: (context, url, error) =>
+                        //       Icon(LucideIcons.imageOff),
+                        //   httpHeaders: {
+                        // "Accept":
+                        //     "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+                        // "Accept-Encoding": "gzip, deflate, br, zstd",
+                        // "Accept-Language": "en-US,en;q=0.9",
+                        // "Host": "xyz-api.animein.net",
+                        // "Referer": "https://animeinweb.com/",
+                        // "User-Agent":
+                        //     "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
+                        //   },
+                        // ),
+                        Image.network(
+                          item.poster,
+                          fit: BoxFit.cover,
+                          headers: {
+                            "Accept":
+                                "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+                            "Accept-Encoding": "gzip, deflate, br, zstd",
+                            "Accept-Language": "en-US,en;q=0.9",
+                            "Host": "xyz-api.animein.net",
+                            "Referer": "https://animeinweb.com/",
+                            "User-Agent":
+                                "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
+                          },
+                        ),
                   ),
 
                   DecoratedBox(
@@ -52,12 +116,8 @@ class Carousel extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Color(0x66000000),
-                          adaptiveColor(
-                            context,
-                            dark: AppColors.darkBase,
-                            light: AppColors.lightBase,
-                          ),
+                          surfaceColor.withValues(alpha: 0.1),
+                          baseColor,
                         ],
                         stops: [0.2, 0.5, 1],
                       ),
@@ -79,14 +139,12 @@ class Carousel extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.darkText,
+                            color: textColor,
                             height: 1.2,
                             shadows: [
                               Shadow(
                                 blurRadius: 12,
-                                color: AppColors.darkSurface.withValues(
-                                  alpha: 0.3,
-                                ),
+                                color: surfaceColor.withValues(alpha: 0.3),
                                 offset: Offset(0, 2),
                               ),
                             ],
@@ -99,13 +157,11 @@ class Carousel extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.darkText.withValues(alpha: 0.9),
+                            color: textColor.withValues(alpha: 0.9),
                             shadows: [
                               Shadow(
                                 blurRadius: 8,
-                                color: AppColors.darkOverlay.withValues(
-                                  alpha: 0.3,
-                                ),
+                                color: overlayColor.withValues(alpha: 0.3),
                               ),
                             ],
                           ),
@@ -118,21 +174,13 @@ class Carousel extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(100),
-                            color: adaptiveColor(
-                              context,
-                              dark: AppColors.darkPrimary,
-                              light: AppColors.lightPrimary,
-                            ),
+                            color: primaryColor,
                             boxShadow: [
                               BoxShadow(
                                 blurRadius: 18,
                                 spreadRadius: 0,
                                 offset: const Offset(0, 6),
-                                color: adaptiveColor(
-                                  context,
-                                  dark: AppColors.darkPrimary,
-                                  light: AppColors.lightPrimary,
-                                ).withValues(alpha: 0.35),
+                                color: primaryColor.withValues(alpha: 0.35),
                               ),
                             ],
                           ),
@@ -143,22 +191,14 @@ class Carousel extends StatelessWidget {
                               Icon(
                                 LucideIcons.play,
                                 size: 18,
-                                color: adaptiveColor(
-                                  context,
-                                  dark: AppColors.darkOverlay,
-                                  light: AppColors.lightOverlay,
-                                ),
+                                color: overlayColor,
                               ),
                               Text(
                                 "Watch Now",
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: adaptiveColor(
-                                    context,
-                                    dark: AppColors.darkOverlay,
-                                    light: AppColors.lightOverlay,
-                                  ),
+                                  color: overlayColor,
                                 ),
                               ),
                             ],

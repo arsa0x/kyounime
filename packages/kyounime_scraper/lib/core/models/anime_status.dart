@@ -14,4 +14,15 @@ enum AnimeStatus {
         return AnimeStatus.unknown;
     }
   }
+
+  static String toStatusString(AnimeStatus status) {
+    switch (status) {
+      case completed:
+        return "completed";
+      case ongoing:
+        return "ongoing";
+      default:
+        return "unknown";
+    }
+  }
 }

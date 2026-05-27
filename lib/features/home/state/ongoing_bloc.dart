@@ -10,7 +10,7 @@ class OngoingBloc extends Bloc<OngoingEvent, OngoingState> {
     on<FetchOngoing>((event, emit) async {
       try {
         emit(OngoingLoding());
-        final result = await repository.otakudesu.ongoing(page: event.page);
+        final result = await repository.getOngoing(page: event.page);
         emit(OngoingLoaded(result));
       } catch (e) {
         emit(OngoingError(e.toString()));

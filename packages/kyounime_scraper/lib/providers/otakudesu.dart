@@ -3,6 +3,8 @@ import 'package:html/parser.dart' as html;
 import 'package:kyounime_scraper/core/interfaces/provider.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
 import 'package:kyounime_scraper/core/models/anime_source.dart';
+import 'package:kyounime_scraper/core/models/anime_status.dart';
+import 'package:kyounime_scraper/core/models/anime_type.dart';
 
 class Otakudesu extends Provider
     implements SearchProvider, OngoingProvider, BatchProvider {
@@ -30,6 +32,8 @@ class Otakudesu extends Provider
       final String url =
           element.querySelector(".thumb a")?.attributes["href"] ?? "";
       return AnimeItem(
+        animeType: AnimeType.unknown,
+        status: AnimeStatus.ongoing,
         poster:
             element.querySelector(".thumb a .thumbz img")?.attributes["src"] ??
             "",
@@ -53,6 +57,8 @@ class Otakudesu extends Provider
       final String url =
           element.querySelector(".thumb a")?.attributes["href"] ?? "";
       return AnimeItem(
+        animeType: AnimeType.unknown,
+        status: AnimeStatus.completed,
         url: url,
         id: Uri.parse(
           url,
@@ -80,6 +86,8 @@ class Otakudesu extends Provider
       final String url =
           element.querySelector("h2 a")?.attributes["href"] ?? "";
       return AnimeItem(
+        animeType: AnimeType.unknown,
+        status: AnimeStatus.unknown,
         url: url,
         id: Uri.parse(
           url,
