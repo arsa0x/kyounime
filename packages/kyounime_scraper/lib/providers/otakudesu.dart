@@ -26,21 +26,22 @@ class Otakudesu extends Provider
     final response = await _dio.get("/ongoing-anime/page/$page/");
     final document = html.parse(response.data);
     final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
-    return elements
-        .map(
-          (element) => AnimeItem(
-            poster:
-                element
-                    .querySelector(".thumb a .thumbz img")
-                    ?.attributes["src"] ??
-                "",
-            source: AnimeSource.otakudesu,
-            title: element.querySelector("h2.jdlflm")?.text.trim() ?? "",
-            url: element.querySelector(".thumb a")?.attributes["href"] ?? "",
-            episode: element.querySelector(".epz")?.text.trim(),
-          ),
-        )
-        .toList();
+    return elements.map((element) {
+      final String url =
+          element.querySelector(".thumb a")?.attributes["href"] ?? "";
+      return AnimeItem(
+        poster:
+            element.querySelector(".thumb a .thumbz img")?.attributes["src"] ??
+            "",
+        source: AnimeSource.otakudesu,
+        title: element.querySelector("h2.jdlflm")?.text.trim() ?? "",
+        url: url,
+        id: Uri.parse(
+          url,
+        ).pathSegments.lastWhere((element) => element.isNotEmpty),
+        episode: element.querySelector(".epz")?.text.trim(),
+      );
+    }).toList();
   }
 
   @override
@@ -48,22 +49,23 @@ class Otakudesu extends Provider
     final response = await _dio.get("/complete-anime/page/$page/");
     final document = html.parse(response.data);
     final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
-    return elements
-        .map(
-          (element) => AnimeItem(
-            url: element.querySelector(".thumb a")?.attributes["href"] ?? "",
-            poster:
-                element
-                    .querySelector(".thumb a .thumbz img")
-                    ?.attributes["src"] ??
-                "",
-            episode: element.querySelector(".epz")?.text.trim(),
-            title: element.querySelector("h2.jdlflm")?.text.trim() ?? "",
-            score: element.querySelector(".epztipe")?.text.trim(),
-            source: AnimeSource.otakudesu,
-          ),
-        )
-        .toList();
+    return elements.map((element) {
+      final String url =
+          element.querySelector(".thumb a")?.attributes["href"] ?? "";
+      return AnimeItem(
+        url: url,
+        id: Uri.parse(
+          url,
+        ).pathSegments.lastWhere((element) => element.isNotEmpty),
+        poster:
+            element.querySelector(".thumb a .thumbz img")?.attributes["src"] ??
+            "",
+        episode: element.querySelector(".epz")?.text.trim(),
+        title: element.querySelector("h2.jdlflm")?.text.trim() ?? "",
+        score: element.querySelector(".epztipe")?.text.trim(),
+        source: AnimeSource.otakudesu,
+      );
+    }).toList();
   }
 
   @override
@@ -74,15 +76,18 @@ class Otakudesu extends Provider
     );
     final document = html.parse(response.data);
     final elements = document.querySelectorAll("ul.chivsrc li");
-    return elements
-        .map(
-          (element) => AnimeItem(
-            poster: element.querySelector("img")?.attributes["src"] ?? "",
-            source: AnimeSource.otakudesu,
-            title: element.querySelector("h2 a")?.text.trim() ?? "",
-            url: element.querySelector("h2 a")?.attributes["href"] ?? "",
-          ),
-        )
-        .toList();
+    return elements.map((element) {
+      final String url =
+          element.querySelector("h2 a")?.attributes["href"] ?? "";
+      return AnimeItem(
+        url: url,
+        id: Uri.parse(
+          url,
+        ).pathSegments.lastWhere((element) => element.isNotEmpty),
+        poster: element.querySelector("img")?.attributes["src"] ?? "",
+        source: AnimeSource.otakudesu,
+        title: element.querySelector("h2 a")?.text.trim() ?? "",
+      );
+    }).toList();
   }
 }

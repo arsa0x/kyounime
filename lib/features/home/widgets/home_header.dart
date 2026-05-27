@@ -15,7 +15,7 @@ class HomeHeader extends StatelessWidget {
               text: 'Kyou',
               style: TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
                 color: adaptiveColor(
                   context,
                   dark: AppColors.darkPrimary,
@@ -26,6 +26,7 @@ class HomeHeader extends StatelessWidget {
                 TextSpan(
                   text: 'nime',
                   style: TextStyle(
+                    fontWeight: FontWeight.w800,
                     color: adaptiveColor(
                       context,
                       dark: AppColors.darkText,

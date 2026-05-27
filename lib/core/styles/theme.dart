@@ -5,8 +5,29 @@ import 'package:kyounime/core/styles/colors.dart';
 class AppTheme {
   static ThemeData get lightTheme {
     final base = ThemeData.light(useMaterial3: true);
+    return base.copyWith(
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: AppColors.lightBase,
+      canvasColor: AppColors.lightBase,
+      appBarTheme: AppBarTheme(backgroundColor: AppColors.lightBase),
 
-    return base.copyWith(brightness: Brightness.light);
+      textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
+        bodyColor: AppColors.lightText,
+        displayColor: AppColors.lightText,
+      ),
+
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: AppColors.lightBottomBar,
+        selectedItemColor: AppColors.lightPrimary,
+        unselectedItemColor: AppColors.lightMuted,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+        elevation: 0,
+      ),
+    );
   }
 
   static ThemeData get darkTheme {
@@ -17,6 +38,7 @@ class AppTheme {
 
       scaffoldBackgroundColor: AppColors.darkBase,
       canvasColor: AppColors.darkBase,
+      appBarTheme: AppBarTheme(backgroundColor: AppColors.darkBase),
 
       textTheme: GoogleFonts.interTextTheme(
         base.textTheme,

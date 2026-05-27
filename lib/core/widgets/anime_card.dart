@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/widgets/skeleton.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
 
@@ -35,7 +36,9 @@ class AnimeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        context.push("/detail/${item.id}", extra: item);
+      },
       child: SizedBox(
         width: width,
         child: Column(

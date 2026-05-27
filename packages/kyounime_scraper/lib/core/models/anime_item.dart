@@ -5,7 +5,9 @@ import 'package:kyounime_scraper/core/models/anime_type.dart';
 class AnimeItem {
   final String title;
   final String url;
+  final String id;
   final String poster;
+  final String? cover;
   final AnimeSource source;
   final String? episode;
   final String? studio;
@@ -17,12 +19,14 @@ class AnimeItem {
 
   const AnimeItem({
     required this.title,
+    required this.id,
     required this.url,
     required this.poster,
     required this.source,
     this.status,
     this.animeType,
     this.episode,
+    this.cover,
     this.studio,
     this.score,
     this.releaseDate,

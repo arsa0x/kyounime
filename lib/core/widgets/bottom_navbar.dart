@@ -1,17 +1,22 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kyounime/core/router/router_cubit.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class BottomNavbar extends StatelessWidget {
-  const BottomNavbar({super.key, required this.state});
-  final int state;
+  final StatefulNavigationShell navigationShell;
+
+  const BottomNavbar({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
     return BottomNavigationBar(
-      currentIndex: state,
-      onTap: (value) => context.read<RouterCubit>().setIndex(value),
+      currentIndex: navigationShell.currentIndex,
+      onTap: (int index) {
+        navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        );
+      },
       type: BottomNavigationBarType.fixed,
       // showSelectedLabels: false,
       showUnselectedLabels: false,

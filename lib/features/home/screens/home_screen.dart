@@ -6,9 +6,11 @@ import 'package:kyounime/features/home/state/batch_bloc.dart';
 import 'package:kyounime/features/home/state/carousel_cubit.dart';
 import 'package:kyounime/core/widgets/anime_card.dart';
 import 'package:kyounime/features/home/state/ongoing_bloc.dart';
+import 'package:kyounime/features/home/state/trending_bloc.dart';
 import 'package:kyounime/features/home/widgets/widgets.dart';
 import 'package:kyounime/core/styles/colors.dart';
 import 'package:kyounime_scraper/core/client/client.dart';
+import 'package:kyounime_scraper/kyounime_scraper.dart';
 import 'package:kyounime_scraper/providers/otakudesu.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,12 +19,18 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final client = Client();
-    final Otakudesu provider = Otakudesu(client);
+    final Otakudesu otakudesu = Otakudesu(client);
+    final Animein animein = Animein(client);
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => OngoingBloc(provider)..add(FetchOngoing())),
-        BlocProvider(create: (_) => BatchBloc(provider)..add(FetchBatch())),
+        BlocProvider(
+          create: (_) => OngoingBloc(otakudesu)..add(FetchOngoing()),
+        ),
+        BlocProvider(create: (_) => BatchBloc(otakudesu)..add(FetchBatch())),
+        BlocProvider(
+          create: (_) => TrendingBloc(animein)..add(FetchTrending()),
+        ),
       ],
       child: Layout(
         withPadding: false,
@@ -33,24 +41,37 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   BlocProvider(
                     create: (_) => CarouselCubit(),
-                    child: HomeCarousel.skeleton(),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      height: 120,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [AppColors.darkBase, Colors.transparent],
-                        ),
-                      ),
+                    child: BlocBuilder<TrendingBloc, TrendingState>(
+                      builder: (context, state) {
+                        if (state is TrendingLoding) {
+                          return HomeCarousel.skeleton();
+                        }
+                        if (state is TrendingError) {
+                          return Text(state.message);
+                        }
+                        if (state is TrendingLoaded) {
+                          return HomeCarousel(items: state.animeList);
+                        }
+                        return Text("no data");
+                      },
                     ),
                   ),
-                  HomeHeader(),
+                  // Positioned(
+                  //   top: 0,
+                  //   left: 0,
+                  //   right: 0,
+                  //   child: Container(
+                  //     height: 120,
+                  //     decoration: const BoxDecoration(
+                  //       gradient: LinearGradient(
+                  //         begin: Alignment.topCenter,
+                  //         end: Alignment.bottomCenter,
+                  //         colors: [AppColors.darkBase, Colors.transparent],
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // HomeHeader(),
                 ],
               ),
             ),

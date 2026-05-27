@@ -36,9 +36,44 @@ class Animein extends Provider
   @override
   AnimeSource get source => AnimeSource.animein;
 
+  String _getDay() {
+    const List<String> day = [
+      "SENIN",
+      "SELASA",
+      "RABU",
+      "KAMIS",
+      "JUMAT",
+      "SABTU",
+      "MINGGU",
+    ];
+    return day[DateTime.now().weekday - 1];
+  }
+
   @override
-  Future<List<AnimeItem>> trending() {
-    throw UnimplementedError();
+  Future<List<AnimeItem>> trending() async {
+    final response = await _dio.get(
+      "/home/data",
+      queryParameters: {"day": _getDay(), "limit": 6},
+    );
+
+    final List hot = response.data["data"]["hot"];
+
+    return hot
+        .map(
+          (h) => AnimeItem(
+            poster: h["image_poster"],
+            cover: h["image_cover"],
+            source: AnimeSource.animein,
+            title: h["title"],
+            url: h["id"],
+            id: h["id"],
+            animeType: AnimeType.fromString(h["type"]),
+            releaseDate: DateTime.parse(h["aired_start"]),
+            status: AnimeStatus.fromString(h["status"]),
+            genre: h["genre"].split(","),
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -117,6 +152,7 @@ class Animein extends Provider
             (anime) => AnimeItem(
               title: anime["title"],
               url: anime["id"],
+              id: anime["id"],
               poster: anime["image_poster"],
               source: AnimeSource.animein,
               status: AnimeStatus.fromString(anime["status"]),

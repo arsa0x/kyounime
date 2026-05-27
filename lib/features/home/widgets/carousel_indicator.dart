@@ -20,8 +20,16 @@ class CarouselIndicator extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(100),
                 color: state == index
-                    ? AppColors.darkPrimary
-                    : AppColors.darkOverlay,
+                    ? adaptiveColor(
+                        context,
+                        dark: AppColors.darkPrimary,
+                        light: AppColors.lightPrimary,
+                      )
+                    : adaptiveColor(
+                        context,
+                        dark: AppColors.darkMuted,
+                        light: AppColors.lightMuted,
+                      ),
               ),
             ),
           ),
