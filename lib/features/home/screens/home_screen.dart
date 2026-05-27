@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:kyounime/core/services/locator.dart';
 import 'package:kyounime/core/widgets/layout.dart';
 import 'package:kyounime/features/home/state/batch_bloc.dart';
 import 'package:kyounime/features/home/state/carousel_cubit.dart';
@@ -8,29 +9,17 @@ import 'package:kyounime/core/widgets/anime_card.dart';
 import 'package:kyounime/features/home/state/ongoing_bloc.dart';
 import 'package:kyounime/features/home/state/trending_bloc.dart';
 import 'package:kyounime/features/home/widgets/widgets.dart';
-import 'package:kyounime/core/styles/colors.dart';
-import 'package:kyounime_scraper/core/client/client.dart';
-import 'package:kyounime_scraper/kyounime_scraper.dart';
-import 'package:kyounime_scraper/providers/otakudesu.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    final client = Client();
-    final Otakudesu otakudesu = Otakudesu(client);
-    final Animein animein = Animein(client);
-
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => OngoingBloc(otakudesu)..add(FetchOngoing()),
-        ),
-        BlocProvider(create: (_) => BatchBloc(otakudesu)..add(FetchBatch())),
-        BlocProvider(
-          create: (_) => TrendingBloc(animein)..add(FetchTrending()),
-        ),
+        BlocProvider(create: (_) => OngoingBloc(sl())..add(FetchOngoing())),
+        BlocProvider(create: (_) => BatchBloc(sl())..add(FetchBatch())),
+        BlocProvider(create: (_) => TrendingBloc(sl())..add(FetchTrending())),
       ],
       child: Layout(
         withPadding: false,

@@ -1,16 +1,16 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kyounime/core/repository/scraper_repository.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
-import 'package:kyounime_scraper/providers/otakudesu.dart';
 
 class BatchBloc extends Bloc<BatchEvent, BatchState> {
-  final Otakudesu provider;
+  final ScraperRepository repository;
 
-  BatchBloc(this.provider) : super(BatchInitial()) {
+  BatchBloc(this.repository) : super(BatchInitial()) {
     on<FetchBatch>((event, emit) async {
       try {
         emit(BatchLoding());
-        final result = await provider.batch(page: event.page);
+        final result = await repository.otakudesu.batch(page: event.page);
         emit(BatchLoaded(result));
       } catch (e) {
         emit(BatchError(e.toString()));

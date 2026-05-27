@@ -3,6 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  fvp
+  isar_community_flutter_libs
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

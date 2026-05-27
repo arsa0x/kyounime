@@ -1,16 +1,16 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kyounime/core/repository/scraper_repository.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
-import 'package:kyounime_scraper/kyounime_scraper.dart';
 
 class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
-  final Animein provider;
+  final ScraperRepository repository;
 
-  TrendingBloc(this.provider) : super(TrendingInitial()) {
+  TrendingBloc(this.repository) : super(TrendingInitial()) {
     on<FetchTrending>((event, emit) async {
       try {
         emit(TrendingLoding());
-        final result = await provider.trending();
+        final result = await repository.animein.trending();
         emit(TrendingLoaded(result));
       } catch (e) {
         emit(TrendingError(e.toString()));

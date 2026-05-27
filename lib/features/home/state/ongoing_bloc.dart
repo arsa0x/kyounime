@@ -1,16 +1,16 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kyounime/core/repository/scraper_repository.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
-import 'package:kyounime_scraper/providers/otakudesu.dart';
 
 class OngoingBloc extends Bloc<OngoingEvent, OngoingState> {
-  final Otakudesu provider;
+  final ScraperRepository repository;
 
-  OngoingBloc(this.provider) : super(OngoingInitial()) {
+  OngoingBloc(this.repository) : super(OngoingInitial()) {
     on<FetchOngoing>((event, emit) async {
       try {
         emit(OngoingLoding());
-        final result = await provider.ongoing(page: event.page);
+        final result = await repository.otakudesu.ongoing(page: event.page);
         emit(OngoingLoaded(result));
       } catch (e) {
         emit(OngoingError(e.toString()));
