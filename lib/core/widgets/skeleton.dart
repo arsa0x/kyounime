@@ -7,8 +7,8 @@ class Skeleton extends StatelessWidget {
     this.child,
     this.radius = 14.0,
     this.color,
-    required this.height,
-    required this.width,
+    this.height = 0,
+    this.width = 0,
   });
   final double height;
   final double width;

@@ -1,4 +1,4 @@
-part of 'widgets.dart';
+part of '../screen/home_screen.dart';
 
 class HomeCarousel extends StatelessWidget {
   const HomeCarousel({super.key, required this.items});

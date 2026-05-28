@@ -16,9 +16,9 @@ enum AnimeType {
   static String toTypeString(AnimeType type) {
     switch (type) {
       case series:
-        return "series";
+        return "Series";
       default:
-        return "unknown";
+        return "Unknown";
     }
   }
 }

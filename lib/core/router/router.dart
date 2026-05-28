@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/bookmark/screens/bookmark_screen.dart';
+import 'package:kyounime/features/bookmark/screen/bookmark_screen.dart';
 import 'package:kyounime/features/detail/screen/detail_screen.dart';
-import 'package:kyounime/features/home/screens/home_screen.dart';
-import 'package:kyounime/features/settings/screens/settings_screen.dart';
-import 'package:kyounime/features/explore/screens/explore_screen.dart';
-import 'package:kyounime/features/download/screens/download_screen.dart';
+import 'package:kyounime/features/home/screen/home_screen.dart';
+import 'package:kyounime/features/more/screen/more_screen.dart';
+import 'package:kyounime/features/explore/screen/explore_screen.dart';
+import 'package:kyounime/features/download/screen/download_screen.dart';
 import 'package:kyounime/core/widgets/bottom_navbar.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
 
@@ -55,8 +55,8 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/settings',
-              builder: (context, state) => const SettingsScreen(),
+              path: '/more',
+              builder: (context, state) => const MoreScreen(),
             ),
           ],
         ),

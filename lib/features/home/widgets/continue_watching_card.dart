@@ -1,4 +1,4 @@
-part of "widgets.dart";
+part of '../screen/home_screen.dart';
 
 class ContinueWatchingCard extends StatelessWidget {
   const ContinueWatchingCard({

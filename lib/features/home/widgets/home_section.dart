@@ -1,4 +1,4 @@
-part of 'widgets.dart';
+part of '../screen/home_screen.dart';
 
 class HomeSection extends StatelessWidget {
   const HomeSection({

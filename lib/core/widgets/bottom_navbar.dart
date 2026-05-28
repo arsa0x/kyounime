@@ -35,8 +35,8 @@ class BottomNavbar extends StatelessWidget {
           label: "Download",
         ),
         BottomNavigationBarItem(
-          icon: Icon(LucideIcons.settings),
-          label: "Setting",
+          icon: Icon(LucideIcons.moreHorizontal),
+          label: "More",
         ),
       ],
     );

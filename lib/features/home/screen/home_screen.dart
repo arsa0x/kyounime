@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/services/locator.dart';
 import 'package:kyounime/core/widgets/layout.dart';
+import 'package:kyounime/core/widgets/skeleton.dart';
 import 'package:kyounime/features/home/state/batch_bloc.dart';
 import 'package:kyounime/features/home/state/carousel_cubit.dart';
 import 'package:kyounime/core/widgets/anime_card.dart';
 import 'package:kyounime/features/home/state/ongoing_bloc.dart';
 import 'package:kyounime/features/home/state/trending_bloc.dart';
-import 'package:kyounime/features/home/widgets/widgets.dart';
+import 'package:kyounime_scraper/core/models/anime_item.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:kyounime/core/styles/colors.dart';
+
+part '../widgets/home_carousel.dart';
+part '../widgets/carousel.dart';
+part '../widgets/carousel_indicator.dart';
+part '../widgets/home_section.dart';
+part '../widgets/home_header.dart';
+part "../widgets/continue_watching_card.dart";
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -18,9 +29,13 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => OngoingBloc(sl())..add(FetchOngoing())),
-        BlocProvider(create: (_) => BatchBloc(sl())..add(FetchBatch())),
-        BlocProvider(create: (_) => TrendingBloc(sl())..add(FetchTrending())),
+        BlocProvider(
+          create: (_) => locator<OngoingBloc>()..add(FetchOngoing()),
+        ),
+        BlocProvider(create: (_) => locator<BatchBloc>()..add(FetchBatch())),
+        BlocProvider(
+          create: (_) => TrendingBloc(locator())..add(FetchTrending()),
+        ),
       ],
       child: Layout(
         withPadding: false,

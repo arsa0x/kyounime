@@ -1,4 +1,4 @@
-part of 'widgets.dart';
+part of '../screen/home_screen.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
