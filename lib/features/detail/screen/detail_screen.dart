@@ -188,15 +188,15 @@ class DetailScreen extends StatelessWidget {
                                                                   .unknown,
                                                         ).toUpperCase(),
                                                   ),
-                                                  Tag(
-                                                    text:
-                                                        state
-                                                            .anime
-                                                            .releaseDate
-                                                            ?.year
-                                                            .toString() ??
-                                                        "unknown",
-                                                  ),
+                                                  // Tag(
+                                                  //   text:
+                                                  //       state
+                                                  //           .anime
+                                                  //           .releaseDate
+                                                  //           ?.year
+                                                  //           .toString() ??
+                                                  //       "unknown",
+                                                  // ),
                                                 ],
                                               ),
                                             ],
