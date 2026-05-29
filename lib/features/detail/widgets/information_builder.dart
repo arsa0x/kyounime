@@ -21,24 +21,21 @@ class InformationBuilder extends StatelessWidget {
       child: Column(
         children: [
           _InfoTile(title: "Title", value: anime.title),
-          _InfoTile(title: "Studio", value: anime.studio ?? ""),
+          _InfoTile(title: "Studio", value: anime.studio ?? "-"),
           _InfoTile(
             title: "Status",
             value: AnimeStatus.toStatusString(
               anime.status ?? AnimeStatus.unknown,
             ),
           ),
-          // _InfoTile(title: "Episodes", value:anime.),
-          //
           _InfoTile(
             title: "Release",
-            value: anime.releaseDate?.toString() ?? "-",
+            value: anime.releaseDate?.toString().split(" ") ?? "-",
           ),
           _InfoTile(
             title: "Day",
             value: anime.day?.toString().capitalize() ?? "-",
           ),
-          _InfoTile(title: "Studio", value: anime.studio ?? "-"),
           _InfoTile(
             title: "Type",
             value: AnimeType.toTypeString(anime.animeType ?? AnimeType.unknown),
