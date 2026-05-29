@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:kyounime/core/utils/capitalize.dart';
+import 'package:kyounime/features/detail/state/episode_bloc.dart';
 import 'package:kyounime_scraper/core/models/anime.dart';
 import 'package:kyounime_scraper/core/models/anime_status.dart';
 import 'package:kyounime_scraper/core/models/anime_type.dart';
@@ -53,199 +54,226 @@ class DetailScreen extends StatelessWidget {
                   }
 
                   if (state is DetailLoaded) {
-                    return CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: 280,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ColorFiltered(
-                                  colorFilter: ColorFilter.mode(
-                                    AppColors.darkBase.withValues(alpha: 0.5),
-                                    BlendMode.srcATop,
-                                  ),
-                                  child: AnimeImage(
-                                    source: item.source,
-                                    url: item.cover ?? item.poster,
-                                  ),
-                                ),
-
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        surfaceColor.withValues(alpha: .1),
-                                        baseColor,
-                                      ],
-                                      stops: const [0.2, 0.5, 1],
+                    return BlocProvider(
+                      create: (_) =>
+                          locator<EpisodeBloc>()
+                            ..add(FetchEpisode(url: state.anime.url)),
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: SizedBox(
+                              height: 280,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  ColorFiltered(
+                                    colorFilter: ColorFilter.mode(
+                                      AppColors.darkBase.withValues(alpha: 0.5),
+                                      BlendMode.srcATop,
+                                    ),
+                                    child: AnimeImage(
+                                      source: item.source,
+                                      url: item.cover ?? item.poster,
                                     ),
                                   ),
-                                ),
 
-                                Positioned(
-                                  top: 0,
-                                  left: 18,
-                                  right: 18,
-                                  child: SafeArea(
-                                    // padding: const EdgeInsets.symmetric(
-                                    //   horizontal: 12,
-                                    //   vertical: 8,
-                                    // ),
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.transparent,
+                                          surfaceColor.withValues(alpha: .1),
+                                          baseColor,
+                                        ],
+                                        stops: const [0.2, 0.5, 1],
+                                      ),
+                                    ),
+                                  ),
+
+                                  Positioned(
+                                    top: 0,
+                                    left: 18,
+                                    right: 18,
+                                    child: SafeArea(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          IconButton(
+                                            onPressed: () => context.pop(),
+                                            icon: const Icon(
+                                              LucideIcons.chevronLeft,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: () {},
+                                            icon: const Icon(
+                                              LucideIcons.bookmark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+
+                                  Positioned(
+                                    left: 18,
+                                    right: 18,
+                                    bottom: 0,
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      spacing: 9,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
-                                        IconButton(
-                                          onPressed: () => context.pop(),
-                                          icon: const Icon(
-                                            LucideIcons.chevronLeft,
+                                        Hero(
+                                          tag: item.poster,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                            child: SizedBox(
+                                              width: 130,
+                                              child: AspectRatio(
+                                                aspectRatio: 3 / 4,
+                                                child: AnimeImage(
+                                                  source: item.source,
+                                                  url: item.poster,
+                                                ),
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                        IconButton(
-                                          onPressed: () {},
-                                          icon: const Icon(
-                                            LucideIcons.bookmark,
+                                        Expanded(
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            spacing: 9,
+                                            children: [
+                                              Text(
+                                                item.title,
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 24,
+                                                  height: 1.2,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              Wrap(
+                                                spacing: 9,
+                                                runSpacing: 9,
+                                                children: [
+                                                  Tag(
+                                                    text:
+                                                        AnimeType.toTypeString(
+                                                          state
+                                                                  .anime
+                                                                  .animeType ??
+                                                              AnimeType.unknown,
+                                                        ).toUpperCase(),
+                                                  ),
+                                                  Tag(
+                                                    text:
+                                                        AnimeStatus.toStatusString(
+                                                          state.anime.status ??
+                                                              AnimeStatus
+                                                                  .unknown,
+                                                        ).toUpperCase(),
+                                                  ),
+                                                  Tag(
+                                                    text:
+                                                        state
+                                                            .anime
+                                                            .releaseDate
+                                                            ?.year
+                                                            .toString() ??
+                                                        "unknown",
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ),
-
-                                Positioned(
-                                  left: 18,
-                                  right: 18,
-                                  bottom: 0,
-                                  child: Row(
-                                    spacing: 9,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Hero(
-                                        tag: item.poster,
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                          child: SizedBox(
-                                            width: 130,
-                                            child: AspectRatio(
-                                              aspectRatio: 3 / 4,
-                                              child: AnimeImage(
-                                                source: item.source,
-                                                url: item.poster,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          spacing: 9,
-                                          children: [
-                                            Text(
-                                              item.title,
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 24,
-                                                height: 1.2,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                            Wrap(
-                                              spacing: 9,
-                                              runSpacing: 9,
-                                              children: [
-                                                Tag(
-                                                  text: state.anime.animeType
-                                                      .toString()
-                                                      .replaceAll(
-                                                        "AnimeType.",
-                                                        "",
-                                                      )
-                                                      .toUpperCase(),
-                                                ),
-                                                Tag(
-                                                  text: state.anime.status
-                                                      .toString()
-                                                      .replaceAll(
-                                                        "AnimeStatus.",
-                                                        "",
-                                                      )
-                                                      .toUpperCase(),
-                                                ),
-                                                Tag(
-                                                  text:
-                                                      state
-                                                          .anime
-                                                          .releaseDate
-                                                          ?.year
-                                                          .toString() ??
-                                                      "unknown",
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        SliverPadding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          sliver: SliverList(
-                            delegate: SliverChildListDelegate([
-                              // sinopsis
-                              Gap(18),
-                              Text(
-                                "Synopsis",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            sliver: SliverList(
+                              delegate: SliverChildListDelegate([
+                                // sinopsis
+                                Gap(18),
+                                Text(
+                                  "Synopsis",
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              Gap(9),
-                              Text(
-                                state.anime.synopsis ?? '-',
-                                style: TextStyle(
-                                  color: adaptiveColor(
-                                    context,
-                                    dark: AppColors.darkText,
-                                    light: AppColors.lightText,
-                                  ).withValues(alpha: .8),
-                                  height: 1.7,
-                                  fontSize: 14,
+                                Gap(9),
+                                Text(
+                                  state.anime.synopsis ?? '-',
+                                  style: TextStyle(
+                                    color: adaptiveColor(
+                                      context,
+                                      dark: AppColors.darkText,
+                                      light: AppColors.lightText,
+                                    ).withValues(alpha: .8),
+                                    height: 1.7,
+                                    fontSize: 14,
+                                  ),
                                 ),
-                              ),
 
-                              // info
-                              Gap(18),
-                              Text(
-                                "Information",
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
+                                // info
+                                Gap(18),
+                                Text(
+                                  "Information",
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              Gap(9),
-                              InformationBuilder(anime: state.anime),
-                            ]),
+                                Gap(9),
+                                InformationBuilder(anime: state.anime),
+
+                                // Episode
+                                Gap(18),
+                                Text(
+                                  "Episode",
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Gap(9),
+                                BlocBuilder<EpisodeBloc, EpisodeState>(
+                                  builder: (context, state) {
+                                    if (state is EpisodeLoaded) {
+                                      return Column(
+                                        spacing: 9,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: state.episode.items
+                                            .map((e) => Text(e.title))
+                                            .toList(),
+                                      );
+                                    }
+                                    return Text("No data");
+                                  },
+                                ),
+                              ]),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   }
 

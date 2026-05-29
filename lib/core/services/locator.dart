@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:kyounime/core/repository/isar_repository.dart';
 import 'package:kyounime/core/repository/scraper_repository.dart';
 import 'package:kyounime/features/detail/state/detail_bloc.dart';
+import 'package:kyounime/features/detail/state/episode_bloc.dart';
 import 'package:kyounime/features/home/state/batch_bloc.dart';
 import 'package:kyounime/features/home/state/ongoing_bloc.dart';
 import 'package:kyounime_scraper/core/client/client.dart';
@@ -30,4 +31,5 @@ Future<void> initLocator() async {
   locator.registerLazySingleton(() => BatchBloc(locator()));
 
   locator.registerFactory(() => DetailBloc(locator()));
+  locator.registerFactory(() => EpisodeBloc(locator()));
 }

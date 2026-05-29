@@ -29,7 +29,7 @@ abstract class DetailProvider {
 }
 
 abstract class EpisodeProvider {
-  Future<AnimeEpisode> episode(Anime anime, {int page});
+  Future<AnimeEpisode> episode(String url, {int page});
 }
 
 abstract class TrendingProvider {

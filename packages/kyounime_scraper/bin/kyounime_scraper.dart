@@ -4,5 +4,6 @@ import 'package:kyounime_scraper/providers/animein.dart';
 Future<void> main() async {
   final Animein animein = Animein(Client());
   final result = await animein.search("tsue to");
-  await animein.episode(await animein.detail(result.first));
+  final r = await animein.detail(result.first);
+  await animein.episode(r.url);
 }

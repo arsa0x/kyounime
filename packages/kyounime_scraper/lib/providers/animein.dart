@@ -170,11 +170,11 @@ class Animein extends Provider
   }
 
   @override
-  Future<AnimeEpisode> episode(Anime anime, {int page = 0}) async {
+  Future<AnimeEpisode> episode(String url, {int page = 0}) async {
     try {
       final String base = _dio.options.baseUrl;
       final response = await _dio.get(
-        "$base/movie/episode/${anime.url}",
+        "$base/movie/episode/$url",
         queryParameters: {"page": page},
       );
 
