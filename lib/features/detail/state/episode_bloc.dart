@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kyounime/core/repository/scraper_repository.dart';
 import 'package:kyounime_scraper/core/models/anime_episode.dart';
+import 'package:kyounime_scraper/core/models/anime_source.dart';
 
 class EpisodeBloc extends Bloc<EpisodeEvent, EpisodeState> {
   final ScraperRepository repository;
@@ -9,13 +10,19 @@ class EpisodeBloc extends Bloc<EpisodeEvent, EpisodeState> {
     on<FetchEpisode>((event, emit) async {
       try {
         emit(EpisodeLoading());
-        final result = await repository.animein.episode(
-          event.url,
-          page: event.page,
-        );
-        emit(EpisodeLoaded(episode: result));
+        late AnimeEpisode result;
+
+        switch (event.source) {
+          case AnimeSource.animein:
+            result = await repository.animein.episode(event.url);
+          case AnimeSource.otakudesu:
+            result = await repository.otakudesu.episode(event.url);
+          case AnimeSource.nekopoi:
+            throw UnimplementedError;
+        }
+        emit(EpisodeLoaded(result));
       } catch (e) {
-        emit(EpisodeError(message: e.toString()));
+        emit(EpisodeError(e.toString()));
       }
     });
   }
@@ -37,7 +44,7 @@ final class EpisodeLoading extends EpisodeState {}
 final class EpisodeLoaded extends EpisodeState {
   final AnimeEpisode episode;
 
-  const EpisodeLoaded({required this.episode});
+  const EpisodeLoaded(this.episode);
 
   @override
   List<Object> get props => [episode];
@@ -45,7 +52,7 @@ final class EpisodeLoaded extends EpisodeState {
 
 final class EpisodeError extends EpisodeState {
   final String message;
-  const EpisodeError({required this.message});
+  const EpisodeError(this.message);
 
   @override
   List<Object> get props => [message];
@@ -63,8 +70,9 @@ class EpisodeEvent extends Equatable {
 class FetchEpisode extends EpisodeEvent {
   final String url;
   final int page;
+  final AnimeSource source;
 
-  const FetchEpisode({required this.url, this.page = 0});
+  const FetchEpisode({required this.url, this.page = 0, required this.source});
 
   @override
   List<Object> get props => [url, page];

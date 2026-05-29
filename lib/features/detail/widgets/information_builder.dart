@@ -30,7 +30,7 @@ class InformationBuilder extends StatelessWidget {
           ),
           _InfoTile(
             title: "Release",
-            value: anime.releaseDate?.toString().split(" ") ?? "-",
+            value: anime.releaseDate?.toString().split(" ")[0] ?? "-",
           ),
           _InfoTile(
             title: "Day",
@@ -42,6 +42,7 @@ class InformationBuilder extends StatelessWidget {
           ),
           _InfoTile(title: "Genre", value: anime.genres.join(", ")),
           _InfoTile(title: "Rating", value: anime.score?.toString() ?? "-"),
+          _InfoTile(title: "Source", value: anime.source.name.capitalize()),
         ],
       ),
     );

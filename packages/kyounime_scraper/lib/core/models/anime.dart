@@ -1,3 +1,4 @@
+import 'package:kyounime_scraper/core/models/anime_source.dart';
 import 'package:kyounime_scraper/core/models/anime_status.dart';
 import 'package:kyounime_scraper/core/models/anime_type.dart';
 
@@ -9,6 +10,7 @@ class Anime {
   final String? day;
   final String poster;
   final AnimeStatus? status;
+  final AnimeSource source;
   final AnimeType? animeType;
   final List<String> genres;
   final double? score;
@@ -19,6 +21,7 @@ class Anime {
     required this.url,
     required this.title,
     required this.poster,
+    required this.source,
     this.status,
     this.day,
     this.studio,

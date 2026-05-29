@@ -55,9 +55,13 @@ class DetailScreen extends StatelessWidget {
 
                   if (state is DetailLoaded) {
                     return BlocProvider(
-                      create: (_) =>
-                          locator<EpisodeBloc>()
-                            ..add(FetchEpisode(url: state.anime.url)),
+                      create: (_) => locator<EpisodeBloc>()
+                        ..add(
+                          FetchEpisode(
+                            url: state.anime.url,
+                            source: state.anime.source,
+                          ),
+                        ),
                       child: CustomScrollView(
                         slivers: [
                           SliverToBoxAdapter(

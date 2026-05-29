@@ -1,13 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:html/parser.dart' as html;
 import 'package:kyounime_scraper/core/interfaces/provider.dart';
+import 'package:kyounime_scraper/core/models/anime.dart';
+import 'package:kyounime_scraper/core/models/anime_episode.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
 import 'package:kyounime_scraper/core/models/anime_source.dart';
 import 'package:kyounime_scraper/core/models/anime_status.dart';
 import 'package:kyounime_scraper/core/models/anime_type.dart';
 
 class Otakudesu extends Provider
-    implements SearchProvider, OngoingProvider, BatchProvider {
+    implements
+        SearchProvider,
+        OngoingProvider,
+        BatchProvider,
+        DetailProvider,
+        EpisodeProvider {
   late final Dio _dio;
 
   Otakudesu(super.client) {
@@ -20,8 +27,157 @@ class Otakudesu extends Provider
     );
   }
 
+  DateTime? parseDate(String dateString) {
+    const months = {
+      'Jan': '01',
+      'Feb': '02',
+      'Mar': '03',
+      'Apr': '04',
+      'May': '05',
+      'Jun': '06',
+      'Jul': '07',
+      'Aug': '08',
+      'Sep': '09',
+      'Oct': '10',
+      'Nov': '11',
+      'Dec': '12',
+    };
+
+    String cleanString = dateString.replaceAll(',', '');
+    List<String> parts = cleanString.split(' ');
+
+    if (parts.length == 3) {
+      String? monthNum = months[parts[0]];
+      String day = parts[1];
+      String year = parts[2];
+
+      if (monthNum != null) {
+        String formatted = "$year-$monthNum-$day";
+        return DateTime.tryParse(formatted);
+      }
+    }
+    return null;
+  }
+
   @override
   AnimeSource get source => AnimeSource.otakudesu;
+
+  final Map<String, _AnimePageData> _cache = {};
+
+  Future<_AnimePageData> _getAnimePage(AnimeItem item) async {
+    if (_cache.containsKey(item.url)) {
+      return _cache[item.url]!;
+    }
+
+    final response = await _dio.get(item.url);
+
+    final document = html.parse(response.data);
+
+    final element = document.querySelector(".venser");
+
+    if (element == null) {
+      throw Exception("Anime detail not found");
+    }
+
+    String getField(String fieldName) {
+      final pTags = element.querySelectorAll("p");
+
+      for (final p in pTags) {
+        final b = p.querySelector("b");
+
+        if (b != null && b.text.trim() == fieldName) {
+          return p.text.replaceFirst("${b.text}:", "").trim();
+        }
+      }
+
+      return "";
+    }
+
+    String getSynopsis() {
+      final synopsisDiv = element.querySelector("div.sinopc");
+
+      if (synopsisDiv == null) return "";
+
+      final paragraphs = synopsisDiv.querySelectorAll("p");
+
+      return paragraphs.map((p) => p.text.trim()).join("\n\n");
+    }
+
+    List<String> getGenreList(String fieldName) {
+      final pTags = element.querySelectorAll("p");
+      for (final p in pTags) {
+        final b = p.querySelector("b");
+        if (b != null && b.text.trim() == fieldName) {
+          return p.querySelectorAll("a").map((g) => g.text.trim()).toList();
+        }
+      }
+      return [];
+    }
+
+    final genres = getGenreList("Genre");
+
+    final episodeLists = element.querySelectorAll(".episodelist");
+
+    List<Episode> episodes = [];
+
+    if (episodeLists.length > 1) {
+      episodes = episodeLists[1].querySelectorAll("ul li").map((el) {
+        final anchor = el.querySelector("a");
+
+        return Episode(
+          title: anchor?.text.trim() ?? "",
+          url: anchor?.attributes["href"] ?? "",
+        );
+      }).toList();
+    }
+
+    final anime = Anime(
+      url: item.url,
+      releaseDate: parseDate(getField("Tanggal Rilis")),
+      title: getField("Judul"),
+      poster: element.querySelector("img")?.attributes["src"] ?? "",
+      source: source,
+      synopsis: getSynopsis(),
+      studio: getField("Studio"),
+      day: getField("Hari"),
+      status: AnimeStatus.fromString(getField("Status")),
+      animeType: AnimeType.fromString(getField("Tipe")),
+      genres: genres,
+      score: double.tryParse(getField("Skor").replaceAll(",", ".")),
+    );
+
+    final animeEpisode = AnimeEpisode(currentPage: 1, items: episodes);
+
+    final result = _AnimePageData(anime: anime, episode: animeEpisode);
+
+    _cache[item.url] = result;
+
+    return result;
+  }
+
+  @override
+  Future<Anime> detail(AnimeItem item) async {
+    final result = await _getAnimePage(item);
+
+    return result.anime;
+  }
+
+  @override
+  Future<AnimeEpisode> episode(String url, {int page = 0}) async {
+    final item = AnimeItem(
+      title: "",
+      id: Uri.parse(url).pathSegments.lastWhere((e) => e.isNotEmpty),
+      url: url,
+      poster: "",
+      source: source,
+      status: AnimeStatus.unknown,
+      animeType: AnimeType.unknown,
+    );
+
+    final result = await _getAnimePage(item);
+
+    return result.episode;
+  }
 
   @override
   Future<List<AnimeItem>> ongoing({int page = 1}) async {
@@ -98,4 +254,11 @@ class Otakudesu extends Provider
       );
     }).toList();
   }
+}
+
+class _AnimePageData {
+  final Anime anime;
+  final AnimeEpisode episode;
+
+  const _AnimePageData({required this.anime, required this.episode});
 }

@@ -6,8 +6,10 @@ enum AnimeType {
 
   static AnimeType fromString(String type) {
     switch (type.toLowerCase()) {
-      case "series":
+      case "series" || "tv":
         return AnimeType.series;
+      case "ova":
+        return AnimeType.ova;
       default:
         return AnimeType.unknown;
     }

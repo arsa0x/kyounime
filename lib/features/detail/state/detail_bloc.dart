@@ -12,17 +12,19 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     on<FetchDetail>((event, emit) async {
       try {
         emit(DetailLoading());
+        late Anime result;
+
         switch (event.item.source) {
           case AnimeSource.animein:
-            final result = await repository.animein.detail(event.item);
-            emit(DetailLoaded(result));
+            result = await repository.animein.detail(event.item);
           case AnimeSource.otakudesu:
-            throw UnimplementedError;
+            result = await repository.otakudesu.detail(event.item);
           case AnimeSource.nekopoi:
             throw UnimplementedError;
         }
+        emit(DetailLoaded(result));
       } catch (e) {
-        emit(DetailError(message: e.toString()));
+        emit(DetailError(e.toString()));
       }
     });
   }
@@ -50,7 +52,7 @@ final class DetailLoaded extends DetailState {
 }
 
 final class DetailError extends DetailState {
-  const DetailError({required this.message});
+  const DetailError(this.message);
   final String message;
 
   @override

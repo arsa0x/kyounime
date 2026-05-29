@@ -117,6 +117,7 @@ class Animein extends Provider
         synopsis: anime["synopsis"],
         poster: item.poster,
         day: anime["day"],
+        source: source,
         studio: anime["studio"],
         status: item.status,
         animeType: item.animeType,
