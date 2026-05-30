@@ -4,6 +4,7 @@ import 'package:kyounime_scraper/core/models/anime_episode.dart';
 import 'package:kyounime_scraper/core/models/anime_item.dart';
 import 'package:kyounime_scraper/core/models/anime_source.dart';
 import 'package:kyounime_scraper/core/models/anime_stream.dart';
+import 'package:kyounime_scraper/core/models/genre.dart';
 
 abstract class Provider {
   final Client client;
@@ -38,4 +39,12 @@ abstract class TrendingProvider {
 
 abstract class StreamProvider {
   Future<AnimeStream> stream(Episode episode);
+}
+
+abstract class GenreListProvider {
+  List<Genre> genreList();
+}
+
+abstract class GenreProvider {
+  Future<List<AnimeItem>> genre(String id, {int page});
 }

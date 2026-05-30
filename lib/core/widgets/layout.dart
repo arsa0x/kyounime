@@ -10,7 +10,7 @@ class Layout extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(withPadding ? 18 : 0),
+        padding: EdgeInsets.symmetric(horizontal: withPadding ? 18 : 0),
         child: child,
       ),
     );

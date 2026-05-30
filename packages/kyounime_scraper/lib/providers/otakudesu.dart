@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html;
 import 'package:kyounime_scraper/core/interfaces/provider.dart';
 import 'package:kyounime_scraper/core/models/anime.dart';
@@ -7,6 +8,7 @@ import 'package:kyounime_scraper/core/models/anime_item.dart';
 import 'package:kyounime_scraper/core/models/anime_source.dart';
 import 'package:kyounime_scraper/core/models/anime_status.dart';
 import 'package:kyounime_scraper/core/models/anime_type.dart';
+import 'package:kyounime_scraper/core/models/genre.dart';
 
 class Otakudesu extends Provider
     implements
@@ -14,6 +16,8 @@ class Otakudesu extends Provider
         OngoingProvider,
         BatchProvider,
         DetailProvider,
+        GenreListProvider,
+        GenreProvider,
         EpisodeProvider {
   late final Dio _dio;
 
@@ -63,6 +67,82 @@ class Otakudesu extends Provider
   AnimeSource get source => AnimeSource.otakudesu;
 
   final Map<String, _AnimePageData> _cache = {};
+
+  @override
+  List<Genre> genreList() {
+    return [
+      Genre(id: "/genres/action/", label: "Action"),
+      Genre(id: "/genres/adventure/", label: "Adventure"),
+      Genre(id: "/genres/comedy/", label: "Comedy"),
+      Genre(id: "/genres/demons/", label: "Demons"),
+      Genre(id: "/genres/drama/", label: "Drama"),
+      Genre(id: "/genres/ecchi/", label: "Ecchi"),
+      Genre(id: "/genres/fantasy/", label: "Fantasy"),
+      Genre(id: "/genres/harem/", label: "Harem"),
+      Genre(id: "/genres/historical/", label: "Historical"),
+      Genre(id: "/genres/horror/", label: "Horror"),
+      Genre(id: "/genres/game/", label: "Game"),
+      Genre(id: "/genres/josei/", label: "Josei"),
+      Genre(id: "/genres/magic/", label: "Magic"),
+      Genre(id: "/genres/martial-arts/", label: "Martial Arts"),
+      Genre(id: "/genres/mecha/", label: "Mecha"),
+      Genre(id: "/genres/military/", label: "Military"),
+      Genre(id: "/genres/music/", label: "Music"),
+      Genre(id: "/genres/mystery/", label: "Mystery"),
+      Genre(id: "/genres/psychological/", label: "Psychological"),
+      Genre(id: "/genres/parody/", label: "Parody"),
+      Genre(id: "/genres/police/", label: "Police"),
+      Genre(id: "/genres/romance/", label: "Romance"),
+      Genre(id: "/genres/samurai/", label: "Samurai"),
+      Genre(id: "/genres/school/", label: "School"),
+      Genre(id: "/genres/sci-fi/", label: "Sci-Fi"),
+      Genre(id: "/genres/seinen/", label: "Seinen"),
+      Genre(id: "/genres/shoujo-ai/", label: "Shoujo Ai"),
+      Genre(id: "/genres/shoujo/", label: "Shoujo"),
+      Genre(id: "/genres/shounen/", label: "Shounen"),
+      Genre(id: "/genres/slice-of-life/", label: "Slice of Life"),
+      Genre(id: "/genres/sports/", label: "Sports"),
+      Genre(id: "/genres/space/", label: "Space"),
+      Genre(id: "/genres/super-power/", label: "Super Power"),
+      Genre(id: "/genres/supernatural/", label: "Supernatural"),
+      Genre(id: "/genres/thriller/", label: "Thriller"),
+      Genre(id: "/genres/vampire/", label: "Vampire"),
+    ];
+  }
+
+  @override
+  Future<List<AnimeItem>> genre(String id, {int page = 1}) async {
+    final response = await _dio.get("${_dio.options.baseUrl}${id}page/$page/");
+
+    final Document docs = html.parse(response.data);
+
+    final elements = docs.querySelectorAll("div.col-anime-con");
+
+    return elements.map((e) {
+      final String url = e
+          .querySelector(".col-anime-title a")!
+          .attributes["href"]!;
+
+      return AnimeItem(
+        title: e.querySelector(".col-anime-title a")!.text,
+        url: url,
+        id: Uri.parse(
+          url,
+        ).pathSegments.lastWhere((element) => element.isNotEmpty),
+        poster: e.querySelector(".col-anime-cover img")!.attributes["src"]!,
+        source: AnimeSource.otakudesu,
+        episode: e.querySelector(".col-anime-eps")?.text,
+        studio: e.querySelector(".col-anime-studio")?.text,
+        score: e.querySelector(".col-anime-rating")?.text,
+        status: AnimeStatus.unknown,
+        animeType: AnimeType.unknown,
+        genre: e
+            .querySelectorAll(".col-anime-genre a")
+            .map((g) => g.text)
+            .toList(),
+      );
+    }).toList();
+  }
 
   Future<_AnimePageData> _getAnimePage(AnimeItem item) async {
     if (_cache.containsKey(item.url)) {

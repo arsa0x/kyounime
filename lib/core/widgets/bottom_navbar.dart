@@ -20,7 +20,7 @@ class BottomNavbar extends StatelessWidget {
       type: BottomNavigationBarType.fixed,
       // showSelectedLabels: false,
       showUnselectedLabels: false,
-      items: [
+      items: const [
         BottomNavigationBarItem(icon: Icon(LucideIcons.home), label: "Home"),
         BottomNavigationBarItem(
           icon: Icon(LucideIcons.compass),
