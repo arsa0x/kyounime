@@ -6,7 +6,7 @@ import "package:kyounime/core/router/router.dart";
 import "package:kyounime/core/services/app_directory.dart";
 import "package:kyounime/core/services/locator.dart";
 import "package:kyounime/core/styles/theme.dart";
-import "package:kyounime/features/settings/state/theme_cubit.dart";
+import "package:kyounime/features/more/pages/settings/state/theme_cubit.dart";
 import 'package:fvp/fvp.dart' as fvp;
 
 void main() async {

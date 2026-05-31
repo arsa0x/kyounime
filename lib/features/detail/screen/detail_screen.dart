@@ -20,6 +20,7 @@ import 'package:kyounime_scraper/core/models/anime_source.dart';
 part '../widgets/information_builder.dart';
 part '../widgets/anime_image.dart';
 part '../widgets/tag.dart';
+part '../widgets/episode_card.dart';
 
 class DetailScreen extends StatelessWidget {
   const DetailScreen({super.key, required this.item});
@@ -262,12 +263,24 @@ class DetailScreen extends StatelessWidget {
                                   builder: (context, state) {
                                     if (state is EpisodeLoaded) {
                                       return Column(
-                                        spacing: 9,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: state.episode.items
-                                            .map((e) => Text(e.title))
-                                            .toList(),
+                                        children: List.generate(
+                                          state.episode.items.length,
+                                          (index) {
+                                            final episode =
+                                                state.episode.items[index];
+
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 10,
+                                              ),
+                                              child: EpisodeCard(
+                                                title: episode.title,
+                                                number: index + 1,
+                                                onTap: () {},
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       );
                                     }
                                     return Text("No data");
