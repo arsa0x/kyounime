@@ -5,6 +5,7 @@ Widget skeleton({
   double? height,
   double rounded = 0,
   Color? color,
+  Widget? child,
 }) {
   return Container(
     width: width,
@@ -13,5 +14,6 @@ Widget skeleton({
       borderRadius: BorderRadius.circular(rounded),
       color: color,
     ),
+    child: child,
   );
 }

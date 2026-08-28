@@ -40,14 +40,14 @@ class AnimeSummary {
   final String id;
   final String title;
   final AnimeSourceKind source;
-  final String? cover;
+  final String cover;
   final List<AnimeGenre> genres;
 
   const AnimeSummary({
     required this.id,
     required this.title,
     required this.source,
-    this.cover,
+    required this.cover,
     this.genres = const [],
   });
 }
