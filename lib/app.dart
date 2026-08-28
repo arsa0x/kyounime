@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class KyounimeApp extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -8,8 +9,9 @@ class KyounimeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Kyounime')),
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         onTap: (int index) {
@@ -20,18 +22,30 @@ class KyounimeApp extends StatelessWidget {
         },
         type: BottomNavigationBarType.fixed,
         showUnselectedLabels: false,
+        showSelectedLabels: false,
         currentIndex: navigationShell.currentIndex,
+        selectedItemColor: colorScheme.primary,
+        backgroundColor: colorScheme.surface,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Explore"),
-          BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: "Save"),
           BottomNavigationBarItem(
-            icon: Icon(Icons.download),
-            label: "Download",
+            icon: Icon(LucideIcons.house400),
+            label: "Home",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.verified_user),
-            label: "More",
+            icon: Icon(LucideIcons.compass400),
+            label: "Explore",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.bookmark400),
+            label: "Bookmark",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.download400),
+            label: "Downloads",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.user400),
+            label: "Profile",
           ),
         ],
       ),
