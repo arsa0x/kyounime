@@ -1,6 +1,6 @@
 import 'package:kyounime/core/models/source_kind.dart';
 
-extension AnimeSourceKindExtension on AnimeSourceKind {
+extension SourceKindExt on AnimeSourceKind {
   String toValue() => name;
 
   AnimeSourceKind fromValue(String value) {

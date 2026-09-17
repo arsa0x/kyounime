@@ -39,14 +39,16 @@ class AnimeDetail {
 class AnimeSummary {
   final String id;
   final String title;
-  final AnimeSourceKind source;
   final String cover;
+  final AnimeTypeKind? animeType;
+  final AnimeSourceKind source;
 
   const AnimeSummary({
     required this.id,
     required this.title,
     required this.source,
     required this.cover,
+    this.animeType,
   });
 }
 
@@ -92,4 +94,20 @@ class AnimeGenre {
 
 enum AnimeStatusKind { ongoing, complete, upcoming, unknown }
 
-enum AnimeTypeKind { tv, ova, movie, unknown }
+enum AnimeTypeKind {
+  tv,
+  ova,
+  movie,
+  unknown;
+
+  static AnimeTypeKind fromString(String kind) {
+    switch (kind) {
+      case "series" || "tv":
+        return AnimeTypeKind.tv;
+      case "ova":
+        return AnimeTypeKind.ova;
+      default:
+        return AnimeTypeKind.unknown;
+    }
+  }
+}
