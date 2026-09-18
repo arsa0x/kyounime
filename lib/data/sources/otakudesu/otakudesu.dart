@@ -18,22 +18,22 @@ class OtakudesuSource
   AnimeSourceKind get source => AnimeSourceKind.otakudesu;
 
   @override
-  Future<AnimePage> search(String query, {int page = 1}) {
+  Future<AnimePage<AnimeSummary>> search(String query, {int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimeDetail> detail(AnimeSummary item) {
+  Future<AnimeDetail> detail(String id) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimePage> complete({int page = 1}) {
+  Future<AnimePage<AnimeSummary>> complete({int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimePage> ongoing({int page = 1}) {
+  Future<AnimePage<AnimeSummary>> ongoing({int page = 1}) {
     throw UnimplementedError();
   }
 }

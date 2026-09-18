@@ -15,12 +15,10 @@ class AnimeDetail {
   final AnimeTypeKind type;
   final AnimeStatusKind status;
   final List<AnimeGenre> genres;
-  final List<AnimeEpisode> episodes;
 
   const AnimeDetail({
     required this.id,
     required this.title,
-    required this.episodes,
     required this.type,
     required this.status,
     required this.source,
@@ -52,8 +50,8 @@ class AnimeSummary {
   });
 }
 
-class AnimePage {
-  final List<AnimeSummary> items;
+class AnimePage<T> {
+  final List<T> items;
   final int page;
   final bool hasNext;
 
@@ -92,7 +90,21 @@ class AnimeGenre {
   });
 }
 
-enum AnimeStatusKind { ongoing, complete, upcoming, unknown }
+enum AnimeStatusKind {
+  ongoing,
+  complete,
+  upcoming,
+  unknown;
+
+  static AnimeStatusKind fromString(String kind) {
+    switch (kind.toLowerCase()) {
+      case "ongoing":
+        return AnimeStatusKind.ongoing;
+      default:
+        return AnimeStatusKind.unknown;
+    }
+  }
+}
 
 enum AnimeTypeKind {
   tv,
@@ -101,7 +113,7 @@ enum AnimeTypeKind {
   unknown;
 
   static AnimeTypeKind fromString(String kind) {
-    switch (kind) {
+    switch (kind.toLowerCase()) {
       case "series" || "tv":
         return AnimeTypeKind.tv;
       case "ova":

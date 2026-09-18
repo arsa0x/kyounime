@@ -11,6 +11,7 @@ class AnimeinSource
         CompleteAnimeContract,
         TrendingAnimeContract,
         AnimeSearchContract,
+        AnimeEpisodeList,
         AnimeDetailContract {
   final Dio client;
 
@@ -33,12 +34,12 @@ class AnimeinSource
   AnimeSourceKind get source => AnimeSourceKind.animein;
 
   @override
-  Future<AnimePage> search(String query, {int page = 1}) {
+  Future<AnimePage<AnimeSummary>> search(String query, {int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimePage> trending({int page = 1}) async {
+  Future<AnimePage<AnimeSummary>> trending({int page = 1}) async {
     try {
       final response = await client.get(
         "/home/data",
@@ -68,35 +69,30 @@ class AnimeinSource
   }
 
   @override
-  Future<AnimeDetail> detail(AnimeSummary item) async {
+  Future<AnimeDetail> detail(String id) async {
     try {
-      final response = await client.get("/movie/detail/${item.id}");
+      final response = await client.get("/movie/detail/$id");
 
       final anime = response.data["data"]["movie"];
-      // final List related = response.data["data"]["season"];
 
-      // to do
       return AnimeDetail(
-        // id: anime["id"],
-        // title: item.title,
-        // synopsis: anime["synopsis"],
-        // source: source,
-        // studio: anime["studio"],
-        id: anime[""],
-        title: anime[""],
-        source: anime[""],
-        alternativeTitle: anime[""],
-        studio: anime[""],
-        synopsis: anime[""],
-        cover: anime[""],
-        banner: anime[""],
-        rating: anime[""],
-        year: anime[""],
-        totalEpisode: anime[""],
-        type: anime[""],
-        status: anime[""],
-        genres: anime[""],
-        episodes: anime[""],
+        id: anime["id"],
+        title: anime["title"],
+        source: source,
+        alternativeTitle: anime["synonyms"],
+        studio: anime["studio"],
+        synopsis: anime["synopsis"],
+        cover: anime["image_cover"],
+        banner: anime["image_poster"],
+        // rating: ,
+        year: anime["year"],
+        // totalEpisode: ,
+        type: AnimeTypeKind.fromString(anime["type"]),
+        status: AnimeStatusKind.fromString(anime["status"]),
+        genres: (anime["genre"] as String)
+            .split(",")
+            .map((e) => AnimeGenre(id: e, name: e, source: source))
+            .toList(),
       );
     } on DioException catch (e) {
       throw NetworkException(e.message ?? "Network error");
@@ -104,12 +100,39 @@ class AnimeinSource
   }
 
   @override
-  Future<AnimePage> complete({int page = 1}) {
+  Future<AnimePage<AnimeEpisode>> episodeList(String id, {int page = 0}) async {
+    try {
+      final animeEpisode = await client.get("/movie/episode/$id?page=$page");
+      final episodes = (animeEpisode.data["data"]["episode"] as List)
+          .map(
+            (e) => AnimeEpisode(
+              animeId: e["id"],
+              title: e["title"],
+              // opt
+              thumbnail: e["image"],
+              // duration: ,
+              // airedAt: DateTime e["key_time"],
+            ),
+          )
+          .toList();
+
+      return AnimePage(
+        hasNext: episodes.length < 30 ? false : true,
+        page: page,
+        items: episodes,
+      );
+    } on DioException catch (e) {
+      throw NetworkException(e.message ?? "Network error");
+    }
+  }
+
+  @override
+  Future<AnimePage<AnimeSummary>> complete({int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimePage> ongoing({int page = 1}) {
+  Future<AnimePage<AnimeSummary>> ongoing({int page = 1}) {
     throw UnimplementedError();
   }
 }

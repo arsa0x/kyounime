@@ -18,7 +18,19 @@ void main() async {
   client.interceptors.add(CookieManager(CookieJar()));
 
   final animein = AnimeinSource(client);
-  final trending = await animein.trending();
 
+  print("=================\ntrending anime:");
+  final trending = await animein.trending();
   trending.items.forEach((e) => print(e.title));
+
+  print("=================\ndetail anime:");
+  final detail = await animein.detail("6606");
+  print(detail.title);
+  print(detail.year);
+
+  print("=================\nepisode list:");
+  final episode = await animein.episodeList("5949", page: 0);
+  print(episode.items.length);
+  print(episode.hasNext);
+  episode.items.forEach((e) => print(e.title));
 }
