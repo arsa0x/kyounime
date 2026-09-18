@@ -1,17 +1,21 @@
-# kyounime
+# KyouNime
 
-A new Flutter project.
+KyouNime is a Flutter application for discovering and watching anime and reading manga from multiple online sources.
 
-## Getting Started
+The project is built with a focus on a simple interface, multiple anime sources, and a clean and maintainable codebase.
 
-This project is a starting point for a Flutter application.
+## Project Status
 
-A few resources to get you started if this is your first Flutter project:
+KyouNime is currently under development.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Features and project structure may change as development continues.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Goals
+
+- Support multiple anime sources
+- Keep source-specific code separated
+- Make the project easy to maintain and extend
+
+## License
+
+Licensed under the MIT License. See [LICENSE](https://github.com/arsa0x/kyounime/blob/main/LICENSE) for more information.
