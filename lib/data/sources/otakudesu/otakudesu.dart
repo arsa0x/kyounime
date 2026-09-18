@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:kyounime/core/contracts/anime_contract.dart';
 import 'package:kyounime/core/models/anime.dart';
 import 'package:kyounime/core/models/source_kind.dart';
+import 'package:kyounime/core/utils/pagination.dart';
 
 class OtakudesuSource
     implements
@@ -18,7 +19,7 @@ class OtakudesuSource
   AnimeSourceKind get source => AnimeSourceKind.otakudesu;
 
   @override
-  Future<AnimePage<AnimeSummary>> search(String query, {int page = 1}) {
+  Future<Pagination<AnimeSummary>> search(String query, {int page = 1}) {
     throw UnimplementedError();
   }
 
@@ -28,12 +29,12 @@ class OtakudesuSource
   }
 
   @override
-  Future<AnimePage<AnimeSummary>> complete({int page = 1}) {
+  Future<Pagination<AnimeSummary>> complete({int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<AnimePage<AnimeSummary>> ongoing({int page = 1}) {
+  Future<Pagination<AnimeSummary>> ongoing({int page = 1}) {
     throw UnimplementedError();
   }
 }

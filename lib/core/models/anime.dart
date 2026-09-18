@@ -1,4 +1,5 @@
 import 'package:kyounime/core/models/source_kind.dart';
+import 'package:kyounime/core/utils/pagination.dart';
 
 class AnimeDetail {
   final String id;
@@ -15,6 +16,7 @@ class AnimeDetail {
   final AnimeTypeKind type;
   final AnimeStatusKind status;
   final List<AnimeGenre> genres;
+  final Pagination<AnimeEpisode> episode;
 
   const AnimeDetail({
     required this.id,
@@ -22,6 +24,7 @@ class AnimeDetail {
     required this.type,
     required this.status,
     required this.source,
+    required this.episode,
     this.genres = const [],
     this.rating,
     this.year,
@@ -50,17 +53,17 @@ class AnimeSummary {
   });
 }
 
-class AnimePage<T> {
-  final List<T> items;
-  final int page;
-  final bool hasNext;
+// class AnimePage<T> {
+//   final List<T> items;
+//   final int page;
+//   final bool hasNext;
 
-  const AnimePage({
-    required this.items,
-    required this.page,
-    required this.hasNext,
-  });
-}
+//   const AnimePage({
+//     required this.items,
+//     required this.page,
+//     required this.hasNext,
+//   });
+// }
 
 class AnimeEpisode {
   final String animeId;

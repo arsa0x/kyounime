@@ -1,6 +1,8 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:kyounime/core/models/anime.dart';
+import 'package:kyounime/core/utils/pagination.dart';
 import 'package:kyounime/data/sources/animein.dart';
 
 void main() async {
@@ -29,7 +31,16 @@ void main() async {
   print(detail.year);
 
   print("=================\nepisode list:");
-  final episode = await animein.episodeList("5949", page: 0);
+  var episode = detail.episode;
+  printEpisode(episode);
+
+  while (episode.hasNext) {
+    episode = await episode.next();
+    printEpisode(episode);
+  }
+}
+
+void printEpisode(Pagination<AnimeEpisode> episode) {
   print(episode.items.length);
   print(episode.hasNext);
   episode.items.forEach((e) => print(e.title));

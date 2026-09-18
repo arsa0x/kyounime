@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:kyounime/core/contracts/anime_contract.dart';
 import 'package:kyounime/core/models/anime.dart';
 import 'package:kyounime/core/models/source_kind.dart';
+import 'package:kyounime/core/utils/pagination.dart';
 
 class AnimeRepository {
   List<AnimeContract> sources;
@@ -27,7 +28,10 @@ class AnimeRepository {
     return getSourcesWith<TrendingAnimeContract>();
   }
 
-  Future<AnimePage> trending(AnimeSourceKind kind, {int page = 1}) async {
+  Future<Pagination<AnimeSummary>> trending(
+    AnimeSourceKind kind, {
+    int page = 1,
+  }) async {
     final provider = getSource(kind);
     if (provider is TrendingAnimeContract) {
       return (provider as TrendingAnimeContract).trending(page: page);
@@ -35,7 +39,10 @@ class AnimeRepository {
     throw UnsupportedError('Source does not support trending anime');
   }
 
-  Future<AnimePage> ongoing(AnimeSourceKind kind, {int page = 1}) async {
+  Future<Pagination<AnimeSummary>> ongoing(
+    AnimeSourceKind kind, {
+    int page = 1,
+  }) async {
     final provider = getSource(kind);
     if (provider is OngoingAnimeContract) {
       return (provider as OngoingAnimeContract).ongoing(page: page);
