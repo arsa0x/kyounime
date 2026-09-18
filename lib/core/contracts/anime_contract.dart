@@ -21,10 +21,6 @@ abstract interface class OngoingAnimeContract {
   Future<AnimePage> ongoing({int page = 1});
 }
 
-abstract interface class PopularAnimeContract {
-  Future<AnimePage> popular({int page = 1});
-}
-
 abstract interface class CompleteAnimeContract {
   Future<AnimePage> complete({int page = 1});
 }
