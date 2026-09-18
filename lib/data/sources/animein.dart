@@ -75,6 +75,7 @@ class AnimeinSource
       final anime = response.data["data"]["movie"];
       // final List related = response.data["data"]["season"];
 
+      // to do
       return AnimeDetail(
         // id: anime["id"],
         // title: item.title,
