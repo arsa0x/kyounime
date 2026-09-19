@@ -53,18 +53,6 @@ class AnimeSummary {
   });
 }
 
-// class AnimePage<T> {
-//   final List<T> items;
-//   final int page;
-//   final bool hasNext;
-
-//   const AnimePage({
-//     required this.items,
-//     required this.page,
-//     required this.hasNext,
-//   });
-// }
-
 class AnimeEpisode {
   final String animeId;
   final String title;

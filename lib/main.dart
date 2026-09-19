@@ -4,6 +4,8 @@ import "package:kyounime/core/theme/theme.dart";
 import "package:kyounime/router.dart";
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(const ProviderScope(child: Root()));
 }
 
