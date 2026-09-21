@@ -102,6 +102,7 @@ enum AnimeTypeKind {
   ova,
   ona,
   movie,
+  hentai,
   unknown;
 
   static AnimeTypeKind fromString(String kind) {
