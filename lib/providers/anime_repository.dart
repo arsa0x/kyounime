@@ -8,7 +8,6 @@ import 'package:kyounime/core/models/source_kind.dart';
 import 'package:kyounime/core/utils/pagination.dart';
 import 'package:kyounime/data/repository/anime_repository.dart';
 import 'package:kyounime/data/sources/alqanime.dart';
-import 'package:kyounime/data/sources/animein.dart';
 import 'package:kyounime/data/sources/otakudesu.dart';
 
 final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
@@ -17,7 +16,7 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
 
   final List<AnimeContract> sources = [
     OtakudesuSource(Dio(BaseOptions(baseUrl: "https://otakudesu.blog"))),
-    AnimeinSource(animeinClient),
+    // AnimeinSource(animeinClient),
     AlqanimeSource(Dio(BaseOptions(baseUrl: "https://alqanime.net"))),
   ];
 

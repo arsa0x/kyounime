@@ -78,22 +78,6 @@ class CompactCard extends StatelessWidget {
             ),
 
             Positioned(
-              top: 4,
-              right: 4,
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  content.source.toValue().capitalize(),
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-
-            Positioned(
               left: 0,
               right: 0,
               bottom: 0,

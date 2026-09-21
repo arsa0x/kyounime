@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/core/models/source_kind.dart';
 import 'package:kyounime/providers/anime_source.dart';
 import 'package:kyounime/storage/anime_source_preferences.dart';
@@ -25,7 +26,7 @@ Widget animeSourceButtons(
 
         return ChoiceChip(
           label: Text(
-            source.name,
+            source.name.capitalize(),
             style: TextStyle(
               fontSize: 11,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,

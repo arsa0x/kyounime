@@ -7,7 +7,7 @@ import 'package:kyounime/core/utils/pagination.dart';
 
 class AnimeinSource
     implements
-        AnimeContract,
+        // AnimeContract,
         OngoingAnimeContract,
         CompleteAnimeContract,
         TrendingAnimeContract,
