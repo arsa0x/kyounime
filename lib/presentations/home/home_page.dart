@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:kyounime/core/models/source_kind.dart';
 import 'package:kyounime/data/fixtures.dart';
+import 'package:kyounime/presentations/home/sections/trending_section.dart';
 import 'package:kyounime/widgets/compact_card.dart';
 import 'package:kyounime/widgets/skeleton.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -18,18 +21,11 @@ class HomePage extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                skeleton(
-                  width: 140,
-                  height: 32,
-                  rounded: 8,
-                  color: colors.primary,
+                Text(
+                  "KyouNime",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                 ),
-                skeleton(
-                  width: 32,
-                  height: 32,
-                  rounded: 8,
-                  color: colors.primary,
-                ),
+                IconButton(onPressed: () {}, icon: Icon(LucideIcons.search)),
               ],
             ),
           ),
@@ -39,10 +35,9 @@ class HomePage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 18,
                 children: [
-                  Container(
-                    height: 192,
-                    padding: EdgeInsets.symmetric(horizontal: 14),
-                    child: skeleton(rounded: 8, color: colors.primary),
+                  TrendingSection(
+                    colors: colors,
+                    selectedSource: AnimeSourceKind.alqanime,
                   ),
 
                   Column(

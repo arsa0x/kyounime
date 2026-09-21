@@ -12,7 +12,6 @@ class AnimeinSource
         CompleteAnimeContract,
         TrendingAnimeContract,
         AnimeSearchContract,
-        // AnimeEpisodeListContract,
         AnimeDetailContract {
   final Dio client;
 

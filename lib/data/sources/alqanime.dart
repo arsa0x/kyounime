@@ -1,0 +1,37 @@
+import 'package:dio/dio.dart';
+import 'package:kyounime/core/contracts/anime_contract.dart';
+import 'package:kyounime/core/models/anime.dart';
+import 'package:kyounime/core/models/source_kind.dart';
+import 'package:kyounime/core/utils/pagination.dart';
+import 'package:html/parser.dart' as html;
+
+class AlqanimeSource implements AnimeContract, TrendingAnimeContract {
+  final Dio client;
+
+  const AlqanimeSource(this.client);
+
+  @override
+  AnimeSourceKind get source => AnimeSourceKind.alqanime;
+
+  @override
+  Future<Pagination<AnimeSummary>> trending({int page = 0}) async {
+    final response = await client.get("/");
+    final docs = html.parse(response.data);
+
+    final items = docs.querySelectorAll(".listupd.popularslider article").map((
+      el,
+    ) {
+      final anime = el.querySelector("div a");
+      return AnimeSummary(
+        cover: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
+        title: anime?.attributes["title"] ?? "",
+        id: anime?.attributes["href"] ?? "",
+        source: source,
+        animeType: AnimeTypeKind.fromString(
+          anime?.querySelector("div.limit div.typez")?.text ?? "",
+        ),
+      );
+    }).toList();
+    return Pagination<AnimeSummary>(hasNext: false, items: items, page: page);
+  }
+}

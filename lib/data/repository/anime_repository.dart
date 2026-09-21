@@ -49,4 +49,15 @@ class AnimeRepository {
     }
     throw UnsupportedError('Source does not support ongoing anime');
   }
+
+  Future<Pagination<AnimeSummary>> complete(
+    AnimeSourceKind kind, {
+    int page = 1,
+  }) async {
+    final provider = getSource(kind);
+    if (provider is CompleteAnimeContract) {
+      return (provider as CompleteAnimeContract).complete(page: page);
+    }
+    throw UnsupportedError('Source does not support complete anime');
+  }
 }

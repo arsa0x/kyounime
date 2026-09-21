@@ -100,6 +100,7 @@ enum AnimeStatusKind {
 enum AnimeTypeKind {
   tv,
   ova,
+  ona,
   movie,
   unknown;
 
@@ -109,6 +110,8 @@ enum AnimeTypeKind {
         return AnimeTypeKind.tv;
       case "ova":
         return AnimeTypeKind.ova;
+      case "ona":
+        return AnimeTypeKind.ona;
       default:
         return AnimeTypeKind.unknown;
     }
