@@ -16,7 +16,7 @@ class AnimeSourcePreferences {
     final val = prefs.getString(_sourceKey(category));
     return AnimeSourceKind.values.firstWhere(
       (s) => s.name == val,
-      orElse: () => AnimeSourceKind.unknown,
+      orElse: () => AnimeSourceKind.values[0],
     );
   }
 

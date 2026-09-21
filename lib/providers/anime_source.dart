@@ -24,7 +24,7 @@ class AnimeSourceNotifier
   final AnimeSourcePreferences _prefs;
 
   AnimeSourceKind getSource(HomeSectionCategory category) {
-    return state[category] ?? AnimeSourceKind.unknown;
+    return state[category] ?? AnimeSourceKind.values[0];
   }
 
   Future<void> setSource(

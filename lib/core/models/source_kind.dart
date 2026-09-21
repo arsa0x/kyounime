@@ -1,1 +1,1 @@
-enum AnimeSourceKind { otakudesu, animein, alqanime, nekopoi, unknown }
+enum AnimeSourceKind { otakudesu, animein, alqanime, nekopoi, mynimeku }
