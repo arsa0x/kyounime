@@ -28,6 +28,14 @@ class AnimeRepository {
     return getSourcesWith<TrendingAnimeContract>();
   }
 
+  List<AnimeSourceKind> getOngoingSources() {
+    return getSourcesWith<OngoingAnimeContract>();
+  }
+
+  List<AnimeSourceKind> getComlpeteSources() {
+    return getSourcesWith<CompleteAnimeContract>();
+  }
+
   Future<Pagination<AnimeSummary>> trending(
     AnimeSourceKind kind, {
     int page = 1,

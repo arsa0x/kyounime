@@ -72,7 +72,6 @@ class TrendingSection extends ConsumerWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Background poster
                 Image.network(
                   item.cover,
                   fit: BoxFit.cover,
@@ -81,7 +80,6 @@ class TrendingSection extends ConsumerWidget {
                   },
                 ),
 
-                // Blur
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                   child: Container(
@@ -89,7 +87,6 @@ class TrendingSection extends ConsumerWidget {
                   ),
                 ),
 
-                // Foreground content
                 Row(
                   children: [
                     Padding(

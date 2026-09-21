@@ -16,7 +16,7 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
   animeinClient.interceptors.add(CookieManager(CookieJar()));
 
   final List<AnimeContract> sources = [
-    OtakudesuSource(Dio(BaseOptions(baseUrl: "https://otakudesu.io"))),
+    OtakudesuSource(Dio(BaseOptions(baseUrl: "https://otakudesu.blog"))),
     AnimeinSource(animeinClient),
     AlqanimeSource(Dio(BaseOptions(baseUrl: "https://alqanime.net"))),
   ];

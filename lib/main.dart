@@ -1,7 +1,8 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:kyounime/core/theme/theme.dart";
-import "package:kyounime/database/database.dart";
+import "package:kyounime/providers/shared_preferences.dart";
+import "package:kyounime/storage/database/database.dart";
 import "package:kyounime/providers/user_preference.dart";
 import "package:kyounime/providers/database.dart";
 import "package:kyounime/router.dart";
