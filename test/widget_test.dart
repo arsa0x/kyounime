@@ -11,6 +11,6 @@ import 'package:kyounime/main.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const Root());
+    await tester.pumpWidget(const Main());
   });
 }
