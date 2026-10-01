@@ -6,7 +6,7 @@ import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/domain/models/type_kind.dart';
 import 'package:kyounime/data/sources/_base.dart';
 
-class NekopoiSource extends AnimeSourceBase implements OngoingAnimeContract {
+class NekopoiSource extends AnimeSourceBase implements AnimeOngoingContract {
   const NekopoiSource({required super.client, required super.baseUrl});
 
   @override

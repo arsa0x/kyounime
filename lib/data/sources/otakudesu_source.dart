@@ -13,8 +13,8 @@ import 'package:kyounime/core/exception.dart';
 class OtakudesuSource extends AnimeSourceBase
     implements
         AnimeSearchContract,
-        OngoingAnimeContract,
-        CompleteAnimeContract,
+        AnimeOngoingContract,
+        AnimeCompletedContract,
         AnimeDetailContract {
   const OtakudesuSource({required super.client, required super.baseUrl});
 

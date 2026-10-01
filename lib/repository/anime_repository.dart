@@ -24,13 +24,13 @@ class AnimeRepository {
   }
 
   List<AnimeSourceKind> getTrendingSources() =>
-      getSourcesWith<TrendingAnimeContract>();
+      getSourcesWith<AnimeTrendingContract>();
 
   List<AnimeSourceKind> getOngoingSources() =>
-      getSourcesWith<OngoingAnimeContract>();
+      getSourcesWith<AnimeOngoingContract>();
 
   List<AnimeSourceKind> getComlpeteSources() =>
-      getSourcesWith<CompleteAnimeContract>();
+      getSourcesWith<AnimeCompletedContract>();
 
   List<AnimeSourceKind> getDetailSources() =>
       getSourcesWith<AnimeDetailContract>();
@@ -50,8 +50,8 @@ class AnimeRepository {
     int page = 1,
   }) async {
     final provider = getSource(kind);
-    if (provider is TrendingAnimeContract) {
-      return (provider as TrendingAnimeContract).trending(page: page);
+    if (provider is AnimeTrendingContract) {
+      return (provider as AnimeTrendingContract).trending(page: page);
     }
     throw UnsupportedError('Source does not support trending anime');
   }
@@ -61,8 +61,8 @@ class AnimeRepository {
     int page = 1,
   }) async {
     final provider = getSource(kind);
-    if (provider is OngoingAnimeContract) {
-      return (provider as OngoingAnimeContract).ongoing(page: page);
+    if (provider is AnimeOngoingContract) {
+      return (provider as AnimeOngoingContract).ongoing(page: page);
     }
     throw UnsupportedError('Source does not support ongoing anime');
   }
@@ -72,8 +72,8 @@ class AnimeRepository {
     int page = 1,
   }) async {
     final provider = getSource(kind);
-    if (provider is CompleteAnimeContract) {
-      return (provider as CompleteAnimeContract).complete(page: page);
+    if (provider is AnimeCompletedContract) {
+      return (provider as AnimeCompletedContract).complete(page: page);
     }
     throw UnsupportedError('Source does not support complete anime');
   }

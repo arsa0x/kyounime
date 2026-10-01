@@ -230,17 +230,4 @@ class TrendingSection extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _buildImageError() {
-    return Container(
-      color: colors.surfaceContainer,
-      child: Center(
-        child: Icon(
-          Icons.broken_image_outlined,
-          color: colors.onSurfaceVariant,
-          size: 32,
-        ),
-      ),
-    );
-  }
 }
