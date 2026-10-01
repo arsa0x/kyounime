@@ -32,7 +32,17 @@ class AnimeRepository {
   List<AnimeSourceKind> getComlpeteSources() =>
       getSourcesWith<CompleteAnimeContract>();
 
-  Future<Pagination<AnimeSummary>> trending(
+  Future<AnimeDetailModel> detail(AnimeSourceKind kind, String id) async {
+    final provider = getSource(kind);
+
+    if (provider is TrendingAnimeContract) {
+      return (provider as AnimeDetailContract).detail(id);
+    }
+
+    throw UnsupportedError('Source does not support detail anime');
+  }
+
+  Future<Pagination<AnimeSummaryModel>> trending(
     AnimeSourceKind kind, {
     int page = 1,
   }) async {
@@ -43,7 +53,7 @@ class AnimeRepository {
     throw UnsupportedError('Source does not support trending anime');
   }
 
-  Future<Pagination<AnimeSummary>> ongoing(
+  Future<Pagination<AnimeSummaryModel>> ongoing(
     AnimeSourceKind kind, {
     int page = 1,
   }) async {
@@ -54,7 +64,7 @@ class AnimeRepository {
     throw UnsupportedError('Source does not support ongoing anime');
   }
 
-  Future<Pagination<AnimeSummary>> complete(
+  Future<Pagination<AnimeSummaryModel>> complete(
     AnimeSourceKind kind, {
     int page = 1,
   }) async {

@@ -11,11 +11,42 @@ import 'package:kyounime/core/exception.dart';
 class AnimeinSource extends AnimeSourceBase
     implements
         OngoingAnimeContract,
-        CompleteAnimeContract,
         TrendingAnimeContract,
         AnimeSearchContract,
         AnimeDetailContract {
-  const AnimeinSource({required super.baseUrl, required super.client});
+  AnimeinSource({
+    required super.baseUrl,
+    required super.client,
+    super.requestOptions,
+  });
+
+  Future<Map<String, dynamic>>? _homeDataFuture;
+
+  Future<Map<String, dynamic>> _getHomeData() async {
+    final existing = _homeDataFuture;
+
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = _fetchHomeData();
+
+    try {
+      return await future;
+    } catch (_) {
+      _homeDataFuture = null;
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchHomeData() async {
+    final response = await get(
+      "/home/data",
+      queryParameters: {"day": _getDay(), "limit": 6},
+    );
+
+    return response.data["data"] as Map<String, dynamic>;
+  }
 
   String _getDay() {
     const List<String> day = [
@@ -34,28 +65,26 @@ class AnimeinSource extends AnimeSourceBase
   AnimeSourceKind get source => AnimeSourceKind.animein;
 
   @override
-  Future<Pagination<AnimeSummary>> search(String query, {int page = 1}) {
+  Future<Pagination<AnimeSummaryModel>> search(String query, {int page = 1}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<Pagination<AnimeSummary>> trending({int page = 1}) async {
+  Future<Pagination<AnimeSummaryModel>> trending({int page = 1}) async {
     try {
-      final response = await client.get(
-        "/home/data",
-        queryParameters: {"day": _getDay(), "limit": 6},
-      );
+      final data = await _getHomeData();
 
-      final List trending = response.data["data"]["hot"];
+      final List trending = data["hot"];
 
       return Pagination(
         hasNext: false,
-        page: 1,
+        page: page,
         items: trending
             .map(
-              (e) => AnimeSummary(
+              (e) => AnimeSummaryModel(
                 source: source,
-                cover: e["image_cover"],
+                poster: e["image_poster"],
+                banner: e["image_cover"],
                 id: e["id"],
                 animeType: AnimeTypeKind.fromString(e["type"]),
                 title: e["title"],
@@ -68,11 +97,11 @@ class AnimeinSource extends AnimeSourceBase
     }
   }
 
-  Future<List<AnimeEpisode>> _getEpisodes(String id, int page) async {
-    final episodeResponse = await client.get("/movie/episode/$id?page=$page");
+  Future<List<AnimeEpisodeModel>> _getEpisodes(String id, int page) async {
+    final episodeResponse = await get("/movie/episode/$id?page=$page");
     return (episodeResponse.data["data"]["episode"] as List)
         .map(
-          (e) => AnimeEpisode(
+          (e) => AnimeEpisodeModel(
             animeId: e["id"],
             title: e["title"],
             // opt
@@ -84,14 +113,14 @@ class AnimeinSource extends AnimeSourceBase
         .toList();
   }
 
-  Future<Pagination<AnimeEpisode>> _getPaginatedEpisodes(
+  Future<Pagination<AnimeEpisodeModel>> _getPaginatedEpisodes(
     String id,
     int page,
   ) async {
     try {
       final episodes = await _getEpisodes(id, page);
 
-      return Pagination<AnimeEpisode>(
+      return Pagination<AnimeEpisodeModel>(
         items: episodes,
         hasNext: episodes.length >= 30,
         page: page,
@@ -103,20 +132,20 @@ class AnimeinSource extends AnimeSourceBase
   }
 
   @override
-  Future<AnimeDetail> detail(String id) async {
+  Future<AnimeDetailModel> detail(String id) async {
     try {
-      final animeResponse = await client.get("/movie/detail/$id");
+      final animeResponse = await get("/movie/detail/$id");
       final anime = animeResponse.data["data"]["movie"];
       final eps = await _getPaginatedEpisodes(id, 0);
 
-      return AnimeDetail(
+      return AnimeDetailModel(
         id: anime["id"],
         title: anime["title"],
         source: source,
         alternativeTitle: anime["synonyms"],
         studio: anime["studio"],
         synopsis: anime["synopsis"],
-        cover: anime["image_cover"],
+        poster: anime["image_cover"],
         banner: anime["image_poster"],
         // rating: ,
         year: anime["year"],
@@ -125,7 +154,7 @@ class AnimeinSource extends AnimeSourceBase
         status: AnimeStatusKind.fromString(anime["status"]),
         genres: (anime["genre"] as String)
             .split(",")
-            .map((e) => AnimeGenre(id: e, name: e, source: source))
+            .map((e) => AnimeGenreModel(id: e, name: e, source: source))
             .toList(),
         episode: eps,
       );
@@ -135,12 +164,28 @@ class AnimeinSource extends AnimeSourceBase
   }
 
   @override
-  Future<Pagination<AnimeSummary>> complete({int page = 1}) {
-    throw UnimplementedError();
-  }
+  Future<Pagination<AnimeSummaryModel>> ongoing({int page = 1}) async {
+    try {
+      final data = await _getHomeData();
+      final List ongoing = data["today"];
 
-  @override
-  Future<Pagination<AnimeSummary>> ongoing({int page = 1}) {
-    throw UnimplementedError();
+      return Pagination(
+        hasNext: false,
+        page: page,
+        items: ongoing
+            .map(
+              (e) => AnimeSummaryModel(
+                source: source,
+                poster: e["image_poster"],
+                id: e["id"],
+                animeType: AnimeTypeKind.fromString(e["type"]),
+                title: e["title"],
+              ),
+            )
+            .toList(),
+      );
+    } on DioException catch (e) {
+      throw NetworkException(e.message ?? "Network error");
+    }
   }
 }

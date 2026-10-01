@@ -19,17 +19,17 @@ class NekopoiSource extends AnimeSourceBase implements OngoingAnimeContract {
   }
 
   @override
-  Future<Pagination<AnimeSummary>> ongoing({int page = 1}) async {
-    final response = await client.get("/category/hentai/page/$page/");
+  Future<Pagination<AnimeSummaryModel>> ongoing({int page = 1}) async {
+    final response = await get("/category/hentai/page/$page/");
     final docs = parse(response.data);
 
     final items = docs
         .querySelectorAll(".nk-search-results ul li a")
         .map(
-          (el) => AnimeSummary(
+          (el) => AnimeSummaryModel(
             id: el.attributes["href"] ?? "",
             title: el.querySelector("div.nk-search-info h2")?.text ?? "",
-            cover: _extractUrlFromStyle(
+            poster: _extractUrlFromStyle(
               el.querySelector("div")?.attributes["style"] ?? "",
             ),
             animeType: AnimeTypeKind.hentai,

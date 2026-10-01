@@ -1,5 +1,7 @@
+import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/features/anime/anime.dart';
 import 'package:kyounime/features/bookmark/bookmark.dart';
+import 'package:kyounime/features/detail/anime_detail.dart';
 import 'package:kyounime/features/home/home.dart';
 import 'package:kyounime/features/manga/manga.dart';
 import 'package:kyounime/features/user/user.dart';
@@ -18,13 +20,35 @@ final router = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/anime', builder: (context, state) => const Anime()),
+            GoRoute(
+              path: '/manga',
+              builder: (context, state) => const Manga(),
+              routes: [],
+            ),
           ],
         ),
 
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/manga', builder: (context, state) => const Manga()),
+            GoRoute(
+              name: 'anime',
+              path: '/anime',
+              builder: (context, state) => const Anime(),
+              routes: [
+                GoRoute(
+                  name: 'anime_detail',
+                  path: "detail/:source/:id",
+                  builder: (context, state) {
+                    final source = AnimeSourceKind.values.byName(
+                      state.pathParameters['source']!,
+                    );
+                    final id = state.pathParameters['id']!;
+
+                    return AnimeDetail(source: source, id: id);
+                  },
+                ),
+              ],
+            ),
           ],
         ),
 

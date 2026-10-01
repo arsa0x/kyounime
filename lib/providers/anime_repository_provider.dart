@@ -1,23 +1,36 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kyounime/data/sources/animein_source.dart';
 import 'package:kyounime/domain/contracts/anime_contract.dart';
 import 'package:kyounime/domain/models/anime_model.dart';
 import 'package:kyounime/domain/models/pagination.dart';
 import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/data/sources/alqanime_source.dart';
-import 'package:kyounime/data/sources/animein_source.dart';
 import 'package:kyounime/data/sources/mynimeku_source.dart';
 import 'package:kyounime/data/sources/nekopoi_source.dart';
 import 'package:kyounime/data/sources/otakudesu_source.dart';
+import 'package:kyounime/providers/client_provider.dart';
 import 'package:kyounime/repository/anime_repository.dart';
 
 final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
-  final Dio client = Dio();
+  final client = ref.watch(clientProvider);
+  final clientWithCookie = ref.watch(clientWithCookieProvider);
 
   final List<AnimeContract> sources = [
     OtakudesuSource(baseUrl: "https://otakudesu.blog", client: client),
     AlqanimeSource(baseUrl: "https://alqanime.net", client: client),
-    AnimeinSource(baseUrl: "https://animeinweb.com", client: client),
+    AnimeinSource(
+      baseUrl: "https://animeinweb.com/api/proxy/3/2",
+      client: clientWithCookie,
+      requestOptions: Options(
+        headers: {
+          "Referer": "https://animeinweb.com",
+          "Host": "animeinweb.com",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
+          "x-proxy-secret": "animein-secure-proxy-key-123",
+        },
+      ),
+    ),
     MynimekuSource(baseUrl: "https://www.mynimeku.com", client: client),
     NekopoiSource(baseUrl: "https://nekopoi.care", client: client),
   ];
@@ -43,8 +56,35 @@ class AnimeFetchParam {
   int get hashCode => kind.hashCode ^ page.hashCode;
 }
 
+class AnimeDetailFetchParam {
+  final String id;
+  final AnimeSourceKind kind;
+
+  const AnimeDetailFetchParam({required this.kind, required this.id});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AnimeDetailFetchParam &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          id == other.id;
+
+  @override
+  int get hashCode => kind.hashCode ^ id.hashCode;
+}
+
+final detailAnimeProvider =
+    FutureProvider.family<AnimeDetailModel, AnimeDetailFetchParam>((
+      ref,
+      param,
+    ) {
+      final repository = ref.watch(animeRepositoryProvider);
+      return repository.detail(param.kind, param.id);
+    });
+
 final trendingAnimeProvider =
-    FutureProvider.family<Pagination<AnimeSummary>, AnimeFetchParam>((
+    FutureProvider.family<Pagination<AnimeSummaryModel>, AnimeFetchParam>((
       ref,
       param,
     ) async {
@@ -53,7 +93,7 @@ final trendingAnimeProvider =
     });
 
 final ongoingAnimeProvider =
-    FutureProvider.family<Pagination<AnimeSummary>, AnimeFetchParam>((
+    FutureProvider.family<Pagination<AnimeSummaryModel>, AnimeFetchParam>((
       ref,
       param,
     ) {
@@ -62,7 +102,7 @@ final ongoingAnimeProvider =
     });
 
 final completeAnimeProvider =
-    FutureProvider.family<Pagination<AnimeSummary>, AnimeFetchParam>((
+    FutureProvider.family<Pagination<AnimeSummaryModel>, AnimeFetchParam>((
       ref,
       param,
     ) {

@@ -6,6 +6,7 @@ import 'package:kyounime/domain/models/anime_model.dart';
 import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
+import 'package:kyounime/widgets/image_network.dart';
 import 'package:kyounime/widgets/skeleton.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 
@@ -35,21 +36,12 @@ class TrendingSection extends ConsumerWidget {
           return _buildEmpty();
         }
 
-        return _buildCarousel(data.items, selectedSource);
+        return _buildCarousel(data.items);
       },
     );
   }
 
-  Widget _buildCarousel(List<AnimeSummary> items, AnimeSourceKind kind) {
-    switch (kind) {
-      case AnimeSourceKind.alqanime:
-        return _animePosterCarousel(items);
-      default:
-        return _animeBannerCarousel(items);
-    }
-  }
-
-  Widget _animePosterCarousel(List<AnimeSummary> items) {
+  Widget _buildCarousel(List<AnimeSummaryModel> items) {
     return Container(
       height: 192,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -72,13 +64,7 @@ class TrendingSection extends ConsumerWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
-                  item.cover,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) {
-                    return const SizedBox.shrink();
-                  },
-                ),
+                ImageNetwork(item.banner ?? item.poster, source: item.source),
 
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
@@ -106,12 +92,9 @@ class TrendingSection extends ConsumerWidget {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(7),
-                            child: Image.network(
-                              item.cover,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) {
-                                return _buildImageError();
-                              },
+                            child: ImageNetwork(
+                              item.poster,
+                              source: item.source,
                             ),
                           ),
                         ),
@@ -181,10 +164,6 @@ class TrendingSection extends ConsumerWidget {
         }).toList(),
       ),
     );
-  }
-
-  Widget _animeBannerCarousel(List<AnimeSummary> items) {
-    return Container();
   }
 
   Widget _buildLoading() {

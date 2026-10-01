@@ -3,24 +3,24 @@ import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/domain/models/status_kind.dart';
 import 'package:kyounime/domain/models/type_kind.dart';
 
-class AnimeDetail {
+class AnimeDetailModel {
   final String id;
   final String title;
   final AnimeSourceKind source;
   final String? alternativeTitle;
   final String? studio;
   final String? synopsis;
-  final String? cover;
+  final String? poster;
   final String? banner;
   final String? rating;
   final String? year;
   final int? totalEpisode;
   final AnimeTypeKind type;
   final AnimeStatusKind status;
-  final List<AnimeGenre> genres;
-  final Pagination<AnimeEpisode> episode;
+  final List<AnimeGenreModel> genres;
+  final Pagination<AnimeEpisodeModel> episode;
 
-  const AnimeDetail({
+  const AnimeDetailModel({
     required this.id,
     required this.title,
     required this.type,
@@ -33,36 +33,38 @@ class AnimeDetail {
     this.alternativeTitle,
     this.studio,
     this.synopsis,
-    this.cover,
+    this.poster,
     this.banner,
     this.totalEpisode,
   });
 }
 
-class AnimeSummary {
+class AnimeSummaryModel {
   final String id;
   final String title;
-  final String cover;
+  final String poster;
+  final String? banner;
   final AnimeTypeKind? animeType;
   final AnimeSourceKind source;
 
-  const AnimeSummary({
+  const AnimeSummaryModel({
     required this.id,
     required this.title,
     required this.source,
-    required this.cover,
+    required this.poster,
     this.animeType,
+    this.banner,
   });
 }
 
-class AnimeEpisode {
+class AnimeEpisodeModel {
   final String animeId;
   final String title;
   final String? thumbnail;
   final Duration? duration;
   final DateTime? airedAt;
 
-  const AnimeEpisode({
+  const AnimeEpisodeModel({
     required this.animeId,
     required this.title,
     this.thumbnail,
@@ -71,12 +73,12 @@ class AnimeEpisode {
   });
 }
 
-class AnimeGenre {
+class AnimeGenreModel {
   final String id;
   final String name;
   final AnimeSourceKind source;
 
-  const AnimeGenre({
+  const AnimeGenreModel({
     required this.id,
     required this.name,
     required this.source,

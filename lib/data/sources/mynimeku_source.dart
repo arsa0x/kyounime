@@ -13,14 +13,14 @@ class MynimekuSource extends AnimeSourceBase implements OngoingAnimeContract {
   AnimeSourceKind get source => AnimeSourceKind.mynimeku;
 
   @override
-  Future<Pagination<AnimeSummary>> ongoing({int page = 1}) async {
-    final response = await client.get("/latest-series/page/$page/");
+  Future<Pagination<AnimeSummaryModel>> ongoing({int page = 1}) async {
+    final response = await get("/latest-series/page/$page/");
     final docs = parse(response.data);
 
     final items = docs
         .querySelectorAll(".mynimeku-update-feed__list article")
         .map((el) {
-          return AnimeSummary(
+          return AnimeSummaryModel(
             id: el.querySelector("a")?.attributes["href"] ?? "",
             title:
                 el
@@ -28,7 +28,7 @@ class MynimekuSource extends AnimeSourceBase implements OngoingAnimeContract {
                     ?.text
                     .trim() ??
                 "",
-            cover: el.querySelector("a img")?.attributes["src"] ?? "",
+            poster: el.querySelector("a img")?.attributes["src"] ?? "",
             animeType: AnimeTypeKind.fromString(
               el
                       .querySelector(

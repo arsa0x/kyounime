@@ -40,7 +40,7 @@
 //   }
 // }
 
-// void printEpisode(Pagination<AnimeEpisode> episode) {
+// void printEpisode(Pagination<AnimeEpisodeModel> episode) {
 //   print(episode.items.length);
 //   print(episode.hasNext);
 //   episode.items.forEach((e) => print(e.title));

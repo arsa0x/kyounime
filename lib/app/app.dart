@@ -28,14 +28,14 @@ class App extends StatelessWidget {
         backgroundColor: colorScheme.surface,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(LucideIcons.clapperboard300),
-            activeIcon: Icon(LucideIcons.clapperboard400),
-            label: "Anime",
-          ),
-          BottomNavigationBarItem(
             icon: Icon(LucideIcons.bookOpen300),
             activeIcon: Icon(LucideIcons.bookOpen400),
             label: "Manga",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.clapperboard300),
+            activeIcon: Icon(LucideIcons.clapperboard400),
+            label: "Anime",
           ),
           BottomNavigationBarItem(
             icon: Icon(LucideIcons.house300),

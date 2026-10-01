@@ -115,7 +115,7 @@ class OtakudesuSource extends AnimeSourceBase
     return value.isEmpty ? null : value;
   }
 
-  AnimeSummary _parseSummary(Element element) {
+  AnimeSummaryModel _parseSummary(Element element) {
     final url = element.querySelector(".thumb a")?.attributes["href"] ?? "";
 
     final title = element.querySelector("h2.jdlflm")?.text.trim() ?? "";
@@ -123,24 +123,24 @@ class OtakudesuSource extends AnimeSourceBase
     final cover =
         element.querySelector(".thumb a .thumbz img")?.attributes["src"] ?? "";
 
-    return AnimeSummary(
+    return AnimeSummaryModel(
       id: _extractId(url),
       title: title,
       source: source,
-      cover: cover,
+      poster: cover,
       animeType: null,
     );
   }
 
   @override
-  Future<Pagination<AnimeSummary>> ongoing({required int page}) async {
+  Future<Pagination<AnimeSummaryModel>> ongoing({int page = 1}) async {
     try {
       final response = await get("/ongoing-anime/page/$page/");
       final document = parse(response.data);
       final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
       final items = elements.map(_parseSummary).toList();
 
-      return Pagination<AnimeSummary>(
+      return Pagination<AnimeSummaryModel>(
         items: items,
         hasNext: items.isNotEmpty,
         page: page,
@@ -152,14 +152,14 @@ class OtakudesuSource extends AnimeSourceBase
   }
 
   @override
-  Future<Pagination<AnimeSummary>> complete({required int page}) async {
+  Future<Pagination<AnimeSummaryModel>> complete({required int page}) async {
     try {
       final response = await get("/complete-anime/page/$page/");
       final document = parse(response.data);
       final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
       final items = elements.map(_parseSummary).toList();
 
-      return Pagination<AnimeSummary>(
+      return Pagination<AnimeSummaryModel>(
         items: items,
         hasNext: items.isNotEmpty,
         page: page,
@@ -171,7 +171,10 @@ class OtakudesuSource extends AnimeSourceBase
   }
 
   @override
-  Future<Pagination<AnimeSummary>> search(String query, {int page = 1}) async {
+  Future<Pagination<AnimeSummaryModel>> search(
+    String query, {
+    int page = 1,
+  }) async {
     try {
       final response = await get(
         "/",
@@ -183,16 +186,16 @@ class OtakudesuSource extends AnimeSourceBase
       final items = elements.map((element) {
         final url = element.querySelector("h2 a")?.attributes["href"] ?? "";
 
-        return AnimeSummary(
+        return AnimeSummaryModel(
           id: _extractId(url),
           title: element.querySelector("h2 a")?.text.trim() ?? "",
           source: source,
-          cover: element.querySelector("img")?.attributes["src"] ?? "",
+          poster: element.querySelector("img")?.attributes["src"] ?? "",
           animeType: null,
         );
       }).toList();
 
-      return Pagination<AnimeSummary>(
+      return Pagination<AnimeSummaryModel>(
         items: items,
         hasNext: false,
         page: page,
@@ -204,7 +207,7 @@ class OtakudesuSource extends AnimeSourceBase
   }
 
   @override
-  Future<AnimeDetail> detail(String id) async {
+  Future<AnimeDetailModel> detail(String id) async {
     try {
       final response = await get("/anime/$id/");
       final document = parse(response.data);
@@ -223,7 +226,7 @@ class OtakudesuSource extends AnimeSourceBase
       final score = _field(element, "Skor");
 
       final episodeLists = element.querySelectorAll(".episodelist");
-      final episodes = <AnimeEpisode>[];
+      final episodes = <AnimeEpisodeModel>[];
 
       if (episodeLists.length > 1) {
         final episodeElements = episodeLists[1].querySelectorAll("ul li");
@@ -236,7 +239,7 @@ class OtakudesuSource extends AnimeSourceBase
           final episodeUrl = anchor?.attributes["href"] ?? "";
 
           episodes.add(
-            AnimeEpisode(
+            AnimeEpisodeModel(
               animeId: id,
               title: episodeTitle,
               thumbnail: null,
@@ -249,21 +252,21 @@ class OtakudesuSource extends AnimeSourceBase
         }
       }
 
-      final episodePagination = Pagination<AnimeEpisode>(
+      final episodePagination = Pagination<AnimeEpisodeModel>(
         items: episodes,
         hasNext: false,
         page: 1,
         fetch: null,
       );
 
-      return AnimeDetail(
+      return AnimeDetailModel(
         id: id,
         title: title,
         source: source,
         alternativeTitle: null,
         studio: studio.isEmpty ? null : studio,
         synopsis: synopsis,
-        cover: element.querySelector("img")?.attributes["src"],
+        poster: element.querySelector("img")?.attributes["src"],
         banner: null,
         rating: score.isEmpty ? null : score,
         year: releaseDate.isEmpty
@@ -276,7 +279,10 @@ class OtakudesuSource extends AnimeSourceBase
         status: AnimeStatusKind.fromString(status),
 
         genres: _genres(element)
-            .map((genre) => AnimeGenre(id: genre, name: genre, source: source))
+            .map(
+              (genre) =>
+                  AnimeGenreModel(id: genre, name: genre, source: source),
+            )
             .toList(),
 
         episode: episodePagination,

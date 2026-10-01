@@ -17,7 +17,7 @@ class AlqanimeSource extends AnimeSourceBase
   AnimeSourceKind get source => AnimeSourceKind.alqanime;
 
   @override
-  Future<Pagination<AnimeSummary>> trending({int page = 0}) async {
+  Future<Pagination<AnimeSummaryModel>> trending({int page = 0}) async {
     final response = await get("/");
     final docs = parse(response.data);
 
@@ -25,8 +25,8 @@ class AlqanimeSource extends AnimeSourceBase
       el,
     ) {
       final anime = el.querySelector("div a");
-      return AnimeSummary(
-        cover: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
+      return AnimeSummaryModel(
+        poster: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
         title: anime?.attributes["title"] ?? "",
         id: anime?.attributes["href"] ?? "",
         source: source,
@@ -35,11 +35,15 @@ class AlqanimeSource extends AnimeSourceBase
         ),
       );
     }).toList();
-    return Pagination<AnimeSummary>(hasNext: false, items: items, page: page);
+    return Pagination<AnimeSummaryModel>(
+      hasNext: false,
+      items: items,
+      page: page,
+    );
   }
 
   @override
-  Future<Pagination<AnimeSummary>> complete({int page = 1}) async {
+  Future<Pagination<AnimeSummaryModel>> complete({int page = 1}) async {
     final response = await get(
       "/advanced-search/page/$page/?status=completed&order=update",
     );
@@ -48,8 +52,8 @@ class AlqanimeSource extends AnimeSourceBase
     final items = docs.querySelectorAll(".listupd article").map((el) {
       final anime = el.querySelector("div a");
 
-      return AnimeSummary(
-        cover: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
+      return AnimeSummaryModel(
+        poster: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
         title: anime?.attributes["title"] ?? "",
         id: anime?.attributes["href"] ?? "",
         source: source,
@@ -70,7 +74,7 @@ class AlqanimeSource extends AnimeSourceBase
   }
 
   @override
-  Future<Pagination<AnimeSummary>> ongoing({required int page}) async {
+  Future<Pagination<AnimeSummaryModel>> ongoing({required int page}) async {
     final response = await get("/page/$page");
     final docs = parse(response.data);
 
@@ -79,8 +83,8 @@ class AlqanimeSource extends AnimeSourceBase
         .map((el) {
           final anime = el.querySelector("div a");
 
-          return AnimeSummary(
-            cover:
+          return AnimeSummaryModel(
+            poster:
                 anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
             title: anime?.attributes["title"] ?? "",
             id: anime?.attributes["href"] ?? "",

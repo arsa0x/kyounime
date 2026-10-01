@@ -35,7 +35,7 @@ class Home extends StatelessWidget {
                 children: [
                   TrendingSection(
                     colors: colors,
-                    selectedSource: AnimeSourceKind.alqanime,
+                    selectedSource: AnimeSourceKind.animein,
                   ),
                   OngoingSection(colors: colors),
                   CompleteSection(colors: colors),
