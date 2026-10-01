@@ -32,10 +32,13 @@ class AnimeRepository {
   List<AnimeSourceKind> getComlpeteSources() =>
       getSourcesWith<CompleteAnimeContract>();
 
+  List<AnimeSourceKind> getDetailSources() =>
+      getSourcesWith<AnimeDetailContract>();
+
   Future<AnimeDetailModel> detail(AnimeSourceKind kind, String id) async {
     final provider = getSource(kind);
 
-    if (provider is TrendingAnimeContract) {
+    if (provider is AnimeDetailContract) {
       return (provider as AnimeDetailContract).detail(id);
     }
 

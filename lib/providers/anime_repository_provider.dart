@@ -87,7 +87,7 @@ final trendingAnimeProvider =
     FutureProvider.family<Pagination<AnimeSummaryModel>, AnimeFetchParam>((
       ref,
       param,
-    ) async {
+    ) {
       final repository = ref.watch(animeRepositoryProvider);
       return repository.trending(param.kind, page: param.page);
     });

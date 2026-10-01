@@ -62,7 +62,19 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 24,
         children: [
-          _buildBackButton(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildBackButton(),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 4),
+                child: IconButton(
+                  onPressed: () {},
+                  icon: const Icon(LucideIcons.bookmarkOff),
+                ),
+              ),
+            ],
+          ),
 
           skeleton(
             width: double.infinity,
@@ -163,7 +175,7 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Something went wrong while loading this anime.\n${widget.id}',
+              'Something went wrong while loading this anime.',
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.onSurfaceVariant),
             ),
@@ -199,7 +211,19 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildBackButton(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildBackButton(),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 4),
+                child: IconButton(
+                  onPressed: () {},
+                  icon: const Icon(LucideIcons.bookmark),
+                ),
+              ),
+            ],
+          ),
 
           _buildHero(context, colors, detail),
 

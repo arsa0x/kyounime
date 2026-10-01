@@ -133,7 +133,7 @@ class OtakudesuSource extends AnimeSourceBase
   }
 
   @override
-  Future<Pagination<AnimeSummaryModel>> ongoing({int page = 1}) async {
+  Future<Pagination<AnimeSummaryModel>> ongoing({required int page}) async {
     try {
       final response = await get("/ongoing-anime/page/$page/");
       final document = parse(response.data);

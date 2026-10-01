@@ -1,3 +1,4 @@
+import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:kyounime/data/sources/_base.dart';
 import 'package:kyounime/domain/contracts/anime_contract.dart';
@@ -10,31 +11,48 @@ class AlqanimeSource extends AnimeSourceBase
     implements
         TrendingAnimeContract,
         CompleteAnimeContract,
-        OngoingAnimeContract {
+        OngoingAnimeContract,
+        AnimeDetailContract {
   const AlqanimeSource({required super.client, required super.baseUrl});
 
   @override
   AnimeSourceKind get source => AnimeSourceKind.alqanime;
+
+  String _extractId(String url) {
+    final uri = Uri.tryParse(url);
+
+    if (uri == null) {
+      return "";
+    }
+
+    return uri.pathSegments.where((segment) => segment.isNotEmpty).lastOrNull ??
+        "";
+  }
+
+  AnimeSummaryModel _parseSummary(Element element) => AnimeSummaryModel(
+    poster: element.querySelector("div.limit img")?.attributes["src"] ?? "",
+    title: element.attributes["title"] ?? "",
+    id: _extractId(element.attributes["href"] ?? ""),
+    source: source,
+    animeType: AnimeTypeKind.fromString(
+      element.querySelector("div.limit div.typez")?.text ?? "",
+    ),
+  );
+
+  @override
+  Future<AnimeDetailModel> detail(String id) {
+    throw UnimplementedError();
+  }
 
   @override
   Future<Pagination<AnimeSummaryModel>> trending({int page = 0}) async {
     final response = await get("/");
     final docs = parse(response.data);
 
-    final items = docs.querySelectorAll(".listupd.popularslider article").map((
-      el,
-    ) {
-      final anime = el.querySelector("div a");
-      return AnimeSummaryModel(
-        poster: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
-        title: anime?.attributes["title"] ?? "",
-        id: anime?.attributes["href"] ?? "",
-        source: source,
-        animeType: AnimeTypeKind.fromString(
-          anime?.querySelector("div.limit div.typez")?.text ?? "",
-        ),
-      );
-    }).toList();
+    final items = docs
+        .querySelectorAll(".listupd.popularslider article")
+        .map((el) => _parseSummary(el.querySelector("div a")!))
+        .toList();
     return Pagination<AnimeSummaryModel>(
       hasNext: false,
       items: items,
@@ -49,19 +67,10 @@ class AlqanimeSource extends AnimeSourceBase
     );
     final docs = parse(response.data);
 
-    final items = docs.querySelectorAll(".listupd article").map((el) {
-      final anime = el.querySelector("div a");
-
-      return AnimeSummaryModel(
-        poster: anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
-        title: anime?.attributes["title"] ?? "",
-        id: anime?.attributes["href"] ?? "",
-        source: source,
-        animeType: AnimeTypeKind.fromString(
-          anime?.querySelector("div.limit div.typez")?.text ?? "",
-        ),
-      );
-    }).toList();
+    final items = docs
+        .querySelectorAll(".listupd article")
+        .map((el) => _parseSummary(el.querySelector("div a")!))
+        .toList();
 
     return Pagination(
       hasNext: true,
@@ -80,20 +89,7 @@ class AlqanimeSource extends AnimeSourceBase
 
     final items = docs
         .querySelectorAll(".bixbox.latestdark .listupd article")
-        .map((el) {
-          final anime = el.querySelector("div a");
-
-          return AnimeSummaryModel(
-            poster:
-                anime?.querySelector("div.limit img")?.attributes["src"] ?? "",
-            title: anime?.attributes["title"] ?? "",
-            id: anime?.attributes["href"] ?? "",
-            source: source,
-            animeType: AnimeTypeKind.fromString(
-              anime?.querySelector("div.limit div.typez")?.text ?? "",
-            ),
-          );
-        })
+        .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
 
     return Pagination(

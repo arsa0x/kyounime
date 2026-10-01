@@ -39,6 +39,7 @@ class Main extends StatelessWidget {
       themeMode: ThemeMode.dark,
       darkTheme: darkTheme,
       theme: lightTheme,
+      debugShowCheckedModeBanner: false,
     );
   }
 }
