@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kyounime/content/domain/models/anime_model.dart';
+import 'package:kyounime/domain/models/anime_model.dart';
 
 import 'package:kyounime/widgets/skeleton.dart';
 

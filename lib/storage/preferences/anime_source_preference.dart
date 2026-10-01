@@ -1,4 +1,4 @@
-import 'package:kyounime/content/domain/models/source_kind.dart';
+import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum HomeSectionCategory { trending, ongoing, complete }

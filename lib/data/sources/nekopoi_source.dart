@@ -1,10 +1,10 @@
 import 'package:html/parser.dart';
-import 'package:kyounime/content/domain/contracts/anime_contract.dart';
-import 'package:kyounime/content/domain/models/anime_model.dart';
-import 'package:kyounime/content/domain/models/pagination.dart';
-import 'package:kyounime/content/domain/models/source_kind.dart';
-import 'package:kyounime/content/domain/models/type_kind.dart';
-import 'package:kyounime/content/sources/_base.dart';
+import 'package:kyounime/domain/contracts/anime_contract.dart';
+import 'package:kyounime/domain/models/anime_model.dart';
+import 'package:kyounime/domain/models/pagination.dart';
+import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime/domain/models/type_kind.dart';
+import 'package:kyounime/data/sources/_base.dart';
 
 class NekopoiSource extends AnimeSourceBase implements OngoingAnimeContract {
   const NekopoiSource({required super.client, required super.baseUrl});

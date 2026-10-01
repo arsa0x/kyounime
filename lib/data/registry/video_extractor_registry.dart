@@ -1,6 +1,6 @@
-import 'package:kyounime/content/domain/contracts/video_extractor.dart';
-import 'package:kyounime/content/domain/models/video_reference.dart';
 import 'package:kyounime/core/exception.dart';
+import 'package:kyounime/domain/contracts/video_extractor.dart';
+import 'package:kyounime/domain/models/video_reference.dart';
 
 class VideoExtractorRegistry {
   final List<VideoExtractor> _extractors;

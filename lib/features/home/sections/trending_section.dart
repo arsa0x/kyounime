@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kyounime/content/domain/models/anime_model.dart';
-import 'package:kyounime/content/domain/models/source_kind.dart';
+import 'package:kyounime/domain/models/anime_model.dart';
+import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
 import 'package:kyounime/widgets/skeleton.dart';

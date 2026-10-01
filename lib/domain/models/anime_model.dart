@@ -1,7 +1,7 @@
-import 'package:kyounime/content/domain/models/pagination.dart';
-import 'package:kyounime/content/domain/models/source_kind.dart';
-import 'package:kyounime/content/domain/models/status_kind.dart';
-import 'package:kyounime/content/domain/models/type_kind.dart';
+import 'package:kyounime/domain/models/pagination.dart';
+import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime/domain/models/status_kind.dart';
+import 'package:kyounime/domain/models/type_kind.dart';
 
 class AnimeDetail {
   final String id;

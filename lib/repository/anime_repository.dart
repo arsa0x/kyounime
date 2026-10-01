@@ -1,8 +1,8 @@
 import 'package:collection/collection.dart';
-import 'package:kyounime/content/domain/contracts/anime_contract.dart';
-import 'package:kyounime/content/domain/models/anime_model.dart';
-import 'package:kyounime/content/domain/models/pagination.dart';
-import 'package:kyounime/content/domain/models/source_kind.dart';
+import 'package:kyounime/domain/contracts/anime_contract.dart';
+import 'package:kyounime/domain/models/anime_model.dart';
+import 'package:kyounime/domain/models/pagination.dart';
+import 'package:kyounime/domain/models/source_kind.dart';
 
 class AnimeRepository {
   final List<AnimeContract> sources;

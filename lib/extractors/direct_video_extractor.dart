@@ -1,7 +1,7 @@
-import 'package:kyounime/content/domain/contracts/video_extractor.dart';
-import 'package:kyounime/content/domain/models/video_download.dart';
-import 'package:kyounime/content/domain/models/video_reference.dart';
-import 'package:kyounime/content/domain/models/video_stream.dart';
+import 'package:kyounime/domain/contracts/video_extractor.dart';
+import 'package:kyounime/domain/models/video_download.dart';
+import 'package:kyounime/domain/models/video_reference.dart';
+import 'package:kyounime/domain/models/video_stream.dart';
 import 'package:kyounime/core/exception.dart';
 
 class DirectVideoExtractor

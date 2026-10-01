@@ -5,10 +5,12 @@ import 'package:kyounime/core/theme/theme.dart';
 import 'package:kyounime/providers/database_provider.dart';
 import 'package:kyounime/providers/shared_preference_provider.dart';
 import 'package:kyounime/storage/database/database.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
 
   final db = AppDatabase();
   final prefs = await SharedPreferences.getInstance();
