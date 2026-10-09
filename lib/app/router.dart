@@ -1,7 +1,7 @@
 import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/features/anime/anime.dart';
 import 'package:kyounime/features/bookmark/bookmark.dart';
-import 'package:kyounime/features/detail/anime_detail.dart';
+import 'package:kyounime/features/anime/pages/detail/anime_detail.dart';
 import 'package:kyounime/features/home/home.dart';
 import 'package:kyounime/features/manga/manga.dart';
 import 'package:kyounime/features/user/user.dart';
@@ -44,7 +44,7 @@ final router = GoRouter(
                     );
                     final id = state.pathParameters['id']!;
 
-                    return AnimeDetail(source: source, id: id);
+                    return AnimeDetailPage(source: source, id: id);
                   },
                 ),
               ],

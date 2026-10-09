@@ -13,17 +13,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum AnimeDetailTab { episodes, synopsis }
 
-class AnimeDetail extends ConsumerStatefulWidget {
-  const AnimeDetail({super.key, required this.source, required this.id});
+class AnimeDetailPage extends ConsumerStatefulWidget {
+  const AnimeDetailPage({super.key, required this.source, required this.id});
 
   final AnimeSourceKind source;
   final String id;
 
   @override
-  ConsumerState<AnimeDetail> createState() => _AnimeDetailState();
+  ConsumerState<AnimeDetailPage> createState() => _AnimeDetailState();
 }
 
-class _AnimeDetailState extends ConsumerState<AnimeDetail> {
+class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
   AnimeDetailTab selectedTab = AnimeDetailTab.episodes;
 
   AnimeDetailFetchParam get _params {
@@ -216,7 +216,7 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
             children: [
               _buildBackButton(),
               Padding(
-                padding: const EdgeInsets.only(left: 4, top: 4),
+                padding: const EdgeInsets.only(right: 4, top: 4),
                 child: IconButton(
                   onPressed: () {},
                   icon: const Icon(LucideIcons.bookmark),
@@ -227,9 +227,7 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
 
           _buildHero(context, colors, detail),
 
-          _buildQuickInfo(colors, detail),
-
-          if (detail.genres.isNotEmpty) _buildGenres(colors, detail.genres),
+          _buildInfo(context, colors, detail),
 
           _buildTabs(colors),
 
@@ -316,6 +314,44 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
     );
   }
 
+  Widget _buildInfo(
+    BuildContext context,
+    ColorScheme colors,
+    AnimeDetailModel detail,
+  ) {
+    return Padding(
+      padding: EdgeInsets.only(top: 12, left: 12, right: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          _textInfo("Title", detail.title),
+          _textInfo("Type", detail.type.name.toUpperCase()),
+          _textInfo("Source", detail.source.name.capitalize()),
+          _textInfo("Status", detail.status.name),
+          _textInfo("Total episode", "${detail.totalEpisode ?? "Unknown"}"),
+          _textInfo(
+            "Genre",
+            detail.genres.map((genre) => genre.name).join(", "),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _textInfo(String label, String value) => Text.rich(
+    TextSpan(
+      text: '$label: ',
+      style: const TextStyle(fontWeight: FontWeight.bold),
+      children: <InlineSpan>[
+        TextSpan(
+          text: value,
+          style: const TextStyle(fontWeight: FontWeight.normal),
+        ),
+      ],
+    ),
+  );
+
   Widget _buildPoster(ColorScheme colors, AnimeDetailModel detail) {
     final poster = detail.poster;
 
@@ -366,7 +402,6 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
           children: [
             _buildBadge(colors, detail.type.name, primary: true),
             _buildBadge(colors, detail.status.name),
-            _buildSourceText(colors, detail.source),
           ],
         ),
 
@@ -416,105 +451,6 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
           fontSize: 10,
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-
-  Widget _buildSourceText(ColorScheme colors, AnimeSourceKind source) {
-    return Text(
-      source.name.capitalize(),
-      style: TextStyle(
-        color: colors.onSurfaceVariant,
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-  }
-
-  Widget _buildQuickInfo(ColorScheme colors, AnimeDetailModel detail) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-      child: Row(
-        children: [
-          if (detail.rating != null)
-            _buildInfoItem(
-              colors,
-              icon: LucideIcons.star,
-              text: detail.rating!,
-            ),
-
-          if (detail.year != null)
-            _buildInfoItem(
-              colors,
-              icon: LucideIcons.calendar,
-              text: detail.year!,
-            ),
-
-          if (detail.studio != null)
-            Expanded(
-              child: _buildInfoItem(
-                colors,
-                icon: LucideIcons.film,
-                text: detail.studio!,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoItem(
-    ColorScheme colors, {
-    required IconData icon,
-    required String text,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 18),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 5,
-        children: [
-          Icon(icon, size: 14, color: colors.onSurfaceVariant),
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGenres(ColorScheme colors, List<AnimeGenreModel> genres) {
-    return SizedBox(
-      height: 38,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        scrollDirection: Axis.horizontal,
-        itemCount: genres.length,
-        separatorBuilder: (_, _) {
-          return const SizedBox(width: 6);
-        },
-        itemBuilder: (context, index) {
-          final genre = genres[index];
-
-          return Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                genre.name,
-                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -719,35 +655,13 @@ class _AnimeDetailState extends ConsumerState<AnimeDetail> {
     );
   }
 
-  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {
-    /*
-    Nanti di sini:
-
-    context.push(
-      '/player/${detail.source.name}/${detail.id}/${episode.animeId}',
-    );
-
-    atau, setelah VideoResolver selesai:
-
-    final resolver = ref.read(videoResolverProvider);
-    ...
-    */
-  }
+  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {}
 
   void _downloadEpisode(
     BuildContext context,
     AnimeDetailModel detail,
     AnimeEpisodeModel episode,
   ) {
-    /*
-    Nanti:
-
-    final resolver = ref.read(videoResolverProvider);
-    final result = await resolver.resolveDownload(...);
-
-    Kemudian berikan hasilnya ke download provider/service.
-    */
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Download ${episode.title} belum diimplementasikan.'),
