@@ -5,6 +5,7 @@ import 'package:kyounime/domain/contracts/anime_contract.dart';
 import 'package:kyounime/domain/models/anime_model.dart';
 import 'package:kyounime/domain/models/pagination.dart';
 import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime/domain/models/status_kind.dart';
 import 'package:kyounime/domain/models/type_kind.dart';
 
 class AlqanimeSource extends AnimeSourceBase
@@ -39,9 +40,70 @@ class AlqanimeSource extends AnimeSourceBase
     ),
   );
 
+  String _getInfoContent(Document doc, String fieldName) {
+    final target = doc.querySelectorAll("div.spe span").firstWhere((span) {
+      final bText = span.querySelector("b")?.text.trim();
+      return bText == fieldName || bText == "$fieldName:";
+    }, orElse: () => Element.tag('span'));
+
+    final bElement = target.querySelector("b");
+    if (bElement == null) return "";
+
+    final bField = bElement.text;
+
+    return target.text.replaceFirst(bField, "").replaceFirst(":", "").trim();
+  }
+
+  /// TO DO
+  Pagination<AnimeEpisodeModel> _getEpisode(Document docs) {
+    final result = <AnimeEpisodeModel>[];
+
+    // final d = docs
+    //     .querySelectorAll("")
+    //     .map((el) => AnimeEpisodeModel(
+    //       animeId: ,
+    //       title: ,
+    //       airedAt: ,
+    //       duration: ,
+    //       thumbnail: ,
+    //     ))
+    //     .toList();
+
+    return Pagination(hasNext: false, items: result, page: 0);
+  }
+
+  List<AnimeGenreModel> _getGenres(Document docs) => docs
+      .querySelectorAll(".genxed a")
+      .map(
+        (g) => AnimeGenreModel(
+          id: _extractId(g.attributes["href"] ?? ""),
+          name: g.text,
+          source: source,
+        ),
+      )
+      .toList();
+
   @override
-  Future<AnimeDetailModel> detail(String id) {
-    throw UnimplementedError();
+  Future<AnimeDetailModel> detail(String id) async {
+    final response = await get("/$id/");
+    final docs = parse(response.data);
+
+    return AnimeDetailModel(
+      source: source,
+      id: id,
+      title: docs.querySelector("h1.entry-title")?.text ?? "",
+      status: AnimeStatusKind.fromString(_getInfoContent(docs, "Status")),
+      studio: _getInfoContent(docs, "Studio"),
+      type: AnimeTypeKind.fromString(_getInfoContent(docs, "Tipe")),
+      // totalEpisode: int.parse(_getInfoContent(docs, "Episode")),
+      year: _getInfoContent(docs, "Musim"),
+      banner: docs.querySelector("div.bigcover div.ime img")?.attributes["src"],
+      poster: docs.querySelector("img.wp-post-image")?.attributes["src"],
+      rating: docs.querySelector("div.rating strong")?.text,
+      genres: _getGenres(docs),
+      synopsis: docs.querySelector(" .entry-content p")?.text,
+      episode: _getEpisode(docs),
+    );
   }
 
   @override

@@ -58,96 +58,98 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
 
   Widget _buildLoading(ColorScheme colors) {
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 24,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildBackButton(),
-              Padding(
-                padding: const EdgeInsets.only(left: 4, top: 4),
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(LucideIcons.bookmarkOff),
-                ),
-              ),
-            ],
-          ),
-
-          skeleton(
-            width: double.infinity,
-            height: 280,
-            color: colors.surfaceContainer,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 14,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: skeleton(
-                    width: 140,
-                    height: 210,
-                    color: colors.surfaceContainerHighest,
-                  ),
-                ),
-
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: 14,
-                      right: 14,
-                      bottom: 14,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 10,
-                      children: [
-                        skeleton(
-                          width: 100,
-                          height: 22,
-                          color: colors.surfaceContainerHighest,
-                        ),
-                        skeleton(
-                          height: 26,
-                          color: colors.surfaceContainerHighest,
-                        ),
-                        skeleton(
-                          width: 180,
-                          height: 18,
-                          color: colors.surfaceContainerHighest,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
+          _buildPageHeader(colors),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Column(
-              spacing: 10,
-              children: [
-                skeleton(
-                  width: double.infinity,
-                  height: 20,
-                  color: colors.surfaceContainer,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: skeleton(
+                width: double.infinity,
+                height: 280,
+                color: colors.surfaceContainerLow,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 14,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: skeleton(
+                        width: 108,
+                        height: 156,
+                        color: colors.surfaceContainerHighest,
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 14,
+                          right: 14,
+                          bottom: 14,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 10,
+                          children: [
+                            skeleton(
+                              width: 90,
+                              height: 20,
+                              color: colors.surfaceContainerHighest,
+                            ),
+                            skeleton(
+                              height: 24,
+                              color: colors.surfaceContainerHighest,
+                            ),
+                            skeleton(
+                              width: 150,
+                              height: 16,
+                              color: colors.surfaceContainerHighest,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                skeleton(
-                  width: double.infinity,
-                  height: 20,
-                  color: colors.surfaceContainer,
-                ),
-                skeleton(
-                  width: 240,
-                  height: 20,
-                  color: colors.surfaceContainer,
-                ),
-              ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: _panelDecoration(colors),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  skeleton(
+                    width: 110,
+                    height: 18,
+                    color: colors.surfaceContainerHighest,
+                  ),
+                  skeleton(
+                    width: double.infinity,
+                    height: 34,
+                    color: colors.surfaceContainer,
+                  ),
+                  skeleton(
+                    width: double.infinity,
+                    height: 34,
+                    color: colors.surfaceContainer,
+                  ),
+                  skeleton(
+                    width: 180,
+                    height: 24,
+                    color: colors.surfaceContainer,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -159,44 +161,70 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(LucideIcons.circleAlert, size: 48, color: colors.error),
-            const SizedBox(height: 16),
-            Text(
-              'Failed to load anime details',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 360),
+          padding: const EdgeInsets.all(20),
+          decoration: _panelDecoration(colors),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  LucideIcons.circleAlert,
+                  size: 24,
+                  color: colors.onErrorContainer,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Something went wrong while loading this anime.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: colors.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                OutlinedButton(
-                  onPressed: () => context.pop(),
-                  child: const Text('Back'),
+              const SizedBox(height: 14),
+              Text(
+                'Failed to load anime details',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
-                FilledButton(
-                  onPressed: () {
-                    ref.invalidate(detailAnimeProvider(_params));
-                  },
-                  child: const Text('Retry'),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Something went wrong while loading this anime.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 12,
+                  height: 1.5,
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => context.pop(),
+                      child: const Text('Back'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        ref.invalidate(detailAnimeProvider(_params));
+                      },
+                      icon: const Icon(LucideIcons.refreshCw, size: 16),
+                      label: const Text('Retry'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -208,42 +236,83 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     AnimeDetailModel detail,
   ) {
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildBackButton(),
-              Padding(
-                padding: const EdgeInsets.only(right: 4, top: 4),
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(LucideIcons.bookmark),
-                ),
-              ),
-            ],
-          ),
-
+          _buildPageHeader(colors),
           _buildHero(context, colors, detail),
-
           _buildInfo(context, colors, detail),
-
           _buildTabs(colors),
-
           _buildTabContent(context, colors, detail),
         ],
       ),
     );
   }
 
-  Widget _buildBackButton() {
+  Widget _buildPageHeader(ColorScheme colors) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, top: 4),
-      child: IconButton(
-        onPressed: () => context.pop(),
-        icon: const Icon(LucideIcons.chevronLeft),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+      child: Row(
+        children: [
+          _buildBackButton(),
+          const Spacer(),
+          _buildHeaderAction(
+            colors,
+            icon: LucideIcons.bookmark,
+            tooltip: 'Bookmark',
+            onPressed: () {},
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildHeaderAction(
+    ColorScheme colors, {
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surfaceContainerLow,
+        foregroundColor: colors.onSurfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4)),
+        ),
+      ),
+      icon: Icon(icon, size: 19),
+    );
+  }
+
+  BoxDecoration _panelDecoration(ColorScheme colors) {
+    return BoxDecoration(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4)),
+    );
+  }
+
+  Widget _buildBackButton() {
+    return IconButton(
+      tooltip: 'Back',
+      onPressed: () => context.pop(),
+      style: IconButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+        foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant
+                .withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+      icon: const Icon(LucideIcons.chevronLeft, size: 19),
     );
   }
 
@@ -257,8 +326,9 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
       margin: const EdgeInsets.symmetric(horizontal: 14),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: colors.surfaceContainer,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -319,38 +389,169 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     ColorScheme colors,
     AnimeDetailModel detail,
   ) {
+    final metadata = <(IconData, String, String)>[
+      (LucideIcons.tv, 'Type', detail.type.name.capitalize()),
+      (LucideIcons.calendar, 'Year', detail.year ?? ''),
+      (LucideIcons.circleCheck, 'Status', detail.status.name.capitalize()),
+      (LucideIcons.layers, 'Episodes', detail.totalEpisode?.toString() ?? ''),
+      (LucideIcons.star, 'Rating', detail.rating ?? ''),
+      (LucideIcons.database, 'Source', detail.source.name.capitalize()),
+    ].where((item) => item.$3.trim().isNotEmpty).toList();
+
     return Padding(
-      padding: EdgeInsets.only(top: 12, left: 12, right: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          _textInfo("Title", detail.title),
-          _textInfo("Type", detail.type.name.toUpperCase()),
-          _textInfo("Source", detail.source.name.capitalize()),
-          _textInfo("Status", detail.status.name),
-          _textInfo("Total episode", "${detail.totalEpisode ?? "Unknown"}"),
-          _textInfo(
-            "Genre",
-            detail.genres.map((genre) => genre.name).join(", "),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: _panelDecoration(colors),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Information',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = (constraints.maxWidth - 12) / 2;
+
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final item in metadata)
+                      SizedBox(
+                        width: itemWidth,
+                        child: _buildCompactInfo(
+                          colors,
+                          icon: item.$1,
+                          label: item.$2,
+                          value: item.$3,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            if (detail.studio?.trim().isNotEmpty == true) ...[
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+              _buildCompactInfo(
+                colors,
+                icon: LucideIcons.clapperboard,
+                label: 'Studio',
+                value: detail.studio!.trim(),
+              ),
+            ],
+
+            if (detail.genres.isNotEmpty) ...[
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    'Genres',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final genre in detail.genres)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            genre.name,
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _textInfo(String label, String value) => Text.rich(
-    TextSpan(
-      text: '$label: ',
-      style: const TextStyle(fontWeight: FontWeight.bold),
-      children: <InlineSpan>[
-        TextSpan(
-          text: value,
-          style: const TextStyle(fontWeight: FontWeight.normal),
+  Widget _buildCompactInfo(
+    ColorScheme colors, {
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 15, color: colors.primary),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                label,
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
+              ),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
-    ),
-  );
+    );
+  }
 
   Widget _buildPoster(ColorScheme colors, AnimeDetailModel detail) {
     final poster = detail.poster;
@@ -457,18 +658,26 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
 
   Widget _buildTabs(ColorScheme colors) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          _buildTab(
-            colors,
-            tab: AnimeDetailTab.episodes,
-            icon: LucideIcons.layers,
-            label: 'Episodes',
-          ),
-
-          _buildTab(colors, tab: AnimeDetailTab.synopsis, label: 'Synopsis'),
-        ],
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: _panelDecoration(colors),
+        child: Row(
+          children: [
+            _buildTab(
+              colors,
+              tab: AnimeDetailTab.episodes,
+              icon: LucideIcons.layers,
+              label: 'Episodes',
+            ),
+            _buildTab(
+              colors,
+              tab: AnimeDetailTab.synopsis,
+              icon: LucideIcons.bookOpen,
+              label: 'Synopsis',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -482,42 +691,39 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     final selected = selectedTab == tab;
 
     return Expanded(
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            selectedTab = tab;
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? colors.primary : colors.outlineVariant,
-                width: selected ? 2 : 1,
-              ),
+      child: Material(
+        color: selected ? colors.primaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(9),
+          onTap: () => setState(() => selectedTab = tab),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: selected
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 7),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 6,
-            children: [
-              if (icon != null)
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                ),
-
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -547,24 +753,84 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
 
     if (episodes.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 40),
-        child: Center(
-          child: Text(
-            'No episodes available yet.',
-            style: TextStyle(color: colors.onSurfaceVariant),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+          decoration: _panelDecoration(colors),
+          child: Column(
+            children: [
+              Icon(
+                LucideIcons.layers,
+                size: 28,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'No episodes available yet.',
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+              ),
+            ],
           ),
         ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 30),
-      child: Column(
-        spacing: 8,
-        children: [
-          for (int index = 0; index < episodes.length; index++)
-            _buildEpisodeItem(context, colors, detail, episodes[index], index),
-        ],
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      child: Container(
+        decoration: _panelDecoration(colors),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.layers, size: 17, color: colors.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Episode List',
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${episodes.length} episodes',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(
+              height: 1,
+              indent: 12,
+              endIndent: 12,
+              color: colors.outlineVariant.withValues(alpha: 0.4),
+            ),
+            for (int index = 0; index < episodes.length; index++) ...[
+              _buildEpisodeItem(
+                context,
+                colors,
+                detail,
+                episodes[index],
+                index,
+              ),
+              if (index < episodes.length - 1)
+                Divider(
+                  height: 1,
+                  indent: 12,
+                  endIndent: 12,
+                  color: colors.outlineVariant.withValues(alpha: 0.3),
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -576,81 +842,120 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     AnimeEpisodeModel episode,
     int index,
   ) {
-    return Material(
-      color: colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(9),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(9),
-        onTap: () => _playEpisode(detail, episode),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(LucideIcons.play, size: 17, color: colors.primary),
+    return InkWell(
+      onTap: () => _playEpisode(detail, episode),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(8),
               ),
-
-              const SizedBox(width: 11),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    Text(
-                      episode.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: Text(
+                '${index + 1}',
+                style: TextStyle(
+                  color: colors.onPrimaryContainer,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 3,
+                children: [
+                  Text(
+                    episode.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
                     ),
-
-                    Text(
-                      'Episode ${index + 1}',
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 11,
-                      ),
+                  ),
+                  Text(
+                    'Episode ${index + 1}',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 10,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-
-              IconButton(
-                tooltip: 'Download',
-                onPressed: () {
-                  _downloadEpisode(context, detail, episode);
-                },
-                icon: Icon(
-                  LucideIcons.download,
-                  size: 18,
-                  color: colors.onSurfaceVariant,
-                ),
+            ),
+            IconButton(
+              tooltip: 'Download',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              padding: EdgeInsets.zero,
+              onPressed: () {
+                _downloadEpisode(context, detail, episode);
+              },
+              icon: Icon(
+                LucideIcons.download,
+                size: 17,
+                color: colors.onSurfaceVariant,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildSynopsis(ColorScheme colors, AnimeDetailModel detail) {
+    final synopsis = detail.synopsis?.trim() ?? '';
+    final hasSynopsis = synopsis.isNotEmpty;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
-      child: Text(
-        detail.synopsis?.trim().isNotEmpty == true
-            ? detail.synopsis!.trim()
-            : 'No synopsis provided for this anime.',
-        style: TextStyle(color: colors.onSurface, fontSize: 14, height: 1.6),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: _panelDecoration(colors),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.bookOpen, size: 17, color: colors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'Synopsis',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Divider(
+              height: 1,
+              color: colors.outlineVariant.withValues(alpha: 0.4),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              hasSynopsis ? synopsis : 'No synopsis provided for this anime.',
+              style: TextStyle(
+                color: hasSynopsis ? colors.onSurface : colors.onSurfaceVariant,
+                fontSize: 13,
+                height: 1.7,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
