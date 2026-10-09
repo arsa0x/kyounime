@@ -6,7 +6,7 @@ import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/domain/models/type_kind.dart';
 import 'package:kyounime/data/sources/_base.dart';
 
-class MynimekuSource extends AnimeSourceBase implements AnimeOngoingContract {
+class MynimekuSource extends AnimeSourceBase implements OngoingAnimeContract {
   const MynimekuSource({required super.client, required super.baseUrl});
 
   @override

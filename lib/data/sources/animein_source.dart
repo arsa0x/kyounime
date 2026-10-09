@@ -10,8 +10,8 @@ import 'package:kyounime/core/exception.dart';
 
 class AnimeinSource extends AnimeSourceBase
     implements
-        AnimeOngoingContract,
-        AnimeTrendingContract,
+        OngoingAnimeContract,
+        TrendingAnimeContract,
         AnimeSearchContract,
         AnimeDetailContract {
   AnimeinSource({

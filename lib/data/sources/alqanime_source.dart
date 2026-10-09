@@ -9,9 +9,9 @@ import 'package:kyounime/domain/models/type_kind.dart';
 
 class AlqanimeSource extends AnimeSourceBase
     implements
-        AnimeTrendingContract,
-        AnimeCompletedContract,
-        AnimeOngoingContract,
+        TrendingAnimeContract,
+        CompleteAnimeContract,
+        OngoingAnimeContract,
         AnimeDetailContract {
   const AlqanimeSource({required super.client, required super.baseUrl});
 
