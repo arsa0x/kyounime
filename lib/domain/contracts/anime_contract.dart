@@ -17,14 +17,26 @@ abstract interface class AnimeDetailContract {
   Future<AnimeDetailModel> detail(String id);
 }
 
-abstract interface class TrendingAnimeContract {
+abstract interface class AnimeTrendingContract {
   Future<Pagination<AnimeSummaryModel>> trending({required int page});
 }
 
-abstract interface class OngoingAnimeContract {
+abstract interface class AnimeOngoingContract {
   Future<Pagination<AnimeSummaryModel>> ongoing({required int page});
 }
 
-abstract interface class CompleteAnimeContract {
+abstract interface class AnimeCompletedContract {
   Future<Pagination<AnimeSummaryModel>> complete({required int page});
+}
+
+abstract interface class AnimeEpisodeContract {
+  Future<void> episode(String id);
+}
+
+abstract interface class AnimeStreamContract {
+  Future<void> stream(String id);
+}
+
+abstract interface class AnimeDownloadContract {
+  Future<void> download(String id);
 }
