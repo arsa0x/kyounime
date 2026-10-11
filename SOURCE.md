@@ -6,7 +6,7 @@ The following table describes the contracts currently supported by each anime so
 
 |  Source   | Search | Ongoing | Completed | Trending | Detail | Stream | Download |
 | :-------: | :----: | :-----: | :-------: | :------: | :----: | :----: | :------: |
-| Otakudesu | `[ ]`  |  `[x]`  |   `[x]`   |  `[ ]`   | `[x]`  | `[ ]`  |  `[ ]`   |
-|  Animein  | `[ ]`  |  `[x]`  |   `[ ]`   |  `[x]`   | `[x]`  | `[ ]`  |  `[ ]`   |
-| Mynimeku  | `[ ]`  |  `[x]`  |   `[ ]`   |  `[ ]`   | `[ ]`  | `[ ]`  |  `[ ]`   |
-|  Nekopoi  | `[ ]`  |  `[ ]`  |   `[ ]`   |  `[ ]`   | `[ ]`  | `[ ]`  |  `[ ]`   |
+| Otakudesu |        |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
+|  Animein  |        |   ✅    |           |    ✅    |   ✅   |        |          |
+| Mynimeku  |        |   ✅    |           |          |        |        |          |
+|  Nekopoi  |        |         |           |          |        |        |          |
