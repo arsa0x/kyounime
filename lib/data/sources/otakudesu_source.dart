@@ -15,7 +15,8 @@ class OtakudesuSource extends AnimeSourceBase
         AnimeSearchContract,
         AnimeOngoingContract,
         AnimeCompletedContract,
-        AnimeDetailContract {
+        AnimeDetailContract,
+        AnimeStreamContract {
   const OtakudesuSource({required super.client, required super.baseUrl});
 
   @override
@@ -240,15 +241,13 @@ class OtakudesuSource extends AnimeSourceBase
 
           episodes.add(
             AnimeEpisodeModel(
-              animeId: id,
+              id: _extractId(episodeUrl),
               title: episodeTitle,
               thumbnail: null,
               duration: null,
               airedAt: null,
             ),
           );
-
-          final _ = episodeUrl;
         }
       }
 
@@ -290,5 +289,38 @@ class OtakudesuSource extends AnimeSourceBase
     } on DioException catch (e) {
       throw NetworkException(e.message ?? "Network error");
     }
+  }
+
+  @override
+  Future<AnimeStreamModel> stream(String id) async {
+    throw UnimplementedError();
+    // final response = await get("/episode/$id");
+    // final docs= parse( response.data);
+
+    // // div.mirrorstream ul
+
+    // final sc = AnimeVideoSourceModel(
+    // // String
+    // url:,
+    // // AnimeVideoFormat
+    // format:,
+    // // String?
+    // quality:,
+    // // Map<String, String>
+    // headers:,
+    // );
+
+    // final result = AnimeStreamModel(
+    //   // String
+    //   title: "",
+    //   // String
+    //   id: "",
+    //   // AnimeSourceKind
+    //   source: source,
+    //   // List<AnimeVideoSourceModel>
+    //   sources: [],
+    // );
+
+    // return result;
   }
 }

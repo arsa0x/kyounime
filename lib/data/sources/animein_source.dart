@@ -102,7 +102,7 @@ class AnimeinSource extends AnimeSourceBase
     return (episodeResponse.data["data"]["episode"] as List)
         .map(
           (e) => AnimeEpisodeModel(
-            animeId: e["id"],
+            id: e["id"],
             title: e["title"],
             // opt
             thumbnail: e["image"],

@@ -58,14 +58,14 @@ class AnimeSummaryModel {
 }
 
 class AnimeEpisodeModel {
-  final String animeId;
+  final String id;
   final String title;
   final String? thumbnail;
   final Duration? duration;
   final DateTime? airedAt;
 
   const AnimeEpisodeModel({
-    required this.animeId,
+    required this.id,
     required this.title,
     this.thumbnail,
     this.duration,
@@ -82,5 +82,35 @@ class AnimeGenreModel {
     required this.id,
     required this.name,
     required this.source,
+  });
+}
+
+enum AnimeVideoFormat { hls, mp4, dash, unknown }
+
+class AnimeVideoSourceModel {
+  final String url;
+  final AnimeVideoFormat format;
+  final String? quality;
+  final Map<String, String> headers;
+
+  const AnimeVideoSourceModel({
+    required this.url,
+    this.quality,
+    this.format = AnimeVideoFormat.unknown,
+    this.headers = const {},
+  });
+}
+
+class AnimeStreamModel {
+  final String title;
+  final String id;
+  final AnimeSourceKind source;
+  final List<AnimeVideoSourceModel> sources;
+
+  const AnimeStreamModel({
+    required this.title,
+    required this.id,
+    required this.source,
+    required this.sources,
   });
 }

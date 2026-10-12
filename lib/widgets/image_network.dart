@@ -10,7 +10,6 @@ class ImageNetwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
     return Image.network(
       url,
       fit: fit ?? BoxFit.cover,
@@ -28,7 +27,9 @@ class ImageNetwork extends StatelessWidget {
         },
         _ => {},
       },
-      errorBuilder: (_, _, _) => _buildImageError(colors),
+      errorBuilder: (_, _, _) {
+        return _buildImageError(colors);
+      },
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) {
           return child;
