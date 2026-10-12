@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/features/home/sections/complete_section.dart';
 import 'package:kyounime/features/home/sections/ongoing_section.dart';
@@ -23,7 +24,10 @@ class Home extends StatelessWidget {
                   "KyouNime",
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                 ),
-                IconButton(onPressed: () {}, icon: Icon(LucideIcons.search)),
+                IconButton(
+                  onPressed: () => context.push('/search'),
+                  icon: Icon(LucideIcons.search),
+                ),
               ],
             ),
           ),

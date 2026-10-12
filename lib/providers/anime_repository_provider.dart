@@ -74,6 +74,33 @@ class AnimeDetailFetchParam {
   int get hashCode => kind.hashCode ^ id.hashCode;
 }
 
+class AnimeSearchParam {
+  final String query;
+  final AnimeSourceKind kind;
+
+  const AnimeSearchParam({required this.kind, required this.query});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AnimeSearchParam &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          query == other.query;
+
+  @override
+  int get hashCode => Object.hash(kind, query);
+}
+
+final searchAnimeProvider =
+    FutureProvider.family<Pagination<AnimeSummaryModel>, AnimeSearchParam>((
+      ref,
+      param,
+    ) {
+      final repository = ref.watch(animeRepositoryProvider);
+      return repository.search(param.kind, param.query);
+    });
+
 final detailAnimeProvider =
     FutureProvider.family<AnimeDetailModel, AnimeDetailFetchParam>((
       ref,

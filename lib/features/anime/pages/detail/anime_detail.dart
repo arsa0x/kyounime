@@ -960,7 +960,15 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     );
   }
 
-  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {}
+  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {
+    // The episode model has no id yet, so the list position identifies it.
+    final index = detail.episode.items.indexOf(episode);
+
+    context.push(
+      '/watch/${detail.source.name}/${Uri.encodeComponent(detail.id)}'
+      '?episode=${index < 0 ? 0 : index}',
+    );
+  }
 
   void _downloadEpisode(
     BuildContext context,
