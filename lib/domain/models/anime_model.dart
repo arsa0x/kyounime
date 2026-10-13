@@ -92,11 +92,13 @@ class AnimeVideoSourceModel {
   final String url;
   final AnimeVideoFormat format;
   final String? quality;
+  final String? referer;
 
   const AnimeVideoSourceModel({
     required this.server,
     required this.url,
     this.quality,
+    this.referer,
     this.format = AnimeVideoFormat.unknown,
   });
 }
