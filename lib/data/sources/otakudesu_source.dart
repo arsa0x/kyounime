@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:kyounime/domain/contracts/anime_contract.dart';
@@ -29,7 +28,7 @@ class OtakudesuSource extends AnimeSourceBase
   static const String _nonceAction = 'aa1208d27f29ca340c92c66d1926f13f';
   static const String _embedAction = '2a3505c93b0035d3f455df82bf976b84';
 
-  String? _nonce;
+  final Map<String, _OtakudesuAjaxActions> _actionsByReferer = {};
 
   DateTime? _parseDate(String value) {
     const months = {
@@ -301,58 +300,281 @@ class OtakudesuSource extends AnimeSourceBase
   }
 
   Map<String, dynamic> _decodeContent(String content) {
-    final decode = utf8.decode(base64.decode(content));
-    final json = jsonDecode(decode);
+    final decoded = jsonDecode(_decodeBase64(content));
 
-    if (json is! Map<String, dynamic>) {
-      throw const FormatException('Content must be JSON Object');
+    if (decoded is! Map) {
+      throw const FormatException('Mirror token must be a JSON object');
     }
 
-    return json;
+    return decoded.map((key, value) => MapEntry(key.toString(), value));
   }
 
-  Future<dynamic> _post(Map<String, dynamic> params) async {
-    final response = await client.post(
-      'https://otakudesu.blog/wp-admin/admin-ajax.php',
+  String _decodeBase64(String value) {
+    final normalized = value
+        .replaceAll(RegExp(r'\s+'), '')
+        .replaceAll('-', '+')
+        .replaceAll('_', '/');
+    final padded = normalized.padRight((normalized.length + 3) ~/ 4 * 4, '=');
+    return utf8.decode(base64.decode(padded));
+  }
+
+  _OtakudesuAjaxActions _extractAjaxActions(Document document) {
+    final actions = <String>[];
+    final actionPattern = RegExp(r"""action\s*:\s*["']([^"']+)["']""");
+
+    for (final script in document.querySelectorAll('script')) {
+      final scriptText = script.text;
+      final hasActionObject = RegExp(r'\{\s*action\s*:').hasMatch(scriptText);
+      if (!scriptText.contains('action') ||
+          (!scriptText.contains('nonce') && !hasActionObject)) {
+        continue;
+      }
+
+      for (final match in actionPattern.allMatches(scriptText)) {
+        final action = match.group(1);
+        if (action != null && action.isNotEmpty && !actions.contains(action)) {
+          actions.add(action);
+        }
+      }
+
+      if (actions.length >= 2) break;
+    }
+
+    return _OtakudesuAjaxActions(
+      nonce: actions.isNotEmpty ? actions.first : _nonceAction,
+      stream: actions.length > 1 ? actions[1] : _embedAction,
+    );
+  }
+
+  Future<_OtakudesuAjaxActions> _getAjaxActions(String referer) async {
+    final cached = _actionsByReferer[referer];
+    if (cached != null) return cached;
+
+    final response = await client.get<dynamic>(
+      referer,
+      options: Options(responseType: ResponseType.plain),
+    );
+    final actions = _extractAjaxActions(parse(response.data.toString()));
+
+    if (_actionsByReferer.length >= 32) {
+      _actionsByReferer.clear();
+    }
+    _actionsByReferer[referer] = actions;
+    return actions;
+  }
+
+  Future<dynamic> _post(
+    Map<String, dynamic> params, {
+    required String referer,
+  }) async {
+    final baseUri = Uri.parse(baseUrl);
+    final response = await client.post<dynamic>(
+      baseUri.resolve('/wp-admin/admin-ajax.php').toString(),
       data: params.map((key, value) => MapEntry(key, value.toString())),
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        headers: {
+          'Accept': 'application/json, text/javascript, */*; q=0.01',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Origin': baseUri.origin,
+          'Referer': referer,
+        },
+      ),
     );
 
-    if (response.statusCode != null &&
-        (response.statusCode! < 200 || response.statusCode! >= 300)) {
-      throw NetworkException('HTTP ${response.statusCode}');
+    dynamic body = response.data;
+    if (body is String) {
+      try {
+        body = jsonDecode(body);
+      } on FormatException {
+        return body.trim();
+      }
     }
 
-    final body = jsonDecode(response.data);
+    if (body is Map) {
+      if (!body.containsKey('data')) {
+        throw const FormatException('AJAX response has no data field');
+      }
+      return body['data'];
+    }
 
-    return body['data'];
+    throw const FormatException('Unexpected AJAX response format');
   }
 
-  Future<String> _getNonce() async {
-    final result = await _post({'action': _nonceAction});
+  Future<String> _getNonce(
+    String action, {
+    required String referer,
+  }) async {
+    final result = await _post({'action': action}, referer: referer);
 
-    if (result is! String || result.isEmpty) {
-      throw const FormatException('Nonce not found on response');
+    if (result is! String || result.trim().isEmpty || result == '0') {
+      throw const FormatException('Otakudesu did not return a valid nonce');
     }
 
-    _nonce = result;
-    return result;
+    return result.trim();
   }
 
-  Future<String> _getUrlStream(String content) async {
-    final decodedContent = _decodeContent(content);
-    final nonce = _nonce ?? await _getNonce();
+  Future<ResolvedAnimeStreamModel> _getUrlStream(
+    AnimeVideoSourceModel streamSource,
+  ) async {
+    final referer = streamSource.referer ?? baseUrl;
+    final actions = await _getAjaxActions(referer);
+    final token = _decodeContent(streamSource.url);
+    final nonce = await _getNonce(actions.nonce, referer: referer);
 
-    final result = await _post({
-      ...decodedContent,
-      'nonce': nonce,
-      'action': _embedAction,
-    });
+    final result = await _post(
+      {
+        ...token,
+        'nonce': nonce,
+        'action': actions.stream,
+      },
+      referer: referer,
+    );
 
-    if (result is! String) {
-      throw const FormatException('data is not a string');
+    if (result is! String || result.trim().isEmpty || result == '0') {
+      throw const FormatException('Otakudesu did not return an embed payload');
     }
 
-    return utf8.decode(base64.decode(result));
+    final embedHtml = _decodeBase64(result);
+    final embedDocument = parse(embedHtml);
+    final directMedia = _extractDirectMedia(embedDocument, embedHtml);
+
+    if (directMedia != null) {
+      return _resolvePlayableUrl(
+        Uri.parse(referer).resolve(directMedia).toString(),
+        referer: referer,
+      );
+    }
+
+    final iframeSrc = embedDocument
+        .querySelector('iframe[src]')
+        ?.attributes['src']
+        ?.trim();
+
+    if (iframeSrc == null || iframeSrc.isEmpty) {
+      throw const FormatException('Mirror response did not contain an iframe or media URL');
+    }
+
+    return _resolvePlayableUrl(
+      Uri.parse(referer).resolve(iframeSrc).toString(),
+      referer: referer,
+    );
+  }
+
+  bool _hasMediaExtension(Uri uri) =>
+      const {'.m3u8', '.mp4', '.m4v', '.mpd', '.webm'}
+          .any(uri.path.toLowerCase().endsWith);
+
+  bool _isDirectMedia(Uri uri) =>
+      (uri.scheme == 'http' || uri.scheme == 'https') && _hasMediaExtension(uri);
+
+  String? _extractDirectMedia(Document document, String html) {
+    String? playable(String? candidate) {
+      if (candidate == null || candidate.trim().isEmpty) return null;
+      final normalized = candidate.trim().replaceAll(r'\/', '/').replaceAll('&amp;', '&');
+      final uri = Uri.tryParse(normalized);
+      return uri != null &&
+              (_isDirectMedia(uri) ||
+                  (uri.scheme.isEmpty && _hasMediaExtension(uri)))
+          ? normalized
+          : null;
+    }
+
+    final elementUrl = document
+            .querySelector('video source[src]')
+            ?.attributes['src'] ??
+        document.querySelector('video[src]')?.attributes['src'] ??
+        document.querySelector('source[src]')?.attributes['src'] ??
+        document
+            .querySelector('meta[property="og:video"]')
+            ?.attributes['content'];
+
+    final fromElement = playable(elementUrl);
+    if (fromElement != null) return fromElement;
+
+    final normalizedHtml = html.replaceAll(r'\/', '/');
+    final patterns = [
+      RegExp(r"""["'](?:file|src)["']\s*:\s*["']([^"']+)["']""", caseSensitive: false),
+      RegExp(r"""(?:file|src)\s*[:=]\s*["']([^"']+)["']""", caseSensitive: false),
+    ];
+
+    for (final pattern in patterns) {
+      for (final match in pattern.allMatches(normalizedHtml)) {
+        final candidate = playable(match.group(1));
+        if (candidate != null) return candidate;
+      }
+    }
+
+    return null;
+  }
+
+  Future<ResolvedAnimeStreamModel> _resolvePlayableUrl(
+    String url, {
+    required String referer,
+    int depth = 0,
+    Set<String>? visited,
+  }) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      throw const FormatException('Mirror returned an invalid URL');
+    }
+
+    if (_isDirectMedia(uri)) {
+      return ResolvedAnimeStreamModel(
+        url: uri.toString(),
+        headers: {'Referer': referer},
+      );
+    }
+
+    final seen = visited ?? <String>{};
+    if (depth >= 3 || !seen.add(uri.toString())) {
+      throw const FormatException('Too many redirects while resolving the mirror');
+    }
+
+    final response = await client.get<dynamic>(
+      uri.toString(),
+      options: Options(
+        responseType: ResponseType.plain,
+        headers: {
+          'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
+          'Referer': referer,
+          'Origin': Uri.parse(referer).origin,
+        },
+      ),
+    );
+
+    final html = response.data?.toString() ?? '';
+    final document = parse(html);
+    final mediaUrl = _extractDirectMedia(document, html);
+
+    if (mediaUrl != null) {
+      final resolved = uri.resolve(mediaUrl).toString();
+      final mediaUri = Uri.tryParse(resolved);
+      if (mediaUri != null && _isDirectMedia(mediaUri)) {
+        return ResolvedAnimeStreamModel(
+          url: mediaUri.toString(),
+          headers: {'Referer': uri.toString()},
+        );
+      }
+    }
+
+    final iframeSrc = document
+        .querySelector('iframe[src]')
+        ?.attributes['src']
+        ?.trim();
+
+    if (iframeSrc != null && iframeSrc.isNotEmpty) {
+      return _resolvePlayableUrl(
+        uri.resolve(iframeSrc).toString(),
+        referer: uri.toString(),
+        depth: depth + 1,
+        visited: seen,
+      );
+    }
+
+    throw const FormatException(
+      'This mirror did not expose a direct playable media URL. Try another server.',
+    );
   }
 
   String _getQuality(Element ul) {
@@ -369,28 +591,38 @@ class OtakudesuSource extends AnimeSourceBase
 
   @override
   Future<AnimeStreamModel> getStreamSources(String id) async {
-    final response = await get("/episode/$id");
+    final episodeUrl = Uri.parse(baseUrl).resolve('/episode/$id/').toString();
+    final response = await get('/episode/$id');
+    final document = parse(response.data);
+    final actions = _extractAjaxActions(document);
 
-    final docs = parse(response.data);
+    if (_actionsByReferer.length >= 32) {
+      _actionsByReferer.clear();
+    }
+    _actionsByReferer[episodeUrl] = actions;
 
-    final List<AnimeVideoSourceModel> sources = await Future.wait(
-      docs.querySelectorAll("div.mirrorstream ul").expand((ul) {
-        final quality = _getQuality(ul);
+    final sources = <AnimeVideoSourceModel>[];
+    for (final list in document.querySelectorAll('div.mirrorstream ul')) {
+      final quality = _getQuality(list);
 
-        return ul.querySelectorAll("li a[data-content]").map((link) async {
-          final content = link.attributes["data-content"] ?? "";
-          return AnimeVideoSourceModel(
-            server: link.text.trim(),
+      for (final link in list.querySelectorAll('li a[data-content]')) {
+        final content = link.attributes['data-content']?.trim() ?? '';
+        if (content.isEmpty) continue;
+
+        sources.add(
+          AnimeVideoSourceModel(
+            server: link.text.trim().isEmpty ? 'Server' : link.text.trim(),
             url: content,
             format: AnimeVideoFormat.unknown,
             quality: quality,
-          );
-        });
-      }),
-    );
+            referer: episodeUrl,
+          ),
+        );
+      }
+    }
 
     return AnimeStreamModel(
-      title: docs.querySelector("h1.posttl")?.text ?? "",
+      title: document.querySelector('h1.posttl')?.text.trim() ?? '',
       source: source,
       sources: sources,
     );
@@ -399,10 +631,14 @@ class OtakudesuSource extends AnimeSourceBase
   @override
   Future<ResolvedAnimeStreamModel> resolveStream(
     AnimeVideoSourceModel streamSource,
-  ) async {
-    final url = await _getUrlStream(streamSource.url);
-    debugPrint("URL: ${streamSource.url}");
-    debugPrint("RESOLVED: $url");
-    return ResolvedAnimeStreamModel(url: url);
+  ) {
+    return _getUrlStream(streamSource);
   }
+}
+
+class _OtakudesuAjaxActions {
+  const _OtakudesuAjaxActions({required this.nonce, required this.stream});
+
+  final String nonce;
+  final String stream;
 }
