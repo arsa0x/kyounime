@@ -58,14 +58,14 @@ class AnimeSummaryModel {
 }
 
 class AnimeEpisodeModel {
-  final String id;
+  final String episodeId;
   final String title;
   final String? thumbnail;
   final Duration? duration;
   final DateTime? airedAt;
 
   const AnimeEpisodeModel({
-    required this.id,
+    required this.episodeId,
     required this.title,
     this.thumbnail,
     this.duration,

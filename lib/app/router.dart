@@ -21,24 +21,6 @@ final router = GoRouter(
       path: '/search',
       builder: (context, state) => const SearchPage(),
     ),
-    // GoRoute(
-    //   name: 'anime_watch',
-    //   path: '/watch/:source/:id',
-    //   builder: (context, state) {
-    //     final source = AnimeSourceKind.values.byName(
-    //       state.pathParameters['source']!,
-    //     );
-    //     final id = state.pathParameters['id']!;
-    //     final episodeIndex =
-    //         int.tryParse(state.uri.queryParameters['episode'] ?? '') ?? 0;
-
-    //     return AnimeWatchPage(
-    //       id: id,
-    //       source: source,
-    //       episodeIndex: episodeIndex,
-    //     );
-    //   },
-    // ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return App(navigationShell: navigationShell);

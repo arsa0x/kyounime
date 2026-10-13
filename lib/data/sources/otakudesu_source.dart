@@ -241,7 +241,7 @@ class OtakudesuSource extends AnimeSourceBase
 
           episodes.add(
             AnimeEpisodeModel(
-              id: _extractId(episodeUrl),
+              episodeId: _extractId(episodeUrl),
               title: episodeTitle,
               thumbnail: null,
               duration: null,
