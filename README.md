@@ -15,11 +15,20 @@ KyouNime is currently under development. Features, architecture, and project str
 - Maintain a clean, readable, and extensible codebase.
 - Make it easy to add new sources and features.
 
-## Sources
+## Sources Compatibility
 
 KyouNime is designed to support multiple content sources, each with different capabilities and feature support.
 
-For a list of supported sources and their compatibility with the available contracts, see [SOURCE.md](https://github.com/arsa0x/kyounime/blob/main/SOURCE.md).
+## Anime
+
+The following table describes the contracts currently supported by each anime source.
+
+|  Source   | Search | Ongoing | Completed | Trending | Detail | Stream | Download |
+| :-------: | :----: | :-----: | :-------: | :------: | :----: | :----: | :------: |
+| Otakudesu |   ✅   |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
+|  Animein  |        |   ✅    |           |    ✅    |   ✅   |        |          |
+| Mynimeku  |        |   ✅    |           |          |        |        |          |
+|  Nekopoi  |        |         |           |          |        |        |          |
 
 ## License
 

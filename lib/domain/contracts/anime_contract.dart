@@ -29,10 +29,6 @@ abstract interface class AnimeCompletedContract {
   Future<Pagination<AnimeSummaryModel>> complete({required int page});
 }
 
-abstract interface class AnimeEpisodeContract {
-  Future<void> episode(String id);
-}
-
 abstract interface class AnimeStreamContract {
   Future<AnimeStreamModel> stream(String id);
 }

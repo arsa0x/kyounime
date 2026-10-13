@@ -91,13 +91,16 @@ class AlqanimeSource extends AnimeSourceBase
     return AnimeDetailModel(
       source: source,
       id: id,
-      title: docs.querySelector("h1.entry-title")?.text ?? "",
+      title:
+          docs.querySelector("div.ime img")?.attributes["alt"] ??
+          docs.querySelector("h1.entry-title")?.text ??
+          "",
       status: AnimeStatusKind.fromString(_getInfoContent(docs, "Status")),
       studio: _getInfoContent(docs, "Studio"),
       type: AnimeTypeKind.fromString(_getInfoContent(docs, "Tipe")),
       // totalEpisode: int.parse(_getInfoContent(docs, "Episode")),
       year: _getInfoContent(docs, "Musim"),
-      banner: docs.querySelector("div.bigcover div.ime img")?.attributes["src"],
+      banner: docs.querySelector("div.ime img")?.attributes["data-src"],
       poster: docs.querySelector("img.wp-post-image")?.attributes["src"],
       rating: docs.querySelector("div.rating strong")?.text,
       genres: _getGenres(docs),
