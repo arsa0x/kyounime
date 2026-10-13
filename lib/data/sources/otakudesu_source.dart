@@ -324,7 +324,9 @@ class OtakudesuSource extends AnimeSourceBase
 
     for (final script in document.querySelectorAll('script')) {
       final scriptText = script.text;
-      if (!scriptText.contains('action') || !scriptText.contains('nonce')) {
+      final hasActionObject = RegExp(r'\\{\\s*action\\s*:').hasMatch(scriptText);
+      if (!scriptText.contains('action') ||
+          (!scriptText.contains('nonce') && !hasActionObject)) {
         continue;
       }
 
