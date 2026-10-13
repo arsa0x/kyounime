@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -344,10 +346,6 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
               fit: BoxFit.cover,
             ),
 
-          // BackdropFilter(
-          //   filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-          //   child: Container(color: colors.surface.withValues(alpha: 0.35)),
-          // ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -881,8 +879,7 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
                     ),
                   ),
                   Text(
-                    // 'Episode ${index + 1}',
-                    episode.id,
+                    'Episode ${index + 1}',
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 10,
@@ -958,7 +955,15 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     );
   }
 
-  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {}
+  void _playEpisode(AnimeDetailModel detail, AnimeEpisodeModel episode) {
+    final index = detail.episode.items.indexOf(episode);
+
+    context.push(
+      '/anime/detail/${detail.source.name}/${detail.id}/watch/${episode.id}'
+      '?index=${index < 0 ? 0 : index}',
+      extra: detail,
+    );
+  }
 
   void _downloadEpisode(
     BuildContext context,

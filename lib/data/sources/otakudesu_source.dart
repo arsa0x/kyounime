@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:kyounime/domain/contracts/anime_contract.dart';
@@ -17,10 +21,15 @@ class OtakudesuSource extends AnimeSourceBase
         AnimeCompletedContract,
         AnimeDetailContract,
         AnimeStreamContract {
-  const OtakudesuSource({required super.client, required super.baseUrl});
+  OtakudesuSource({required super.client, required super.baseUrl});
 
   @override
   AnimeSourceKind get source => AnimeSourceKind.otakudesu;
+
+  static const String _nonceAction = 'aa1208d27f29ca340c92c66d1926f13f';
+  static const String _embedAction = '2a3505c93b0035d3f455df82bf976b84';
+
+  String? _nonce;
 
   DateTime? _parseDate(String value) {
     const months = {
@@ -291,36 +300,109 @@ class OtakudesuSource extends AnimeSourceBase
     }
   }
 
+  Map<String, dynamic> _decodeContent(String content) {
+    final decode = utf8.decode(base64.decode(content));
+    final json = jsonDecode(decode);
+
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Content must be JSON Object');
+    }
+
+    return json;
+  }
+
+  Future<dynamic> _post(Map<String, dynamic> params) async {
+    final response = await client.post(
+      'https://otakudesu.blog/wp-admin/admin-ajax.php',
+      data: params.map((key, value) => MapEntry(key, value.toString())),
+    );
+
+    if (response.statusCode != null &&
+        (response.statusCode! < 200 || response.statusCode! >= 300)) {
+      throw NetworkException('HTTP ${response.statusCode}');
+    }
+
+    final body = jsonDecode(response.data);
+
+    return body['data'];
+  }
+
+  Future<String> _getNonce() async {
+    final result = await _post({'action': _nonceAction});
+
+    if (result is! String || result.isEmpty) {
+      throw const FormatException('Nonce not found on response');
+    }
+
+    _nonce = result;
+    return result;
+  }
+
+  Future<String> _getUrlStream(String content) async {
+    final decodedContent = _decodeContent(content);
+    final nonce = _nonce ?? await _getNonce();
+
+    final result = await _post({
+      ...decodedContent,
+      'nonce': nonce,
+      'action': _embedAction,
+    });
+
+    if (result is! String) {
+      throw const FormatException('data is not a string');
+    }
+
+    return utf8.decode(base64.decode(result));
+  }
+
+  String _getQuality(Element ul) {
+    final classes = ul.classes;
+
+    for (final quality in ["360p", "480p", "720p", "1080p"]) {
+      if (classes.contains("m$quality")) {
+        return quality;
+      }
+    }
+
+    return "unknown";
+  }
+
   @override
-  Future<AnimeStreamModel> stream(String id) async {
-    throw UnimplementedError();
-    // final response = await get("/episode/$id");
-    // final docs= parse( response.data);
+  Future<AnimeStreamModel> getStreamSources(String id) async {
+    final response = await get("/episode/$id");
 
-    // // div.mirrorstream ul
+    final docs = parse(response.data);
 
-    // final sc = AnimeVideoSourceModel(
-    // // String
-    // url:,
-    // // AnimeVideoFormat
-    // format:,
-    // // String?
-    // quality:,
-    // // Map<String, String>
-    // headers:,
-    // );
+    final List<AnimeVideoSourceModel> sources = await Future.wait(
+      docs.querySelectorAll("div.mirrorstream ul").expand((ul) {
+        final quality = _getQuality(ul);
 
-    // final result = AnimeStreamModel(
-    //   // String
-    //   title: "",
-    //   // String
-    //   id: "",
-    //   // AnimeSourceKind
-    //   source: source,
-    //   // List<AnimeVideoSourceModel>
-    //   sources: [],
-    // );
+        return ul.querySelectorAll("li a[data-content]").map((link) async {
+          final content = link.attributes["data-content"] ?? "";
+          return AnimeVideoSourceModel(
+            server: link.text.trim(),
+            url: content,
+            format: AnimeVideoFormat.unknown,
+            quality: quality,
+          );
+        });
+      }),
+    );
 
-    // return result;
+    return AnimeStreamModel(
+      title: docs.querySelector("h1.posttl")?.text ?? "",
+      source: source,
+      sources: sources,
+    );
+  }
+
+  @override
+  Future<ResolvedAnimeStreamModel> resolveStream(
+    AnimeVideoSourceModel streamSource,
+  ) async {
+    final url = await _getUrlStream(streamSource.url);
+    debugPrint("URL: ${streamSource.url}");
+    debugPrint("RESOLVED: $url");
+    return ResolvedAnimeStreamModel(url: url);
   }
 }

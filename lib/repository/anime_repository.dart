@@ -35,6 +35,23 @@ class AnimeRepository {
   List<AnimeSourceKind> getDetailSources() =>
       getSourcesWith<AnimeDetailContract>();
 
+  List<AnimeSourceKind> getSearchSources() =>
+      getSourcesWith<AnimeSearchContract>();
+
+  Future<Pagination<AnimeSummaryModel>> search(
+    AnimeSourceKind kind,
+    String query, {
+    int page = 1,
+  }) async {
+    final provider = getSource(kind);
+
+    if (provider is AnimeSearchContract) {
+      return (provider as AnimeSearchContract).search(query, page: page);
+    }
+
+    throw UnsupportedError('Source does not support search anime');
+  }
+
   Future<AnimeDetailModel> detail(AnimeSourceKind kind, String id) async {
     final provider = getSource(kind);
 
@@ -76,5 +93,31 @@ class AnimeRepository {
       return (provider as AnimeCompletedContract).complete(page: page);
     }
     throw UnsupportedError('Source does not support complete anime');
+  }
+
+  Future<AnimeStreamModel> getStreamSources({
+    required String episodeId,
+    required AnimeSourceKind kind,
+  }) async {
+    final provider = getSource(kind);
+
+    if (provider is AnimeStreamContract) {
+      return (provider as AnimeStreamContract).getStreamSources(episodeId);
+    }
+
+    throw UnsupportedError('Source does not support stream anime');
+  }
+
+  Future<ResolvedAnimeStreamModel> resolveStream({
+    required AnimeVideoSourceModel streamSource,
+    required AnimeSourceKind kind,
+  }) async {
+    final provider = getSource(kind);
+
+    if (provider is AnimeStreamContract) {
+      return (provider as AnimeStreamContract).resolveStream(streamSource);
+    }
+
+    throw UnsupportedError('Source does not support stream anime');
   }
 }

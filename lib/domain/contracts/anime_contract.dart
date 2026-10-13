@@ -30,7 +30,10 @@ abstract interface class AnimeCompletedContract {
 }
 
 abstract interface class AnimeStreamContract {
-  Future<AnimeStreamModel> stream(String id);
+  Future<AnimeStreamModel> getStreamSources(String id);
+  Future<ResolvedAnimeStreamModel> resolveStream(
+    AnimeVideoSourceModel streamSource,
+  );
 }
 
 abstract interface class AnimeDownloadContract {
