@@ -459,18 +459,23 @@ class OtakudesuSource extends AnimeSourceBase
     );
   }
 
-  bool _isDirectMedia(Uri uri) {
-    if (uri.scheme != 'http' && uri.scheme != 'https') return false;
-    return const {'.m3u8', '.mp4', '.m4v', '.mpd', '.webm'}
-        .any(uri.path.toLowerCase().endsWith);
-  }
+  bool _hasMediaExtension(Uri uri) =>
+      const {'.m3u8', '.mp4', '.m4v', '.mpd', '.webm'}
+          .any(uri.path.toLowerCase().endsWith);
+
+  bool _isDirectMedia(Uri uri) =>
+      (uri.scheme == 'http' || uri.scheme == 'https') && _hasMediaExtension(uri);
 
   String? _extractDirectMedia(Document document, String html) {
     String? playable(String? candidate) {
       if (candidate == null || candidate.trim().isEmpty) return null;
       final normalized = candidate.trim().replaceAll(r'\/', '/').replaceAll('&amp;', '&');
       final uri = Uri.tryParse(normalized);
-      return uri != null && _isDirectMedia(uri) ? normalized : null;
+      return uri != null &&
+              (_isDirectMedia(uri) ||
+                  (uri.scheme.isEmpty && _hasMediaExtension(uri)))
+          ? normalized
+          : null;
     }
 
     final elementUrl = document
@@ -626,8 +631,8 @@ class OtakudesuSource extends AnimeSourceBase
     AnimeVideoSourceModel streamSource,
   ) {
     return _getUrlStream(streamSource);
-  }}
-
+  }
+}
 
 class _OtakudesuAjaxActions {
   const _OtakudesuAjaxActions({required this.nonce, required this.stream});
