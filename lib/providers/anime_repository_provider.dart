@@ -77,8 +77,13 @@ class AnimeDetailFetchParam {
 class AnimeSearchParam {
   final String query;
   final AnimeSourceKind kind;
+  final int page;
 
-  const AnimeSearchParam({required this.kind, required this.query});
+  const AnimeSearchParam({
+    required this.kind,
+    required this.query,
+    this.page = 1,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -86,7 +91,8 @@ class AnimeSearchParam {
       other is AnimeSearchParam &&
           runtimeType == other.runtimeType &&
           kind == other.kind &&
-          query == other.query;
+          query == other.query &&
+          page == other.page;
 
   @override
   int get hashCode => Object.hash(kind, query);
@@ -108,6 +114,39 @@ final detailAnimeProvider =
     ) {
       final repository = ref.watch(animeRepositoryProvider);
       return repository.detail(param.kind, param.id);
+    });
+
+class AnimeStreamFetchParam {
+  final String episodeId;
+  final int index;
+  final AnimeSourceKind kind;
+
+  const AnimeStreamFetchParam({
+    required this.kind,
+    required this.episodeId,
+    this.index = 0,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AnimeStreamFetchParam &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          episodeId == other.episodeId &&
+          index == other.index;
+
+  @override
+  int get hashCode => kind.hashCode ^ episodeId.hashCode;
+}
+
+final streamAnimeProvider =
+    FutureProvider.family<AnimeStreamModel, AnimeStreamFetchParam>((
+      ref,
+      param,
+    ) {
+      final repository = ref.watch(animeRepositoryProvider);
+      return repository.stream(episodeId: param.episodeId, kind: param.kind);
     });
 
 final trendingAnimeProvider =

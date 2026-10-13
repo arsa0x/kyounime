@@ -34,7 +34,7 @@ abstract interface class AnimeEpisodeContract {
 }
 
 abstract interface class AnimeStreamContract {
-  Future<void> stream(String id);
+  Future<AnimeStreamModel> stream(String id);
 }
 
 abstract interface class AnimeDownloadContract {

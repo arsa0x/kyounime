@@ -84,3 +84,33 @@ class AnimeGenreModel {
     required this.source,
   });
 }
+
+enum AnimeVideoFormat { hls, mp4, dash, unknown }
+
+class AnimeVideoSourceModel {
+  final String url;
+  final AnimeVideoFormat format;
+  final String? quality;
+  final Map<String, String> headers;
+
+  const AnimeVideoSourceModel({
+    required this.url,
+    this.quality,
+    this.format = AnimeVideoFormat.unknown,
+    this.headers = const {},
+  });
+}
+
+class AnimeStreamModel {
+  final String title;
+  final String id;
+  final AnimeSourceKind source;
+  final List<AnimeVideoSourceModel> sources;
+
+  const AnimeStreamModel({
+    required this.title,
+    required this.id,
+    required this.source,
+    required this.sources,
+  });
+}

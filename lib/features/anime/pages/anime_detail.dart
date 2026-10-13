@@ -965,8 +965,9 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
     final index = detail.episode.items.indexOf(episode);
 
     context.push(
-      '/watch/${detail.source.name}/${Uri.encodeComponent(detail.id)}'
-      '?episode=${index < 0 ? 0 : index}',
+      '/anime/detail/${detail.source.name}/${detail.id}/watch/${episode.animeId}'
+      '?index=${index < 0 ? 0 : index}',
+      extra: detail,
     );
   }
 

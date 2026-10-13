@@ -5,35 +5,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
 import 'package:kyounime/widgets/skeleton.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
-/// TEMPORARY: public sample video used while the sources have no stream
-/// support yet. Replace the body of [_AnimeWatchPageState._openEpisode] with
-/// the real stream resolution once it exists, then delete this constant.
-const _demoStreamUrl =
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
-
 class AnimeWatchPage extends ConsumerStatefulWidget {
   const AnimeWatchPage({
     super.key,
-    required this.source,
-    required this.id,
-    this.episodeIndex = 0,
+    required this.episodeId,
+    required this.detail,
+    this.index = 0,
   });
 
-  final AnimeSourceKind source;
-  final String id;
-
-  /// Position of the episode in `AnimeDetailModel.episode.items`.
-  ///
-  /// The episode model has no id of its own yet, so the list position is the
-  /// only stable reference the UI has.
-  final int episodeIndex;
+  final String episodeId;
+  final AnimeDetailModel detail;
+  final int index;
 
   @override
   ConsumerState<AnimeWatchPage> createState() => _AnimeWatchPageState();
@@ -45,11 +33,14 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
 
   StreamSubscription<String>? _errorSub;
 
-  late int _index = widget.episodeIndex;
+  late int _index = widget.index;
   String? _playbackError;
 
-  AnimeDetailFetchParam get _params =>
-      AnimeDetailFetchParam(id: widget.id, kind: widget.source);
+  AnimeStreamFetchParam get _params => AnimeStreamFetchParam(
+    episodeId: widget.episodeId,
+    kind: widget.detail.source,
+    index: _index,
+  );
 
   @override
   void initState() {
@@ -57,11 +48,8 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
 
     _errorSub = _player.stream.error.listen((message) {
       if (!mounted) return;
-
       setState(() => _playbackError = message);
     });
-
-    _openEpisode();
   }
 
   @override
@@ -71,16 +59,17 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
     super.dispose();
   }
 
-  Future<void> _openEpisode() async {
-    // TODO(stream): resolve the real stream for the selected episode here
-    // (source -> VideoReference -> VideoExtractor -> VideoStream) and pass its
-    // url and headers to Media(...). Until then every episode plays the demo.
-    await _player.open(Media(_demoStreamUrl));
+  Future<void> _openEpisode(String url) async {
+    try {
+      setState(() => _playbackError = null);
+      await _player.open(Media(url));
+    } catch (e) {
+      setState(() => _playbackError = e.toString());
+    }
   }
 
   void _retry() {
-    setState(() => _playbackError = null);
-    _openEpisode();
+    ref.invalidate(streamAnimeProvider(_params));
   }
 
   void _select(int index) {
@@ -88,39 +77,51 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
 
     setState(() {
       _index = index;
-      _playbackError = null;
     });
-
-    _openEpisode();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final asyncDetail = ref.watch(detailAnimeProvider(_params));
+
+    ref.listen<AsyncValue<AnimeStreamModel>>(streamAnimeProvider(_params), (
+      prev,
+      next,
+    ) {
+      next.whenOrNull(
+        data: (data) {
+          _openEpisode(data.sources[0].url);
+        },
+        error: (e, _) {
+          setState(() => _playbackError = e.toString());
+        },
+      );
+    });
+
+    final asyncStream = ref.watch(streamAnimeProvider(_params));
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(colors, asyncDetail.value),
+            _buildTopBar(colors, widget.detail),
             AspectRatio(
               aspectRatio: 16 / 9,
               child: Video(controller: _videoController),
             ),
             if (_playbackError != null) _buildPlaybackError(colors),
             Expanded(
-              child: asyncDetail.when(
+              child: asyncStream.when(
                 loading: () => _buildLoading(colors),
                 error: (error, stackTrace) {
                   debugPrint(
                     'Watch page detail error: '
-                    '${widget.source} ${widget.id}\n$error',
+                    '${widget.detail.source} ${widget.detail.id}\n$error',
                   );
 
                   return _buildDetailError(colors);
                 },
-                data: (detail) => _buildContent(colors, detail),
+                data: (detail) => _buildContent(colors, widget.detail),
               ),
             ),
           ],
@@ -238,7 +239,7 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
             ),
             const SizedBox(height: 12),
             FilledButton.tonal(
-              onPressed: () => ref.invalidate(detailAnimeProvider(_params)),
+              onPressed: () => ref.invalidate(streamAnimeProvider(_params)),
               child: const Text('Retry'),
             ),
           ],
@@ -298,10 +299,7 @@ class _AnimeWatchPageState extends ConsumerState<AnimeWatchPage> {
         children: [
           Row(
             spacing: 6,
-            children: [
-              _badge(colors, detail.source.name.capitalize()),
-              _badge(colors, 'Demo stream', highlighted: true),
-            ],
+            children: [_badge(colors, detail.source.name.capitalize())],
           ),
           Text(
             episode.title,

@@ -94,4 +94,17 @@ class AnimeRepository {
     }
     throw UnsupportedError('Source does not support complete anime');
   }
+
+  Future<AnimeStreamModel> stream({
+    required String episodeId,
+    required AnimeSourceKind kind,
+  }) async {
+    final provider = getSource(kind);
+
+    if (provider is AnimeStreamContract) {
+      return (provider as AnimeStreamContract).stream(episodeId);
+    }
+
+    throw UnsupportedError('Source does not support stream anime');
+  }
 }
