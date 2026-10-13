@@ -30,6 +30,9 @@ class OtakudesuSource extends AnimeSourceBase
 
   final Map<String, _OtakudesuAjaxActions> _actionsByReferer = {};
 
+  static const String _userAgent =
+      'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0';
+
   DateTime? _parseDate(String value) {
     const months = {
       'Jan': '01',
@@ -352,7 +355,13 @@ class OtakudesuSource extends AnimeSourceBase
 
     final response = await client.get<dynamic>(
       referer,
-      options: Options(responseType: ResponseType.plain),
+      options: Options(
+        responseType: ResponseType.plain,
+        headers: {
+          'User-Agent': _userAgent,
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+      ),
     );
     final actions = _extractAjaxActions(parse(response.data.toString()));
 
@@ -368,19 +377,32 @@ class OtakudesuSource extends AnimeSourceBase
     required String referer,
   }) async {
     final baseUri = Uri.parse(baseUrl);
-    final response = await client.post<dynamic>(
-      baseUri.resolve('/wp-admin/admin-ajax.php').toString(),
-      data: params.map((key, value) => MapEntry(key, value.toString())),
-      options: Options(
-        contentType: Headers.formUrlEncodedContentType,
-        headers: {
-          'Accept': 'application/json, text/javascript, */*; q=0.01',
-          'X-Requested-With': 'XMLHttpRequest',
-          'Origin': baseUri.origin,
-          'Referer': referer,
-        },
-      ),
-    );
+    late final Response<dynamic> response;
+    try {
+      response = await client.post<dynamic>(
+        baseUri.resolve('/wp-admin/admin-ajax.php').toString(),
+        data: params.map((key, value) => MapEntry(key, value.toString())),
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          headers: {
+            'Accept': 'application/json, text/javascript, */*; q=0.01',
+            'User-Agent': _userAgent,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Origin': baseUri.origin,
+            'Referer': referer,
+          },
+        ),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      final body = error.response?.data?.toString();
+      final detail = body == null || body.isEmpty
+          ? ''
+          : ': ${body.substring(0, body.length > 180 ? 180 : body.length)}';
+      throw FormatException(
+        'Otakudesu AJAX request failed${status == null ? '' : ' (HTTP $status)'}$detail',
+      );
+    }
 
     dynamic body = response.data;
     if (body is String) {
@@ -531,17 +553,27 @@ class OtakudesuSource extends AnimeSourceBase
       throw const FormatException('Too many redirects while resolving the mirror');
     }
 
-    final response = await client.get<dynamic>(
-      uri.toString(),
-      options: Options(
-        responseType: ResponseType.plain,
-        headers: {
-          'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
-          'Referer': referer,
-          'Origin': Uri.parse(referer).origin,
-        },
-      ),
-    );
+    late final Response<dynamic> response;
+    try {
+      response = await client.get<dynamic>(
+        uri.toString(),
+        options: Options(
+          responseType: ResponseType.plain,
+          headers: {
+            'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
+            'User-Agent': _userAgent,
+            'Referer': referer,
+            'Origin': Uri.parse(referer).origin,
+          },
+        ),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw FormatException(
+        'Mirror page request failed${status == null ? '' : ' (HTTP $status)'}. '
+        'The mirror may require a different referer or may be blocking the request.',
+      );
+    }
 
     final html = response.data?.toString() ?? '';
     final document = parse(html);
