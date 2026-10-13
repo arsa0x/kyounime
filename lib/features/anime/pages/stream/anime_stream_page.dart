@@ -97,9 +97,10 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
     final colors = Theme.of(context).colorScheme;
     final episodes = widget.detail.episode.items;
     final foundIndex = episodes.indexWhere((episode) => episode.id == widget.episodeId);
-    final currentIndex = foundIndex >= 0
+    final currentIndex = (foundIndex >= 0
         ? foundIndex
-        : widget.index.clamp(0, episodes.isEmpty ? 0 : episodes.length - 1);
+        : widget.index.clamp(0, episodes.isEmpty ? 0 : episodes.length - 1))
+        .toInt();
     final streamSources = ref.watch(getStreamSourcesAnimeProvider(_params));
 
     return Scaffold(
@@ -425,7 +426,7 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
               ),
               child: isCurrent
                   ? Icon(Icons.play_arrow_rounded, size: 20, color: colors.onPrimary)
-                  : Text('$index'.replaceFirst(RegExp(r'^0$'), '1'),
+                  : Text((index + 1).toString(),
                       style: TextStyle(color: colors.onPrimaryContainer, fontSize: 12, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 10),
