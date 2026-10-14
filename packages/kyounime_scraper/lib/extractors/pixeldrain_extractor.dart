@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:kyounime_scraper/contracts/video_extractor.dart';
 import 'package:kyounime_scraper/exceptions.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime_scraper/models/video_download.dart';
-import 'package:kyounime_scraper/models/video_reference.dart';
-import 'package:kyounime_scraper/models/video_stream.dart';
+import 'package:kyounime_scraper/models/video_source_model.dart';
 
 class PixeldrainExtractor
     implements StreamVideoExtractor, DownloadVideoExtractor {
@@ -26,14 +26,16 @@ class PixeldrainExtractor
   bool get handlesAllHosts => false;
 
   @override
-  bool canHandle(VideoReference reference) {
-    final host = _normalizeHost(reference.url.host);
+  bool canHandle(VideoSourceModel reference) {
+    final uri = Uri.parse(reference.url);
+
+    final host = _normalizeHost(uri.host);
 
     if (host != _domain) {
       return false;
     }
 
-    final segments = reference.url.pathSegments;
+    final segments = uri.pathSegments;
 
     if (segments.length >= 2 && segments.first == 'u') {
       return true;
@@ -49,23 +51,20 @@ class PixeldrainExtractor
   }
 
   @override
-  Future<VideoStream> extractStream(VideoReference reference) async {
-    final id = _extractFileId(reference.url);
+  Future<VideoStreamModel> extractStream(VideoSourceModel reference) async {
+    final id = _extractFileId(Uri.parse(reference.url));
 
     await _validateFile(id);
 
-    final url = Uri.parse('https://pixeldrain.com/api/file/$id');
-
-    return VideoStream(
-      url: url,
-      format: VideoStreamFormat.progressive,
-      headers: reference.headers,
+    return VideoStreamModel(
+      url: 'https://pixeldrain.com/api/file/$id',
+      headers: reference.extra,
     );
   }
 
   @override
-  Future<VideoDownload> extractDownload(VideoReference reference) async {
-    final id = _extractFileId(reference.url);
+  Future<VideoDownload> extractDownload(VideoSourceModel reference) async {
+    final id = _extractFileId(Uri.parse(reference.url));
 
     final info = await _getFileInfo(id);
 
@@ -89,7 +88,7 @@ class PixeldrainExtractor
       url: url,
       fileName: fileName,
       size: (info['size'] as num?)?.toInt(),
-      headers: reference.headers,
+      headers: reference.extra,
     );
   }
 

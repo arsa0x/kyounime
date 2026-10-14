@@ -2,6 +2,7 @@ import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/status_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
+import 'package:kyounime_scraper/models/video_source_model.dart';
 
 class AnimeDetailModel {
   final String id;
@@ -85,39 +86,14 @@ class AnimeGenreModel {
   });
 }
 
-enum AnimeVideoFormat { hls, mp4, dash, unknown }
-
-class AnimeVideoSourceModel {
-  final String server;
-  final String url;
-  final AnimeVideoFormat format;
-  final String? quality;
-  final String? referer;
-
-  const AnimeVideoSourceModel({
-    required this.server,
-    required this.url,
-    this.quality,
-    this.referer,
-    this.format = AnimeVideoFormat.unknown,
-  });
-}
-
 class AnimeStreamModel {
   final String title;
   final AnimeSourceKind source;
-  final List<AnimeVideoSourceModel> sources;
+  final List<VideoSourceModel> sources;
 
   const AnimeStreamModel({
     required this.title,
     required this.source,
     required this.sources,
   });
-}
-
-class ResolvedAnimeStreamModel {
-  final String url;
-  final Map<String, String> headers;
-
-  const ResolvedAnimeStreamModel({required this.url, this.headers = const {}});
 }

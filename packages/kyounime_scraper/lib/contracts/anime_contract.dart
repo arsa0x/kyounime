@@ -1,6 +1,8 @@
 import 'package:kyounime_scraper/models/anime_model.dart';
 import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
+import 'package:kyounime_scraper/models/video_source_model.dart';
+import 'package:kyounime_scraper/models/video_stream_model.dart';
 
 abstract class AnimeContract {
   AnimeSourceKind get source;
@@ -31,9 +33,10 @@ abstract interface class AnimeCompletedContract {
 
 abstract interface class AnimeStreamContract {
   Future<AnimeStreamModel> getStreamSources(String id);
-  Future<ResolvedAnimeStreamModel> resolveStream(
-    AnimeVideoSourceModel streamSource,
-  );
+  Future<VideoStreamModel> resolveStream({
+    required VideoSourceModel streamSource,
+    dynamic extra,
+  });
 }
 
 abstract interface class AnimeDownloadContract {

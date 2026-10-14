@@ -105,14 +105,18 @@ class AnimeRepository {
     throw UnsupportedError('Source does not support stream anime');
   }
 
-  Future<ResolvedAnimeStreamModel> resolveStream({
-    required AnimeVideoSourceModel streamSource,
+  Future<VideoStreamModel> resolveStream({
+    required String episodeUrl,
+    required VideoSourceModel streamSource,
     required AnimeSourceKind kind,
   }) async {
     final provider = getSource(kind);
 
     if (provider is AnimeStreamContract) {
-      return (provider as AnimeStreamContract).resolveStream(streamSource);
+      return (provider as AnimeStreamContract).resolveStream(
+        streamSource: streamSource,
+        extra: episodeUrl,
+      );
     }
 
     throw UnsupportedError('Source does not support stream anime');

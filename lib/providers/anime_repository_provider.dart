@@ -146,22 +146,25 @@ final getStreamSourcesAnimeProvider =
 
 class AnimeStreamResolvedFetchParam {
   final AnimeSourceKind kind;
-  final AnimeVideoSourceModel streamSource;
+  final String episodeUrl;
+  final VideoSourceModel streamSource;
   const AnimeStreamResolvedFetchParam({
     required this.kind,
+    required this.episodeUrl,
     required this.streamSource,
   });
 }
 
 final resolveStreamAnimeProvider =
-    FutureProvider.family<
-      ResolvedAnimeStreamModel,
-      AnimeStreamResolvedFetchParam
-    >((ref, param) {
+    FutureProvider.family<VideoStreamModel, AnimeStreamResolvedFetchParam>((
+      ref,
+      param,
+    ) {
       final repository = ref.watch(animeRepositoryProvider);
       return repository.resolveStream(
         kind: param.kind,
         streamSource: param.streamSource,
+        episodeUrl: param.episodeUrl,
       );
     }, isAutoDispose: true);
 

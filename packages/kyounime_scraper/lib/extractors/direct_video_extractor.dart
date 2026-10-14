@@ -1,8 +1,8 @@
 import 'package:kyounime_scraper/contracts/video_extractor.dart';
 import 'package:kyounime_scraper/exceptions.dart';
 import 'package:kyounime_scraper/models/video_download.dart';
-import 'package:kyounime_scraper/models/video_reference.dart';
-import 'package:kyounime_scraper/models/video_stream.dart';
+import 'package:kyounime_scraper/models/video_source_model.dart';
+import 'package:kyounime_scraper/models/video_stream_model.dart';
 
 class DirectVideoExtractor
     implements StreamVideoExtractor, DownloadVideoExtractor {
@@ -19,12 +19,12 @@ class DirectVideoExtractor
   bool get handlesAllHosts => true;
 
   @override
-  bool canHandle(VideoReference reference) {
+  bool canHandle(VideoSourceModel reference) {
     if (reference.kind == VideoReferenceKind.direct) {
       return true;
     }
 
-    final path = reference.url.path.toLowerCase();
+    final path = Uri.parse(reference.url).path.toLowerCase();
 
     return path.endsWith('.mp4') ||
         path.endsWith('.m4v') ||
@@ -34,19 +34,13 @@ class DirectVideoExtractor
   }
 
   @override
-  Future<VideoStream> extractStream(VideoReference reference) async {
-    final format = _detectFormat(reference.url);
-
-    return VideoStream(
-      url: reference.url,
-      format: format,
-      headers: reference.headers,
-    );
+  Future<VideoStreamModel> extractStream(VideoSourceModel reference) async {
+    return VideoStreamModel(url: reference.url, headers: reference.extra);
   }
 
   @override
-  Future<VideoDownload> extractDownload(VideoReference reference) async {
-    final format = _detectFormat(reference.url);
+  Future<VideoDownload> extractDownload(VideoSourceModel reference) async {
+    final format = _detectFormat(Uri.parse(reference.url));
 
     if (format == VideoStreamFormat.hls || format == VideoStreamFormat.dash) {
       throw VideoExtractionException(
@@ -57,9 +51,9 @@ class DirectVideoExtractor
     }
 
     return VideoDownload(
-      url: reference.url,
-      fileName: _fileName(reference.url),
-      headers: reference.headers,
+      url: Uri.parse(reference.url),
+      fileName: _fileName(Uri.parse(reference.url)),
+      headers: reference.extra,
     );
   }
 

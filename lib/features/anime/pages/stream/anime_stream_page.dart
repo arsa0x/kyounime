@@ -25,8 +25,8 @@ class AnimeStreamPage extends ConsumerStatefulWidget {
 }
 
 class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
-  AnimeVideoSourceModel? _selectedSource;
-  ResolvedAnimeStreamModel? _resolvedStream;
+  VideoSourceModel? _selectedSource;
+  VideoStreamModel? _resolvedStream;
   bool _isResolving = false;
   Object? _resolveError;
   int _resolveRequestId = 0;
@@ -51,7 +51,11 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
     try {
       final stream = await ref
           .read(animeRepositoryProvider)
-          .resolveStream(kind: widget.detail.source, streamSource: source);
+          .resolveStream(
+            kind: widget.detail.source,
+            streamSource: source,
+            episodeUrl: widget.episodeId,
+          );
       if (!mounted || requestId != _resolveRequestId) return;
       setState(() => _resolvedStream = stream);
     } catch (error) {
@@ -64,7 +68,7 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
     }
   }
 
-  void _selectSource(AnimeVideoSourceModel source) {
+  void _selectSource(VideoSourceModel source) {
     // Ignore an in-flight resolve result if the user changes server.
     _resolveRequestId++;
     setState(() {
@@ -263,7 +267,7 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
 
   Widget _buildContent(
     ColorScheme colors,
-    List<AnimeVideoSourceModel> sources,
+    List<VideoSourceModel> sources,
     List<AnimeEpisodeModel> episodes,
     int currentIndex,
   ) {
@@ -414,10 +418,7 @@ class _AnimeStreamPageState extends ConsumerState<AnimeStreamPage> {
     );
   }
 
-  Widget _buildMirrorPanel(
-    ColorScheme colors,
-    List<AnimeVideoSourceModel> sources,
-  ) {
+  Widget _buildMirrorPanel(ColorScheme colors, List<VideoSourceModel> sources) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
       child: Container(

@@ -8,7 +8,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 class AnimeVideoPlayer extends StatefulWidget {
   const AnimeVideoPlayer({super.key, required this.stream});
 
-  final ResolvedAnimeStreamModel stream;
+  final VideoStreamModel stream;
 
   @override
   State<AnimeVideoPlayer> createState() => _AnimeVideoPlayerState();

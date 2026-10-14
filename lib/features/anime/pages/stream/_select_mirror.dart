@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 
-class SelectedSourceNotifier extends Notifier<AnimeVideoSourceModel?> {
+class SelectedSourceNotifier extends Notifier<VideoSourceModel?> {
   @override
-  AnimeVideoSourceModel? build() => null;
+  VideoSourceModel? build() => null;
 
-  void select(AnimeVideoSourceModel source) {
+  void select(VideoSourceModel source) {
     state = source;
   }
 }
 
 final selectedSourceProvider =
-    NotifierProvider<SelectedSourceNotifier, AnimeVideoSourceModel?>(
+    NotifierProvider<SelectedSourceNotifier, VideoSourceModel?>(
       () => SelectedSourceNotifier(),
     );
 
@@ -24,30 +24,30 @@ class SelectMirror extends StatefulWidget {
     this.initialSource,
   });
 
-  final List<AnimeVideoSourceModel> sources;
-  final AnimeVideoSourceModel? initialSource;
-  final ValueChanged<AnimeVideoSourceModel> onSelected;
+  final List<VideoSourceModel> sources;
+  final VideoSourceModel? initialSource;
+  final ValueChanged<VideoSourceModel> onSelected;
 
   @override
   State<SelectMirror> createState() => _SelectMirrorState();
 }
 
 class _SelectMirrorState extends State<SelectMirror> {
-  AnimeVideoSourceModel? _selected;
+  VideoSourceModel? _selected;
 
-  Map<String, List<AnimeVideoSourceModel>> get _grouped {
-    final result = <String, List<AnimeVideoSourceModel>>{};
+  Map<VideoQuality, List<VideoSourceModel>> get _grouped {
+    final result = <VideoQuality, List<VideoSourceModel>>{};
 
     for (final source in widget.sources) {
-      result.putIfAbsent(source.quality ?? 'Unknown', () => []).add(source);
+      result.putIfAbsent(source.quality, () => []).add(source);
     }
 
     return result;
   }
 
-  String get _quality => _selected?.quality ?? 'Unknown';
+  VideoQuality get _quality => _selected?.quality ?? VideoQuality.unknown;
 
-  List<AnimeVideoSourceModel> get _qualitySources => _grouped[_quality] ?? [];
+  List<VideoSourceModel> get _qualitySources => _grouped[_quality] ?? [];
 
   @override
   void initState() {
@@ -75,7 +75,7 @@ class _SelectMirrorState extends State<SelectMirror> {
 
     final preferred = widget.initialSource ?? _selected;
 
-    _selected = sources.cast<AnimeVideoSourceModel?>().firstWhere(
+    _selected = sources.cast<VideoSourceModel?>().firstWhere(
       (source) => source == preferred,
       orElse: () => sources.first,
     );
@@ -96,7 +96,7 @@ class _SelectMirrorState extends State<SelectMirror> {
     if (options == null || options.isEmpty) return;
 
     final currentServer = _selected?.server;
-    final next = options.cast<AnimeVideoSourceModel?>().firstWhere(
+    final next = options.cast<VideoSourceModel?>().firstWhere(
       (source) => source?.server == currentServer,
       orElse: () => options.first,
     );
@@ -135,7 +135,7 @@ class _SelectMirrorState extends State<SelectMirror> {
         Expanded(
           child: DropdownButtonFormField<String>(
             key: ValueKey('quality-$_quality'),
-            initialValue: _quality,
+            initialValue: _quality.name,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Kualitas',
@@ -144,7 +144,10 @@ class _SelectMirrorState extends State<SelectMirror> {
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             items: qualities.map((quality) {
-              return DropdownMenuItem(value: quality, child: Text(quality));
+              return DropdownMenuItem(
+                value: quality.name,
+                child: Text(quality.name),
+              );
             }).toList(),
             onChanged: _selectQuality,
           ),
@@ -164,7 +167,10 @@ class _SelectMirrorState extends State<SelectMirror> {
             items: servers.map((server) {
               return DropdownMenuItem(
                 value: server,
-                child: Text(server, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  server ?? "unknown",
+                  overflow: TextOverflow.ellipsis,
+                ),
               );
             }).toList(),
             onChanged: _selectServer,
