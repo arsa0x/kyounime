@@ -4,9 +4,8 @@ KyouNime is a Flutter application for discovering and watching anime, as well as
 
 The project aims to provide a simple user experience while maintaining a clean, modular, and extensible codebase.
 
-## Project Status
-
-KyouNime is currently under development. Features, architecture, and project structure may change as development progresses.
+> [!NOTE]
+> KyouNime is currently under development. Features, UI, architecture, and project structure may change as development progresses.
 
 ## Goals
 
