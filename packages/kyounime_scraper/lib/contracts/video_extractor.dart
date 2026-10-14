@@ -1,6 +1,6 @@
-import 'package:kyounime/domain/models/video_download.dart';
-import 'package:kyounime/domain/models/video_reference.dart';
-import 'package:kyounime/domain/models/video_stream.dart';
+import 'package:kyounime_scraper/models/video_download.dart';
+import 'package:kyounime_scraper/models/video_reference.dart';
+import 'package:kyounime_scraper/models/video_stream.dart';
 
 abstract interface class VideoExtractor {
   String get id;

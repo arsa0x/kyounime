@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
 import 'package:kyounime/widgets/image_network.dart';
-
 import 'package:kyounime/widgets/skeleton.dart';
+import 'package:kyounime_scraper/models/anime_model.dart';
 
 class CompactCardSkeleton extends StatelessWidget {
   const CompactCardSkeleton({super.key});

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:kyounime/domain/contracts/anime_contract.dart';
+import 'package:kyounime_scraper/contracts/anime_contract.dart';
 
 abstract class AnimeSourceBase implements AnimeContract {
   final Dio client;

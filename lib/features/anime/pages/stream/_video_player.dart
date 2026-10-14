@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
@@ -60,7 +60,9 @@ class _AnimeVideoPlayerState extends State<AnimeVideoPlayer> {
     });
 
     try {
-      await _player.open(Media(widget.stream.url, httpHeaders: widget.stream.headers));
+      await _player.open(
+        Media(widget.stream.url, httpHeaders: widget.stream.headers),
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -81,7 +83,9 @@ class _AnimeVideoPlayerState extends State<AnimeVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     if (_error != null) {
-      return _buildMessage('Gagal memutar video. Periksa server atau coba server lain.');
+      return _buildMessage(
+        'Gagal memutar video. Periksa server atau coba server lain.',
+      );
     }
 
     return AspectRatio(
@@ -107,8 +111,11 @@ class _AnimeVideoPlayerState extends State<AnimeVideoPlayer> {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(message, textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white)),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white),
+          ),
         ),
       ),
     ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 
 class ImageNetwork extends StatelessWidget {
   const ImageNetwork(this.url, {super.key, required this.source, this.fit});

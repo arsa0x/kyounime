@@ -1,6 +1,6 @@
-import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/pagination.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime_scraper/models/anime_model.dart';
+import 'package:kyounime_scraper/models/pagination.dart';
+import 'package:kyounime_scraper/models/source_kind.dart';
 
 abstract class AnimeContract {
   AnimeSourceKind get source;

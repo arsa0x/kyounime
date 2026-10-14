@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:kyounime/domain/contracts/anime_contract.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/pagination.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
-import 'package:kyounime/domain/models/status_kind.dart';
-import 'package:kyounime/domain/models/type_kind.dart';
-import 'package:kyounime/data/sources/_base.dart';
-import 'package:kyounime/core/exception.dart';
+import 'package:kyounime_scraper/sources/_base.dart';
+import 'package:kyounime_scraper/contracts/anime_contract.dart';
+import 'package:kyounime_scraper/models/anime_model.dart';
+import 'package:kyounime_scraper/models/pagination.dart';
+import 'package:kyounime_scraper/models/source_kind.dart';
+import 'package:kyounime_scraper/models/status_kind.dart';
+import 'package:kyounime_scraper/models/type_kind.dart';
 
 class AnimeinSource extends AnimeSourceBase
     implements
@@ -93,7 +92,7 @@ class AnimeinSource extends AnimeSourceBase
             .toList(),
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -127,7 +126,7 @@ class AnimeinSource extends AnimeSourceBase
         fetch: (nextPage) => _getPaginatedEpisodes(id, nextPage),
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -159,7 +158,7 @@ class AnimeinSource extends AnimeSourceBase
         episode: eps,
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -185,7 +184,7 @@ class AnimeinSource extends AnimeSourceBase
             .toList(),
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 }

@@ -4,14 +4,13 @@ import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
-import 'package:kyounime/domain/contracts/anime_contract.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/pagination.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
-import 'package:kyounime/domain/models/status_kind.dart';
-import 'package:kyounime/domain/models/type_kind.dart';
-import 'package:kyounime/data/sources/_base.dart';
-import 'package:kyounime/core/exception.dart';
+import 'package:kyounime_scraper/sources/_base.dart';
+import 'package:kyounime_scraper/contracts/anime_contract.dart';
+import 'package:kyounime_scraper/models/anime_model.dart';
+import 'package:kyounime_scraper/models/pagination.dart';
+import 'package:kyounime_scraper/models/source_kind.dart';
+import 'package:kyounime_scraper/models/status_kind.dart';
+import 'package:kyounime_scraper/models/type_kind.dart';
 
 class OtakudesuSource extends AnimeSourceBase
     implements
@@ -159,7 +158,7 @@ class OtakudesuSource extends AnimeSourceBase
         fetch: (nextPage) => ongoing(page: nextPage),
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -178,7 +177,7 @@ class OtakudesuSource extends AnimeSourceBase
         fetch: (nextPage) => complete(page: nextPage),
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -214,7 +213,7 @@ class OtakudesuSource extends AnimeSourceBase
         fetch: null,
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -298,7 +297,7 @@ class OtakudesuSource extends AnimeSourceBase
         episode: episodePagination,
       );
     } on DioException catch (e) {
-      throw NetworkException(e.message ?? "Network error");
+      throw Exception(e.message ?? "Network error");
     }
   }
 
@@ -359,7 +358,8 @@ class OtakudesuSource extends AnimeSourceBase
         responseType: ResponseType.plain,
         headers: {
           'User-Agent': _userAgent,
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept':
+              'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         },
       ),
     );
@@ -423,10 +423,7 @@ class OtakudesuSource extends AnimeSourceBase
     throw const FormatException('Unexpected AJAX response format');
   }
 
-  Future<String> _getNonce(
-    String action, {
-    required String referer,
-  }) async {
+  Future<String> _getNonce(String action, {required String referer}) async {
     final result = await _post({'action': action}, referer: referer);
 
     if (result is! String || result.trim().isEmpty || result == '0') {
@@ -444,14 +441,11 @@ class OtakudesuSource extends AnimeSourceBase
     final token = _decodeContent(streamSource.url);
     final nonce = await _getNonce(actions.nonce, referer: referer);
 
-    final result = await _post(
-      {
-        ...token,
-        'nonce': nonce,
-        'action': actions.stream,
-      },
-      referer: referer,
-    );
+    final result = await _post({
+      ...token,
+      'nonce': nonce,
+      'action': actions.stream,
+    }, referer: referer);
 
     if (result is! String || result.trim().isEmpty || result == '0') {
       throw const FormatException('Otakudesu did not return an embed payload');
@@ -474,7 +468,9 @@ class OtakudesuSource extends AnimeSourceBase
         ?.trim();
 
     if (iframeSrc == null || iframeSrc.isEmpty) {
-      throw const FormatException('Mirror response did not contain an iframe or media URL');
+      throw const FormatException(
+        'Mirror response did not contain an iframe or media URL',
+      );
     }
 
     return _resolvePlayableUrl(
@@ -483,17 +479,25 @@ class OtakudesuSource extends AnimeSourceBase
     );
   }
 
-  bool _hasMediaExtension(Uri uri) =>
-      const {'.m3u8', '.mp4', '.m4v', '.mpd', '.webm'}
-          .any(uri.path.toLowerCase().endsWith);
+  bool _hasMediaExtension(Uri uri) => const {
+    '.m3u8',
+    '.mp4',
+    '.m4v',
+    '.mpd',
+    '.webm',
+  }.any(uri.path.toLowerCase().endsWith);
 
   bool _isDirectMedia(Uri uri) =>
-      (uri.scheme == 'http' || uri.scheme == 'https') && _hasMediaExtension(uri);
+      (uri.scheme == 'http' || uri.scheme == 'https') &&
+      _hasMediaExtension(uri);
 
   String? _extractDirectMedia(Document document, String html) {
     String? playable(String? candidate) {
       if (candidate == null || candidate.trim().isEmpty) return null;
-      final normalized = candidate.trim().replaceAll(r'\/', '/').replaceAll('&amp;', '&');
+      final normalized = candidate
+          .trim()
+          .replaceAll(r'\/', '/')
+          .replaceAll('&amp;', '&');
       final uri = Uri.tryParse(normalized);
       return uri != null &&
               (_isDirectMedia(uri) ||
@@ -502,9 +506,8 @@ class OtakudesuSource extends AnimeSourceBase
           : null;
     }
 
-    final elementUrl = document
-            .querySelector('video source[src]')
-            ?.attributes['src'] ??
+    final elementUrl =
+        document.querySelector('video source[src]')?.attributes['src'] ??
         document.querySelector('video[src]')?.attributes['src'] ??
         document.querySelector('source[src]')?.attributes['src'] ??
         document
@@ -516,8 +519,14 @@ class OtakudesuSource extends AnimeSourceBase
 
     final normalizedHtml = html.replaceAll(r'\/', '/');
     final patterns = [
-      RegExp(r"""["'](?:file|src)["']\s*:\s*["']([^"']+)["']""", caseSensitive: false),
-      RegExp(r"""(?:file|src)\s*[:=]\s*["']([^"']+)["']""", caseSensitive: false),
+      RegExp(
+        r"""["'](?:file|src)["']\s*:\s*["']([^"']+)["']""",
+        caseSensitive: false,
+      ),
+      RegExp(
+        r"""(?:file|src)\s*[:=]\s*["']([^"']+)["']""",
+        caseSensitive: false,
+      ),
     ];
 
     for (final pattern in patterns) {
@@ -550,7 +559,9 @@ class OtakudesuSource extends AnimeSourceBase
 
     final seen = visited ?? <String>{};
     if (depth >= 3 || !seen.add(uri.toString())) {
-      throw const FormatException('Too many redirects while resolving the mirror');
+      throw const FormatException(
+        'Too many redirects while resolving the mirror',
+      );
     }
 
     late final Response<dynamic> response;

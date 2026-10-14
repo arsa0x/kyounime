@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 
 class SelectedSourceNotifier extends Notifier<AnimeVideoSourceModel?> {
   @override

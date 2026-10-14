@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/providers/anime_source_provider.dart';
 import 'package:kyounime/storage/preferences/anime_source_preference.dart';

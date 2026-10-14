@@ -1,8 +1,8 @@
-import 'package:kyounime/domain/contracts/video_extractor.dart';
-import 'package:kyounime/domain/models/video_download.dart';
-import 'package:kyounime/domain/models/video_reference.dart';
-import 'package:kyounime/domain/models/video_stream.dart';
-import 'package:kyounime/core/exception.dart';
+import 'package:kyounime_scraper/contracts/video_extractor.dart';
+import 'package:kyounime_scraper/exceptions.dart';
+import 'package:kyounime_scraper/models/video_download.dart';
+import 'package:kyounime_scraper/models/video_reference.dart';
+import 'package:kyounime_scraper/models/video_stream.dart';
 
 class DirectVideoExtractor
     implements StreamVideoExtractor, DownloadVideoExtractor {

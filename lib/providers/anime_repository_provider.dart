@@ -1,16 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kyounime/data/sources/animein_source.dart';
-import 'package:kyounime/domain/contracts/anime_contract.dart';
-import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/pagination.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
-import 'package:kyounime/data/sources/alqanime_source.dart';
-import 'package:kyounime/data/sources/mynimeku_source.dart';
-import 'package:kyounime/data/sources/nekopoi_source.dart';
-import 'package:kyounime/data/sources/otakudesu_source.dart';
 import 'package:kyounime/providers/client_provider.dart';
 import 'package:kyounime/repository/anime_repository.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 
 final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
   final client = ref.watch(clientProvider);

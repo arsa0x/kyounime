@@ -1,9 +1,7 @@
-import 'package:kyounime/domain/models/anime_model.dart';
-import 'package:kyounime/domain/models/source_kind.dart';
+import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/features/anime/anime.dart';
 import 'package:kyounime/features/bookmark/bookmark.dart';
 import 'package:kyounime/features/anime/pages/anime_detail_page.dart';
-// import 'package:kyounime/features/anime/pages/anime_watch_page.dart';
 import 'package:kyounime/features/anime/pages/stream/anime_stream_page.dart';
 import 'package:kyounime/features/anime/pages/anime_search_page.dart';
 import 'package:kyounime/features/home/home.dart';
