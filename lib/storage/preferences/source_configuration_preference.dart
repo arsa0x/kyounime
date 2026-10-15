@@ -9,6 +9,11 @@ const defaultSourceBaseUrls = <AnimeSourceKind, String>{
   AnimeSourceKind.nekopoi: 'https://nekopoi.care',
 };
 
+const defaultAnimeinReferer = 'https://animeinweb.com';
+const defaultAnimeinUserAgent =
+    'Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0';
+const defaultAnimeinProxySecret = 'animein-secure-proxy-key-123';
+
 class SourceConfigurationPreferences {
   const SourceConfigurationPreferences(this.prefs);
 
@@ -32,4 +37,22 @@ class SourceConfigurationPreferences {
 
   Future<void> setPreferredSource(AnimeSourceKind source) =>
       prefs.setString('preferred_anime_source', source.name);
+
+  String getAnimeinReferer() =>
+      prefs.getString('animein_referer') ?? defaultAnimeinReferer;
+
+  Future<void> setAnimeinReferer(String value) =>
+      prefs.setString('animein_referer', value);
+
+  String getAnimeinUserAgent() =>
+      prefs.getString('animein_user_agent') ?? defaultAnimeinUserAgent;
+
+  Future<void> setAnimeinUserAgent(String value) =>
+      prefs.setString('animein_user_agent', value);
+
+  String getAnimeinProxySecret() =>
+      prefs.getString('animein_proxy_secret') ?? defaultAnimeinProxySecret;
+
+  Future<void> setAnimeinProxySecret(String value) =>
+      prefs.setString('animein_proxy_secret', value);
 }
