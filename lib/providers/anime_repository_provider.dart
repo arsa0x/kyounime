@@ -24,8 +24,10 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
               ? animeinUri.origin
               : sourcePreferences.getAnimeinReferer(),
           "Host": animeinUri.host,
-          "User-Agent": sourcePreferences.getAnimeinUserAgent(),
-          "x-proxy-secret": sourcePreferences.getAnimeinProxySecret(),
+          if (sourcePreferences.getAnimeinUserAgent().isNotEmpty)
+            "User-Agent": sourcePreferences.getAnimeinUserAgent(),
+          if (sourcePreferences.getAnimeinProxySecret().isNotEmpty)
+            "x-proxy-secret": sourcePreferences.getAnimeinProxySecret(),
         },
       ),
     ),
