@@ -1,18 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kyounime/providers/client_provider.dart';
+import 'package:kyounime/providers/source_configuration_provider.dart';
 import 'package:kyounime/repository/anime_repository.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 
 final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
   final client = ref.watch(clientProvider);
   final clientWithCookie = ref.watch(clientWithCookieProvider);
+  final baseUrls = ref.watch(sourceBaseUrlProvider);
 
   final List<AnimeContract> sources = [
-    OtakudesuSource(baseUrl: "https://otakudesu.blog", client: client),
-    AlqanimeSource(baseUrl: "https://alqanime.net", client: client),
+    OtakudesuSource(baseUrl: baseUrls[AnimeSourceKind.otakudesu]!, client: client),
+    AlqanimeSource(baseUrl: baseUrls[AnimeSourceKind.alqanime]!, client: client),
     AnimeinSource(
-      baseUrl: "https://animeinweb.com/api/proxy/3/2",
+      baseUrl: baseUrls[AnimeSourceKind.animein]!,
       client: clientWithCookie,
       requestOptions: Options(
         headers: {
@@ -23,8 +25,8 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
         },
       ),
     ),
-    MynimekuSource(baseUrl: "https://www.mynimeku.com", client: client),
-    NekopoiSource(baseUrl: "https://nekopoi.care", client: client),
+    MynimekuSource(baseUrl: baseUrls[AnimeSourceKind.mynimeku]!, client: client),
+    NekopoiSource(baseUrl: baseUrls[AnimeSourceKind.nekopoi]!, client: client),
   ];
 
   return AnimeRepository(sources);
