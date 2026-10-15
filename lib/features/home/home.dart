@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/features/home/sections/complete_section.dart';
 import 'package:kyounime/features/home/sections/ongoing_section.dart';
 import 'package:kyounime/features/home/sections/trending_section.dart';
