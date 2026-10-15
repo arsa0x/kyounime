@@ -1,143 +1,137 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/providers/source_configuration_provider.dart';
-import 'package:kyounime_scraper/kyounime_anime.dart';
+import 'package:kyounime/widgets/panel.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class User extends ConsumerWidget {
   const User({super.key});
 
-  String _sourceName(AnimeSourceKind source) => switch (source) {
-    AnimeSourceKind.otakudesu => 'Otakudesu',
-    AnimeSourceKind.alqanime => 'Alqanime',
-    AnimeSourceKind.animein => 'Animein',
-    AnimeSourceKind.mynimeku => 'Mynimeku',
-    AnimeSourceKind.nekopoi => 'Nekopoi',
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
     final preferredSource = ref.watch(preferredAnimeSourceProvider);
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Profile',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          const Padding(
+            padding: EdgeInsets.fromLTRB(14, 0, 14, 12),
+            child: Text(
+              'Profile',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
             ),
           ),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: colors.primaryContainer,
-                    child: Icon(
-                      Icons.person_outline_rounded,
-                      size: 34,
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'KyouNime User',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Your anime space',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _buildProfile(context),
+                  _buildPersonalization(context, preferredSource.name),
+                  _buildApplication(context),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Personalization',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfile(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Panel(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: colors.primaryContainer,
+            child: Icon(
+              LucideIcons.user,
+              size: 26,
+              color: colors.onPrimaryContainer,
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
+          const SizedBox(width: 14),
+          Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 3,
               children: [
-                ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: colors.secondaryContainer,
-                    child: Icon(Icons.public, color: colors.onSecondaryContainer),
+                Text(
+                  'KyouNime User',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
-                  title: const Text('Anime source'),
-                  subtitle: Text('Default source: ${_sourceName(preferredSource)}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/source'),
                 ),
-                Divider(height: 1, color: colors.outlineVariant),
-                ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: colors.secondaryContainer,
-                    child: Icon(Icons.bookmark_outline, color: colors.onSecondaryContainer),
+                Text(
+                  'Your anime space',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
                   ),
-                  title: const Text('My bookmarks'),
-                  subtitle: const Text('Open your saved anime and manga'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/bookmark'),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPersonalization(BuildContext context, String preferredSource) {
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          const PanelTitle(
+            'Personalization',
+            padding: EdgeInsets.fromLTRB(12, 12, 12, 4),
+          ),
+          PanelTile(
+            icon: LucideIcons.database,
+            title: 'Anime source',
+            subtitle: 'Default source: ${preferredSource.capitalize()}',
+            onTap: () => context.push('/settings/source'),
+          ),
+          const PanelDivider(),
+          PanelTile(
+            icon: LucideIcons.bookmark,
+            title: 'My bookmarks',
+            subtitle: 'Open your saved anime and manga',
+            onTap: () => context.go('/bookmark'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildApplication(BuildContext context) {
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          const PanelTitle(
             'Application',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            padding: EdgeInsets.fromLTRB(12, 12, 12, 4),
           ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colors.surfaceContainerHighest,
-                child: Icon(Icons.info_outline, color: colors.onSurfaceVariant),
-              ),
-              title: const Text('About KyouNime'),
-              subtitle: const Text('App information'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => showAboutDialog(
-                context: context,
-                applicationName: 'KyouNime',
-                applicationLegalese: 'An anime and manga discovery app.',
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Center(
-            child: Text(
-              'KyouNime',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+          PanelTile(
+            icon: LucideIcons.info,
+            title: 'About KyouNime',
+            subtitle: 'App information',
+            onTap: () => showAboutDialog(
+              context: context,
+              applicationName: 'KyouNime',
+              applicationLegalese: 'An anime and manga discovery app.',
             ),
           ),
         ],

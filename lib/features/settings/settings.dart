@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
 import 'package:kyounime/providers/anime_source_provider.dart';
 import 'package:kyounime/providers/source_configuration_provider.dart';
 import 'package:kyounime/storage/preferences/anime_source_preference.dart';
 import 'package:kyounime/storage/preferences/source_configuration_preference.dart';
+import 'package:kyounime/widgets/panel.dart';
+import 'package:kyounime/widgets/source_chip.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SourceSettingsPage extends ConsumerStatefulWidget {
   const SourceSettingsPage({super.key});
@@ -56,14 +59,6 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
     super.dispose();
   }
 
-  String _sourceName(AnimeSourceKind source) => switch (source) {
-    AnimeSourceKind.otakudesu => 'Otakudesu',
-    AnimeSourceKind.alqanime => 'Alqanime',
-    AnimeSourceKind.animein => 'Animein',
-    AnimeSourceKind.mynimeku => 'Mynimeku',
-    AnimeSourceKind.nekopoi => 'Nekopoi',
-  };
-
   Future<void> _save() async {
     final values = <AnimeSourceKind, String>{};
     for (final source in AnimeSourceKind.values) {
@@ -75,7 +70,8 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Enter a valid HTTP or HTTPS URL for ${_sourceName(source)}.',
+              'Enter a valid HTTP or HTTPS URL for '
+              '${source.name.capitalize()}.',
             ),
           ),
         );
@@ -91,7 +87,9 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
             !refererUri.hasAuthority ||
             (refererUri.scheme != 'https' && refererUri.scheme != 'http'))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Animein Referer must be a valid HTTP/HTTPS URL.')),
+        const SnackBar(
+          content: Text('Animein Referer must be a valid HTTP/HTTPS URL.'),
+        ),
       );
       return;
     }
@@ -105,8 +103,12 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
       }
       final preferences = ref.read(sourceConfigurationPreferencesProvider);
       await preferences.setAnimeinReferer(referer);
-      await preferences.setAnimeinUserAgent(_animeinUserAgentController.text.trim());
-      await preferences.setAnimeinProxySecret(_animeinProxySecretController.text.trim());
+      await preferences.setAnimeinUserAgent(
+        _animeinUserAgentController.text.trim(),
+      );
+      await preferences.setAnimeinProxySecret(
+        _animeinProxySecretController.text.trim(),
+      );
       await ref
           .read(preferredAnimeSourceProvider.notifier)
           .setSource(_preferredSource);
@@ -132,9 +134,9 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Source settings saved.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Source settings saved.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -155,6 +157,11 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
       _animeinUserAgentController.text = defaultAnimeinUserAgent;
       _animeinProxySecretController.text = defaultAnimeinProxySecret;
     });
+
+    // Nothing is persisted until the user saves, so say so.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Defaults restored. Tap Save to apply.')),
+    );
   }
 
   @override
@@ -162,180 +169,274 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back to profile',
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        title: const Text('Source settings'),
-      ),
+      bottomNavigationBar: _buildActionBar(colors),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        bottom: false,
+        child: Column(
           children: [
-            Text(
-              'Anime sources',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Choose the default source and configure each provider. Some sources need extra connection details.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
+            const PageTopBar(title: 'Source settings'),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
                   children: [
-                    Text('Preferred source', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<AnimeSourceKind>(
-                      value: _preferredSource,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.public),
-                      ),
-                      items: AnimeSourceKind.values
-                          .map((source) => DropdownMenuItem(
-                                value: source,
-                                child: Text(_sourceName(source)),
-                              ))
-                          .toList(),
-                      onChanged: (source) {
-                        if (source != null) setState(() => _preferredSource = source);
-                      },
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      'Used as the default where the source supports that feature.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      'Choose the default source and configure each provider. '
+                      'Some sources need extra connection details.',
+                      style: TextStyle(
                         color: colors.onSurfaceVariant,
+                        fontSize: 12,
+                        height: 1.5,
                       ),
                     ),
+                    _buildPreferredSource(colors),
+                    const PanelTitle(
+                      'Provider URLs',
+                      padding: EdgeInsets.only(top: 6),
+                    ),
+                    for (final source in AnimeSourceKind.values)
+                      _buildSourcePanel(colors, source),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            Text('Provider URLs', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            ...AnimeSourceKind.values.map((source) => Card(
-                  key: ValueKey(source),
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.language),
-                            const SizedBox(width: 10),
-                            Text(
-                              _sourceName(source),
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _urlControllers[source],
-                          keyboardType: TextInputType.url,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          decoration: const InputDecoration(
-                            labelText: 'Base URL',
-                            hintText: 'https://example.com',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.link),
-                          ),
-                        ),
-                        if (source == AnimeSourceKind.animein) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Animein uses a proxy endpoint. Configure its request headers below if your endpoint requires them.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () => setState(
-                              () => _showAnimeinAdvanced = !_showAnimeinAdvanced,
-                            ),
-                            icon: Icon(_showAnimeinAdvanced
-                                ? Icons.expand_less
-                                : Icons.tune),
-                            label: Text(_showAnimeinAdvanced
-                                ? 'Hide additional configuration'
-                                : 'Additional configuration'),
-                          ),
-                          if (_showAnimeinAdvanced) ...[
-                            const SizedBox(height: 8),
-                            TextField(
-                              controller: _animeinRefererController,
-                              keyboardType: TextInputType.url,
-                              autocorrect: false,
-                              decoration: const InputDecoration(
-                                labelText: 'Referer',
-                                hintText: 'https://example.com',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _animeinUserAgentController,
-                              decoration: const InputDecoration(
-                                labelText: 'User-Agent',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _animeinProxySecretController,
-                              obscureText: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Proxy secret',
-                                helperText: 'Leave unchanged unless your proxy uses a different secret.',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                )),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: _isSaving ? null : _save,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2)
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Text(_isSaving ? 'Saving...' : 'Save settings'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _isSaving ? null : _restoreDefaults,
-              icon: const Icon(Icons.restart_alt),
-              label: const Text('Restore defaults'),
-            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPreferredSource(ColorScheme colors) {
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          const PanelTitle('Preferred source'),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              for (final source in AnimeSourceKind.values)
+                SourceChip(
+                  label: source.name.capitalize(),
+                  selected: source == _preferredSource,
+                  onSelected: () => setState(() => _preferredSource = source),
+                ),
+            ],
+          ),
+          Text(
+            'Used as the default where the source supports that feature.',
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSourcePanel(ColorScheme colors, AnimeSourceKind source) {
+    return Panel(
+      key: ValueKey(source),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            children: [
+              const PanelIcon(LucideIcons.globe),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  source.name.capitalize(),
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (source == _preferredSource) const _DefaultBadge(),
+            ],
+          ),
+          TextField(
+            controller: _urlControllers[source],
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: const TextStyle(fontSize: 13),
+            decoration: panelInputDecoration(
+              colors,
+              label: 'Base URL',
+              hint: 'https://example.com',
+              icon: LucideIcons.link,
+            ),
+          ),
+          if (source == AnimeSourceKind.animein) ..._buildAnimeinOptions(colors),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildAnimeinOptions(ColorScheme colors) {
+    return [
+      Text(
+        'Animein uses a proxy endpoint. Configure its request headers below '
+        'if your endpoint requires them.',
+        style: TextStyle(
+          color: colors.onSurfaceVariant,
+          fontSize: 11,
+          height: 1.4,
+        ),
+      ),
+      _buildAdvancedToggle(colors),
+      if (_showAnimeinAdvanced) ...[
+        TextField(
+          controller: _animeinRefererController,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          enableSuggestions: false,
+          style: const TextStyle(fontSize: 13),
+          decoration: panelInputDecoration(
+            colors,
+            label: 'Referer',
+            hint: 'https://example.com',
+          ),
+        ),
+        TextField(
+          controller: _animeinUserAgentController,
+          autocorrect: false,
+          enableSuggestions: false,
+          style: const TextStyle(fontSize: 13),
+          decoration: panelInputDecoration(colors, label: 'User-Agent'),
+        ),
+        TextField(
+          controller: _animeinProxySecretController,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          style: const TextStyle(fontSize: 13),
+          decoration: panelInputDecoration(
+            colors,
+            label: 'Proxy secret',
+            helper: 'Leave unchanged unless your proxy uses a different secret.',
+          ),
+        ),
+      ],
+    ];
+  }
+
+  Widget _buildAdvancedToggle(ColorScheme colors) {
+    return Material(
+      color: colors.surfaceContainer,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () =>
+            setState(() => _showAnimeinAdvanced = !_showAnimeinAdvanced),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          child: Row(
+            children: [
+              Icon(
+                LucideIcons.slidersHorizontal,
+                size: 15,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _showAnimeinAdvanced
+                      ? 'Hide additional configuration'
+                      : 'Additional configuration',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                _showAnimeinAdvanced
+                    ? LucideIcons.chevronUp
+                    : LucideIcons.chevronDown,
+                size: 16,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Pinned below the scrolling content so saving is always one tap away,
+  /// however long the provider list gets.
+  Widget _buildActionBar(ColorScheme colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          top: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _isSaving ? null : _restoreDefaults,
+                  icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                  label: const Text('Restore defaults'),
+                ),
+              ),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _isSaving ? null : _save,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(LucideIcons.save, size: 16),
+                  label: Text(_isSaving ? 'Saving...' : 'Save settings'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Marks the provider that is currently selected as the preferred source.
+class _DefaultBadge extends StatelessWidget {
+  const _DefaultBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.primary),
+      ),
+      child: Text(
+        'Default',
+        style: TextStyle(
+          color: colors.primary,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
