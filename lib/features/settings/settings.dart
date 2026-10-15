@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
+import 'package:kyounime/providers/anime_source_provider.dart';
 import 'package:kyounime/providers/source_configuration_provider.dart';
+import 'package:kyounime/storage/preferences/anime_source_preference.dart';
 import 'package:kyounime/storage/preferences/source_configuration_preference.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 
@@ -109,6 +111,25 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
           .read(preferredAnimeSourceProvider.notifier)
           .setSource(_preferredSource);
       ref.invalidate(animeRepositoryProvider);
+
+      // Apply the preferred source to each home section when it supports it.
+      final repository = ref.read(animeRepositoryProvider);
+      final sectionSources = <HomeSectionCategory, List<AnimeSourceKind>>{
+        HomeSectionCategory.trending: repository.getTrendingSources(),
+        HomeSectionCategory.ongoing: repository.getOngoingSources(),
+        HomeSectionCategory.complete: repository.getComlpeteSources(),
+      };
+      final sectionNotifier = ref.read(animeSourceStateProvider.notifier);
+      for (final entry in sectionSources.entries) {
+        final available = entry.value;
+        if (available.isEmpty) continue;
+        final selected = available.contains(_preferredSource)
+            ? _preferredSource
+            : available.contains(sectionNotifier.getSource(entry.key))
+            ? sectionNotifier.getSource(entry.key)
+            : available.first;
+        await sectionNotifier.setSource(entry.key, selected);
+      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
