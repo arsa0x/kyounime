@@ -268,7 +268,7 @@ class OtakudesuSource extends AnimeSourceBase
       }
 
       final episodePagination = Pagination<AnimeEpisodeModel>(
-        items: episodes,
+        items: episodes.reversed.toList(),
         hasNext: false,
         page: 1,
         fetch: null,
