@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
+import 'package:kyounime_scraper/video_extractor_registry.dart';
 import 'package:kyounime_scraper/models/video_source_model.dart';
 import 'package:kyounime_scraper/models/video_stream_model.dart';
 import 'package:kyounime_scraper/sources/_base.dart';
@@ -25,6 +26,10 @@ class OtakudesuSource extends AnimeSourceBase
 
   @override
   AnimeSourceKind get source => AnimeSourceKind.otakudesu;
+
+  @override
+  VideoExtractorRegistry get extractors =>
+      VideoExtractorRegistry(client: client);
 
   static const String _nonceAction = 'aa1208d27f29ca340c92c66d1926f13f';
   static const String _action = '2a3505c93b0035d3f455df82bf976b84';
@@ -388,6 +393,6 @@ class OtakudesuSource extends AnimeSourceBase
       throw Exception("Failed to resolve stream");
     }
 
-    return VideoStreamModel(url: result);
+    return extractors.extractStream(VideoSourceModel(url: result));
   }
 }

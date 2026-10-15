@@ -3,9 +3,11 @@ import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/video_source_model.dart';
 import 'package:kyounime_scraper/models/video_stream_model.dart';
+import 'package:kyounime_scraper/video_extractor_registry.dart';
 
 abstract class AnimeContract {
   AnimeSourceKind get source;
+  VideoExtractorRegistry get extractors;
 }
 
 abstract interface class AnimeSearchContract {

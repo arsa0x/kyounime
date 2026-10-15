@@ -7,6 +7,7 @@ import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/status_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
+import 'package:kyounime_scraper/video_extractor_registry.dart';
 
 class AlqanimeSource extends AnimeSourceBase
     implements
@@ -18,6 +19,10 @@ class AlqanimeSource extends AnimeSourceBase
 
   @override
   AnimeSourceKind get source => AnimeSourceKind.alqanime;
+
+  @override
+  VideoExtractorRegistry get extractors =>
+      VideoExtractorRegistry(client: client);
 
   String _extractId(String url) {
     final uri = Uri.tryParse(url);

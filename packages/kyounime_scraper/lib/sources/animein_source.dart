@@ -6,6 +6,7 @@ import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/status_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
+import 'package:kyounime_scraper/video_extractor_registry.dart';
 
 class AnimeinSource extends AnimeSourceBase
     implements
@@ -18,6 +19,10 @@ class AnimeinSource extends AnimeSourceBase
     required super.client,
     super.requestOptions,
   });
+
+  @override
+  VideoExtractorRegistry get extractors =>
+      VideoExtractorRegistry(client: client);
 
   Future<Map<String, dynamic>>? _homeDataFuture;
 

@@ -5,12 +5,17 @@ import 'package:kyounime_scraper/models/anime_model.dart';
 import 'package:kyounime_scraper/models/pagination.dart';
 import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
+import 'package:kyounime_scraper/video_extractor_registry.dart';
 
 class NekopoiSource extends AnimeSourceBase implements AnimeOngoingContract {
   const NekopoiSource({required super.client, required super.baseUrl});
 
   @override
   AnimeSourceKind get source => AnimeSourceKind.nekopoi;
+
+  @override
+  VideoExtractorRegistry get extractors =>
+      VideoExtractorRegistry(client: client);
 
   String _extractUrlFromStyle(String style) {
     final RegExp regex = RegExp(r"""url\(['"'""]?([^'")]+)['"'""]?\)""");
