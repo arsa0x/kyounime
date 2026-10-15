@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/extensions/string.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
+import 'package:kyounime/providers/source_configuration_provider.dart';
 import 'package:kyounime/widgets/compact_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -70,11 +71,14 @@ class _AnimeSearchPageState extends ConsumerState<AnimeSearchPage> {
     final colors = Theme.of(context).colorScheme;
 
     final sources = ref.watch(animeRepositoryProvider).getSearchSources();
+    final preferredSource = ref.watch(preferredAnimeSourceProvider);
 
     final source = sources.isEmpty
         ? null
         : (sources.contains(_selectedSource)
               ? _selectedSource!
+              : sources.contains(preferredSource)
+              ? preferredSource
               : sources.first);
 
     return Scaffold(

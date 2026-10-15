@@ -1,30 +1,38 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kyounime/providers/client_provider.dart';
+import 'package:kyounime/providers/source_configuration_provider.dart';
 import 'package:kyounime/repository/anime_repository.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 
 final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
   final client = ref.watch(clientProvider);
   final clientWithCookie = ref.watch(clientWithCookieProvider);
+  final baseUrls = ref.watch(sourceBaseUrlProvider);
+  final sourcePreferences = ref.watch(sourceConfigurationPreferencesProvider);
+  final animeinUri = Uri.parse(baseUrls[AnimeSourceKind.animein]!);
 
   final List<AnimeContract> sources = [
-    OtakudesuSource(baseUrl: "https://otakudesu.blog", client: client),
-    AlqanimeSource(baseUrl: "https://alqanime.net", client: client),
+    OtakudesuSource(baseUrl: baseUrls[AnimeSourceKind.otakudesu]!, client: client),
+    AlqanimeSource(baseUrl: baseUrls[AnimeSourceKind.alqanime]!, client: client),
     AnimeinSource(
-      baseUrl: "https://animeinweb.com/api/proxy/3/2",
+      baseUrl: baseUrls[AnimeSourceKind.animein]!,
       client: clientWithCookie,
       requestOptions: Options(
         headers: {
-          "Referer": "https://animeinweb.com",
-          "Host": "animeinweb.com",
-          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
-          "x-proxy-secret": "animein-secure-proxy-key-123",
+          "Referer": sourcePreferences.getAnimeinReferer().isEmpty
+              ? animeinUri.origin
+              : sourcePreferences.getAnimeinReferer(),
+          "Host": animeinUri.host,
+          if (sourcePreferences.getAnimeinUserAgent().isNotEmpty)
+            "User-Agent": sourcePreferences.getAnimeinUserAgent(),
+          if (sourcePreferences.getAnimeinProxySecret().isNotEmpty)
+            "x-proxy-secret": sourcePreferences.getAnimeinProxySecret(),
         },
       ),
     ),
-    MynimekuSource(baseUrl: "https://www.mynimeku.com", client: client),
-    NekopoiSource(baseUrl: "https://nekopoi.care", client: client),
+    MynimekuSource(baseUrl: baseUrls[AnimeSourceKind.mynimeku]!, client: client),
+    NekopoiSource(baseUrl: baseUrls[AnimeSourceKind.nekopoi]!, client: client),
   ];
 
   return AnimeRepository(sources);

@@ -7,6 +7,7 @@ import 'package:kyounime/features/anime/pages/anime_search_page.dart';
 import 'package:kyounime/features/home/home.dart';
 import 'package:kyounime/features/manga/manga.dart';
 import 'package:kyounime/features/user/user.dart';
+import 'package:kyounime/features/settings/settings.dart';
 
 import './app.dart';
 
@@ -19,6 +20,11 @@ final router = GoRouter(
       name: 'search',
       path: '/search',
       builder: (context, state) => const AnimeSearchPage(),
+    ),
+    GoRoute(
+      name: 'source_settings',
+      path: '/settings/source',
+      builder: (context, state) => const SourceSettingsPage(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {

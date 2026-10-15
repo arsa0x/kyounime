@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/features/home/sections/complete_section.dart';
 import 'package:kyounime/features/home/sections/ongoing_section.dart';
 import 'package:kyounime/features/home/sections/trending_section.dart';
+import 'package:kyounime/providers/anime_repository_provider.dart';
+import 'package:kyounime/providers/source_configuration_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class Home extends StatelessWidget {
+class Home extends ConsumerWidget {
   const Home({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
+    final repository = ref.watch(animeRepositoryProvider);
+    final preferredSource = ref.watch(preferredAnimeSourceProvider);
+    final trendingSources = repository.getTrendingSources();
+    final selectedTrendingSource = trendingSources.contains(preferredSource)
+        ? preferredSource
+        : trendingSources.first;
 
     return SafeArea(
       child: Column(
@@ -39,7 +47,7 @@ class Home extends StatelessWidget {
                 children: [
                   TrendingSection(
                     colors: colors,
-                    selectedSource: AnimeSourceKind.animein,
+                    selectedSource: selectedTrendingSource,
                   ),
                   OngoingSection(colors: colors),
                   CompleteSection(colors: colors),

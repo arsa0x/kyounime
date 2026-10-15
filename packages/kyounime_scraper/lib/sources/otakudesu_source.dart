@@ -33,8 +33,9 @@ class OtakudesuSource extends AnimeSourceBase
 
   static const String _nonceAction = 'aa1208d27f29ca340c92c66d1926f13f';
   static const String _action = '2a3505c93b0035d3f455df82bf976b84';
-  static const String _ajaxUrl =
-      'https://otakudesu.blog/wp-admin/admin-ajax.php';
+  String get _ajaxUrl => Uri.parse(baseUrl)
+      .resolve('/wp-admin/admin-ajax.php')
+      .toString();
 
   String get host => Uri.parse(baseUrl).host;
 
@@ -359,7 +360,10 @@ class OtakudesuSource extends AnimeSourceBase
     required VideoSourceModel streamSource,
     dynamic extra,
   }) async {
-    final referer = "$baseUrl/$extra";
+    final extraUri = extra is String ? Uri.tryParse(extra) : null;
+    final referer = extraUri != null && extraUri.hasAuthority
+        ? extraUri.toString()
+        : Uri.parse(baseUrl).resolve('/episode/$extra/').toString();
     final headers = {
       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
       "Host": host,
