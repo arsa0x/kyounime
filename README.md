@@ -24,10 +24,10 @@ The following table describes the contracts currently supported by each anime so
 
 |  Source   | Search | Ongoing | Completed | Trending | Detail | Stream | Download |
 | :-------: | :----: | :-----: | :-------: | :------: | :----: | :----: | :------: |
-| Otakudesu |   ✅    |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
+| Otakudesu |   ✅   |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
 |  Animein  |        |   ✅    |           |    ✅    |   ✅   |        |          |
 | Mynimeku  |        |   ✅    |           |          |        |        |          |
-|  Nekopoi  |        |         |           |          |        |        |          |
+|  Nekopoi  |        |   ✅    |           |          |        |        |          |
 
 ## License
 
