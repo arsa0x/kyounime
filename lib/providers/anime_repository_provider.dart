@@ -9,6 +9,7 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
   final client = ref.watch(clientProvider);
   final clientWithCookie = ref.watch(clientWithCookieProvider);
   final baseUrls = ref.watch(sourceBaseUrlProvider);
+  final animeinUri = Uri.parse(baseUrls[AnimeSourceKind.animein]!);
 
   final List<AnimeContract> sources = [
     OtakudesuSource(baseUrl: baseUrls[AnimeSourceKind.otakudesu]!, client: client),
@@ -18,8 +19,8 @@ final animeRepositoryProvider = Provider<AnimeRepository>((ref) {
       client: clientWithCookie,
       requestOptions: Options(
         headers: {
-          "Referer": "https://animeinweb.com",
-          "Host": "animeinweb.com",
+          "Referer": animeinUri.origin,
+          "Host": animeinUri.host,
           "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0",
           "x-proxy-secret": "animein-secure-proxy-key-123",
         },
