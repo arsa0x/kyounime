@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/app/routes/app_route_names.dart';
 import 'package:kyounime/widgets/image_network.dart';
 import 'package:kyounime/widgets/skeleton.dart';
 import 'package:kyounime_scraper/models/anime_model.dart';
@@ -36,8 +37,13 @@ class CompactCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return InkWell(
-      onTap: () =>
-          context.push("/anime/detail/${content.source.name}/${content.id}"),
+      onTap: () => context.pushNamed(
+        AppRouteNames.animeDetail,
+        pathParameters: {
+          'source': content.source.name,
+          'id': content.id,
+        },
+      ),
       child: Container(
         width: 130,
         height: 190,
