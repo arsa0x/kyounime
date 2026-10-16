@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/app/routes/app_route_names.dart';
 import 'package:kyounime/app/routes/app_route_paths.dart';
+import 'package:kyounime/features/anime/anime.dart';
 import 'package:kyounime/features/anime/anime_routes.dart';
 import 'package:kyounime/features/anime/pages/anime_search_page.dart';
 import 'package:kyounime/features/bookmark/bookmark.dart';

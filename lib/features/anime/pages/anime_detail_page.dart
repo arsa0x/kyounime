@@ -33,22 +33,24 @@ class _AnimeDetailState extends ConsumerState<AnimeDetailPage> {
 
     final asyncDetail = ref.watch(detailAnimeProvider(_params));
 
-    return SafeArea(
-      child: asyncDetail.when(
-        loading: () => _buildLoading(colors),
-        error: (error, stackTrace) {
-          debugPrint(
-            'Anime detail error: '
-            '${widget.source} ${widget.id}\n$error',
-          );
+    return Scaffold(
+      body: SafeArea(
+        child: asyncDetail.when(
+          loading: () => _buildLoading(colors),
+          error: (error, stackTrace) {
+            debugPrint(
+              'Anime detail error: '
+              '${widget.source} ${widget.id}\n$error',
+            );
 
-          debugPrintStack(stackTrace: stackTrace);
+            debugPrintStack(stackTrace: stackTrace);
 
-          return _buildError(context, colors);
-        },
-        data: (detail) {
-          return _buildContent(context, colors, detail);
-        },
+            return _buildError(context, colors);
+          },
+          data: (detail) {
+            return _buildContent(context, colors, detail);
+          },
+        ),
       ),
     );
   }
