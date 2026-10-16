@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kyounime/core/extensions/string.dart';
+import 'package:kyounime/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
 import 'package:kyounime/providers/anime_source_provider.dart';
 import 'package:kyounime/providers/source_configuration_provider.dart';
@@ -274,7 +274,8 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
               icon: LucideIcons.link,
             ),
           ),
-          if (source == AnimeSourceKind.animein) ..._buildAnimeinOptions(colors),
+          if (source == AnimeSourceKind.animein)
+            ..._buildAnimeinOptions(colors),
         ],
       ),
     );
@@ -321,7 +322,8 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
           decoration: panelInputDecoration(
             colors,
             label: 'Proxy secret',
-            helper: 'Leave unchanged unless your proxy uses a different secret.',
+            helper:
+                'Leave unchanged unless your proxy uses a different secret.',
           ),
         ),
       ],
