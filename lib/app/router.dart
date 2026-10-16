@@ -1,29 +1,30 @@
-import 'package:kyounime_scraper/kyounime_anime.dart';
-import 'package:kyounime/features/anime/anime.dart';
-import 'package:kyounime/features/bookmark/bookmark.dart';
-import 'package:kyounime/features/anime/pages/anime_detail_page.dart';
-import 'package:kyounime/features/anime/pages/stream/anime_stream_page.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kyounime/app/routes/app_route_names.dart';
+import 'package:kyounime/app/routes/app_route_paths.dart';
+import 'package:kyounime/features/anime/anime_routes.dart';
 import 'package:kyounime/features/anime/pages/anime_search_page.dart';
+import 'package:kyounime/features/bookmark/bookmark.dart';
 import 'package:kyounime/features/home/home.dart';
 import 'package:kyounime/features/manga/manga.dart';
-import 'package:kyounime/features/user/user.dart';
 import 'package:kyounime/features/settings/settings.dart';
+import 'package:kyounime/features/user/user.dart';
 
-import './app.dart';
-
-import 'package:go_router/go_router.dart';
+import 'app.dart';
 
 final router = GoRouter(
-  initialLocation: '/home',
+  initialLocation: AppRoutePaths.home,
   routes: [
+    // Standalone pages are outside the tab shell, so opening them does not
+    // change the selected bottom-navigation destination.
     GoRoute(
-      name: 'search',
-      path: '/search',
+      name: AppRouteNames.search,
+      path: AppRoutePaths.search,
       builder: (context, state) => const AnimeSearchPage(),
     ),
     GoRoute(
-      name: 'source_settings',
-      path: '/settings/source',
+      name: AppRouteNames.sourceSettings,
+      path: AppRoutePaths.sourceSettings,
       builder: (context, state) => const SourceSettingsPage(),
     ),
     StatefulShellRoute.indexedStack(
@@ -31,82 +32,55 @@ final router = GoRouter(
         return App(navigationShell: navigationShell);
       },
       branches: [
+        // Branch order must match the bottom-navigation item order in App.
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/manga',
+              path: AppRoutePaths.manga,
               builder: (context, state) => const Manga(),
-              routes: [],
             ),
           ],
         ),
-
+        buildAnimeBranch(),
         StatefulShellBranch(
           routes: [
             GoRoute(
-              name: 'anime',
-              path: '/anime',
-              builder: (context, state) => const Anime(),
-              routes: [
-                GoRoute(
-                  name: 'anime_detail',
-                  path: "detail/:source/:id",
-                  builder: (context, state) {
-                    final source = AnimeSourceKind.values.byName(
-                      state.pathParameters['source']!,
-                    );
-                    final id = state.pathParameters['id']!;
-
-                    return AnimeDetailPage(source: source, id: id);
-                  },
-                  routes: [
-                    GoRoute(
-                      name: 'anime_watch',
-                      path: 'watch/:episodeId',
-                      builder: (context, state) {
-                        final episodeId = state.pathParameters['episodeId']!;
-                        final detail = state.extra as AnimeDetailModel;
-                        final index =
-                            int.tryParse(
-                              state.uri.queryParameters['index'] ?? '',
-                            ) ??
-                            0;
-
-                        return AnimeStreamPage(
-                          episodeId: episodeId,
-                          detail: detail,
-                          index: index,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ],
+              path: AppRoutePaths.home,
+              builder: (context, state) => const Home(),
             ),
           ],
         ),
-
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/home', builder: (context, state) => const Home()),
-          ],
-        ),
-
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/bookmark',
+              path: AppRoutePaths.bookmark,
               builder: (context, state) => const Bookmark(),
             ),
           ],
         ),
-
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/user', builder: (context, state) => const User()),
+            GoRoute(
+              path: AppRoutePaths.user,
+              builder: (context, state) => const User(),
+            ),
           ],
         ),
       ],
     ),
   ],
+  errorBuilder: (context, state) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Page not found')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            state.error?.toString() ?? 'The requested page could not be found.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  },
 );
