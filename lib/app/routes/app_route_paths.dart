@@ -5,7 +5,7 @@ abstract final class AppRoutePaths {
 
   static const manga = '/manga';
   static const anime = '/anime';
-  static const animeDetail = 'detail/:source/:id';
+  static const animeDetail = '/anime/detail/:source/:id';
   static const animeWatch = 'watch/:episodeId';
   static const home = '/home';
   static const bookmark = '/bookmark';
