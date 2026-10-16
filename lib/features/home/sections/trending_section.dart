@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/app/routes/app_route_names.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
@@ -56,8 +57,13 @@ class TrendingSection extends ConsumerWidget {
         ),
         items: items.map((item) {
           return InkWell(
-            onTap: () =>
-                context.push("/anime/detail/${item.source.name}/${item.id}"),
+            onTap: () => context.pushNamed(
+              AppRouteNames.animeDetail,
+              pathParameters: {
+                'source': item.source.name,
+                'id': item.id,
+              },
+            ),
             child: Container(
               decoration: BoxDecoration(
                 color: colors.surfaceContainer,

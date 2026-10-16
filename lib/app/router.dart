@@ -15,8 +15,9 @@ import 'app.dart';
 final router = GoRouter(
   initialLocation: AppRoutePaths.home,
   routes: [
-    // Standalone pages are outside the tab shell, so opening them does not
-    // change the selected bottom-navigation destination.
+    // Full-screen routes share the root navigator. In particular, opening
+    // anime details from Search must not push from the root navigator into
+    // a StatefulShellBranch navigator.
     GoRoute(
       name: AppRouteNames.search,
       path: AppRoutePaths.search,
@@ -27,6 +28,7 @@ final router = GoRouter(
       path: AppRoutePaths.sourceSettings,
       builder: (context, state) => const SourceSettingsPage(),
     ),
+    ...buildAnimeRoutes(),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return App(navigationShell: navigationShell);
@@ -41,7 +43,15 @@ final router = GoRouter(
             ),
           ],
         ),
-        buildAnimeBranch(),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              name: AppRouteNames.anime,
+              path: AppRoutePaths.anime,
+              builder: (context, state) => const Anime(),
+            ),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(
