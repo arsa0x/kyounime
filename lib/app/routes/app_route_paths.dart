@@ -2,6 +2,7 @@
 abstract final class AppRoutePaths {
   static const search = '/search';
   static const sourceSettings = '/settings/source';
+  static const plugins = '/settings/plugins';
 
   static const manga = '/manga';
   static const anime = '/anime';
