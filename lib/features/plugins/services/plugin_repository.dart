@@ -36,10 +36,14 @@ class PluginRepository {
     await for (final entity in root.list(followLinks: false)) {
       if (entity is! Directory) continue;
       final file = File('${entity.path}${Platform.pathSeparator}manifest.json');
+      if (await FileSystemEntity.type(file.path, followLinks: false) == FileSystemEntityType.link) continue;
       if (!await file.exists()) continue;
       try {
         final value = jsonDecode(await file.readAsString());
-        if (value is Map<String, dynamic>) result.add(PluginManifest.fromJson(value));
+        if (value is Map<String, dynamic>) {
+          final manifest = PluginManifest.fromJson(value);
+          if (entity.uri.pathSegments.where((part) => part.isNotEmpty).last == manifest.id) result.add(manifest);
+        }
       } on Object {
         // Malformed plugins are isolated from healthy installed plugins.
       }
@@ -58,6 +62,7 @@ class PluginRepository {
     if (manifest.entry != 'index.js') throw const FormatException('Only index.js is supported.');
     final dir = await _pluginDirectory(manifest.id);
     final file = File('${dir.path}${Platform.pathSeparator}index.js');
+    if (await FileSystemEntity.type(file.path, followLinks: false) == FileSystemEntityType.link) throw const FileSystemException('Plugin entry must not be a symbolic link.');
     if (!await file.exists()) throw const FileSystemException('Plugin entry file is missing.');
     final source = await file.readAsString();
     if (source.length > 1024 * 1024) throw const FormatException('Plugin entry file exceeds the 1 MiB limit.');
