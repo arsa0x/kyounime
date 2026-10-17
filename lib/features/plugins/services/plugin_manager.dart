@@ -32,6 +32,7 @@ class PluginManager {
 
   Future<List<CatalogItem>> getCatalog(String pluginId) async {
     final manifest = _validator.parseManifest(await _repository.readManifest(pluginId));
+    if (manifest.id != pluginId) throw const FormatException('Plugin ID does not match its installed directory.');
     final source = await _repository.readEntry(manifest);
     final data = await _runtime.getCatalog(source: source, pluginName: manifest.id);
     return _validator.parseCatalog(data);
