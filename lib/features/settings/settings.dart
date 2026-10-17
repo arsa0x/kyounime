@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kyounime/extensions/string.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
@@ -189,6 +190,14 @@ class _SourceSettingsPageState extends ConsumerState<SourceSettingsPage> {
                         color: colors.onSurfaceVariant,
                         fontSize: 12,
                         height: 1.5,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.push('/settings/plugins'),
+                        icon: const Icon(Icons.extension_outlined),
+                        label: const Text('JavaScript plugins (MVP)'),
                       ),
                     ),
                     _buildPreferredSource(colors),
