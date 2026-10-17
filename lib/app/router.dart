@@ -10,6 +10,7 @@ import 'package:kyounime/features/home/home.dart';
 import 'package:kyounime/features/manga/manga.dart';
 import 'package:kyounime/features/settings/settings.dart';
 import 'package:kyounime/features/user/user.dart';
+import 'package:kyounime/features/plugins/pages/plugins_page.dart';
 
 import 'app.dart';
 
@@ -23,6 +24,10 @@ final router = GoRouter(
       name: AppRouteNames.search,
       path: AppRoutePaths.search,
       builder: (context, state) => const AnimeSearchPage(),
+    ),
+    GoRoute(
+      path: AppRoutePaths.plugins,
+      builder: (context, state) => const PluginsPage(),
     ),
     GoRoute(
       name: AppRouteNames.sourceSettings,
