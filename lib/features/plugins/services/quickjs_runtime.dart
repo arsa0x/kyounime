@@ -11,7 +11,8 @@ class QuickJSRuntime implements JavaScriptRuntime {
   Future<List<dynamic>> getCatalog({required String source, required String pluginName}) {
     // A fresh engine runs off the UI isolate; native QuickJS limits interrupt
     // synchronous loops and cap JS heap/stack usage.
-    return Isolate.run(() => _evaluateCatalog(source, _host.bootstrapScript, pluginName));
+    final hostScript = _host.bootstrapScript;
+    return Isolate.run(() => _evaluateCatalog(source, hostScript, pluginName));
   }
 }
 
