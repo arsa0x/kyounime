@@ -54,6 +54,7 @@ class PluginRepository {
   Future<String> readManifest(String id) async {
     final dir = await _pluginDirectory(id);
     final file = File('${dir.path}${Platform.pathSeparator}manifest.json');
+    if (await FileSystemEntity.type(file.path, followLinks: false) == FileSystemEntityType.link) throw const FileSystemException('Plugin manifest must not be a symbolic link.');
     if (!await file.exists()) throw const FileSystemException('Plugin manifest is missing.');
     return file.readAsString();
   }
