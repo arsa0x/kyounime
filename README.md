@@ -2,32 +2,35 @@
 
 KyouNime is a Flutter application for discovering and watching anime, as well as reading manga from multiple online sources.
 
-The project aims to provide a simple user experience while maintaining a clean, modular, and extensible codebase.
+The project explores an **embedded JavaScript plugin system** that allows anime and manga sources to be implemented, loaded, and managed independently from the core Flutter application.
 
 > [!NOTE]
-> KyouNime is currently under development. Features, UI, architecture, and project structure may change as development progresses.
+> KyouNime is currently under development. The JavaScript embedding approach, plugin system, architecture, UI, and project structure are experimental and may change as development progresses.
 
 ## Goals
 
+- Experiment with running JavaScript directly within the Flutter application.
+- Explore a modular system for implementing and integrating anime and manga sources using JavaScript plugins.
 - Support multiple anime and manga sources.
-- Keep source-specific implementations separate and modular.
-- Maintain a clean, readable, and extensible codebase.
+- Build a clean, readable, and extensible codebase.
 - Make it easy to add new sources and features.
 
-## Sources Compatibility
+## Experimental Plugin System
 
-KyouNime is designed to support multiple content sources, each with different capabilities and feature support.
+KyouNime aims to explore using JavaScript as an extension layer for source integrations.
 
-## Anime
+The intended direction is to separate the application into two main parts:
 
-The following table describes the contracts currently supported by each anime source.
+- **Flutter Core** — Handles the user interface, application state, navigation, and native functionality.
+- **JavaScript Plugins** — Encapsulate source-specific logic for discovering anime, retrieving episodes, searching manga, and accessing chapter information.
 
-|  Source   | Search | Ongoing | Completed | Trending | Detail | Stream | Download |
-| :-------: | :----: | :-----: | :-------: | :------: | :----: | :----: | :------: |
-| Otakudesu |   ✅   |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
-|  Animein  |        |   ✅    |           |    ✅    |   ✅   |        |          |
-| Mynimeku  |        |   ✅    |           |          |        |        |          |
-|  Nekopoi  |        |   ✅    |           |          |        |        |          |
+This approach is intended to make source integrations more modular and easier to extend without requiring every source implementation to be built directly into the Flutter codebase.
+
+The plugin API, JavaScript runtime, loading mechanism, and communication between Flutter and JavaScript are still experimental and subject to change.
+
+## Project Status
+
+KyouNime is a work in progress. Current development focuses on exploring the architecture and feasibility of JavaScript embedding and a modular plugin system before establishing stable APIs and long-term compatibility guarantees.
 
 ## License
 
