@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/home_page.dart';
-import 'package:kyounime/features/plugin_page.dart';
 
 import 'app.dart';
 
@@ -24,14 +23,6 @@ final router = GoRouter(
             GoRoute(
               path: AppRouter.home,
               builder: (context, state) => const HomePage(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRouter.plugin,
-              builder: (context, state) => const PluginPage(),
             ),
           ],
         ),

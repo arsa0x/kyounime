@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_qjs_next/flutter_qjs.dart';
 
 import 'javascript_runtime.dart';
 import 'models.dart';
+import 'plugin_bootstrap.dart';
 import 'plugin_host.dart';
 
 /// [JavaScriptRuntime] backed by `flutter_qjs_next` (QuickJS over dart:ffi).
@@ -10,13 +14,20 @@ import 'plugin_host.dart';
 /// `getJavascriptRuntime(timeout:, memoryLimit:, stackSize:, webApis:)`,
 /// `JsWebApis.none()`, `JavascriptRuntime.evaluate` / `evaluateJson` /
 /// `setupBridge` / `dispose`, and `JsEvalResult.isError` / `stringResult`.
+/// Added for async plugins (from the package's bridge docs, NOT yet verified
+/// against the source): `onMessage` (handler may return a Future, which
+/// reaches JS as a Promise), `evaluateAsync`, `executePendingJob` and
+/// `handlePromise`.
 ///
 /// Engine behaviour: plain ECMAScript only. No console, timers, fetch or
 /// module loader are installed (`JsWebApis.none()`), so ES `import`/`export`
-/// are unsupported and plugins use `module.exports`.
+/// are unsupported and plugins use `module.exports`. `async`/`await` and
+/// Promises are plain language features and work; the only source of
+/// asynchrony is the host `http` API.
 class QuickJsPluginRuntime implements JavaScriptRuntime {
   QuickJsPluginRuntime(RuntimeLimits limits)
-      : _runtime = getJavascriptRuntime(
+      : _asyncTimeout = Duration(milliseconds: limits.asyncTimeoutMs),
+        _runtime = getJavascriptRuntime(
           timeout: limits.timeoutMs,
           memoryLimit: limits.memoryLimitBytes,
           stackSize: limits.stackSizeBytes,
@@ -24,10 +35,10 @@ class QuickJsPluginRuntime implements JavaScriptRuntime {
         );
 
   final JavascriptRuntime _runtime;
+  final Duration _asyncTimeout;
   bool _disposed = false;
 
   static final RegExp _identifier = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
-  static const String _asyncMarker = '__PLUGIN_ASYNC_NOT_SUPPORTED__';
 
   @override
   void installHost(PluginHost host) {
@@ -37,20 +48,23 @@ class QuickJsPluginRuntime implements JavaScriptRuntime {
       final handler = host.functions[name]!;
       _runtime.setupBridge('host.$name', (dynamic args) => handler(args));
     }
-    final list = names.map((n) => "'$n'").join(',');
-    // Capture sendMessage in a closure, expose a frozen `host`, then remove
-    // the raw bridge so scripts cannot reach other channels.
-    final bootstrap = '''
-(function (send) {
-  var h = {};
-  [$list].forEach(function (n) {
-    h[n] = function (m) { send('host.' + n, String(m)); };
-  });
-  Object.defineProperty(globalThis, 'host', { value: Object.freeze(h) });
-})(globalThis.sendMessage);
-delete globalThis.sendMessage;
-''';
-    _evalChecked(bootstrap, '<host-bootstrap>');
+    // Channels that answer: `http` (a Future, i.e. a Promise in JS) and `html`
+    // (a plain value, returned synchronously). Both return JSON text.
+    final apis = host.apis;
+    for (final entry in apis.entries) {
+      final handler = entry.value;
+      _runtime.onMessage('api.${entry.key}', (dynamic args) => handler(args));
+    }
+    // The bootstrap captures sendMessage in a closure, exposes frozen globals,
+    // then removes the raw bridge so scripts cannot reach other channels.
+    _evalChecked(
+      buildHostBootstrap(
+        functions: names,
+        http: apis.containsKey('http'),
+        html: apis.containsKey('html'),
+      ),
+      '<host-bootstrap>',
+    );
   }
 
   @override
@@ -77,15 +91,33 @@ delete globalThis.sendMessage;
   }
 
   @override
-  Object? callFunctionJson(String name) {
+  Future<Object?> callFunctionJson(String name, {Object? args}) async {
     _checkIdentifier(name);
-    final code = '(function () {\n'
-        '  var r = globalThis.__plugin.$name();\n'
-        '  if (r && typeof r.then === "function") { throw new Error("$_asyncMarker"); }\n'
-        '  return r === undefined ? null : r;\n'
+    // The arguments travel as a JS string literal holding JSON (jsonEncode
+    // twice: once to JSON, once to quote it), so no data is ever spliced into
+    // the script as code. Fresh objects are created inside the engine.
+    final argsLiteral = jsonEncode(jsonEncode(args));
+    // Always run through an async wrapper: `await` accepts plain values and
+    // Promises alike, and the result is serialized inside the engine.
+    final code = '(async function () {\n'
+        '  var r = await globalThis.__plugin.$name(JSON.parse($argsLiteral));\n'
+        '  return JSON.stringify(r === undefined ? null : r);\n'
         '})()';
     try {
-      return _runtime.evaluateJson(code, sourceUrl: '<call:$name>');
+      final pending =
+          await _runtime.evaluateAsync(code, sourceUrl: '<call:$name>');
+      if (pending.isError) throw _map(pending.stringResult);
+      _runtime.executePendingJob();
+      final done = await _runtime.handlePromise(pending).timeout(_asyncTimeout);
+      if (done.isError) throw _map(done.stringResult);
+      return _decodeResult(done.stringResult, name);
+    } on PluginException {
+      rethrow;
+    } on TimeoutException {
+      throw const PluginException(
+        PluginErrorCode.timeout,
+        'Plugin exceeded its execution time limit.',
+      );
     } catch (e) {
       throw _map(e);
     }
@@ -96,6 +128,17 @@ delete globalThis.sendMessage;
     if (_disposed) return;
     _disposed = true;
     _runtime.dispose();
+  }
+
+  Object? _decodeResult(String text, String name) {
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      throw PluginException(
+        PluginErrorCode.invalidResponse,
+        '$name() returned something that is not JSON-serializable.',
+      );
+    }
   }
 
   void _evalChecked(String code, String sourceName) {
@@ -124,13 +167,6 @@ delete globalThis.sendMessage;
   PluginException _map(Object error) {
     final text = error.toString();
     final firstLine = text.split('\n').first.trim();
-    if (text.contains(_asyncMarker)) {
-      return const PluginException(
-        PluginErrorCode.asyncNotSupported,
-        'getCatalog() returned a Promise. API v1 requires a synchronous '
-        'function.',
-      );
-    }
     if (text.contains('interrupted')) {
       return const PluginException(
         PluginErrorCode.timeout,
