@@ -333,7 +333,7 @@ function findHlsInDocument(doc) {
 function findHlsInText(source) {
   var names = ['hls4', 'hls3', 'hls2'];
   for (var i = 0; i < names.length; i++) {
-    var pattern = new RegExp("['\\"]?" + names[i] + "['\\"]?\\s*:\\s*['\\"]([^'\\"]+)['\\"]");
+    var pattern = new RegExp("[\\\"']?" + names[i] + "[\\\"']?\\\\s*:\\\\s*[\\\"']([^\\\"']+)[\\\"']");
     var match = pattern.exec(source);
     if (match) return match[1];
   }
