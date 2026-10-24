@@ -39,15 +39,21 @@ class _HomePageState extends State<HomePage> {
   Future<void> _installZip() async {
     if (_busy) return;
 
-    final file = await FilePicker.pickFile(
+    final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['zip'],
+      withData: true,
     );
-    if (file == null || !mounted) return;
+    if (result == null || !mounted) return;
+    final bytes = result.files.single.bytes;
+    if (bytes == null) {
+      _showMessage('Could not read the selected ZIP file.', isError: true);
+      return;
+    }
 
     setState(() => _busy = true);
     try {
-      final package = _manager.inspectArchive(await file.readAsBytes());
+      final package = _manager.inspectArchive(bytes);
       final alreadyInstalled = await _manager.isInstalled(package.manifest.id);
       var overwrite = false;
 
