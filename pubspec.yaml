@@ -15,7 +15,7 @@ dependencies:
       url: https://github.com/NanCunChild/flutter_qjs_next
       ref: a7ad944
   archive: ^4.5.2
-  file_picker: ^13.1.0
+  file_picker: ^10.3.7
   get_it: ^9.3.0
   signals: ^7.1.0
   path_provider: ^2.1.6
