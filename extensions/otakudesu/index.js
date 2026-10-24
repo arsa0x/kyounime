@@ -2,7 +2,7 @@
 // Ported from packages/kyounime_scraper/lib/sources/otakudesu_source.dart.
 // Keep source-specific parsing here; the Flutter host owns UI and playback.
 
-var BASE = 'https://otakudesu.best';
+var BASE = 'https://otakudesu.blog';
 var AJAX = BASE + '/wp-admin/admin-ajax.php';
 var NONCE_ACTION = 'aa1208d27f29ca340c92c66d1926f13f';
 var RESOLVE_ACTION = '2a3505c93b0035d3f455df82bf976b84';
