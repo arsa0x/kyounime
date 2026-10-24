@@ -59,7 +59,8 @@ class _HomePageState extends State<HomePage> {
 
       if (alreadyInstalled) {
         if (!mounted) return;
-        overwrite = await showDialog<bool>(
+        overwrite =
+            await showDialog<bool>(
               context: context,
               builder: (dialogContext) => AlertDialog(
                 title: const Text('Replace installed plugin?'),
@@ -101,7 +102,8 @@ class _HomePageState extends State<HomePage> {
   Future<void> _uninstall(InstalledPlugin plugin) async {
     final manifest = plugin.manifest;
     final name = manifest?.name ?? plugin.directoryName;
-    final confirmed = await showDialog<bool>(
+    final confirmed =
+        await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: const Text('Uninstall plugin?'),
@@ -139,10 +141,7 @@ class _HomePageState extends State<HomePage> {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Plugin manager'),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('Plugin manager'), centerTitle: false),
       body: FutureBuilder<List<InstalledPlugin>>(
         future: _plugins,
         builder: (context, snapshot) {
@@ -228,7 +227,8 @@ class _HomePageState extends State<HomePage> {
                           Icon(
                             Icons.info_outline_rounded,
                             size: 15,
-                            color: const Color(0xFFD8D1F4).withValues(alpha: .8),
+                            color: const Color(0xFFD8D1F4)
+                                .withValues(alpha: .8),
                           ),
                           const SizedBox(width: 7),
                           Expanded(
@@ -301,12 +301,12 @@ class _HomePageState extends State<HomePage> {
                       plugin: plugin,
                       onOpen: plugin.isValid
                           ? () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => PluginSourcePage(
-                                    manifest: plugin.manifest!,
-                                  ),
+                              MaterialPageRoute<void>(
+                                builder: (_) => PluginSourcePage(
+                                  manifest: plugin.manifest!,
                                 ),
-                              )
+                              ),
+                            )
                           : null,
                       onUninstall: () => _uninstall(plugin),
                     ),
@@ -356,9 +356,7 @@ class _PluginCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
-                  valid
-                      ? Icons.extension_rounded
-                      : Icons.warning_amber_rounded,
+                  valid ? Icons.extension_rounded : Icons.warning_amber_rounded,
                   color: valid
                       ? const Color(0xFFBDB2FF)
                       : const Color(0xFFFF8A9A),

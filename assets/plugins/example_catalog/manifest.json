@@ -1,8 +1,0 @@
-{
-  "id": "example_catalog",
-  "name": "Books to Scrape (example)",
-  "version": "2.0.0",
-  "apiVersion": 1,
-  "entry": "index.js",
-  "capabilities": ["trending", "search", "detail"]
-}
