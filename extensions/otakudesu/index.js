@@ -276,11 +276,88 @@ async function resolveStream(p) {
   var iframe = HTML.parse(embedHtml).querySelector('iframe');
   var embedUrl = iframe && iframe.getAttribute('src');
   if (!embedUrl) throw new Error('Could not find the resolved video iframe');
+  embedUrl = absolute(embedUrl, extra.episodeUrl);
+  // Port of kyounime_scraper's VidhideExtractor. It resolves the known
+  // Vidhide-family embeds to their HLS playlist when their page exposes one.
+  if (/vidhide|vidi|streamhide|earnvids/i.test(embedUrl)) {
+    var playerResponse = await http.get(embedUrl, {
+      timeoutMs: 15000,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': extra.episodeUrl
+      }
+    });
+    if (!playerResponse.ok) throw new Error('Video host returned HTTP ' + playerResponse.status);
+    var playerDoc = HTML.parse(playerResponse.text());
+    var streamUrl = findHlsInDocument(playerDoc);
+    if (!streamUrl) {
+      var scripts = playerDoc.querySelectorAll('script');
+      for (var i = 0; i < scripts.length && !streamUrl; i++) {
+        var packed = unpackPackedScript(text(scripts[i]));
+        if (packed) streamUrl = findHlsInText(packed);
+      }
+    }
+    if (!streamUrl) throw new Error('Could not find an HLS playlist in the video host page');
+    streamUrl = absolute(streamUrl, embedUrl);
+    return {
+      url: streamUrl,
+      type: 'hls',
+      headers: {
+        Referer: embedUrl,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Origin: originOf(embedUrl)
+      }
+    };
+  }
+
+  // Other mirrors are returned as embed URLs; playback depends on the host
+  // player supporting iframe/embed URLs.
   return {
-    url: absolute(embedUrl, extra.episodeUrl),
+    url: embedUrl,
     type: 'embed',
     headers: { Referer: extra.episodeUrl }
   };
+}
+function originOf(url) {
+  var m = /^(https?:\/\/[^/]+)/i.exec(url);
+  return m ? m[1] : '';
+}
+function findHlsInDocument(doc) {
+  var scripts = doc.querySelectorAll('script');
+  for (var i = 0; i < scripts.length; i++) {
+    var found = findHlsInText(text(scripts[i]));
+    if (found) return found;
+  }
+  return null;
+}
+function findHlsInText(source) {
+  var names = ['hls4', 'hls3', 'hls2'];
+  for (var i = 0; i < names.length; i++) {
+    var pattern = new RegExp("['\\"]?" + names[i] + "['\\"]?\\s*:\\s*['\\"]([^'\\"]+)['\\"]");
+    var match = pattern.exec(source);
+    if (match) return match[1];
+  }
+  var fileMatch = /file\s*:\s*['"]([^'"]+\.m3u8[^'"]*)['"]/.exec(source);
+  return fileMatch ? fileMatch[1] : null;
+}
+function unpackPackedScript(source) {
+  var match = /}\s*\('(.*)',\s*(\d+),\s*(\d+),\s*'(.*)'\.split/.exec(source.trim());
+  if (!match) return null;
+  var payload = match[1];
+  var radix = Number(match[2]);
+  var count = Number(match[3]);
+  var words = match[4].split('|');
+  if (!radix || count > 20000 || words.length > 20000) return null;
+  function baseN(value, base) { return value.toString(base); }
+  var dictionary = {};
+  var index = count;
+  while (index-- > 0) {
+    var key = baseN(index, radix);
+    dictionary[key] = words[index] || key;
+  }
+  return payload.replace(/\b\w+\b/g, function (word) {
+    return Object.prototype.hasOwnProperty.call(dictionary, word) ? dictionary[word] : word;
+  });
 }
 
 module.exports = {
