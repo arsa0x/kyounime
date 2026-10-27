@@ -69,8 +69,32 @@ class AnimeinSource extends AnimeSourceBase
   AnimeSourceKind get source => AnimeSourceKind.animein;
 
   @override
-  Future<Pagination<AnimeSummaryModel>> search(String query, {int page = 1}) {
-    throw UnimplementedError();
+  Future<Pagination<AnimeSummaryModel>> search(
+    String query, {
+    int page = 0,
+  }) async {
+    final response = await get(
+      "/explore/movie?page=$page&sort=views&keyword=$query",
+    );
+
+    final data = response.data["data"]["movie"] as List;
+
+    return Pagination(
+      hasNext: false,
+      page: page,
+      items: data
+          .map(
+            (d) => AnimeSummaryModel(
+              title: d["title"],
+              id: d["id"],
+              poster: d["image_poster"],
+              banner: d["image_cover"],
+              source: source,
+              animeType: AnimeTypeKind.fromString(d["type"]),
+            ),
+          )
+          .toList(),
+    );
   }
 
   @override
@@ -114,6 +138,8 @@ class AnimeinSource extends AnimeSourceBase
             // airedAt: DateTime e["key_time"],
           ),
         )
+        .toList()
+        .reversed
         .toList();
   }
 

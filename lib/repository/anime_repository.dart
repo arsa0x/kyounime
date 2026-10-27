@@ -38,12 +38,12 @@ class AnimeRepository {
   Future<Pagination<AnimeSummaryModel>> search(
     AnimeSourceKind kind,
     String query, {
-    int page = 1,
+    int? page,
   }) async {
     final provider = getSource(kind);
 
     if (provider is AnimeSearchContract) {
-      return (provider as AnimeSearchContract).search(query, page: page);
+      return (provider as AnimeSearchContract).search(query);
     }
 
     throw UnsupportedError('Source does not support search anime');

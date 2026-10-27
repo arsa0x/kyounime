@@ -11,10 +11,7 @@ abstract class AnimeContract {
 }
 
 abstract interface class AnimeSearchContract {
-  Future<Pagination<AnimeSummaryModel>> search(
-    String query, {
-    required int page,
-  });
+  Future<Pagination<AnimeSummaryModel>> search(String query, {int page});
 }
 
 abstract interface class AnimeDetailContract {
