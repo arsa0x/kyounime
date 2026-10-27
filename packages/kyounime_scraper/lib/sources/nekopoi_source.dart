@@ -1,3 +1,4 @@
+import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:kyounime_scraper/sources/_base.dart';
 import 'package:kyounime_scraper/contracts/anime_contract.dart';
@@ -7,7 +8,8 @@ import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
 import 'package:kyounime_scraper/video_extractor_registry.dart';
 
-class NekopoiSource extends AnimeSourceBase implements AnimeOngoingContract {
+class NekopoiSource extends AnimeSourceBase
+    implements AnimeOngoingContract, AnimeSearchContract {
   const NekopoiSource({required super.client, required super.baseUrl});
 
   @override
@@ -50,6 +52,45 @@ class NekopoiSource extends AnimeSourceBase implements AnimeOngoingContract {
       // fetch: (page) {
       // to do
       // },
+    );
+  }
+
+  String? _getPoster(Element el) {
+    String? styleValue = el.attributes['style'];
+
+    if (styleValue != null) {
+      RegExp regExp = RegExp(r"url\(['']?(.*?)['']?\)");
+      Match? match = regExp.firstMatch(styleValue);
+
+      if (match != null && match.groupCount >= 1) {
+        return match.group(1);
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<Pagination<AnimeSummaryModel>> search(
+    String query, {
+    int page = 1,
+  }) async {
+    final response = await get("/search/$query/page/$page/");
+    final docs = parse(response.data);
+
+    return Pagination(
+      hasNext: false,
+      page: page,
+      items: docs
+          .querySelectorAll(".nk-search-results ul li")
+          .map(
+            (el) => AnimeSummaryModel(
+              id: el.querySelector("a")?.attributes["href"] ?? "",
+              source: source,
+              poster: _getPoster(el.querySelector(".nk-search-thumb")!) ?? "",
+              title: el.querySelector(".nk-search-info h2")?.text ?? "",
+            ),
+          )
+          .toList(),
     );
   }
 }
