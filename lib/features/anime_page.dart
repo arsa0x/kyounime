@@ -1,0 +1,9 @@
+import 'package:flutter/material.dart';
+
+class AnimePage extends StatelessWidget {
+  const AnimePage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(child: Center(child: Text("Anime")));
+  }
+}
