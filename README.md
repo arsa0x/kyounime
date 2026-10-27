@@ -27,7 +27,7 @@ The following table describes the contracts currently supported by each anime so
 | Otakudesu |   ✅   |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
 |  Animein  |   ✅   |   ✅    |           |    ✅    |   ✅   |        |          |
 | Alqanime  |   ✅   |   ✅    |           |          |        |        |          |
-| Mynimeku  |        |   ✅    |           |          |        |        |          |
+| Mynimeku  |   ✅   |   ✅    |           |          |        |        |          |
 |  Nekopoi  |        |   ✅    |           |          |        |        |          |
 
 ## License

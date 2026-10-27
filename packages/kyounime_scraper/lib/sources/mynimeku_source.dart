@@ -7,7 +7,8 @@ import 'package:kyounime_scraper/models/source_kind.dart';
 import 'package:kyounime_scraper/models/type_kind.dart';
 import 'package:kyounime_scraper/video_extractor_registry.dart';
 
-class MynimekuSource extends AnimeSourceBase implements AnimeOngoingContract {
+class MynimekuSource extends AnimeSourceBase
+    implements AnimeOngoingContract, AnimeSearchContract {
   const MynimekuSource({required super.client, required super.baseUrl});
 
   @override
@@ -55,6 +56,43 @@ class MynimekuSource extends AnimeSourceBase implements AnimeOngoingContract {
       //  fetch: (page) {
       // to do
       //  },
+    );
+  }
+
+  @override
+  Future<Pagination<AnimeSummaryModel>> search(
+    String query, {
+    int page = 1,
+  }) async {
+    final response = await get("/search/$query/page/$page/");
+    final docs = parse(response.data);
+
+    return Pagination(
+      hasNext: false,
+      page: page,
+      items: docs
+          .querySelectorAll(".mynimeku-search-feed__list article")
+          .map(
+            (el) => AnimeSummaryModel(
+              id:
+                  el
+                      .querySelector("a.mynimeku-search-feed__cover")
+                      ?.attributes["href"] ??
+                  "",
+              poster:
+                  el
+                      .querySelector(".mynimeku-search-feed__cover img")
+                      ?.attributes["src"] ??
+                  "",
+              source: source,
+              title:
+                  el
+                      .querySelector(".mynimeku-search-feed__cover img")
+                      ?.attributes["alt"] ??
+                  "",
+            ),
+          )
+          .toList(),
     );
   }
 }
