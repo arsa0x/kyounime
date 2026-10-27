@@ -13,6 +13,7 @@ class AlqanimeSource extends AnimeSourceBase
     implements
         AnimeTrendingContract,
         AnimeCompletedContract,
+        AnimeSearchContract,
         AnimeOngoingContract,
         AnimeDetailContract {
   const AlqanimeSource({required super.client, required super.baseUrl});
@@ -169,6 +170,23 @@ class AlqanimeSource extends AnimeSourceBase
       // fetch: (page) async {
       // to do
       // },
+    );
+  }
+
+  @override
+  Future<Pagination<AnimeSummaryModel>> search(
+    String query, {
+    int page = 0,
+  }) async {
+    final response = await get("/?s=$query");
+    final docs = parse(response.data);
+    return Pagination(
+      hasNext: false,
+      items: docs
+          .querySelectorAll(".listupd article.bs")
+          .map((el) => _parseSummary(el.querySelector("div a")!))
+          .toList(),
+      page: page,
     );
   }
 }
