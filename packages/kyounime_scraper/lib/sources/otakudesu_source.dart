@@ -33,9 +33,9 @@ class OtakudesuSource extends AnimeSourceBase
 
   static const String _nonceAction = 'aa1208d27f29ca340c92c66d1926f13f';
   static const String _action = '2a3505c93b0035d3f455df82bf976b84';
-  String get _ajaxUrl => Uri.parse(baseUrl)
-      .resolve('/wp-admin/admin-ajax.php')
-      .toString();
+
+  String get _ajaxUrl =>
+      Uri.parse(baseUrl).resolve('/wp-admin/admin-ajax.php').toString();
 
   String get host => Uri.parse(baseUrl).host;
 
@@ -158,9 +158,11 @@ class OtakudesuSource extends AnimeSourceBase
       final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
       final items = elements.map(_parseSummary).toList();
 
+      final nextPage = document.querySelector("a.next.page-numbers");
+
       return Pagination<AnimeSummaryModel>(
         items: items,
-        hasNext: items.isNotEmpty,
+        hasNext: nextPage != null,
         page: page,
         fetch: (nextPage) => ongoing(page: nextPage),
       );
@@ -177,9 +179,11 @@ class OtakudesuSource extends AnimeSourceBase
       final elements = document.querySelectorAll(".rapi .venz ul li .detpost");
       final items = elements.map(_parseSummary).toList();
 
+      final nextPage = document.querySelector("a.next.page-numbers");
+
       return Pagination<AnimeSummaryModel>(
         items: items,
-        hasNext: items.isNotEmpty,
+        hasNext: nextPage != null,
         page: page,
         fetch: (nextPage) => complete(page: nextPage),
       );
