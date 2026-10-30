@@ -30,6 +30,8 @@ class NekopoiSource extends AnimeSourceBase
     final response = await get("/category/hentai/page/$page/");
     final docs = parse(response.data);
 
+    final nextPage = docs.querySelector("a.next.page-numbers");
+
     final items = docs
         .querySelectorAll(".nk-search-results ul li a")
         .map(
@@ -46,12 +48,10 @@ class NekopoiSource extends AnimeSourceBase
         .toList();
 
     return Pagination(
-      hasNext: true,
+      hasNext: nextPage != null,
       items: items,
       page: page,
-      // fetch: (page) {
-      // to do
-      // },
+      fetch: (nextPage) => ongoing(page: nextPage),
     );
   }
 
