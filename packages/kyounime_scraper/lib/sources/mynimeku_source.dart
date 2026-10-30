@@ -1,3 +1,4 @@
+import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:kyounime_scraper/sources/_base.dart';
 import 'package:kyounime_scraper/contracts/anime_contract.dart';
@@ -50,14 +51,20 @@ class MynimekuSource extends AnimeSourceBase
         .toList();
 
     return Pagination(
-      hasNext: true,
+      hasNext: isHaveNextPage(docs),
       items: items,
       page: page,
-      //  fetch: (page) {
-      // to do
-      //  },
+      fetch: (page) => ongoing(page: page),
     );
   }
+
+  bool isHaveNextPage(Document docs) =>
+      docs
+          .querySelectorAll("a.mynimeku-search-feed__page-link.is-arrow")
+          .last
+          .text
+          .trim() ==
+      "Next";
 
   @override
   Future<Pagination<AnimeSummaryModel>> search(
@@ -68,7 +75,7 @@ class MynimekuSource extends AnimeSourceBase
     final docs = parse(response.data);
 
     return Pagination(
-      hasNext: false,
+      hasNext: isHaveNextPage(docs),
       page: page,
       items: docs
           .querySelectorAll(".mynimeku-search-feed__list article")
@@ -93,6 +100,7 @@ class MynimekuSource extends AnimeSourceBase
             ),
           )
           .toList(),
+      fetch: (nextPage) => search(query, page: nextPage),
     );
   }
 }

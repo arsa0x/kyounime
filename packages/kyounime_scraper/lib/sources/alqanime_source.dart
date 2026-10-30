@@ -63,18 +63,6 @@ class AlqanimeSource extends AnimeSourceBase
   /// TO DO
   Pagination<AnimeEpisodeModel> _getEpisode(Document docs) {
     final result = <AnimeEpisodeModel>[];
-
-    // final d = docs
-    //     .querySelectorAll("")
-    //     .map((el) => AnimeEpisodeModel(
-    //       animeId: ,
-    //       title: ,
-    //       airedAt: ,
-    //       duration: ,
-    //       thumbnail: ,
-    //     ))
-    //     .toList();
-
     return Pagination(hasNext: false, items: result, page: 0);
   }
 
@@ -143,13 +131,13 @@ class AlqanimeSource extends AnimeSourceBase
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
 
+    final hasNext = docs.querySelector(".page-numbers.last") != null;
+
     return Pagination(
-      hasNext: true,
+      hasNext: hasNext,
       items: items,
       page: page,
-      // fetch: (page) async {
-      // to do
-      // },
+      fetch: (nextPage) => complete(page: nextPage),
     );
   }
 
@@ -162,31 +150,38 @@ class AlqanimeSource extends AnimeSourceBase
         .querySelectorAll(".bixbox.latestdark .listupd article")
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
+    final hasNext = docs.querySelector(".page-numbers.last") != null;
 
     return Pagination(
-      hasNext: true,
+      hasNext: hasNext,
       items: items,
       page: page,
-      // fetch: (page) async {
-      // to do
-      // },
+      fetch: (nextPage) => ongoing(page: nextPage),
     );
   }
 
   @override
   Future<Pagination<AnimeSummaryModel>> search(
     String query, {
-    int page = 0,
+    int page = 1,
   }) async {
-    final response = await get("/?s=$query");
+    final response = await get(
+      "/page/$page/?s=${Uri.encodeQueryComponent(query)}",
+    );
     final docs = parse(response.data);
+
+    final nextPage = docs.querySelector(".pagination a.next.page-numbers");
+
+    final items = docs
+        .querySelectorAll(".listupd article.bs")
+        .map((el) => _parseSummary(el.querySelector("div a")!))
+        .toList();
+
     return Pagination(
-      hasNext: false,
-      items: docs
-          .querySelectorAll(".listupd article.bs")
-          .map((el) => _parseSummary(el.querySelector("div a")!))
-          .toList(),
+      hasNext: nextPage != null,
+      items: items,
       page: page,
+      fetch: (nextPage) => search(query, page: nextPage),
     );
   }
 }
