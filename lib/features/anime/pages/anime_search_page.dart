@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/extensions/string.dart';
+import 'package:kyounime/widgets/infinite_scroll_grid.dart';
 import 'package:kyounime_scraper/kyounime_anime.dart';
 import 'package:kyounime/providers/anime_repository_provider.dart';
 import 'package:kyounime/providers/source_configuration_provider.dart';
@@ -267,9 +268,10 @@ class _AnimeSearchPageState extends ConsumerState<AnimeSearchPage> {
           );
         }
 
-        return PaginatedSearchGrid(
+        return InfiniteScrollGrid<AnimeSummaryModel>(
           key: ValueKey('${source.name}:$_query'),
           initialPage: data,
+          itemBuilder: (context, anime) => CompactCard(anime),
         );
       },
     );
