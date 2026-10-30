@@ -77,8 +77,10 @@ class NekopoiSource extends AnimeSourceBase
     final response = await get("/search/$query/page/$page/");
     final docs = parse(response.data);
 
+    final nextPage = docs.querySelector("a.next.page-numbers");
+
     return Pagination(
-      hasNext: false,
+      hasNext: nextPage != null,
       page: page,
       items: docs
           .querySelectorAll(".nk-search-results ul li")
@@ -91,6 +93,7 @@ class NekopoiSource extends AnimeSourceBase
             ),
           )
           .toList(),
+      fetch: (nextPage) => search(query, page: nextPage),
     );
   }
 }

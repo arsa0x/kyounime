@@ -101,6 +101,7 @@ class MynimekuSource extends AnimeSourceBase
             ),
           )
           .toList(),
+      fetch: (nextPage) => search(query, page: nextPage),
     );
   }
 }
