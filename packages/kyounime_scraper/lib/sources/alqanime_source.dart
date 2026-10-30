@@ -150,15 +150,11 @@ class AlqanimeSource extends AnimeSourceBase
   @override
   Future<Pagination<AnimeSummaryModel>> search(
     String query, {
-    int page = 0,
+    int page = 1,
   }) async {
-    final pageNumber = page + 1;
-
-    final path = pageNumber == 1
-        ? "/?s=${Uri.encodeQueryComponent(query)}"
-        : "/page/$pageNumber/?s=${Uri.encodeQueryComponent(query)}";
-
-    final response = await get(path);
+    final response = await get(
+      "/page/$page/?s=${Uri.encodeQueryComponent(query)}",
+    );
     final docs = parse(response.data);
 
     final nextPage = docs.querySelector(".pagination a.next.page-numbers");
