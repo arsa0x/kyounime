@@ -257,9 +257,7 @@ class _AnimeSearchPageState extends ConsumerState<AnimeSearchPage> {
         );
       },
       data: (data) {
-        final items = data.items;
-
-        if (items.isEmpty) {
+        if (data.items.isEmpty) {
           return _buildMessage(
             colors,
             icon: Icons.search_off_rounded,
@@ -269,9 +267,9 @@ class _AnimeSearchPageState extends ConsumerState<AnimeSearchPage> {
           );
         }
 
-        return _buildGrid(
-          itemCount: items.length,
-          itemBuilder: (_, index) => CompactCard(items[index]),
+        return PaginatedSearchGrid(
+          key: ValueKey('${source.name}:$_query'),
+          initialPage: data,
         );
       },
     );
@@ -332,6 +330,170 @@ class _AnimeSearchPageState extends ConsumerState<AnimeSearchPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class PaginatedSearchGrid extends StatefulWidget {
+  const PaginatedSearchGrid({required this.initialPage, super.key});
+
+  final Pagination<AnimeSummaryModel> initialPage;
+
+  @override
+  State<PaginatedSearchGrid> createState() => _PaginatedSearchGridState();
+}
+
+class _PaginatedSearchGridState extends State<PaginatedSearchGrid> {
+  final _scrollController = ScrollController();
+
+  late Pagination<AnimeSummaryModel> _pagination;
+  late List<AnimeSummaryModel> _items;
+
+  bool _isLoadingMore = false;
+  Object? _loadMoreError;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _pagination = widget.initialPage;
+    _items = List.of(widget.initialPage.items);
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didUpdateWidget(covariant PaginatedSearchGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialPage != widget.initialPage) {
+      _pagination = widget.initialPage;
+      _items = List.of(widget.initialPage.items);
+      _isLoadingMore = false;
+      _loadMoreError = null;
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.extentAfter < 400) {
+      _loadNextPage();
+    }
+  }
+
+  Future<void> _loadNextPage() async {
+    if (_isLoadingMore || !_pagination.hasNext) return;
+
+    setState(() {
+      _isLoadingMore = true;
+      _loadMoreError = null;
+    });
+
+    try {
+      final nextPage = await _pagination.next();
+
+      if (!mounted) return;
+
+      setState(() {
+        _pagination = nextPage;
+        _items.addAll(nextPage.items);
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _loadMoreError = error;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingMore = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return CustomScrollView(
+      controller: _scrollController,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 130,
+              childAspectRatio: 130 / 190,
+              crossAxisSpacing: 9,
+              mainAxisSpacing: 9,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => CompactCard(_items[index]),
+              childCount: _items.length,
+            ),
+          ),
+        ),
+
+        if (_isLoadingMore)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+
+        if (_loadMoreError != null)
+          SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Text(
+                      'Failed to load more results.',
+                      style: TextStyle(color: colors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _loadNextPage,
+                      child: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+        if (!_pagination.hasNext && !_isLoadingMore && _loadMoreError == null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Center(
+                child: Text(
+                  'You have reached the end.',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
