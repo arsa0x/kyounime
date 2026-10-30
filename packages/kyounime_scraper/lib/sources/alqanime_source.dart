@@ -131,7 +131,14 @@ class AlqanimeSource extends AnimeSourceBase
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
 
-    return Pagination(hasNext: false, items: items, page: page);
+    final hasNext = docs.querySelector(".page-numbers.last") != null;
+
+    return Pagination(
+      hasNext: hasNext,
+      items: items,
+      page: page,
+      fetch: (nextPage) => complete(page: nextPage),
+    );
   }
 
   @override
