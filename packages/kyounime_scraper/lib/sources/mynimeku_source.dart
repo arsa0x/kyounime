@@ -67,8 +67,16 @@ class MynimekuSource extends AnimeSourceBase
     final response = await get("/search/$query/page/$page/");
     final docs = parse(response.data);
 
+    final nextPage =
+        docs
+            .querySelectorAll("a.mynimeku-search-feed__page-link.is-arrow")
+            .last
+            .text
+            .trim() ==
+        "Next";
+
     return Pagination(
-      hasNext: false,
+      hasNext: nextPage,
       page: page,
       items: docs
           .querySelectorAll(".mynimeku-search-feed__list article")
