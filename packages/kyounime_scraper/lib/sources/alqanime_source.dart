@@ -63,18 +63,6 @@ class AlqanimeSource extends AnimeSourceBase
   /// TO DO
   Pagination<AnimeEpisodeModel> _getEpisode(Document docs) {
     final result = <AnimeEpisodeModel>[];
-
-    // final d = docs
-    //     .querySelectorAll("")
-    //     .map((el) => AnimeEpisodeModel(
-    //       animeId: ,
-    //       title: ,
-    //       airedAt: ,
-    //       duration: ,
-    //       thumbnail: ,
-    //     ))
-    //     .toList();
-
     return Pagination(hasNext: false, items: result, page: 0);
   }
 
@@ -143,14 +131,7 @@ class AlqanimeSource extends AnimeSourceBase
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
 
-    return Pagination(
-      hasNext: true,
-      items: items,
-      page: page,
-      // fetch: (page) async {
-      // to do
-      // },
-    );
+    return Pagination(hasNext: false, items: items, page: page);
   }
 
   @override
@@ -163,14 +144,7 @@ class AlqanimeSource extends AnimeSourceBase
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
 
-    return Pagination(
-      hasNext: true,
-      items: items,
-      page: page,
-      // fetch: (page) async {
-      // to do
-      // },
-    );
+    return Pagination(hasNext: false, items: items, page: page);
   }
 
   @override
@@ -178,15 +152,22 @@ class AlqanimeSource extends AnimeSourceBase
     String query, {
     int page = 0,
   }) async {
-    final response = await get("/?s=$query");
+    final pageNumber = page + 1;
+
+    final path = pageNumber == 1
+        ? "/?s=${Uri.encodeQueryComponent(query)}"
+        : "/page/$pageNumber/?s=${Uri.encodeQueryComponent(query)}";
+
+    final response = await get(path);
     final docs = parse(response.data);
-    return Pagination(
-      hasNext: false,
-      items: docs
-          .querySelectorAll(".listupd article.bs")
-          .map((el) => _parseSummary(el.querySelector("div a")!))
-          .toList(),
-      page: page,
-    );
+
+    final nextPage = docs.querySelector(".pagination a.next.page-numbers");
+
+    final items = docs
+        .querySelectorAll(".listupd article.bs")
+        .map((el) => _parseSummary(el.querySelector("div a")!))
+        .toList();
+
+    return Pagination(hasNext: nextPage != null, items: items, page: page);
   }
 }

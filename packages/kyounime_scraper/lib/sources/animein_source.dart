@@ -132,7 +132,6 @@ class AnimeinSource extends AnimeSourceBase
           (e) => AnimeEpisodeModel(
             id: e["id"],
             title: e["title"],
-            // opt
             thumbnail: e["image"],
             // duration: ,
             // airedAt: DateTime e["key_time"],
