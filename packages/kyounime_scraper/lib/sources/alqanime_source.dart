@@ -143,8 +143,14 @@ class AlqanimeSource extends AnimeSourceBase
         .querySelectorAll(".bixbox.latestdark .listupd article")
         .map((el) => _parseSummary(el.querySelector("div a")!))
         .toList();
+    final hasNext = docs.querySelector(".page-numbers.last") != null;
 
-    return Pagination(hasNext: false, items: items, page: page);
+    return Pagination(
+      hasNext: hasNext,
+      items: items,
+      page: page,
+      fetch: (nextPage) => ongoing(page: nextPage),
+    );
   }
 
   @override
