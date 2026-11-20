@@ -6,7 +6,8 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
-import 'api/simple.dart';
+import 'api/extensions.dart';
+import 'api/types.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -24,10 +25,146 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
+  Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
+
+  @protected
+  RustStreamSink<SourceSearchResult>
+  dco_decode_StreamSink_source_search_result_Sse(dynamic raw);
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
+  ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw);
+
+  @protected
+  ExtensionInfo dco_decode_box_autoadd_extension_info(dynamic raw);
+
+  @protected
+  ExtensionsConfig dco_decode_box_autoadd_extensions_config(dynamic raw);
+
+  @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  MediaKind dco_decode_box_autoadd_media_kind(dynamic raw);
+
+  @protected
+  MediaPage dco_decode_box_autoadd_media_page(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  BrokenExtensionInfo dco_decode_broken_extension_info(dynamic raw);
+
+  @protected
+  CapabilityKind dco_decode_capability_kind(dynamic raw);
+
+  @protected
+  Episode dco_decode_episode(dynamic raw);
+
+  @protected
+  ErrorKind dco_decode_error_kind(dynamic raw);
+
+  @protected
+  ExtensionError dco_decode_extension_error(dynamic raw);
+
+  @protected
+  ExtensionInfo dco_decode_extension_info(dynamic raw);
+
+  @protected
+  ExtensionsConfig dco_decode_extensions_config(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
+  InstallResult dco_decode_install_result(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<BrokenExtensionInfo> dco_decode_list_broken_extension_info(dynamic raw);
+
+  @protected
+  List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw);
+
+  @protected
+  List<Episode> dco_decode_list_episode(dynamic raw);
+
+  @protected
+  List<ExtensionInfo> dco_decode_list_extension_info(dynamic raw);
+
+  @protected
+  List<MediaSource> dco_decode_list_media_source(dynamic raw);
+
+  @protected
+  List<MediaSummary> dco_decode_list_media_summary(dynamic raw);
+
+  @protected
+  List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
+
+  @protected
+  MediaDetails dco_decode_media_details(dynamic raw);
+
+  @protected
+  MediaKind dco_decode_media_kind(dynamic raw);
+
+  @protected
+  MediaPage dco_decode_media_page(dynamic raw);
+
+  @protected
+  MediaSource dco_decode_media_source(dynamic raw);
+
+  @protected
+  MediaSummary dco_decode_media_summary(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw);
+
+  @protected
+  ExtensionInfo? dco_decode_opt_box_autoadd_extension_info(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  MediaKind? dco_decode_opt_box_autoadd_media_kind(dynamic raw);
+
+  @protected
+  MediaPage? dco_decode_opt_box_autoadd_media_page(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  (String, String) dco_decode_record_string_string(dynamic raw);
+
+  @protected
+  SourceSearchResult dco_decode_source_search_result(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -36,10 +173,178 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
+  Map<String, String> sse_decode_Map_String_String_None(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<SourceSearchResult>
+  sse_decode_StreamSink_source_search_result_Sse(SseDeserializer deserializer);
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  ExtensionError sse_decode_box_autoadd_extension_error(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExtensionInfo sse_decode_box_autoadd_extension_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExtensionsConfig sse_decode_box_autoadd_extensions_config(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  MediaKind sse_decode_box_autoadd_media_kind(SseDeserializer deserializer);
+
+  @protected
+  MediaPage sse_decode_box_autoadd_media_page(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  BrokenExtensionInfo sse_decode_broken_extension_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer);
+
+  @protected
+  Episode sse_decode_episode(SseDeserializer deserializer);
+
+  @protected
+  ErrorKind sse_decode_error_kind(SseDeserializer deserializer);
+
+  @protected
+  ExtensionError sse_decode_extension_error(SseDeserializer deserializer);
+
+  @protected
+  ExtensionInfo sse_decode_extension_info(SseDeserializer deserializer);
+
+  @protected
+  ExtensionsConfig sse_decode_extensions_config(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  InstallResult sse_decode_install_result(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<BrokenExtensionInfo> sse_decode_list_broken_extension_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CapabilityKind> sse_decode_list_capability_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<Episode> sse_decode_list_episode(SseDeserializer deserializer);
+
+  @protected
+  List<ExtensionInfo> sse_decode_list_extension_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer);
+
+  @protected
+  List<MediaSummary> sse_decode_list_media_summary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<(String, String)> sse_decode_list_record_string_string(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaDetails sse_decode_media_details(SseDeserializer deserializer);
+
+  @protected
+  MediaKind sse_decode_media_kind(SseDeserializer deserializer);
+
+  @protected
+  MediaPage sse_decode_media_page(SseDeserializer deserializer);
+
+  @protected
+  MediaSource sse_decode_media_source(SseDeserializer deserializer);
+
+  @protected
+  MediaSummary sse_decode_media_summary(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  ExtensionError? sse_decode_opt_box_autoadd_extension_error(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExtensionInfo? sse_decode_opt_box_autoadd_extension_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  MediaKind? sse_decode_opt_box_autoadd_media_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaPage? sse_decode_opt_box_autoadd_media_page(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  (String, String) sse_decode_record_string_string(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SourceSearchResult sse_decode_source_search_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -48,13 +353,145 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  );
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+  void sse_encode_Map_String_String_None(
+    Map<String, String> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_source_search_result_Sse(
+    RustStreamSink<SourceSearchResult> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_extension_error(
+    ExtensionError self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_extension_info(
+    ExtensionInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_extensions_config(
+    ExtensionsConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_media_kind(
+    MediaKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_media_page(
+    MediaPage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_broken_extension_info(
+    BrokenExtensionInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_capability_kind(
+    CapabilityKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_episode(Episode self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_error_kind(ErrorKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_extension_error(
+    ExtensionError self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_extension_info(ExtensionInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_extensions_config(
+    ExtensionsConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_install_result(InstallResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_broken_extension_info(
+    List<BrokenExtensionInfo> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_capability_kind(
+    List<CapabilityKind> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_episode(List<Episode> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_extension_info(
+    List<ExtensionInfo> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_media_source(
+    List<MediaSource> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_media_summary(
+    List<MediaSummary> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
@@ -63,16 +500,79 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_record_string_string(
+    List<(String, String)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_details(MediaDetails self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_kind(MediaKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_page(MediaPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_source(MediaSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_summary(MediaSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_extension_error(
+    ExtensionError? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_extension_info(
+    ExtensionInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_media_kind(
+    MediaKind? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_media_page(
+    MediaPage? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_string_string(
+    (String, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_source_search_result(
+    SourceSearchResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class
