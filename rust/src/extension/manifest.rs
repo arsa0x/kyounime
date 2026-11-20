@@ -1,0 +1,317 @@
+//! The `manifest.json` that ships with every extension.
+//!
+//! ```json
+//! {
+//!   "id": "otakudesu",
+//!   "name": "Otakudesu",
+//!   "version": "1.0.0",
+//!   "api_version": 1,
+//!   "media_type": "anime",
+//!   "entry": "index.js",
+//!   "capabilities": ["ongoing", "search", "details", "episodes", "sources"],
+//!   "allowed_origins": ["https://otakudesu.example"]
+//! }
+//! ```
+//!
+//! The manifest is a *declaration*: the host checks that every declared
+//! capability is really exported by the script, and refuses to call anything
+//! that was not declared.
+
+use std::collections::BTreeSet;
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
+
+use crate::extension::error::{Error, Result};
+
+/// The only manifest/script contract version this host understands.
+pub const SUPPORTED_API_VERSION: u32 = 1;
+
+const MAX_ID_LEN: usize = 64;
+const MAX_NAME_LEN: usize = 100;
+const MAX_VERSION_LEN: usize = 32;
+const MAX_ORIGINS: usize = 16;
+
+/// Something an extension can do. An unknown string in a manifest fails
+/// deserialization, so an extension built for a newer host is rejected
+/// instead of half-working.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Capability {
+    /// Currently airing anime / recently updated manga.
+    Ongoing,
+    Trending,
+    Search,
+    /// Metadata for one title.
+    Details,
+    /// Episodes (anime) or chapters (manga) of one title.
+    Episodes,
+    /// Playable streams (anime) or page images (manga) of one episode.
+    Sources,
+}
+
+impl Capability {
+    /// The function the script must export for this capability.
+    pub fn export_name(self) -> &'static str {
+        match self {
+            Self::Ongoing => "ongoing",
+            Self::Trending => "trending",
+            Self::Search => "search",
+            Self::Details => "details",
+            Self::Episodes => "episodes",
+            Self::Sources => "sources",
+        }
+    }
+}
+
+impl fmt::Display for Capability {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.export_name())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaType {
+    Anime,
+    Manga,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Manifest {
+    /// Unique and stable. It is also the folder name, so it is restricted to
+    /// `[a-z0-9._-]` and must start with a letter or digit.
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub api_version: u32,
+    pub media_type: MediaType,
+
+    /// The script, relative to the extension folder.
+    #[serde(default = "default_entry")]
+    pub entry: String,
+
+    pub capabilities: BTreeSet<Capability>,
+
+    /// Origins the script may talk to, such as `https://example.com`. With an
+    /// empty list the script has no network access at all.
+    #[serde(default)]
+    pub allowed_origins: Vec<String>,
+}
+
+fn default_entry() -> String {
+    "index.js".into()
+}
+
+/// Whether `id` is acceptable as an extension id (and therefore as a folder
+/// name).
+pub fn is_valid_id(id: &str) -> bool {
+    let mut chars = id.chars();
+
+    let Some(first) = chars.next() else {
+        return false;
+    };
+
+    id.len() <= MAX_ID_LEN
+        && (first.is_ascii_lowercase() || first.is_ascii_digit())
+        && chars
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
+        && !id.ends_with('.')
+}
+
+impl Manifest {
+    /// Parse and validate a manifest.
+    pub fn parse(json: &str) -> Result<Self> {
+        let manifest: Self =
+            serde_json::from_str(json).map_err(|e| Error::Manifest(e.to_string()))?;
+
+        manifest.validate()?;
+
+        Ok(manifest)
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        let fail = |message: String| Err(Error::Manifest(message));
+
+        if !is_valid_id(&self.id) {
+            return fail(format!(
+                "id '{}' is invalid: use 1-{MAX_ID_LEN} characters of a-z, 0-9, '.', '_' or '-', \
+                 starting with a letter or digit",
+                self.id
+            ));
+        }
+
+        if self.name.trim().is_empty() || self.name.chars().count() > MAX_NAME_LEN {
+            return fail(format!("name must be 1-{MAX_NAME_LEN} characters"));
+        }
+
+        if self.version.trim().is_empty() || self.version.chars().count() > MAX_VERSION_LEN {
+            return fail(format!("version must be 1-{MAX_VERSION_LEN} characters"));
+        }
+
+        if self.api_version != SUPPORTED_API_VERSION {
+            return fail(format!(
+                "api_version {} is not supported (this app supports {SUPPORTED_API_VERSION})",
+                self.api_version
+            ));
+        }
+
+        if self.capabilities.is_empty() {
+            return fail("capabilities must not be empty".into());
+        }
+
+        if !is_safe_relative_path(&self.entry) {
+            return fail(format!(
+                "entry '{}' must be a relative path without '..'",
+                self.entry
+            ));
+        }
+
+        if !(self.entry.ends_with(".js") || self.entry.ends_with(".mjs")) {
+            return fail(format!("entry '{}' must be a .js or .mjs file", self.entry));
+        }
+
+        if self.allowed_origins.len() > MAX_ORIGINS {
+            return fail(format!(
+                "at most {MAX_ORIGINS} allowed_origins are supported"
+            ));
+        }
+
+        self.origins().map(|_| ())
+    }
+
+    /// `allowed_origins` normalized to the form `scheme://host[:port]`
+    /// (default ports dropped), so they can be compared as strings.
+    pub fn origins(&self) -> Result<Vec<String>> {
+        self.allowed_origins
+            .iter()
+            .map(|origin| normalize_origin(origin))
+            .collect()
+    }
+}
+
+/// Normalize an origin, rejecting anything that is not a bare http(s) origin.
+pub fn normalize_origin(origin: &str) -> Result<String> {
+    let invalid = |reason: &str| Error::Manifest(format!("allowed origin '{origin}' {reason}"));
+
+    let url = reqwest::Url::parse(origin).map_err(|_| invalid("is not a valid URL"))?;
+
+    if !matches!(url.scheme(), "http" | "https") || url.host().is_none() {
+        return Err(invalid("must be an http or https URL"));
+    }
+
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err(invalid("must not contain credentials"));
+    }
+
+    if url.path() != "/" || url.query().is_some() || url.fragment().is_some() {
+        return Err(invalid("must not contain a path, query or fragment"));
+    }
+
+    Ok(url.origin().ascii_serialization())
+}
+
+fn is_safe_relative_path(path: &str) -> bool {
+    !path.is_empty()
+        && !path.starts_with('/')
+        && !path.starts_with('\\')
+        && !path.contains(':')
+        && !path.contains('\0')
+        && path
+            .split(['/', '\\'])
+            .all(|part| !part.is_empty() && part != "." && part != "..")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest(extra: &str) -> String {
+        format!(
+            r#"{{"id":"site","name":"Site","version":"1.0.0","api_version":1,
+                "media_type":"anime","capabilities":["search"]{extra}}}"#
+        )
+    }
+
+    #[test]
+    fn parses_a_minimal_manifest() {
+        let manifest = Manifest::parse(&manifest("")).unwrap();
+
+        assert_eq!(manifest.entry, "index.js");
+        assert!(manifest.allowed_origins.is_empty());
+        assert!(manifest.capabilities.contains(&Capability::Search));
+    }
+
+    #[test]
+    fn rejects_bad_ids() {
+        for id in [
+            "",
+            "../x",
+            "A",
+            "a/b",
+            "a b",
+            ".hidden",
+            "-x",
+            "x.",
+            &"a".repeat(65),
+        ] {
+            assert!(!is_valid_id(id), "{id:?}");
+        }
+
+        for id in ["a", "otakudesu", "my-site_2.v3", "9anime"] {
+            assert!(is_valid_id(id), "{id:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_unknown_capabilities_and_versions() {
+        let unknown = manifest("").replace("\"search\"", "\"teleport\"");
+        assert!(matches!(Manifest::parse(&unknown), Err(Error::Manifest(_))));
+
+        let future = manifest("").replace("\"api_version\":1", "\"api_version\":2");
+        assert!(matches!(Manifest::parse(&future), Err(Error::Manifest(_))));
+
+        let empty = manifest("").replace("[\"search\"]", "[]");
+        assert!(matches!(Manifest::parse(&empty), Err(Error::Manifest(_))));
+    }
+
+    #[test]
+    fn rejects_unsafe_entry_paths() {
+        for entry in [
+            "../index.js",
+            "/etc/passwd.js",
+            "a/../b.js",
+            "C:\\x.js",
+            "x.txt",
+            "",
+        ] {
+            let json = manifest(&format!(r#","entry":{}"#, serde_json::json!(entry)));
+            assert!(Manifest::parse(&json).is_err(), "{entry:?}");
+        }
+
+        let json = manifest(r#","entry":"src/main.mjs""#);
+        assert!(Manifest::parse(&json).is_ok());
+    }
+
+    #[test]
+    fn normalizes_origins() {
+        assert_eq!(
+            normalize_origin("https://Example.com:443").unwrap(),
+            "https://example.com"
+        );
+        assert_eq!(
+            normalize_origin("http://127.0.0.1:8080/").unwrap(),
+            "http://127.0.0.1:8080"
+        );
+
+        for bad in [
+            "example.com",
+            "ftp://example.com",
+            "https://example.com/api",
+            "https://user:pw@example.com",
+            "https://example.com/?q=1",
+        ] {
+            assert!(normalize_origin(bad).is_err(), "{bad:?}");
+        }
+    }
+}
