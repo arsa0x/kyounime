@@ -41,6 +41,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  ContentKind dco_decode_box_autoadd_content_kind(dynamic raw);
+
+  @protected
+  ContentPage dco_decode_box_autoadd_content_page(dynamic raw);
+
+  @protected
   ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw);
 
   @protected
@@ -53,12 +59,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
-  MediaKind dco_decode_box_autoadd_media_kind(dynamic raw);
-
-  @protected
-  MediaPage dco_decode_box_autoadd_media_page(dynamic raw);
-
-  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -66,6 +66,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapabilityKind dco_decode_capability_kind(dynamic raw);
+
+  @protected
+  ContentDetails dco_decode_content_details(dynamic raw);
+
+  @protected
+  ContentKind dco_decode_content_kind(dynamic raw);
+
+  @protected
+  ContentPage dco_decode_content_page(dynamic raw);
+
+  @protected
+  ContentSummary dco_decode_content_summary(dynamic raw);
 
   @protected
   Episode dco_decode_episode(dynamic raw);
@@ -101,6 +113,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw);
 
   @protected
+  List<ContentSummary> dco_decode_list_content_summary(dynamic raw);
+
+  @protected
   List<Episode> dco_decode_list_episode(dynamic raw);
 
   @protected
@@ -108,9 +123,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MediaSource> dco_decode_list_media_source(dynamic raw);
-
-  @protected
-  List<MediaSummary> dco_decode_list_media_summary(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -122,22 +134,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
 
   @protected
-  MediaDetails dco_decode_media_details(dynamic raw);
-
-  @protected
-  MediaKind dco_decode_media_kind(dynamic raw);
-
-  @protected
-  MediaPage dco_decode_media_page(dynamic raw);
-
-  @protected
   MediaSource dco_decode_media_source(dynamic raw);
 
   @protected
-  MediaSummary dco_decode_media_summary(dynamic raw);
+  String? dco_decode_opt_String(dynamic raw);
 
   @protected
-  String? dco_decode_opt_String(dynamic raw);
+  ContentKind? dco_decode_opt_box_autoadd_content_kind(dynamic raw);
+
+  @protected
+  ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw);
 
   @protected
   ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw);
@@ -147,12 +153,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
-
-  @protected
-  MediaKind? dco_decode_opt_box_autoadd_media_kind(dynamic raw);
-
-  @protected
-  MediaPage? dco_decode_opt_box_autoadd_media_page(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
@@ -191,6 +191,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  ContentKind sse_decode_box_autoadd_content_kind(SseDeserializer deserializer);
+
+  @protected
+  ContentPage sse_decode_box_autoadd_content_page(SseDeserializer deserializer);
+
+  @protected
   ExtensionError sse_decode_box_autoadd_extension_error(
     SseDeserializer deserializer,
   );
@@ -209,12 +215,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
-  MediaKind sse_decode_box_autoadd_media_kind(SseDeserializer deserializer);
-
-  @protected
-  MediaPage sse_decode_box_autoadd_media_page(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -224,6 +224,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer);
+
+  @protected
+  ContentDetails sse_decode_content_details(SseDeserializer deserializer);
+
+  @protected
+  ContentKind sse_decode_content_kind(SseDeserializer deserializer);
+
+  @protected
+  ContentPage sse_decode_content_page(SseDeserializer deserializer);
+
+  @protected
+  ContentSummary sse_decode_content_summary(SseDeserializer deserializer);
 
   @protected
   Episode sse_decode_episode(SseDeserializer deserializer);
@@ -263,6 +275,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ContentSummary> sse_decode_list_content_summary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Episode> sse_decode_list_episode(SseDeserializer deserializer);
 
   @protected
@@ -272,11 +289,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer);
-
-  @protected
-  List<MediaSummary> sse_decode_list_media_summary(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -290,22 +302,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MediaDetails sse_decode_media_details(SseDeserializer deserializer);
-
-  @protected
-  MediaKind sse_decode_media_kind(SseDeserializer deserializer);
-
-  @protected
-  MediaPage sse_decode_media_page(SseDeserializer deserializer);
-
-  @protected
   MediaSource sse_decode_media_source(SseDeserializer deserializer);
 
   @protected
-  MediaSummary sse_decode_media_summary(SseDeserializer deserializer);
+  String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
-  String? sse_decode_opt_String(SseDeserializer deserializer);
+  ContentKind? sse_decode_opt_box_autoadd_content_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ContentPage? sse_decode_opt_box_autoadd_content_page(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ExtensionError? sse_decode_opt_box_autoadd_extension_error(
@@ -319,16 +329,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
-
-  @protected
-  MediaKind? sse_decode_opt_box_autoadd_media_kind(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MediaPage? sse_decode_opt_box_autoadd_media_page(
-    SseDeserializer deserializer,
-  );
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -377,6 +377,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_content_kind(
+    ContentKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_content_page(
+    ContentPage self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_extension_error(
     ExtensionError self,
     SseSerializer serializer,
@@ -398,18 +410,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_media_kind(
-    MediaKind self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_media_page(
-    MediaPage self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -421,6 +421,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_capability_kind(
     CapabilityKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_content_details(
+    ContentDetails self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_content_kind(ContentKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_content_page(ContentPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_content_summary(
+    ContentSummary self,
     SseSerializer serializer,
   );
 
@@ -470,6 +488,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_content_summary(
+    List<ContentSummary> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_episode(List<Episode> self, SseSerializer serializer);
 
   @protected
@@ -481,12 +505,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_media_source(
     List<MediaSource> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_media_summary(
-    List<MediaSummary> self,
     SseSerializer serializer,
   );
 
@@ -506,22 +524,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_media_details(MediaDetails self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_media_kind(MediaKind self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_media_page(MediaPage self, SseSerializer serializer);
-
-  @protected
   void sse_encode_media_source(MediaSource self, SseSerializer serializer);
 
   @protected
-  void sse_encode_media_summary(MediaSummary self, SseSerializer serializer);
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_String(String? self, SseSerializer serializer);
+  void sse_encode_opt_box_autoadd_content_kind(
+    ContentKind? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_content_page(
+    ContentPage? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_extension_error(
@@ -537,18 +555,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_media_kind(
-    MediaKind? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_media_page(
-    MediaPage? self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);

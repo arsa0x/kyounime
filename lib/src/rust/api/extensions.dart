@@ -31,10 +31,10 @@ List<ExtensionInfo> listExtensions() =>
 /// only manga sources.
 List<ExtensionInfo> listExtensionsSupporting({
   required CapabilityKind capability,
-  MediaKind? mediaKind,
+  ContentKind? contentKind,
 }) => RustLib.instance.api.crateApiExtensionsListExtensionsSupporting(
   capability: capability,
-  mediaKind: mediaKind,
+  contentKind: contentKind,
 );
 
 ExtensionInfo? getExtension({required String id}) =>
@@ -79,7 +79,7 @@ int runningExtensionCount() =>
     RustLib.instance.api.crateApiExtensionsRunningExtensionCount();
 
 /// Titles currently airing / recently updated. Pages start at 1.
-Future<MediaPage> fetchOngoing({
+Future<ContentPage> fetchOngoing({
   required String extensionId,
   required int page,
 }) => RustLib.instance.api.crateApiExtensionsFetchOngoing(
@@ -87,7 +87,7 @@ Future<MediaPage> fetchOngoing({
   page: page,
 );
 
-Future<MediaPage> fetchTrending({
+Future<ContentPage> fetchTrending({
   required String extensionId,
   required int page,
 }) => RustLib.instance.api.crateApiExtensionsFetchTrending(
@@ -95,7 +95,7 @@ Future<MediaPage> fetchTrending({
   page: page,
 );
 
-Future<MediaPage> searchExtension({
+Future<ContentPage> searchExtension({
   required String extensionId,
   required String query,
   required int page,
@@ -105,33 +105,33 @@ Future<MediaPage> searchExtension({
   page: page,
 );
 
-/// `media_id` is the `id` of a `MediaSummary`.
-Future<MediaDetails> fetchDetails({
+/// `content_id` is the `id` of a `ContentSummary`.
+Future<ContentDetails> fetchDetails({
   required String extensionId,
-  required String mediaId,
+  required String contentId,
 }) => RustLib.instance.api.crateApiExtensionsFetchDetails(
   extensionId: extensionId,
-  mediaId: mediaId,
+  contentId: contentId,
 );
 
 /// Episodes (anime) or chapters (manga) of a title.
 Future<List<Episode>> fetchEpisodes({
   required String extensionId,
-  required String mediaId,
+  required String contentId,
 }) => RustLib.instance.api.crateApiExtensionsFetchEpisodes(
   extensionId: extensionId,
-  mediaId: mediaId,
+  contentId: contentId,
 );
 
 /// Streams (anime) or page images (manga) of one episode. Apply each
 /// source's `headers` when playing or loading it.
 Future<List<MediaSource>> fetchSources({
   required String extensionId,
-  required String mediaId,
+  required String contentId,
   required String episodeId,
 }) => RustLib.instance.api.crateApiExtensionsFetchSources(
   extensionId: extensionId,
-  mediaId: mediaId,
+  contentId: contentId,
   episodeId: episodeId,
 );
 
@@ -148,13 +148,13 @@ Future<List<MediaSource>> fetchSources({
 Stream<SourceSearchResult> searchAllExtensions({
   required String query,
   required int page,
-  MediaKind? mediaKind,
+  ContentKind? contentKind,
   int? concurrency,
   int? timeoutSecs,
 }) => RustLib.instance.api.crateApiExtensionsSearchAllExtensions(
   query: query,
   page: page,
-  mediaKind: mediaKind,
+  contentKind: contentKind,
   concurrency: concurrency,
   timeoutSecs: timeoutSecs,
 );

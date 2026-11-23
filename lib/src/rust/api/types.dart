@@ -44,7 +44,105 @@ enum CapabilityKind {
   episodes,
 
   /// Playable streams (anime) or page images (manga) of one episode.
-  sources,
+  media,
+}
+
+class ContentDetails {
+  final String id;
+  final String title;
+  final String? cover;
+  final String? description;
+
+  /// Free text such as "Ongoing" or "Completed"; sites do not agree.
+  final String? status;
+  final List<String> genres;
+  final String? url;
+
+  const ContentDetails({
+    required this.id,
+    required this.title,
+    this.cover,
+    this.description,
+    this.status,
+    required this.genres,
+    this.url,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      cover.hashCode ^
+      description.hashCode ^
+      status.hashCode ^
+      genres.hashCode ^
+      url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ContentDetails &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          cover == other.cover &&
+          description == other.description &&
+          status == other.status &&
+          genres == other.genres &&
+          url == other.url;
+}
+
+/// Whether a source provides anime or manga.
+enum ContentKind { anime, manga }
+
+/// One page of a listing. Page numbers start at 1.
+class ContentPage {
+  final List<ContentSummary> items;
+  final bool hasNext;
+
+  const ContentPage({required this.items, required this.hasNext});
+
+  @override
+  int get hashCode => items.hashCode ^ hasNext.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ContentPage &&
+          runtimeType == other.runtimeType &&
+          items == other.items &&
+          hasNext == other.hasNext;
+}
+
+/// A title in a listing (ongoing, trending, search results).
+class ContentSummary {
+  final String id;
+  final String title;
+  final String? cover;
+
+  /// The page on the original website.
+  final String? url;
+
+  const ContentSummary({
+    required this.id,
+    required this.title,
+    this.cover,
+    this.url,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ cover.hashCode ^ url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ContentSummary &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          cover == other.cover &&
+          url == other.url;
 }
 
 /// An anime episode or a manga chapter.
@@ -144,7 +242,7 @@ class ExtensionInfo {
   final String id;
   final String name;
   final String version;
-  final MediaKind mediaKind;
+  final ContentKind contentKind;
   final List<CapabilityKind> capabilities;
 
   /// Websites the extension may talk to.
@@ -154,7 +252,7 @@ class ExtensionInfo {
     required this.id,
     required this.name,
     required this.version,
-    required this.mediaKind,
+    required this.contentKind,
     required this.capabilities,
     required this.allowedOrigins,
   });
@@ -164,7 +262,7 @@ class ExtensionInfo {
       id.hashCode ^
       name.hashCode ^
       version.hashCode ^
-      mediaKind.hashCode ^
+      contentKind.hashCode ^
       capabilities.hashCode ^
       allowedOrigins.hashCode;
 
@@ -176,7 +274,7 @@ class ExtensionInfo {
           id == other.id &&
           name == other.name &&
           version == other.version &&
-          mediaKind == other.mediaKind &&
+          contentKind == other.contentKind &&
           capabilities == other.capabilities &&
           allowedOrigins == other.allowedOrigins;
 }
@@ -241,73 +339,6 @@ class InstallResult {
           previousVersion == other.previousVersion;
 }
 
-class MediaDetails {
-  final String id;
-  final String title;
-  final String? cover;
-  final String? description;
-
-  /// Free text such as "Ongoing" or "Completed"; sites do not agree.
-  final String? status;
-  final List<String> genres;
-  final String? url;
-
-  const MediaDetails({
-    required this.id,
-    required this.title,
-    this.cover,
-    this.description,
-    this.status,
-    required this.genres,
-    this.url,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      title.hashCode ^
-      cover.hashCode ^
-      description.hashCode ^
-      status.hashCode ^
-      genres.hashCode ^
-      url.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MediaDetails &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          cover == other.cover &&
-          description == other.description &&
-          status == other.status &&
-          genres == other.genres &&
-          url == other.url;
-}
-
-/// Whether a source provides anime or manga.
-enum MediaKind { anime, manga }
-
-/// One page of a listing. Page numbers start at 1.
-class MediaPage {
-  final List<MediaSummary> items;
-  final bool hasNext;
-
-  const MediaPage({required this.items, required this.hasNext});
-
-  @override
-  int get hashCode => items.hashCode ^ hasNext.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MediaPage &&
-          runtimeType == other.runtimeType &&
-          items == other.items &&
-          hasNext == other.hasNext;
-}
-
 /// A playable stream (anime) or a page image (manga).
 class MediaSource {
   final String url;
@@ -333,43 +364,12 @@ class MediaSource {
           headers == other.headers;
 }
 
-/// A title in a listing (ongoing, trending, search results).
-class MediaSummary {
-  final String id;
-  final String title;
-  final String? cover;
-
-  /// The page on the original website.
-  final String? url;
-
-  const MediaSummary({
-    required this.id,
-    required this.title,
-    this.cover,
-    this.url,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ cover.hashCode ^ url.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MediaSummary &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          cover == other.cover &&
-          url == other.url;
-}
-
 /// One source's answer in `search_all_extensions`. Exactly one of `page` and
 /// `error` is set.
 class SourceSearchResult {
   final String extensionId;
   final String extensionName;
-  final MediaPage? page;
+  final ContentPage? page;
   final ExtensionError? error;
 
   const SourceSearchResult({
