@@ -25,5 +25,12 @@ fn api_futures_are_send(sink: StreamSink<SourceSearchResult>) {
     is_send(fetch_details(String::new(), String::new()));
     is_send(fetch_episodes(String::new(), String::new()));
     is_send(fetch_sources(String::new(), String::new(), String::new()));
-    is_send(search_all_extensions(String::new(), 1, None, None, None, sink));
+    is_send(search_all_extensions(
+        String::new(),
+        1,
+        &[],
+        None,
+        None,
+        sink,
+    ));
 }

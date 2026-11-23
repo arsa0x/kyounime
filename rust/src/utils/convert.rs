@@ -59,7 +59,7 @@ impl From<Manifest> for ExtensionInfo {
             id: manifest.id,
             name: manifest.name,
             version: manifest.version,
-            content_kind: manifest.content_type.into(),
+            content_kinds: manifest.content_types.into_iter().map(Into::into).collect(),
             capabilities: manifest.capabilities.into_iter().map(Into::into).collect(),
             allowed_origins: manifest.allowed_origins,
         }

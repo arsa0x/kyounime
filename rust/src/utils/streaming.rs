@@ -11,18 +11,20 @@ pub(crate) async fn search_all_into(
     manager: &ExtensionManager,
     query: &str,
     page: u32,
-    content_kind: Option<ContentKind>,
+    content_kinds: &[ContentKind],
     options: SearchAllOptions,
     mut emit: impl FnMut(SourceSearchResult) -> bool,
 ) {
+    let content_types = content_kinds
+        .iter()
+        .copied()
+        .map(Into::into)
+        .collect::<Vec<_>>();
+
     manager
-        .search_all(
-            query,
-            page,
-            content_kind.map(Into::into),
-            options,
-            |answer| emit(answer.into()),
-        )
+        .search_all(query, page, &content_types, options, |answer| {
+            emit(answer.into())
+        })
         .await;
 }
 
@@ -41,7 +43,7 @@ mod tests {
     fn package(id: &str, name: &str, content_type: &str, script: &str) -> Vec<u8> {
         let manifest = format!(
             r#"{{"id":"{id}","name":"{name}","version":"1.0.0","api_version":1,
-                "content_type":"{content_type}","capabilities":["search"]}}"#
+                "content_types":["{content_type}"],"capabilities":["search"]}}"#
         );
 
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
@@ -79,17 +81,14 @@ mod tests {
         (dir, manager)
     }
 
-    async fn collect(
-        manager: &ExtensionManager,
-        kind: Option<ContentKind>,
-    ) -> Vec<SourceSearchResult> {
+    async fn collect(manager: &ExtensionManager, kinds: &[ContentKind]) -> Vec<SourceSearchResult> {
         let mut results = Vec::new();
 
         search_all_into(
             manager,
             "naruto",
             1,
-            kind,
+            kinds,
             SearchAllOptions::default(),
             |r| {
                 results.push(r);
@@ -105,7 +104,7 @@ mod tests {
     #[tokio::test]
     async fn successes_and_failures_become_dart_results() {
         let (_dir, manager) = manager_with_sources().await;
-        let results = collect(&manager, None).await;
+        let results = collect(&manager, &[]).await;
 
         let ids: Vec<&str> = results.iter().map(|r| r.extension_id.as_str()).collect();
         assert_eq!(ids, ["broken", "fine", "manga"]);
@@ -135,11 +134,11 @@ mod tests {
     async fn the_content_kind_filter_applies() {
         let (_dir, manager) = manager_with_sources().await;
 
-        let manga = collect(&manager, Some(ContentKind::Manga)).await;
+        let manga = collect(&manager, &[ContentKind::Manga]).await;
         assert_eq!(manga.len(), 1);
         assert_eq!(manga[0].extension_id, "manga");
 
-        assert_eq!(collect(&manager, Some(ContentKind::Anime)).await.len(), 2);
+        assert_eq!(collect(&manager, &[ContentKind::Anime]).await.len(), 2);
     }
 
     #[tokio::test]
@@ -148,7 +147,7 @@ mod tests {
         let mut delivered = 0;
 
         // The Dart side cancelled: the sink rejects the first value.
-        search_all_into(&manager, "q", 1, None, SearchAllOptions::default(), |_| {
+        search_all_into(&manager, "q", 1, &[], SearchAllOptions::default(), |_| {
             delivered += 1;
             false
         })
