@@ -3,7 +3,7 @@
   "name": "{{name}}",
   "version": "0.1.0",
   "api_version": 1,
-  "media_type": "{{media_type}}",
-  "capabilities": ["ongoing"],
+  "content_type": "{{content_type}}",
+  "capabilities": ["search"],
   "allowed_origins": []
 }

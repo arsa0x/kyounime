@@ -48,13 +48,13 @@ pub fn zip_of(entries: &[(&str, &str)]) -> Vec<u8> {
 pub fn manifest(
     id: &str,
     version: &str,
-    media_type: &str,
+    content_type: &str,
     capabilities: &str,
     origins: &str,
 ) -> String {
     format!(
         r#"{{"id":"{id}","name":"{id}","version":"{version}","api_version":1,
-            "media_type":"{media_type}","capabilities":{capabilities},"allowed_origins":{origins}}}"#
+            "content_type":"{content_type}","capabilities":{capabilities},"allowed_origins":{origins}}}"#
     )
 }
 

@@ -212,7 +212,7 @@ mod tests {
     use super::*;
 
     const MANIFEST: &str = r#"{"id":"site","name":"Site","version":"1.0.0","api_version":1,
-        "media_type":"anime","capabilities":["search"]}"#;
+        "content_type":"anime","capabilities":["search"]}"#;
 
     fn build(entries: &[(&str, &[u8])], method: CompressionMethod) -> Vec<u8> {
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));

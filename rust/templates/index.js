@@ -21,7 +21,7 @@
 //     cover: el.selectFirst("img")?.attr("src"),
 //   }));
 
-/** @type {Kyounime.MediaSummary[]} */
+/** @type {import("./types/kyounime").ContentSummary[]} */
 const SAMPLE = [
   {
     id: "sample-1",
@@ -35,8 +35,8 @@ const SAMPLE = [
   },
 ];
 
-export default /** @type {Kyounime.Extension} */ ({
-  async ongoing({ page }) {
+export default /** @type {import("./types/extension").Extension} */ ({
+  async search({ page, query }) {
     return {
       items: SAMPLE,
       has_next: false,

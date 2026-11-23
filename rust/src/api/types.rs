@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 /// Whether a source provides anime or manga.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MediaKind {
+pub enum ContentKind {
     Anime,
     Manga,
 }
@@ -26,7 +26,7 @@ pub enum CapabilityKind {
     /// Episodes (anime) or chapters (manga) of one title.
     Episodes,
     /// Playable streams (anime) or page images (manga) of one episode.
-    Sources,
+    Media,
 }
 
 /// An installed extension, as described by its manifest.
@@ -35,7 +35,7 @@ pub struct ExtensionInfo {
     pub id: String,
     pub name: String,
     pub version: String,
-    pub media_kind: MediaKind,
+    pub content_kind: ContentKind,
     pub capabilities: Vec<CapabilityKind>,
     /// Websites the extension may talk to.
     pub allowed_origins: Vec<String>,
@@ -58,7 +58,7 @@ pub struct InstallResult {
 
 /// A title in a listing (ongoing, trending, search results).
 #[derive(Debug, Clone, PartialEq)]
-pub struct MediaSummary {
+pub struct ContentSummary {
     pub id: String,
     pub title: String,
     pub cover: Option<String>,
@@ -68,13 +68,13 @@ pub struct MediaSummary {
 
 /// One page of a listing. Page numbers start at 1.
 #[derive(Debug, Clone, PartialEq)]
-pub struct MediaPage {
-    pub items: Vec<MediaSummary>,
+pub struct ContentPage {
+    pub items: Vec<ContentSummary>,
     pub has_next: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct MediaDetails {
+pub struct ContentDetails {
     pub id: String,
     pub title: String,
     pub cover: Option<String>,
@@ -149,7 +149,7 @@ pub enum ErrorKind {
 pub struct SourceSearchResult {
     pub extension_id: String,
     pub extension_name: String,
-    pub page: Option<MediaPage>,
+    pub page: Option<ContentPage>,
     pub error: Option<ExtensionError>,
 }
 

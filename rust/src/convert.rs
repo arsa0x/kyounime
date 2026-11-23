@@ -6,23 +6,23 @@ use std::fmt;
 use crate::api::types::*;
 use crate::extension::error::Error;
 use crate::extension::manager::{BrokenExtension, InstallOutcome, SourceSearch};
-use crate::extension::manifest::{Capability, Manifest, MediaType};
+use crate::extension::manifest::{Capability, ContentType, Manifest};
 use crate::extension::models;
 
-impl From<MediaKind> for MediaType {
-    fn from(kind: MediaKind) -> Self {
+impl From<ContentKind> for ContentType {
+    fn from(kind: ContentKind) -> Self {
         match kind {
-            MediaKind::Anime => MediaType::Anime,
-            MediaKind::Manga => MediaType::Manga,
+            ContentKind::Anime => ContentType::Anime,
+            ContentKind::Manga => ContentType::Manga,
         }
     }
 }
 
-impl From<MediaType> for MediaKind {
-    fn from(media_type: MediaType) -> Self {
-        match media_type {
-            MediaType::Anime => MediaKind::Anime,
-            MediaType::Manga => MediaKind::Manga,
+impl From<ContentType> for ContentKind {
+    fn from(content_type: ContentType) -> Self {
+        match content_type {
+            ContentType::Anime => ContentKind::Anime,
+            ContentType::Manga => ContentKind::Manga,
         }
     }
 }
@@ -35,7 +35,7 @@ impl From<CapabilityKind> for Capability {
             CapabilityKind::Search => Capability::Search,
             CapabilityKind::Details => Capability::Details,
             CapabilityKind::Episodes => Capability::Episodes,
-            CapabilityKind::Sources => Capability::Sources,
+            CapabilityKind::Media => Capability::Media,
         }
     }
 }
@@ -48,7 +48,7 @@ impl From<Capability> for CapabilityKind {
             Capability::Search => CapabilityKind::Search,
             Capability::Details => CapabilityKind::Details,
             Capability::Episodes => CapabilityKind::Episodes,
-            Capability::Sources => CapabilityKind::Sources,
+            Capability::Media => CapabilityKind::Media,
         }
     }
 }
@@ -59,7 +59,7 @@ impl From<Manifest> for ExtensionInfo {
             id: manifest.id,
             name: manifest.name,
             version: manifest.version,
-            media_kind: manifest.media_type.into(),
+            content_kind: manifest.content_type.into(),
             capabilities: manifest.capabilities.into_iter().map(Into::into).collect(),
             allowed_origins: manifest.allowed_origins,
         }
@@ -84,8 +84,8 @@ impl From<InstallOutcome> for InstallResult {
     }
 }
 
-impl From<models::MediaSummary> for MediaSummary {
-    fn from(item: models::MediaSummary) -> Self {
+impl From<models::ContentSummary> for ContentSummary {
+    fn from(item: models::ContentSummary) -> Self {
         Self {
             id: item.id,
             title: item.title,
@@ -95,8 +95,8 @@ impl From<models::MediaSummary> for MediaSummary {
     }
 }
 
-impl From<models::Page<models::MediaSummary>> for MediaPage {
-    fn from(page: models::Page<models::MediaSummary>) -> Self {
+impl From<models::Page<models::ContentSummary>> for ContentPage {
+    fn from(page: models::Page<models::ContentSummary>) -> Self {
         Self {
             items: page.items.into_iter().map(Into::into).collect(),
             has_next: page.has_next,
@@ -104,8 +104,8 @@ impl From<models::Page<models::MediaSummary>> for MediaPage {
     }
 }
 
-impl From<models::MediaDetails> for MediaDetails {
-    fn from(details: models::MediaDetails) -> Self {
+impl From<models::ContentDetails> for ContentDetails {
+    fn from(details: models::ContentDetails) -> Self {
         Self {
             id: details.id,
             title: details.title,

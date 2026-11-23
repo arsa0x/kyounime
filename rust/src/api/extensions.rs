@@ -62,10 +62,10 @@ pub fn list_extensions() -> Result<Vec<ExtensionInfo>, ExtensionError> {
 #[frb(sync)]
 pub fn list_extensions_supporting(
     capability: CapabilityKind,
-    media_kind: Option<MediaKind>,
+    content_kind: Option<ContentKind>,
 ) -> Result<Vec<ExtensionInfo>, ExtensionError> {
     Ok(state::manager()?
-        .list_supporting(capability.into(), media_kind.map(Into::into))
+        .list_supporting(capability.into(), content_kind.map(Into::into))
         .into_iter()
         .map(Into::into)
         .collect())
@@ -143,7 +143,7 @@ pub fn running_extension_count() -> Result<u32, ExtensionError> {
 // -- using an extension ------------------------------------------------------------------
 
 /// Titles currently airing / recently updated. Pages start at 1.
-pub async fn fetch_ongoing(extension_id: String, page: u32) -> Result<MediaPage, ExtensionError> {
+pub async fn fetch_ongoing(extension_id: String, page: u32) -> Result<ContentPage, ExtensionError> {
     let manager = state::manager()?;
 
     manager
@@ -153,7 +153,10 @@ pub async fn fetch_ongoing(extension_id: String, page: u32) -> Result<MediaPage,
         .map_err(call_error(&extension_id))
 }
 
-pub async fn fetch_trending(extension_id: String, page: u32) -> Result<MediaPage, ExtensionError> {
+pub async fn fetch_trending(
+    extension_id: String,
+    page: u32,
+) -> Result<ContentPage, ExtensionError> {
     let manager = state::manager()?;
 
     manager
@@ -167,7 +170,7 @@ pub async fn search_extension(
     extension_id: String,
     query: String,
     page: u32,
-) -> Result<MediaPage, ExtensionError> {
+) -> Result<ContentPage, ExtensionError> {
     let manager = state::manager()?;
 
     manager
@@ -177,15 +180,15 @@ pub async fn search_extension(
         .map_err(call_error(&extension_id))
 }
 
-/// `media_id` is the `id` of a `MediaSummary`.
+/// `content_id` is the `id` of a `ContentSummary`.
 pub async fn fetch_details(
     extension_id: String,
-    media_id: String,
-) -> Result<MediaDetails, ExtensionError> {
+    content_id: String,
+) -> Result<ContentDetails, ExtensionError> {
     let manager = state::manager()?;
 
     manager
-        .details(&extension_id, &media_id)
+        .details(&extension_id, &content_id)
         .await
         .map(Into::into)
         .map_err(call_error(&extension_id))
@@ -194,12 +197,12 @@ pub async fn fetch_details(
 /// Episodes (anime) or chapters (manga) of a title.
 pub async fn fetch_episodes(
     extension_id: String,
-    media_id: String,
+    content_id: String,
 ) -> Result<Vec<Episode>, ExtensionError> {
     let manager = state::manager()?;
 
     manager
-        .episodes(&extension_id, &media_id)
+        .episodes(&extension_id, &content_id)
         .await
         .map(|episodes| episodes.into_iter().map(Into::into).collect())
         .map_err(call_error(&extension_id))
@@ -209,13 +212,13 @@ pub async fn fetch_episodes(
 /// source's `headers` when playing or loading it.
 pub async fn fetch_sources(
     extension_id: String,
-    media_id: String,
+    content_id: String,
     episode_id: String,
 ) -> Result<Vec<MediaSource>, ExtensionError> {
     let manager = state::manager()?;
 
     manager
-        .sources(&extension_id, &media_id, &episode_id)
+        .sources(&extension_id, &content_id, &episode_id)
         .await
         .map(|sources| sources.into_iter().map(Into::into).collect())
         .map_err(call_error(&extension_id))
@@ -234,7 +237,7 @@ pub async fn fetch_sources(
 pub async fn search_all_extensions(
     query: String,
     page: u32,
-    media_kind: Option<MediaKind>,
+    content_kind: Option<ContentKind>,
     concurrency: Option<u32>,
     timeout_secs: Option<u32>,
     sink: StreamSink<SourceSearchResult>,
@@ -247,9 +250,14 @@ pub async fn search_all_extensions(
         timeout: timeout_secs.map_or(defaults.timeout, |s| Duration::from_secs(s.max(1).into())),
     };
 
-    streaming::search_all_into(manager, &query, page, media_kind, options, move |answer| {
-        sink.add(answer).is_ok()
-    })
+    streaming::search_all_into(
+        manager,
+        &query,
+        page,
+        content_kind,
+        options,
+        move |answer| sink.add(answer).is_ok(),
+    )
     .await;
 
     Ok(())

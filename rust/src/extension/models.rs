@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
+use typeshare::typeshare;
 
 /// Ids are opaque strings, but scrapers often get them as numbers from JSON
 /// APIs, so a number is accepted and converted.
@@ -28,6 +29,7 @@ fn id_from_string_or_number<'de, D: Deserializer<'de>>(
 }
 
 /// One page of a listing. Page numbers start at 1.
+#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Page<T> {
     pub items: Vec<T>,
@@ -36,8 +38,9 @@ pub struct Page<T> {
 }
 
 /// A title in a listing (ongoing, trending, search results).
+#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct MediaSummary {
+pub struct ContentSummary {
     #[serde(deserialize_with = "id_from_string_or_number")]
     pub id: String,
     pub title: String,
@@ -48,8 +51,9 @@ pub struct MediaSummary {
     pub url: Option<String>,
 }
 
+#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct MediaDetails {
+pub struct ContentDetails {
     #[serde(deserialize_with = "id_from_string_or_number")]
     pub id: String,
     pub title: String,
@@ -68,6 +72,7 @@ pub struct MediaDetails {
 }
 
 /// An anime episode or a manga chapter.
+#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Episode {
     #[serde(deserialize_with = "id_from_string_or_number")]
@@ -82,6 +87,7 @@ pub struct Episode {
 }
 
 /// A playable stream (anime) or a page image (manga).
+#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaSource {
     pub url: String,
@@ -89,6 +95,7 @@ pub struct MediaSource {
     #[serde(default)]
     pub label: Option<String>,
     /// Headers the player must send, such as `referer`.
+    #[typeshare(serialized_as = "HashMap<String, String>")]
     #[serde(default)]
     pub headers: BTreeMap<String, String>,
 }
@@ -99,7 +106,7 @@ mod tests {
 
     #[test]
     fn accepts_numeric_ids_and_missing_optionals() {
-        let page: Page<MediaSummary> = serde_json::from_str(
+        let page: Page<ContentSummary> = serde_json::from_str(
             r#"{"items":[{"id":42,"title":"A"},{"id":"b","title":"B","cover":"c","extra":1}]}"#,
         )
         .unwrap();
@@ -111,10 +118,10 @@ mod tests {
 
     #[test]
     fn rejects_missing_required_fields() {
-        assert!(serde_json::from_str::<MediaSummary>(r#"{"id":"x"}"#).is_err());
-        assert!(serde_json::from_str::<MediaSummary>(r#"{"title":"x"}"#).is_err());
-        assert!(serde_json::from_str::<Page<MediaSummary>>(r#"{"has_next":true}"#).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"id":"x"}"#).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"title":"x"}"#).is_err());
+        assert!(serde_json::from_str::<Page<ContentSummary>>(r#"{"has_next":true}"#).is_err());
         assert!(serde_json::from_str::<MediaSource>(r#"{"label":"x"}"#).is_err());
-        assert!(serde_json::from_str::<MediaSummary>(r#"{"id":true,"title":"x"}"#).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"id":true,"title":"x"}"#).is_err());
     }
 }

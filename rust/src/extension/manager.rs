@@ -45,8 +45,8 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
 use crate::extension::error::{Error, Result};
-use crate::extension::manifest::{Capability, Manifest, MediaType};
-use crate::extension::models::{Episode, MediaDetails, MediaSource, MediaSummary, Page};
+use crate::extension::manifest::{Capability, ContentType, Manifest};
+use crate::extension::models::{ContentDetails, ContentSummary, Episode, MediaSource, Page};
 use crate::extension::package::{MAX_MANIFEST_BYTES, Package};
 use crate::extension::{Extension, Source};
 
@@ -116,7 +116,7 @@ impl Default for SearchAllOptions {
 #[derive(Debug)]
 pub struct SourceSearch {
     pub extension: Manifest,
-    pub result: Result<Page<MediaSummary>>,
+    pub result: Result<Page<ContentSummary>>,
 }
 
 struct Live {
@@ -211,16 +211,16 @@ impl ExtensionManager {
     }
 
     /// Installed extensions that declare `capability`, optionally limited to
-    /// one media type. Useful for "search all anime sources".
+    /// one content type. Useful for "search all anime sources".
     pub fn list_supporting(
         &self,
         capability: Capability,
-        media_type: Option<MediaType>,
+        content_type: Option<ContentType>,
     ) -> Vec<Manifest> {
         self.list()
             .into_iter()
             .filter(|manifest| manifest.capabilities.contains(&capability))
-            .filter(|manifest| media_type.is_none_or(|wanted| manifest.media_type == wanted))
+            .filter(|manifest| content_type.is_none_or(|wanted| manifest.content_type == wanted))
             .collect()
     }
 
@@ -477,17 +477,17 @@ impl ExtensionManager {
     }
 
     /// Titles that are currently airing / recently updated. Pages start at 1.
-    pub async fn ongoing(&self, id: &str, page: u32) -> Result<Page<MediaSummary>> {
+    pub async fn ongoing(&self, id: &str, page: u32) -> Result<Page<ContentSummary>> {
         self.call(id, Capability::Ongoing, json!({ "page": page }))
             .await
     }
 
-    pub async fn trending(&self, id: &str, page: u32) -> Result<Page<MediaSummary>> {
+    pub async fn trending(&self, id: &str, page: u32) -> Result<Page<ContentSummary>> {
         self.call(id, Capability::Trending, json!({ "page": page }))
             .await
     }
 
-    pub async fn search(&self, id: &str, query: &str, page: u32) -> Result<Page<MediaSummary>> {
+    pub async fn search(&self, id: &str, query: &str, page: u32) -> Result<Page<ContentSummary>> {
         self.call(
             id,
             Capability::Search,
@@ -496,14 +496,14 @@ impl ExtensionManager {
         .await
     }
 
-    pub async fn details(&self, id: &str, media_id: &str) -> Result<MediaDetails> {
-        self.call(id, Capability::Details, json!({ "id": media_id }))
+    pub async fn details(&self, id: &str, content_id: &str) -> Result<ContentDetails> {
+        self.call(id, Capability::Details, json!({ "id": content_id }))
             .await
     }
 
     /// Episodes (anime) or chapters (manga) of a title.
-    pub async fn episodes(&self, id: &str, media_id: &str) -> Result<Vec<Episode>> {
-        self.call(id, Capability::Episodes, json!({ "id": media_id }))
+    pub async fn episodes(&self, id: &str, content_id: &str) -> Result<Vec<Episode>> {
+        self.call(id, Capability::Episodes, json!({ "id": content_id }))
             .await
     }
 
@@ -511,13 +511,13 @@ impl ExtensionManager {
     pub async fn sources(
         &self,
         id: &str,
-        media_id: &str,
+        content_id: &str,
         episode_id: &str,
     ) -> Result<Vec<MediaSource>> {
         self.call(
             id,
-            Capability::Sources,
-            json!({ "media_id": media_id, "episode_id": episode_id }),
+            Capability::Media,
+            json!({ "content_id": content_id, "episode_id": episode_id }),
         )
         .await
     }
@@ -536,14 +536,14 @@ impl ExtensionManager {
         &self,
         query: &str,
         page: u32,
-        media_type: Option<MediaType>,
+        content_type: Option<ContentType>,
         options: SearchAllOptions,
         mut on_result: impl FnMut(SourceSearch) -> bool,
     ) {
         let slots = Arc::new(Semaphore::new(options.concurrency.max(1)));
         let mut tasks = JoinSet::new();
 
-        for extension in self.list_supporting(Capability::Search, media_type) {
+        for extension in self.list_supporting(Capability::Search, content_type) {
             let manager = self.clone();
             let slots = slots.clone();
             let query = query.to_owned();

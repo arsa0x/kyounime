@@ -454,14 +454,14 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::extension::models::{MediaSummary, Page};
+    use crate::extension::models::{ContentSummary, Page};
 
     const SECOND: Duration = Duration::from_secs(1);
 
     fn manifest(capabilities: &str) -> Manifest {
         Manifest::parse(&format!(
             r#"{{"id":"test","name":"Test","version":"1.0.0","api_version":1,
-                "media_type":"anime","capabilities":{capabilities}}}"#
+                "content_type":"anime","capabilities":{capabilities}}}"#
         ))
         .unwrap()
     }
@@ -514,7 +514,7 @@ mod tests {
         .await
         .unwrap();
 
-        let page: Page<MediaSummary> = extension
+        let page: Page<ContentSummary> = extension
             .call(
                 Capability::Search,
                 json!({ "query": "naruto", "page": 2 }),
@@ -691,7 +691,7 @@ mod tests {
         .await
         .unwrap();
 
-        let result: Result<Page<MediaSummary>> =
+        let result: Result<Page<ContentSummary>> =
             extension.call(Capability::Search, json!({}), SECOND).await;
 
         assert!(matches!(result, Err(Error::InvalidResult(_))));

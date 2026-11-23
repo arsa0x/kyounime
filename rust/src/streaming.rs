@@ -1,7 +1,7 @@
 //! The logic behind `search_all_extensions`, free of any Dart-side type so it
 //! can be tested with a plain closure.
 
-use crate::api::types::{MediaKind, SourceSearchResult};
+use crate::api::types::{ContentKind, SourceSearchResult};
 use crate::extension::manager::{ExtensionManager, SearchAllOptions};
 
 /// Search every source, handing each answer to `emit` as it arrives.
@@ -11,14 +11,18 @@ pub(crate) async fn search_all_into(
     manager: &ExtensionManager,
     query: &str,
     page: u32,
-    media_kind: Option<MediaKind>,
+    content_kind: Option<ContentKind>,
     options: SearchAllOptions,
     mut emit: impl FnMut(SourceSearchResult) -> bool,
 ) {
     manager
-        .search_all(query, page, media_kind.map(Into::into), options, |answer| {
-            emit(answer.into())
-        })
+        .search_all(
+            query,
+            page,
+            content_kind.map(Into::into),
+            options,
+            |answer| emit(answer.into()),
+        )
         .await;
 }
 
@@ -34,10 +38,10 @@ mod tests {
     use crate::api::types::ErrorKind;
     use crate::extension::manager::ManagerConfig;
 
-    fn package(id: &str, name: &str, media_type: &str, script: &str) -> Vec<u8> {
+    fn package(id: &str, name: &str, content_type: &str, script: &str) -> Vec<u8> {
         let manifest = format!(
             r#"{{"id":"{id}","name":"{name}","version":"1.0.0","api_version":1,
-                "media_type":"{media_type}","capabilities":["search"]}}"#
+                "content_type":"{content_type}","capabilities":["search"]}}"#
         );
 
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
@@ -77,7 +81,7 @@ mod tests {
 
     async fn collect(
         manager: &ExtensionManager,
-        kind: Option<MediaKind>,
+        kind: Option<ContentKind>,
     ) -> Vec<SourceSearchResult> {
         let mut results = Vec::new();
 
@@ -128,14 +132,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_media_kind_filter_applies() {
+    async fn the_content_kind_filter_applies() {
         let (_dir, manager) = manager_with_sources().await;
 
-        let manga = collect(&manager, Some(MediaKind::Manga)).await;
+        let manga = collect(&manager, Some(ContentKind::Manga)).await;
         assert_eq!(manga.len(), 1);
         assert_eq!(manga[0].extension_id, "manga");
 
-        assert_eq!(collect(&manager, Some(MediaKind::Anime)).await.len(), 2);
+        assert_eq!(collect(&manager, Some(ContentKind::Anime)).await.len(), 2);
     }
 
     #[tokio::test]

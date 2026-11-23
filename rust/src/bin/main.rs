@@ -21,9 +21,9 @@ use std::time::{Duration, Instant, SystemTime};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
-use rust_lib_kyounime::extension::manifest::{Capability, MediaType, is_valid_id};
+use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
 use rust_lib_kyounime::extension::models::{
-    Episode, MediaDetails, MediaSource, MediaSummary, Page,
+    ContentDetails, ContentSummary, Episode, MediaSource, Page,
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
@@ -37,7 +37,7 @@ const ALL_CAPABILITIES: [Capability; 6] = [
     Capability::Search,
     Capability::Details,
     Capability::Episodes,
-    Capability::Sources,
+    Capability::Media,
 ];
 
 #[derive(Parser)]
@@ -73,7 +73,7 @@ enum Cap {
     Search,
     Details,
     Episodes,
-    Sources,
+    Media,
 }
 
 impl From<Cap> for Capability {
@@ -84,7 +84,7 @@ impl From<Cap> for Capability {
             Cap::Search => Capability::Search,
             Cap::Details => Capability::Details,
             Cap::Episodes => Capability::Episodes,
-            Cap::Sources => Capability::Sources,
+            Cap::Media => Capability::Media,
         }
     }
 }
@@ -169,7 +169,7 @@ struct InitArgs {
     name: Option<String>,
 
     #[arg(long, value_enum, default_value = "anime")]
-    media_type: Kind,
+    content_type: Kind,
 }
 
 fn main() -> ExitCode {
@@ -378,9 +378,9 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
         manifest.name,
         manifest.version,
         manifest.id,
-        match manifest.media_type {
-            MediaType::Anime => "anime",
-            MediaType::Manga => "manga",
+        match manifest.content_type {
+            ContentType::Anime => "anime",
+            ContentType::Manga => "manga",
         }
     );
 
@@ -428,7 +428,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|id| json!({ "id": id }))
                 .ok_or("needs a title id: pass --id, or also run a listing"),
-            Capability::Sources => match (&media_id, &episode_id) {
+            Capability::Media => match (&media_id, &episode_id) {
                 (Some(media), Some(episode)) => {
                     Ok(json!({ "media_id": media, "episode_id": episode }))
                 }
@@ -454,7 +454,8 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
         match capability {
             Capability::Ongoing | Capability::Trending | Capability::Search => {
                 let (result, took) =
-                    invoke::<Page<MediaSummary>>(&extension, capability, call_args, timeout).await;
+                    invoke::<Page<ContentSummary>>(&extension, capability, call_args, timeout)
+                        .await;
 
                 match result {
                     Ok(page) => {
@@ -475,7 +476,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
             }
             Capability::Details => {
                 let (result, took) =
-                    invoke::<MediaDetails>(&extension, capability, call_args, timeout).await;
+                    invoke::<ContentDetails>(&extension, capability, call_args, timeout).await;
 
                 match result {
                     Ok(details) => show_details(name, took, &details, args),
@@ -500,7 +501,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     Err(error) => all_ok &= report_failure(name, took, &error),
                 }
             }
-            Capability::Sources => {
+            Capability::Media => {
                 let (result, took) =
                     invoke::<Vec<MediaSource>>(&extension, capability, call_args, timeout).await;
 
@@ -555,7 +556,7 @@ fn clip(text: &str, max: usize) -> String {
     short
 }
 
-fn show_page(name: &str, took: Duration, page: &Page<MediaSummary>, args: &RunArgs) {
+fn show_page(name: &str, took: Duration, page: &Page<ContentSummary>, args: &RunArgs) {
     if args.json {
         return print_json(page);
     }
@@ -588,7 +589,7 @@ fn show_page(name: &str, took: Duration, page: &Page<MediaSummary>, args: &RunAr
     }
 }
 
-fn show_details(name: &str, took: Duration, details: &MediaDetails, args: &RunArgs) {
+fn show_details(name: &str, took: Duration, details: &ContentDetails, args: &RunArgs) {
     if args.json {
         return print_json(details);
     }
@@ -935,7 +936,7 @@ async fn verify_zip(path: &Path) -> Result<(), String> {
 
 /// Files `init` creates, embedded at build time from `templates/` (edit those
 /// files, not this list, to change what new extensions look like). `{{id}}`,
-/// `{{name}}` and `{{media_type}}` are replaced in every file.
+/// `{{name}}` and `{{content_type}}` are replaced in every file.
 ///
 /// Only `manifest.json` and the scripts are bundled; everything else here is
 /// for development (see `collect_files`).
@@ -956,6 +957,10 @@ const TEMPLATE_FILES: &[(&str, &str)] = &[
     (
         "types/extension.d.ts",
         include_str!("../../templates/types/extension.d.ts"),
+    ),
+    (
+        "types/api.d.ts",
+        include_str!("../../templates/types/api.d.ts"),
     ),
 ];
 
@@ -996,7 +1001,7 @@ fn init(args: InitArgs) -> Result<(), String> {
     fs::create_dir_all(&args.dir).map_err(|e| e.to_string())?;
 
     let name = args.name.unwrap_or_else(|| id.clone());
-    let media_type = match args.media_type {
+    let content_type = match args.content_type {
         Kind::Anime => "anime",
         Kind::Manga => "manga",
     };
@@ -1005,7 +1010,7 @@ fn init(args: InitArgs) -> Result<(), String> {
         let content = template
             .replace("{{id}}", &id)
             .replace("{{name}}", &json_escape(&name))
-            .replace("{{media_type}}", media_type);
+            .replace("{{content_type}}", content_type);
         let path = args.dir.join(relative);
 
         if let Some(parent) = path.parent() {

@@ -28,7 +28,7 @@
 // Section: imports
 
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -128,13 +128,13 @@ fn wire__crate__api__extensions__fetch_details_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_extension_id = <String>::sse_decode(&mut deserializer);
-            let api_media_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::types::ExtensionError>(
                     (move || async move {
                         let output_ok =
-                            crate::api::extensions::fetch_details(api_extension_id, api_media_id)
+                            crate::api::extensions::fetch_details(api_extension_id, api_content_id)
                                 .await?;
                         std::result::Result::Ok(output_ok)
                     })()
@@ -167,14 +167,16 @@ fn wire__crate__api__extensions__fetch_episodes_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_extension_id = <String>::sse_decode(&mut deserializer);
-            let api_media_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::types::ExtensionError>(
                     (move || async move {
-                        let output_ok =
-                            crate::api::extensions::fetch_episodes(api_extension_id, api_media_id)
-                                .await?;
+                        let output_ok = crate::api::extensions::fetch_episodes(
+                            api_extension_id,
+                            api_content_id,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -245,7 +247,7 @@ fn wire__crate__api__extensions__fetch_sources_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_extension_id = <String>::sse_decode(&mut deserializer);
-            let api_media_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
             let api_episode_id = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -253,7 +255,7 @@ fn wire__crate__api__extensions__fetch_sources_impl(
                     (move || async move {
                         let output_ok = crate::api::extensions::fetch_sources(
                             api_extension_id,
-                            api_media_id,
+                            api_content_id,
                             api_episode_id,
                         )
                         .await?;
@@ -559,13 +561,13 @@ fn wire__crate__api__extensions__list_extensions_supporting_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_capability = <crate::api::types::CapabilityKind>::sse_decode(&mut deserializer);
-            let api_media_kind =
-                <Option<crate::api::types::MediaKind>>::sse_decode(&mut deserializer);
+            let api_content_kind =
+                <Option<crate::api::types::ContentKind>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, crate::api::types::ExtensionError>((move || {
                 let output_ok = crate::api::extensions::list_extensions_supporting(
                     api_capability,
-                    api_media_kind,
+                    api_content_kind,
                 )?;
                 std::result::Result::Ok(output_ok)
             })())
@@ -660,8 +662,8 @@ fn wire__crate__api__extensions__search_all_extensions_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_query = <String>::sse_decode(&mut deserializer);
             let api_page = <u32>::sse_decode(&mut deserializer);
-            let api_media_kind =
-                <Option<crate::api::types::MediaKind>>::sse_decode(&mut deserializer);
+            let api_content_kind =
+                <Option<crate::api::types::ContentKind>>::sse_decode(&mut deserializer);
             let api_concurrency = <Option<u32>>::sse_decode(&mut deserializer);
             let api_timeout_secs = <Option<u32>>::sse_decode(&mut deserializer);
             let api_sink = <StreamSink<
@@ -675,7 +677,7 @@ fn wire__crate__api__extensions__search_all_extensions_impl(
                         let output_ok = crate::api::extensions::search_all_extensions(
                             api_query,
                             api_page,
-                            api_media_kind,
+                            api_content_kind,
                             api_concurrency,
                             api_timeout_secs,
                             api_sink,
@@ -866,8 +868,70 @@ impl SseDecode for crate::api::types::CapabilityKind {
             2 => crate::api::types::CapabilityKind::Search,
             3 => crate::api::types::CapabilityKind::Details,
             4 => crate::api::types::CapabilityKind::Episodes,
-            5 => crate::api::types::CapabilityKind::Sources,
+            5 => crate::api::types::CapabilityKind::Media,
             _ => unreachable!("Invalid variant for CapabilityKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ContentDetails {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_cover = <Option<String>>::sse_decode(deserializer);
+        let mut var_description = <Option<String>>::sse_decode(deserializer);
+        let mut var_status = <Option<String>>::sse_decode(deserializer);
+        let mut var_genres = <Vec<String>>::sse_decode(deserializer);
+        let mut var_url = <Option<String>>::sse_decode(deserializer);
+        return crate::api::types::ContentDetails {
+            id: var_id,
+            title: var_title,
+            cover: var_cover,
+            description: var_description,
+            status: var_status,
+            genres: var_genres,
+            url: var_url,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ContentKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::types::ContentKind::Anime,
+            1 => crate::api::types::ContentKind::Manga,
+            _ => unreachable!("Invalid variant for ContentKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ContentPage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_items = <Vec<crate::api::types::ContentSummary>>::sse_decode(deserializer);
+        let mut var_hasNext = <bool>::sse_decode(deserializer);
+        return crate::api::types::ContentPage {
+            items: var_items,
+            has_next: var_hasNext,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::ContentSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_cover = <Option<String>>::sse_decode(deserializer);
+        let mut var_url = <Option<String>>::sse_decode(deserializer);
+        return crate::api::types::ContentSummary {
+            id: var_id,
+            title: var_title,
+            cover: var_cover,
+            url: var_url,
         };
     }
 }
@@ -929,7 +993,7 @@ impl SseDecode for crate::api::types::ExtensionInfo {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_version = <String>::sse_decode(deserializer);
-        let mut var_mediaKind = <crate::api::types::MediaKind>::sse_decode(deserializer);
+        let mut var_contentKind = <crate::api::types::ContentKind>::sse_decode(deserializer);
         let mut var_capabilities =
             <Vec<crate::api::types::CapabilityKind>>::sse_decode(deserializer);
         let mut var_allowedOrigins = <Vec<String>>::sse_decode(deserializer);
@@ -937,7 +1001,7 @@ impl SseDecode for crate::api::types::ExtensionInfo {
             id: var_id,
             name: var_name,
             version: var_version,
-            media_kind: var_mediaKind,
+            content_kind: var_contentKind,
             capabilities: var_capabilities,
             allowed_origins: var_allowedOrigins,
         };
@@ -1026,6 +1090,20 @@ impl SseDecode for Vec<crate::api::types::CapabilityKind> {
     }
 }
 
+impl SseDecode for Vec<crate::api::types::ContentSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::types::ContentSummary>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::types::Episode> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1062,18 +1140,6 @@ impl SseDecode for Vec<crate::api::types::MediaSource> {
     }
 }
 
-impl SseDecode for Vec<crate::api::types::MediaSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::types::MediaSummary>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1098,52 +1164,6 @@ impl SseDecode for Vec<(String, String)> {
     }
 }
 
-impl SseDecode for crate::api::types::MediaDetails {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_cover = <Option<String>>::sse_decode(deserializer);
-        let mut var_description = <Option<String>>::sse_decode(deserializer);
-        let mut var_status = <Option<String>>::sse_decode(deserializer);
-        let mut var_genres = <Vec<String>>::sse_decode(deserializer);
-        let mut var_url = <Option<String>>::sse_decode(deserializer);
-        return crate::api::types::MediaDetails {
-            id: var_id,
-            title: var_title,
-            cover: var_cover,
-            description: var_description,
-            status: var_status,
-            genres: var_genres,
-            url: var_url,
-        };
-    }
-}
-
-impl SseDecode for crate::api::types::MediaKind {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <i32>::sse_decode(deserializer);
-        return match inner {
-            0 => crate::api::types::MediaKind::Anime,
-            1 => crate::api::types::MediaKind::Manga,
-            _ => unreachable!("Invalid variant for MediaKind: {}", inner),
-        };
-    }
-}
-
-impl SseDecode for crate::api::types::MediaPage {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_items = <Vec<crate::api::types::MediaSummary>>::sse_decode(deserializer);
-        let mut var_hasNext = <bool>::sse_decode(deserializer);
-        return crate::api::types::MediaPage {
-            items: var_items,
-            has_next: var_hasNext,
-        };
-    }
-}
-
 impl SseDecode for crate::api::types::MediaSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1158,27 +1178,33 @@ impl SseDecode for crate::api::types::MediaSource {
     }
 }
 
-impl SseDecode for crate::api::types::MediaSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_cover = <Option<String>>::sse_decode(deserializer);
-        let mut var_url = <Option<String>>::sse_decode(deserializer);
-        return crate::api::types::MediaSummary {
-            id: var_id,
-            title: var_title,
-            cover: var_cover,
-            url: var_url,
-        };
-    }
-}
-
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::types::ContentKind> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::types::ContentKind>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::types::ContentPage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::types::ContentPage>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -1220,28 +1246,6 @@ impl SseDecode for Option<f64> {
     }
 }
 
-impl SseDecode for Option<crate::api::types::MediaKind> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::types::MediaKind>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::types::MediaPage> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::types::MediaPage>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<u32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1267,7 +1271,7 @@ impl SseDecode for crate::api::types::SourceSearchResult {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_extensionId = <String>::sse_decode(deserializer);
         let mut var_extensionName = <String>::sse_decode(deserializer);
-        let mut var_page = <Option<crate::api::types::MediaPage>>::sse_decode(deserializer);
+        let mut var_page = <Option<crate::api::types::ContentPage>>::sse_decode(deserializer);
         let mut var_error = <Option<crate::api::types::ExtensionError>>::sse_decode(deserializer);
         return crate::api::types::SourceSearchResult {
             extension_id: var_extensionId,
@@ -1407,7 +1411,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::CapabilityKind {
             Self::Search => 2.into_dart(),
             Self::Details => 3.into_dart(),
             Self::Episodes => 4.into_dart(),
-            Self::Sources => 5.into_dart(),
+            Self::Media => 5.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -1420,6 +1424,97 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::CapabilityKind>
     for crate::api::types::CapabilityKind
 {
     fn into_into_dart(self) -> crate::api::types::CapabilityKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ContentDetails {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.cover.into_into_dart().into_dart(),
+            self.description.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.genres.into_into_dart().into_dart(),
+            self.url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ContentDetails
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ContentDetails>
+    for crate::api::types::ContentDetails
+{
+    fn into_into_dart(self) -> crate::api::types::ContentDetails {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ContentKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Anime => 0.into_dart(),
+            Self::Manga => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ContentKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ContentKind>
+    for crate::api::types::ContentKind
+{
+    fn into_into_dart(self) -> crate::api::types::ContentKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ContentPage {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.items.into_into_dart().into_dart(),
+            self.has_next.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ContentPage
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ContentPage>
+    for crate::api::types::ContentPage
+{
+    fn into_into_dart(self) -> crate::api::types::ContentPage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ContentSummary {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.cover.into_into_dart().into_dart(),
+            self.url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ContentSummary
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ContentSummary>
+    for crate::api::types::ContentSummary
+{
+    fn into_into_dart(self) -> crate::api::types::ContentSummary {
         self
     }
 }
@@ -1497,7 +1592,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ExtensionInfo {
             self.id.into_into_dart().into_dart(),
             self.name.into_into_dart().into_dart(),
             self.version.into_into_dart().into_dart(),
-            self.media_kind.into_into_dart().into_dart(),
+            self.content_kind.into_into_dart().into_dart(),
             self.capabilities.into_into_dart().into_dart(),
             self.allowed_origins.into_into_dart().into_dart(),
         ]
@@ -1560,68 +1655,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::InstallResult>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::types::MediaDetails {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.cover.into_into_dart().into_dart(),
-            self.description.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.genres.into_into_dart().into_dart(),
-            self.url.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::types::MediaDetails
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaDetails>
-    for crate::api::types::MediaDetails
-{
-    fn into_into_dart(self) -> crate::api::types::MediaDetails {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::types::MediaKind {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            Self::Anime => 0.into_dart(),
-            Self::Manga => 1.into_dart(),
-            _ => unreachable!(),
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::MediaKind {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaKind>
-    for crate::api::types::MediaKind
-{
-    fn into_into_dart(self) -> crate::api::types::MediaKind {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::types::MediaPage {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.items.into_into_dart().into_dart(),
-            self.has_next.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::types::MediaPage {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaPage>
-    for crate::api::types::MediaPage
-{
-    fn into_into_dart(self) -> crate::api::types::MediaPage {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::types::MediaSource {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1640,29 +1673,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaSource>
     for crate::api::types::MediaSource
 {
     fn into_into_dart(self) -> crate::api::types::MediaSource {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::types::MediaSummary {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.cover.into_into_dart().into_dart(),
-            self.url.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::types::MediaSummary
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaSummary>
-    for crate::api::types::MediaSummary
-{
-    fn into_into_dart(self) -> crate::api::types::MediaSummary {
         self
     }
 }
@@ -1748,13 +1758,60 @@ impl SseEncode for crate::api::types::CapabilityKind {
                 crate::api::types::CapabilityKind::Search => 2,
                 crate::api::types::CapabilityKind::Details => 3,
                 crate::api::types::CapabilityKind::Episodes => 4,
-                crate::api::types::CapabilityKind::Sources => 5,
+                crate::api::types::CapabilityKind::Media => 5,
                 _ => {
                     unimplemented!("");
                 }
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::types::ContentDetails {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.cover, serializer);
+        <Option<String>>::sse_encode(self.description, serializer);
+        <Option<String>>::sse_encode(self.status, serializer);
+        <Vec<String>>::sse_encode(self.genres, serializer);
+        <Option<String>>::sse_encode(self.url, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ContentKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::types::ContentKind::Anime => 0,
+                crate::api::types::ContentKind::Manga => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::types::ContentPage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::types::ContentSummary>>::sse_encode(self.items, serializer);
+        <bool>::sse_encode(self.has_next, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ContentSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.cover, serializer);
+        <Option<String>>::sse_encode(self.url, serializer);
     }
 }
 
@@ -1808,7 +1865,7 @@ impl SseEncode for crate::api::types::ExtensionInfo {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
         <String>::sse_encode(self.version, serializer);
-        <crate::api::types::MediaKind>::sse_encode(self.media_kind, serializer);
+        <crate::api::types::ContentKind>::sse_encode(self.content_kind, serializer);
         <Vec<crate::api::types::CapabilityKind>>::sse_encode(self.capabilities, serializer);
         <Vec<String>>::sse_encode(self.allowed_origins, serializer);
     }
@@ -1876,6 +1933,16 @@ impl SseEncode for Vec<crate::api::types::CapabilityKind> {
     }
 }
 
+impl SseEncode for Vec<crate::api::types::ContentSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::types::ContentSummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::types::Episode> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1906,16 +1973,6 @@ impl SseEncode for Vec<crate::api::types::MediaSource> {
     }
 }
 
-impl SseEncode for Vec<crate::api::types::MediaSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::types::MediaSummary>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1936,43 +1993,6 @@ impl SseEncode for Vec<(String, String)> {
     }
 }
 
-impl SseEncode for crate::api::types::MediaDetails {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <Option<String>>::sse_encode(self.cover, serializer);
-        <Option<String>>::sse_encode(self.description, serializer);
-        <Option<String>>::sse_encode(self.status, serializer);
-        <Vec<String>>::sse_encode(self.genres, serializer);
-        <Option<String>>::sse_encode(self.url, serializer);
-    }
-}
-
-impl SseEncode for crate::api::types::MediaKind {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                crate::api::types::MediaKind::Anime => 0,
-                crate::api::types::MediaKind::Manga => 1,
-                _ => {
-                    unimplemented!("");
-                }
-            },
-            serializer,
-        );
-    }
-}
-
-impl SseEncode for crate::api::types::MediaPage {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::types::MediaSummary>>::sse_encode(self.items, serializer);
-        <bool>::sse_encode(self.has_next, serializer);
-    }
-}
-
 impl SseEncode for crate::api::types::MediaSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1982,22 +2002,32 @@ impl SseEncode for crate::api::types::MediaSource {
     }
 }
 
-impl SseEncode for crate::api::types::MediaSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <Option<String>>::sse_encode(self.cover, serializer);
-        <Option<String>>::sse_encode(self.url, serializer);
-    }
-}
-
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::types::ContentKind> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::types::ContentKind>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::types::ContentPage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::types::ContentPage>::sse_encode(value, serializer);
         }
     }
 }
@@ -2032,26 +2062,6 @@ impl SseEncode for Option<f64> {
     }
 }
 
-impl SseEncode for Option<crate::api::types::MediaKind> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::types::MediaKind>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::types::MediaPage> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::types::MediaPage>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<u32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2075,7 +2085,7 @@ impl SseEncode for crate::api::types::SourceSearchResult {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.extension_id, serializer);
         <String>::sse_encode(self.extension_name, serializer);
-        <Option<crate::api::types::MediaPage>>::sse_encode(self.page, serializer);
+        <Option<crate::api::types::ContentPage>>::sse_encode(self.page, serializer);
         <Option<crate::api::types::ExtensionError>>::sse_encode(self.error, serializer);
     }
 }
@@ -2110,7 +2120,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -2134,7 +2144,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use rust_lib_kyounime::extension::error::Error;
 use rust_lib_kyounime::extension::manager::{ExtensionManager, ManagerConfig};
-use rust_lib_kyounime::extension::manifest::{Capability, MediaType};
+use rust_lib_kyounime::extension::manifest::{Capability, ContentType};
 use serde_json::json;
 use tempfile::TempDir;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -18,7 +18,7 @@ use zip::write::SimpleFileOptions;
 fn manifest_json(id: &str, version: &str, capabilities: &str, origins: &str) -> String {
     format!(
         r#"{{"id":"{id}","name":"{id} source","version":"{version}","api_version":1,
-            "media_type":"anime","capabilities":{capabilities},"allowed_origins":{origins}}}"#
+            "content_type":"anime","capabilities":{capabilities},"allowed_origins":{origins}}}"#
     )
 }
 
@@ -564,7 +564,7 @@ async fn concurrent_calls_to_a_cold_extension_all_succeed() {
 }
 
 #[tokio::test]
-async fn can_filter_sources_by_capability_and_media_type() {
+async fn can_filter_sources_by_capability_and_content_type() {
     let dir = TempDir::new().unwrap();
     let manager = open(&dir);
 
@@ -592,7 +592,7 @@ async fn can_filter_sources_by_capability_and_media_type() {
         ["anime-a", "manga-m"]
     );
     assert_eq!(
-        ids(manager.list_supporting(Capability::Search, Some(MediaType::Manga))),
+        ids(manager.list_supporting(Capability::Search, Some(ContentType::Manga))),
         ["manga-m"]
     );
     assert_eq!(

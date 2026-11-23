@@ -52,7 +52,7 @@ async fn installing_describes_the_extension() {
     assert_eq!(installed.previous_version, None);
     assert_eq!(installed.extension.id, "api-info");
     assert_eq!(installed.extension.version, "1.0.0");
-    assert_eq!(installed.extension.media_kind, MediaKind::Manga);
+    assert_eq!(installed.extension.content_kind, ContentKind::Manga);
     assert_eq!(
         installed.extension.allowed_origins,
         ["https://Example.com:443"]
@@ -89,8 +89,8 @@ async fn installing_describes_the_extension() {
     };
 
     assert!(has(CapabilityKind::Search, None));
-    assert!(has(CapabilityKind::Search, Some(MediaKind::Manga)));
-    assert!(!has(CapabilityKind::Search, Some(MediaKind::Anime)));
+    assert!(has(CapabilityKind::Search, Some(ContentKind::Manga)));
+    assert!(!has(CapabilityKind::Search, Some(ContentKind::Anime)));
     assert!(!has(CapabilityKind::Trending, None));
 
     // Installing again is an update and says what it replaced.
@@ -132,7 +132,7 @@ async fn results_arrive_in_dart_shaped_types() {
     .await
     .unwrap();
 
-    let summary = |id: &str, title: &str, cover: Option<&str>, url: Option<&str>| MediaSummary {
+    let summary = |id: &str, title: &str, cover: Option<&str>, url: Option<&str>| ContentSummary {
         id: id.into(),
         title: title.into(),
         cover: cover.map(Into::into),
@@ -141,7 +141,7 @@ async fn results_arrive_in_dart_shaped_types() {
 
     assert_eq!(
         fetch_ongoing("api-data".into(), 2).await.unwrap(),
-        MediaPage {
+        ContentPage {
             items: vec![
                 summary("7", "Seven", Some("c.jpg"), Some("https://x/7")),
                 summary("b", "B", None, None),
@@ -155,7 +155,7 @@ async fn results_arrive_in_dart_shaped_types() {
         search_extension("api-data".into(), "naruto".into(), 1)
             .await
             .unwrap(),
-        MediaPage {
+        ContentPage {
             items: vec![summary("s", "naruto", None, None)],
             has_next: false,
         }
@@ -163,7 +163,7 @@ async fn results_arrive_in_dart_shaped_types() {
 
     assert_eq!(
         fetch_details("api-data".into(), "42".into()).await.unwrap(),
-        MediaDetails {
+        ContentDetails {
             id: "42".into(),
             title: "T:42".into(),
             cover: None,

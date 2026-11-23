@@ -6,7 +6,7 @@
 //!   "name": "Otakudesu",
 //!   "version": "1.0.0",
 //!   "api_version": 1,
-//!   "media_type": "anime",
+//!   "content_type": "anime",
 //!   "entry": "index.js",
 //!   "capabilities": ["ongoing", "search", "details", "episodes", "sources"],
 //!   "allowed_origins": ["https://otakudesu.example"]
@@ -47,7 +47,7 @@ pub enum Capability {
     /// Episodes (anime) or chapters (manga) of one title.
     Episodes,
     /// Playable streams (anime) or page images (manga) of one episode.
-    Sources,
+    Media,
 }
 
 impl Capability {
@@ -59,7 +59,7 @@ impl Capability {
             Self::Search => "search",
             Self::Details => "details",
             Self::Episodes => "episodes",
-            Self::Sources => "sources",
+            Self::Media => "media",
         }
     }
 }
@@ -72,7 +72,7 @@ impl fmt::Display for Capability {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum MediaType {
+pub enum ContentType {
     Anime,
     Manga,
 }
@@ -85,7 +85,7 @@ pub struct Manifest {
     pub name: String,
     pub version: String,
     pub api_version: u32,
-    pub media_type: MediaType,
+    pub content_type: ContentType,
 
     /// The script, relative to the extension folder.
     #[serde(default = "default_entry")]
@@ -229,7 +229,7 @@ mod tests {
     fn manifest(extra: &str) -> String {
         format!(
             r#"{{"id":"site","name":"Site","version":"1.0.0","api_version":1,
-                "media_type":"anime","capabilities":["search"]{extra}}}"#
+                "content_type":"anime","capabilities":["search"]{extra}}}"#
         )
     }
 

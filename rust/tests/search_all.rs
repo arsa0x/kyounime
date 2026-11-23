@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use rust_lib_kyounime::extension::error::Error;
 use rust_lib_kyounime::extension::manager::{ExtensionManager, ManagerConfig, SearchAllOptions};
-use rust_lib_kyounime::extension::manifest::MediaType;
+use rust_lib_kyounime::extension::manifest::ContentType;
 use tempfile::TempDir;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -27,13 +27,13 @@ fn zip_of(entries: &[(&str, &str)]) -> Vec<u8> {
     writer.finish().unwrap().into_inner()
 }
 
-fn package(id: &str, media_type: &str, origins: &str, script: &str) -> Vec<u8> {
+fn package(id: &str, content_type: &str, origins: &str, script: &str) -> Vec<u8> {
     zip_of(&[
         (
             "manifest.json",
             &format!(
                 r#"{{"id":"{id}","name":"{id}","version":"1.0.0","api_version":1,
-                    "media_type":"{media_type}","capabilities":["search"],
+                    "content_type":"{content_type}","capabilities":["search"],
                     "allowed_origins":{origins}}}"#
             ),
         ),
@@ -42,10 +42,10 @@ fn package(id: &str, media_type: &str, origins: &str, script: &str) -> Vec<u8> {
 }
 
 /// A source that answers immediately without touching the network.
-fn instant(id: &str, media_type: &str) -> Vec<u8> {
+fn instant(id: &str, content_type: &str) -> Vec<u8> {
     package(
         id,
-        media_type,
+        content_type,
         "[]",
         &format!(
             r#"export default {{ search: ({{ query }}) =>
@@ -129,13 +129,13 @@ fn manager(dir: &TempDir) -> ExtensionManager {
 
 async fn collect(
     manager: &ExtensionManager,
-    media_type: Option<MediaType>,
+    content_type: Option<ContentType>,
     options: SearchAllOptions,
 ) -> Vec<rust_lib_kyounime::extension::manager::SourceSearch> {
     let mut answers = Vec::new();
 
     manager
-        .search_all("naruto", 1, media_type, options, |answer| {
+        .search_all("naruto", 1, content_type, options, |answer| {
             answers.push(answer);
             true
         })
@@ -346,7 +346,7 @@ async fn stopping_early_cancels_the_rest() {
 }
 
 #[tokio::test]
-async fn can_be_limited_to_one_media_type() {
+async fn can_be_limited_to_one_content_type() {
     let dir = TempDir::new().unwrap();
     let manager = manager(&dir);
 
@@ -362,7 +362,7 @@ async fn can_be_limited_to_one_media_type() {
 
     let manga = collect(
         &manager,
-        Some(MediaType::Manga),
+        Some(ContentType::Manga),
         SearchAllOptions::default(),
     )
     .await;
@@ -370,7 +370,7 @@ async fn can_be_limited_to_one_media_type() {
 
     let anime = collect(
         &manager,
-        Some(MediaType::Anime),
+        Some(ContentType::Anime),
         SearchAllOptions::default(),
     )
     .await;
