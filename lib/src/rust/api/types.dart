@@ -242,7 +242,7 @@ class ExtensionInfo {
   final String id;
   final String name;
   final String version;
-  final ContentKind contentKind;
+  final List<ContentKind> contentKinds;
   final List<CapabilityKind> capabilities;
 
   /// Websites the extension may talk to.
@@ -252,7 +252,7 @@ class ExtensionInfo {
     required this.id,
     required this.name,
     required this.version,
-    required this.contentKind,
+    required this.contentKinds,
     required this.capabilities,
     required this.allowedOrigins,
   });
@@ -262,7 +262,7 @@ class ExtensionInfo {
       id.hashCode ^
       name.hashCode ^
       version.hashCode ^
-      contentKind.hashCode ^
+      contentKinds.hashCode ^
       capabilities.hashCode ^
       allowedOrigins.hashCode;
 
@@ -274,7 +274,7 @@ class ExtensionInfo {
           id == other.id &&
           name == other.name &&
           version == other.version &&
-          contentKind == other.contentKind &&
+          contentKinds == other.contentKinds &&
           capabilities == other.capabilities &&
           allowedOrigins == other.allowedOrigins;
 }

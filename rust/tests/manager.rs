@@ -18,7 +18,7 @@ use zip::write::SimpleFileOptions;
 fn manifest_json(id: &str, version: &str, capabilities: &str, origins: &str) -> String {
     format!(
         r#"{{"id":"{id}","name":"{id} source","version":"{version}","api_version":1,
-            "content_type":"anime","capabilities":{capabilities},"allowed_origins":{origins}}}"#
+            "content_types":["anime"],"capabilities":{capabilities},"allowed_origins":{origins}}}"#
     )
 }
 
@@ -588,20 +588,20 @@ async fn can_filter_sources_by_capability_and_content_type() {
     };
 
     assert_eq!(
-        ids(manager.list_supporting(Capability::Search, None)),
+        ids(manager.list_supporting(Capability::Search, &[])),
         ["anime-a", "manga-m"]
     );
     assert_eq!(
-        ids(manager.list_supporting(Capability::Search, Some(ContentType::Manga))),
+        ids(manager.list_supporting(Capability::Search, &[ContentType::Manga])),
         ["manga-m"]
     );
     assert_eq!(
-        ids(manager.list_supporting(Capability::Episodes, None)),
+        ids(manager.list_supporting(Capability::Episodes, &[])),
         ["manga-m"]
     );
     assert!(
         manager
-            .list_supporting(Capability::Trending, None)
+            .list_supporting(Capability::Trending, &[])
             .is_empty()
     );
 }

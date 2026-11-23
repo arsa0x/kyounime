@@ -6,7 +6,7 @@
 //!   "name": "Otakudesu",
 //!   "version": "1.0.0",
 //!   "api_version": 1,
-//!   "content_type": "anime",
+//!   "content_types": ["anime"],
 //!   "entry": "index.js",
 //!   "capabilities": ["ongoing", "search", "details", "episodes", "sources"],
 //!   "allowed_origins": ["https://otakudesu.example"]
@@ -85,7 +85,7 @@ pub struct Manifest {
     pub name: String,
     pub version: String,
     pub api_version: u32,
-    pub content_type: ContentType,
+    pub content_types: Vec<ContentType>,
 
     /// The script, relative to the extension folder.
     #[serde(default = "default_entry")]
@@ -229,7 +229,7 @@ mod tests {
     fn manifest(extra: &str) -> String {
         format!(
             r#"{{"id":"site","name":"Site","version":"1.0.0","api_version":1,
-                "content_type":"anime","capabilities":["search"]{extra}}}"#
+                "content_types":["anime"],"capabilities":["search"]{extra}}}"#
         )
     }
 

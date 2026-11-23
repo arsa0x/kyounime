@@ -18,7 +18,7 @@ async fn everything_reports_not_initialized() {
     is_not_initialized(list_extensions());
     is_not_initialized(get_extension("x".into()));
     is_not_initialized(broken_extensions());
-    is_not_initialized(list_extensions_supporting(CapabilityKind::Search, None));
+    is_not_initialized(list_extensions_supporting(CapabilityKind::Search, &[]));
     is_not_initialized(evict_idle_extensions());
     is_not_initialized(unload_all_extensions());
     is_not_initialized(running_extension_count());

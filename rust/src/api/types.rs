@@ -35,7 +35,7 @@ pub struct ExtensionInfo {
     pub id: String,
     pub name: String,
     pub version: String,
-    pub content_kind: ContentKind,
+    pub content_kinds: Vec<ContentKind>,
     pub capabilities: Vec<CapabilityKind>,
     /// Websites the extension may talk to.
     pub allowed_origins: Vec<String>,

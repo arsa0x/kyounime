@@ -52,7 +52,7 @@ async fn installing_describes_the_extension() {
     assert_eq!(installed.previous_version, None);
     assert_eq!(installed.extension.id, "api-info");
     assert_eq!(installed.extension.version, "1.0.0");
-    assert_eq!(installed.extension.content_kind, ContentKind::Manga);
+    assert_eq!(installed.extension.content_kinds, vec![ContentKind::Manga]);
     assert_eq!(
         installed.extension.allowed_origins,
         ["https://Example.com:443"]
@@ -88,10 +88,10 @@ async fn installing_describes_the_extension() {
             .any(|e| e.id == "api-info")
     };
 
-    assert!(has(CapabilityKind::Search, None));
-    assert!(has(CapabilityKind::Search, Some(ContentKind::Manga)));
-    assert!(!has(CapabilityKind::Search, Some(ContentKind::Anime)));
-    assert!(!has(CapabilityKind::Trending, None));
+    assert!(has(CapabilityKind::Search, &[]));
+    assert!(has(CapabilityKind::Search, &[ContentKind::Manga]));
+    assert!(!has(CapabilityKind::Search, &[ContentKind::Anime]));
+    assert!(!has(CapabilityKind::Trending, &[]));
 
     // Installing again is an update and says what it replaced.
     let again = install_extension(package).await.unwrap();
@@ -104,7 +104,7 @@ async fn results_arrive_in_dart_shaped_types() {
 
     install_extension(package(
         "api-data",
-        r#"["ongoing","search","details","episodes","sources"]"#,
+        r#"["ongoing","search","details","episodes","media"]"#,
         r#"export default {
             ongoing: ({ page }) => ({
                 items: [
@@ -122,8 +122,8 @@ async fn results_arrive_in_dart_shaped_types() {
                 { id: 1, title: "Ep 1", number: 1 },
                 { id: "e10.5", number: 10.5, date: "2026-01-02" },
             ],
-            sources: ({ media_id, episode_id }) => [
-                { url: "https://cdn/" + media_id + "/" + episode_id, label: "720p",
+            media: ({ content_id, episode_id }) => [
+                { url: "https://cdn/" + content_id + "/" + episode_id, label: "720p",
                   headers: { referer: "https://x" } },
                 { url: "https://cdn/b" },
             ],

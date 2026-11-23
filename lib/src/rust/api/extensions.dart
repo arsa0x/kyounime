@@ -31,10 +31,10 @@ List<ExtensionInfo> listExtensions() =>
 /// only manga sources.
 List<ExtensionInfo> listExtensionsSupporting({
   required CapabilityKind capability,
-  ContentKind? contentKind,
+  required List<ContentKind> contentKinds,
 }) => RustLib.instance.api.crateApiExtensionsListExtensionsSupporting(
   capability: capability,
-  contentKind: contentKind,
+  contentKinds: contentKinds,
 );
 
 ExtensionInfo? getExtension({required String id}) =>
@@ -148,13 +148,13 @@ Future<List<MediaSource>> fetchSources({
 Stream<SourceSearchResult> searchAllExtensions({
   required String query,
   required int page,
-  ContentKind? contentKind,
+  required List<ContentKind> contentKinds,
   int? concurrency,
   int? timeoutSecs,
 }) => RustLib.instance.api.crateApiExtensionsSearchAllExtensions(
   query: query,
   page: page,
-  contentKind: contentKind,
+  contentKinds: contentKinds,
   concurrency: concurrency,
   timeoutSecs: timeoutSecs,
 );

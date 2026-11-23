@@ -33,7 +33,7 @@ fn package(id: &str, content_type: &str, origins: &str, script: &str) -> Vec<u8>
             "manifest.json",
             &format!(
                 r#"{{"id":"{id}","name":"{id}","version":"1.0.0","api_version":1,
-                    "content_type":"{content_type}","capabilities":["search"],
+                    "content_types":["{content_type}"],"capabilities":["search"],
                     "allowed_origins":{origins}}}"#
             ),
         ),
@@ -129,13 +129,13 @@ fn manager(dir: &TempDir) -> ExtensionManager {
 
 async fn collect(
     manager: &ExtensionManager,
-    content_type: Option<ContentType>,
+    content_types: &[ContentType],
     options: SearchAllOptions,
 ) -> Vec<rust_lib_kyounime::extension::manager::SourceSearch> {
     let mut answers = Vec::new();
 
     manager
-        .search_all("naruto", 1, content_type, options, |answer| {
+        .search_all("naruto", 1, content_types, options, |answer| {
             answers.push(answer);
             true
         })
@@ -170,7 +170,7 @@ async fn every_source_reports_exactly_once_and_failures_stay_local() {
         .await
         .unwrap();
 
-    let mut answers = collect(&manager, None, SearchAllOptions::default()).await;
+    let mut answers = collect(&manager, &[], SearchAllOptions::default()).await;
     answers.sort_by(|a, b| a.extension.id.cmp(&b.extension.id));
 
     let ids: Vec<&str> = answers.iter().map(|a| a.extension.id.as_str()).collect();
@@ -206,7 +206,7 @@ async fn concurrency_is_limited() {
         ..SearchAllOptions::default()
     };
     let started = Instant::now();
-    let answers = collect(&manager, None, options).await;
+    let answers = collect(&manager, &[], options).await;
 
     assert_eq!(answers.len(), 6);
     assert!(answers.iter().all(|a| a.result.is_ok()), "{answers:?}");
@@ -229,7 +229,7 @@ async fn concurrency_is_limited() {
         ..SearchAllOptions::default()
     };
     let started = Instant::now();
-    let answers = collect(&manager, None, options).await;
+    let answers = collect(&manager, &[], options).await;
 
     assert!(answers.iter().all(|a| a.result.is_ok()));
     assert!(server.max_in_flight.load(Ordering::SeqCst) > 2);
@@ -261,7 +261,7 @@ async fn a_slow_source_times_out_without_holding_up_the_rest() {
     let started = Instant::now();
 
     manager
-        .search_all("q", 1, None, options, |answer| {
+        .search_all("q", 1, &[], options, |answer| {
             order.push((
                 answer.extension.id.clone(),
                 answer.result.is_ok(),
@@ -296,7 +296,7 @@ async fn timeout_is_reported_as_a_timeout() {
 
     let answers = collect(
         &manager,
-        None,
+        &[],
         SearchAllOptions {
             timeout: Duration::from_millis(200),
             ..SearchAllOptions::default()
@@ -331,7 +331,7 @@ async fn stopping_early_cancels_the_rest() {
     let started = Instant::now();
 
     manager
-        .search_all("q", 1, None, options, |_| {
+        .search_all("q", 1, &[], options, |_| {
             calls += 1;
             false
         })
@@ -360,23 +360,13 @@ async fn can_be_limited_to_one_content_type() {
         ids
     };
 
-    let manga = collect(
-        &manager,
-        Some(ContentType::Manga),
-        SearchAllOptions::default(),
-    )
-    .await;
+    let manga = collect(&manager, &[ContentType::Manga], SearchAllOptions::default()).await;
     assert_eq!(ids(manga), ["mg1"]);
 
-    let anime = collect(
-        &manager,
-        Some(ContentType::Anime),
-        SearchAllOptions::default(),
-    )
-    .await;
+    let anime = collect(&manager, &[ContentType::Anime], SearchAllOptions::default()).await;
     assert_eq!(ids(anime), ["an1", "an2"]);
 
-    let all = collect(&manager, None, SearchAllOptions::default()).await;
+    let all = collect(&manager, &[], SearchAllOptions::default()).await;
     assert_eq!(all.len(), 3);
 }
 
@@ -385,7 +375,7 @@ async fn no_sources_means_no_callbacks() {
     let dir = TempDir::new().unwrap();
     let manager = manager(&dir);
 
-    let answers = collect(&manager, None, SearchAllOptions::default()).await;
+    let answers = collect(&manager, &[], SearchAllOptions::default()).await;
 
     assert!(answers.is_empty());
 }

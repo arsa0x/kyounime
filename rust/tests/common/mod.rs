@@ -54,7 +54,7 @@ pub fn manifest(
 ) -> String {
     format!(
         r#"{{"id":"{id}","name":"{id}","version":"{version}","api_version":1,
-            "content_type":"{content_type}","capabilities":{capabilities},"allowed_origins":{origins}}}"#
+            "content_types":["{content_type}"],"capabilities":{capabilities},"allowed_origins":{origins}}}"#
     )
 }
 

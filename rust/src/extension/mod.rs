@@ -461,7 +461,7 @@ mod tests {
     fn manifest(capabilities: &str) -> Manifest {
         Manifest::parse(&format!(
             r#"{{"id":"test","name":"Test","version":"1.0.0","api_version":1,
-                "content_type":"anime","capabilities":{capabilities}}}"#
+                "content_types":["anime"],"capabilities":{capabilities}}}"#
         ))
         .unwrap()
     }

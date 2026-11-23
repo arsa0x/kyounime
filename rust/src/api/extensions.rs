@@ -12,7 +12,7 @@ use super::types::*;
 use crate::extension::error::Error;
 use crate::extension::manager::SearchAllOptions;
 use crate::frb_generated::StreamSink;
-use crate::{files, state, streaming};
+use crate::utils::{files, state, streaming};
 
 /// Attach the extension id to errors that do not name one yet.
 fn call_error(id: &str) -> impl FnOnce(Error) -> ExtensionError + '_ {
@@ -62,10 +62,17 @@ pub fn list_extensions() -> Result<Vec<ExtensionInfo>, ExtensionError> {
 #[frb(sync)]
 pub fn list_extensions_supporting(
     capability: CapabilityKind,
-    content_kind: Option<ContentKind>,
+    content_kinds: &[ContentKind],
 ) -> Result<Vec<ExtensionInfo>, ExtensionError> {
     Ok(state::manager()?
-        .list_supporting(capability.into(), content_kind.map(Into::into))
+        .list_supporting(
+            capability.into(),
+            &content_kinds
+                .iter()
+                .copied()
+                .map(Into::into)
+                .collect::<Vec<_>>(),
+        )
         .into_iter()
         .map(Into::into)
         .collect())
@@ -237,7 +244,7 @@ pub async fn fetch_sources(
 pub async fn search_all_extensions(
     query: String,
     page: u32,
-    content_kind: Option<ContentKind>,
+    content_kinds: &[ContentKind],
     concurrency: Option<u32>,
     timeout_secs: Option<u32>,
     sink: StreamSink<SourceSearchResult>,
@@ -254,7 +261,7 @@ pub async fn search_all_extensions(
         manager,
         &query,
         page,
-        content_kind,
+        content_kinds,
         options,
         move |answer| sink.add(answer).is_ok(),
     )

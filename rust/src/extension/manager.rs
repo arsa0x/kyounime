@@ -210,17 +210,22 @@ impl ExtensionManager {
         list
     }
 
-    /// Installed extensions that declare `capability`, optionally limited to
-    /// one content type. Useful for "search all anime sources".
+    /// Installed extensions that declare `capability`, optionally limited
+    /// to one or more content types.
     pub fn list_supporting(
         &self,
         capability: Capability,
-        content_type: Option<ContentType>,
+        content_types: &[ContentType],
     ) -> Vec<Manifest> {
         self.list()
             .into_iter()
             .filter(|manifest| manifest.capabilities.contains(&capability))
-            .filter(|manifest| content_type.is_none_or(|wanted| manifest.content_type == wanted))
+            .filter(|manifest| {
+                content_types.is_empty()
+                    || content_types
+                        .iter()
+                        .any(|wanted| manifest.content_types.contains(wanted))
+            })
             .collect()
     }
 
@@ -536,14 +541,14 @@ impl ExtensionManager {
         &self,
         query: &str,
         page: u32,
-        content_type: Option<ContentType>,
+        content_types: &[ContentType],
         options: SearchAllOptions,
         mut on_result: impl FnMut(SourceSearch) -> bool,
     ) {
         let slots = Arc::new(Semaphore::new(options.concurrency.max(1)));
         let mut tasks = JoinSet::new();
 
-        for extension in self.list_supporting(Capability::Search, content_type) {
+        for extension in self.list_supporting(Capability::Search, content_types) {
             let manager = self.clone();
             let slots = slots.clone();
             let query = query.to_owned();

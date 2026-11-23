@@ -373,15 +373,19 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let loaded = load(&args.path)?;
     let manifest = &loaded.source.manifest;
 
-    println!(
-        "{} v{}  [{}, {}]",
-        manifest.name,
-        manifest.version,
-        manifest.id,
-        match manifest.content_type {
+    let content_types = manifest
+        .content_types
+        .iter()
+        .map(|content_type| match content_type {
             ContentType::Anime => "anime",
             ContentType::Manga => "manga",
-        }
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+
+    println!(
+        "{} v{}  [{}, {}]",
+        manifest.name, manifest.version, manifest.id, content_types,
     );
 
     let origins = if manifest.allowed_origins.is_empty() {
@@ -400,7 +404,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let timeout = Duration::from_secs(args.timeout.max(1));
 
     let mut all_ok = true;
-    let mut media_id = args.id.clone();
+    let mut content_id = args.id.clone();
     let mut episode_id = args.episode.clone();
 
     for capability in ALL_CAPABILITIES {
@@ -424,13 +428,13 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|query| json!({ "query": query, "page": args.page }))
                 .ok_or("pass --query to run it"),
-            Capability::Details | Capability::Episodes => media_id
+            Capability::Details | Capability::Episodes => content_id
                 .as_ref()
                 .map(|id| json!({ "id": id }))
                 .ok_or("needs a title id: pass --id, or also run a listing"),
-            Capability::Media => match (&media_id, &episode_id) {
+            Capability::Media => match (&content_id, &episode_id) {
                 (Some(media), Some(episode)) => {
-                    Ok(json!({ "media_id": media, "episode_id": episode }))
+                    Ok(json!({ "content_id": media, "episode_id": episode }))
                 }
                 _ => Err(
                     "needs a title and episode id: pass --id and --episode, or also run episodes",
@@ -461,14 +465,14 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     Ok(page) => {
                         show_page(name, took, &page, args);
 
-                        if media_id.is_none()
+                        if content_id.is_none()
                             && let Some(first) = page.items.first()
                         {
                             println!(
                                 "  using '{}' ({}) for the next steps",
                                 first.id, first.title
                             );
-                            media_id = Some(first.id.clone());
+                            content_id = Some(first.id.clone());
                         }
                     }
                     Err(error) => all_ok &= report_failure(name, took, &error),
