@@ -32,8 +32,8 @@ ignored. The file may be at most 64 KiB.
 | Capability | Function  | Input                              | Returns                |
 | ---------- | --------- | ---------------------------------- | ---------------------- |
 | `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
-| `trending` | `trending`| `{ page }`                         | `Page<MediaSummary>`   |
-| `search`   | `search`  | `{ query, page }`                  | `Page<MediaSummary>`   |
+| `trending` | `trending`| `{ page }`                         | `Page<ContentSummary>`   |
+| `search`   | `search`  | `{ query, page }`                  | `Page<ContentSummary>`   |
 | `details`  | `details` | `{ id }`                           | `ContentDetails`         |
 | `episodes` | `episodes`| `{ id }`                           | `Episode[]` (chapters for manga) |
 | `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
