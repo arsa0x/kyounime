@@ -454,7 +454,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::extension::models::{ContentSummary, Page};
+    use crate::extension::models::{ContentDetails, ContentSummary, Episode, MediaSource, Page};
 
     const SECOND: Duration = Duration::from_secs(1);
 
