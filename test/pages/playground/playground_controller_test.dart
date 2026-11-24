@@ -49,6 +49,24 @@ void main() {
       expect(controller.loadError.value, isNull);
     });
 
+    test('shares concurrent extension loading calls', () async {
+      final completer = Completer<List<rust.ExtensionInfo>>();
+      catalog.completer = completer;
+
+      final first = controller.loadExtensions();
+      final second = controller.loadExtensions();
+
+      expect(identical(first, second), isTrue);
+      expect(controller.isLoading.value, isTrue);
+      expect(catalog.calls, 1);
+
+      completer.complete(catalog.extensions);
+      await Future.wait([first, second]);
+
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.extensions.value, hasLength(2));
+    });
+
     test('preserves selection when refreshing the extension list', () async {
       await controller.loadExtensions();
       controller.selectExtension('manga-source');
@@ -218,9 +236,14 @@ final class _FakeCatalog implements PlaygroundExtensionCatalog {
 
   List<rust.ExtensionInfo> extensions;
   Object? error;
+  Completer<List<rust.ExtensionInfo>>? completer;
+  int calls = 0;
 
   @override
-  List<rust.ExtensionInfo> listExtensions() {
+  Future<List<rust.ExtensionInfo>> listExtensions() async {
+    calls++;
+    final pending = completer;
+    if (pending != null) return pending.future;
     final failure = error;
     if (failure != null) throw failure;
     return extensions;
