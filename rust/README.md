@@ -37,5 +37,5 @@ extension.zip ──install──▶ <app dir>/extensions/<id>/{manifest.json, i
   except the web-like properties of `Http`/`Document` (`statusCode`,
   `normalizedText`), which are `camelCase`.
 - Page numbers start at 1.
-- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`, `api.d.ts`) ;
+- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`, `api.d.ts`).
   `ky init` copies them into every new extension.
