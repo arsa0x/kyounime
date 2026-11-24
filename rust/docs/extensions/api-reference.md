@@ -51,7 +51,7 @@ app shows them in the order returned.
 
 `url` (required); `label?` (for example `"720p"`), `headers?: Record<string,string>`
 sent by the player or image loader (typically `referer`). For manga each item
-is one page image, in reading order. The `episode_id` is the chapter ID.
+is one page image, in reading order. The `episode_id` is the chapter ID. The `episode_id` is the chapter ID.
 
 ---
 
