@@ -1,1 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../pages/bookmark/bookmark_page.dart';
+import '../pages/extension/extension_page.dart';
+import '../pages/home/home_page.dart';
+import '../pages/settings/settings_page.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _homeNavigatorKey = GlobalKey<NavigatorState>();
+final _extensionNavigatorKey = GlobalKey<NavigatorState>();
+final _bookmarkNavigatorKey = GlobalKey<NavigatorState>();
+final _settingsNavigatorKey = GlobalKey<NavigatorState>();
+
+final appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return _AppNavigationShell(navigationShell: navigationShell);
+      },
+      branches: [
+        StatefulShellBranch(
+          navigatorKey: _homeNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/home',
+              name: 'home',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: HomePage()),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _extensionNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/extensions',
+              name: 'extensions',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: ExtensionPage()),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _bookmarkNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/bookmarks',
+              name: 'bookmarks',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: BookmarkPage()),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _settingsNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/settings',
+              name: 'settings',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: SettingsPage()),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+class _AppNavigationShell extends StatelessWidget {
+  const _AppNavigationShell({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) {
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.extension_outlined),
+            selectedIcon: Icon(Icons.extension_rounded),
+            label: 'Extensions',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bookmark_border_rounded),
+            selectedIcon: Icon(Icons.bookmark_rounded),
+            label: 'Bookmarks',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+}
