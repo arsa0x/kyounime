@@ -156,6 +156,15 @@ impl Manifest {
             ));
         }
 
+        if self.content_types.is_empty() {
+            return fail("content_types must not be empty".into());
+        }
+
+        let unique_content_types: BTreeSet<_> = self.content_types.iter().collect();
+        if unique_content_types.len() != self.content_types.len() {
+            return fail("content_types must not contain duplicates".into());
+        }
+
         if self.capabilities.is_empty() {
             return fail("capabilities must not be empty".into());
         }
@@ -261,6 +270,24 @@ mod tests {
         for id in ["a", "otakudesu", "my-site_2.v3", "9anime"] {
             assert!(is_valid_id(id), "{id:?}");
         }
+    }
+
+    #[test]
+    fn rejects_empty_or_duplicate_content_types() {
+        let empty = manifest("").replace(r#""content_types":["anime"]"#, r#""content_types":[] "#);
+        assert!(Manifest::parse(&empty).is_err());
+
+        let duplicate = manifest("").replace(
+            r#""content_types":["anime"]"#,
+            r#""content_types":["anime","anime"]"#,
+        );
+        assert!(Manifest::parse(&duplicate).is_err());
+
+        let both = manifest("").replace(
+            r#""content_types":["anime"]"#,
+            r#""content_types":["anime","manga"]"#,
+        );
+        assert!(Manifest::parse(&both).is_ok());
     }
 
     #[test]
