@@ -92,6 +92,19 @@ void main() {
 
       expect(controller.selectedExtensionId.value, isNull);
       expect(controller.selectedExtension, isNull);
+      expect(controller.selectedCapability.value, isNull);
+      expect(controller.availableCapabilities, isEmpty);
+    });
+
+    test('uses no capability when selected extension has none', () async {
+      catalog.extensions = [
+        _extension(id: 'empty-source', capabilities: []),
+      ];
+
+      await controller.loadExtensions();
+
+      expect(controller.selectedExtensionId.value, 'empty-source');
+      expect(controller.selectedCapability.value, isNull);
       expect(controller.availableCapabilities, isEmpty);
     });
 
