@@ -6,7 +6,7 @@ This walks through creating, running and packaging an extension with the CLI.
 ## 1. Create it
 
 ```sh
-kyounime init otakudesu --media-type anime
+kyounime init otakudesu --content-type anime
 cd otakudesu
 ```
 
@@ -59,7 +59,7 @@ export default {
 
     return { items, has_next: doc.selectFirst("a.next") !== undefined };
   },
-  // trending, search, details, episodes, sources ...
+  // trending, search, details, episodes, media ...
 };
 ```
 
@@ -75,7 +75,7 @@ kyounime check .                       # manifest, exports, common mistakes
 ```
 
 `run` without `-c` runs every declared capability in order and chains them:
-`details`, `episodes` and `sources` use the first result of the earlier steps,
+`details`, `episodes` and `media` use the first result of the earlier steps,
 so one command exercises the whole flow. Pass `--id` / `--episode` to pick
 specific ones.
 
