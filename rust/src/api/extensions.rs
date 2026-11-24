@@ -215,9 +215,9 @@ pub async fn fetch_episodes(
         .map_err(call_error(&extension_id))
 }
 
-/// Streams (anime) or page images (manga) of one episode or chapter.
-/// Apply each media item's `headers` when playing or loading it.
-pub async fn fetch_media(
+/// Resolve the `media` capability: streams (anime) or page images (manga)
+/// for one episode or chapter. Apply each item's `headers` when loading it.
+pub async fn fetch_sources(
     extension_id: String,
     content_id: String,
     episode_id: String,
