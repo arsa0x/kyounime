@@ -25,7 +25,7 @@ extension.zip ──install──▶ <app dir>/extensions/<id>/{manifest.json, i
 ```
 
 - An extension declares **capabilities** (`ongoing`, `trending`, `search`,
-  `details`, `episodes`, `sources`) and implements one function for each.
+  `details`, `episodes`, `media`) and implements one function for each.
 - It can only reach websites listed in its manifest (`allowed_origins`).
 - Everything it returns is validated by the core before the app sees it.
 - The `kyounime` CLI runs the same code as the app, so what you see in the
@@ -33,9 +33,9 @@ extension.zip ──install──▶ <app dir>/extensions/<id>/{manifest.json, i
 
 ## Conventions
 
-- Field names in JavaScript are `snake_case` (`has_next`, `media_id`),
+- Field names in JavaScript are `snake_case` (`has_next`, `content_id`, `episode_id`),
   except the web-like properties of `Http`/`Document` (`statusCode`,
   `normalizedText`), which are `camelCase`.
 - Page numbers start at 1.
-- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`, `api.d.ts`, );
+- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`, `api.d.ts`) ;
   `ky init` copies them into every new extension.
