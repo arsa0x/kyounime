@@ -27,7 +27,7 @@ export interface Extension {
   details?(args: ContentArgs): Awaitable<ExtensionContentDetails>;
   /** Episodes (anime) or chapters (manga) of one title. */
   episodes?(args: ContentArgs): Awaitable<ExtensionEpisode[]>;
-  /** Streams (anime) or page images (manga) of one episode. */
+  /** Streams (anime) or page images (manga) of one episode or chapter. */
   media?(args: MediaArgs): Awaitable<MediaSource[]>;
 }
 
