@@ -39,7 +39,7 @@ export interface MediaSource {
 	url: string;
 	/** For example "720p" or "Server 2". */
 	label?: string;
-	/** Headers the player must send, such as `referer`. */
+	/** Headers the player or image loader must send, such as `referer`. */
 	headers?: Record<string, string>;
 }
 
