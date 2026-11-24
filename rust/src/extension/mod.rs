@@ -566,7 +566,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(details.id, "303");
-        assert_eq!(details.genres, ["Action"]);
+        assert_eq!(details.genres, vec!["Action".to_string()]);
 
         let episodes: Vec<Episode> = extension
             .call(Capability::Episodes, json!({ "id": "303" }), SECOND)
@@ -583,10 +583,7 @@ mod tests {
             )
             .await
             .unwrap();
-        assert_eq!(
-            media[0].url,
-            "https://cdn.example/303/304"
-        );
+        assert_eq!(media[0].url, "https://cdn.example/303/304");
         assert_eq!(media[0].label.as_deref(), Some("720p"));
         assert_eq!(
             media[0].headers.get("referer").map(String::as_str),
