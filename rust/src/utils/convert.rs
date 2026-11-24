@@ -205,3 +205,122 @@ impl From<SourceSearch> for SourceSearchResult {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::{BTreeMap, HashMap};
+
+    #[test]
+    fn content_and_capability_enums_round_trip() {
+        for (kind, content_type) in [
+            (ContentKind::Anime, ContentType::Anime),
+            (ContentKind::Manga, ContentType::Manga),
+        ] {
+            assert_eq!(ContentType::from(kind), content_type);
+            assert_eq!(ContentKind::from(content_type), kind);
+        }
+
+        for (kind, capability) in [
+            (CapabilityKind::Ongoing, Capability::Ongoing),
+            (CapabilityKind::Trending, Capability::Trending),
+            (CapabilityKind::Search, Capability::Search),
+            (CapabilityKind::Details, Capability::Details),
+            (CapabilityKind::Episodes, Capability::Episodes),
+            (CapabilityKind::Media, Capability::Media),
+        ] {
+            assert_eq!(Capability::from(kind), capability);
+            assert_eq!(CapabilityKind::from(capability), kind);
+        }
+    }
+
+    #[test]
+    fn extension_models_convert_to_dart_models_without_losing_fields() {
+        let summary = models::ContentSummary {
+            id: "42".into(),
+            title: "Example".into(),
+            cover: Some("cover.jpg".into()),
+            url: Some("https://example.com/title".into()),
+        };
+        let page = models::Page {
+            items: vec![summary],
+            has_next: true,
+        };
+        let dart_page = ContentPage::from(page);
+        assert_eq!(dart_page.items[0].id, "42");
+        assert_eq!(dart_page.items[0].cover.as_deref(), Some("cover.jpg"));
+        assert!(dart_page.has_next);
+
+        let details = ContentDetails::from(models::ContentDetails {
+            id: "42".into(),
+            title: "Example".into(),
+            cover: None,
+            description: Some("Description".into()),
+            status: Some("Ongoing".into()),
+            genres: vec!["Action".into()],
+            url: None,
+        });
+        assert_eq!(details.description.as_deref(), Some("Description"));
+        assert_eq!(details.genres, ["Action"]);
+
+        let episode = Episode::from(models::Episode {
+            id: "chapter-10".into(),
+            title: Some("Chapter 10".into()),
+            number: Some(10.5),
+            date: None,
+        });
+        assert_eq!(episode.id, "chapter-10");
+        assert_eq!(episode.number, Some(10.5));
+
+        let media = MediaSource::from(models::MediaSource {
+            url: "https://cdn.example/page.jpg".into(),
+            label: Some("Page 1".into()),
+            headers: BTreeMap::from([("referer".into(), "https://example.com".into())]),
+        });
+        assert_eq!(media.label.as_deref(), Some("Page 1"));
+        assert_eq!(
+            media.headers,
+            HashMap::from([("referer".into(), "https://example.com".into())])
+        );
+    }
+
+    #[test]
+    fn core_errors_map_to_dart_error_kinds() {
+        let cases = [
+            (Error::NotFound("missing".into()), ErrorKind::NotFound),
+            (
+                Error::Unsupported {
+                    id: "site".into(),
+                    capability: Capability::Media,
+                },
+                ErrorKind::Unsupported,
+            ),
+            (Error::Package("bad zip".into()), ErrorKind::InvalidPackage),
+            (Error::Manifest("bad manifest".into()), ErrorKind::InvalidManifest),
+            (Error::Io("disk error".into()), ErrorKind::Io),
+            (
+                Error::MissingExport(Capability::Search),
+                ErrorKind::MissingExport,
+            ),
+            (Error::Script("script failed".into()), ErrorKind::Script),
+            (Error::Timeout, ErrorKind::Timeout),
+            (Error::InvalidResult("wrong shape".into()), ErrorKind::InvalidResult),
+            (Error::WorkerStopped, ErrorKind::WorkerStopped),
+        ];
+
+        for (error, expected_kind) in cases {
+            let dart_error = ExtensionError::from(error).for_extension("site");
+            assert_eq!(dart_error.kind, expected_kind);
+            assert_eq!(dart_error.extension_id.as_deref(), Some("site"));
+            assert!(!dart_error.message.is_empty());
+        }
+    }
+
+    #[test]
+    fn known_extension_ids_are_not_overwritten_when_attaching_context() {
+        let error = ExtensionError::from(Error::NotFound("missing".into()))
+            .for_extension("fallback");
+        assert_eq!(error.extension_id.as_deref(), Some("missing"));
+    }
+}
