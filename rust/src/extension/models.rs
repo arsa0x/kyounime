@@ -94,7 +94,7 @@ pub struct MediaSource {
     /// For example "720p" or "Server 2".
     #[serde(default)]
     pub label: Option<String>,
-    /// Headers the player must send, such as `referer`.
+    /// Headers the player or image loader must send, such as `referer`.
     #[typeshare(serialized_as = "HashMap<String, String>")]
     #[serde(default)]
     pub headers: BTreeMap<String, String>,
