@@ -6,6 +6,7 @@ Future<void> main() async {
 
   Object? initializationError;
   int? installedExtensionCount;
+
   try {
     await ExtensionService.instance.initialize();
     installedExtensionCount = ExtensionService.instance.listExtensions().length;
@@ -15,10 +16,12 @@ Future<void> main() async {
     debugPrintStack(stackTrace: stackTrace);
   }
 
-  runApp(MyApp(
-    initializationError: initializationError,
-    installedExtensionCount: installedExtensionCount,
-  ));
+  runApp(
+    MyApp(
+      initializationError: initializationError,
+      installedExtensionCount: installedExtensionCount,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -42,7 +45,11 @@ class MyApp extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: error == null
-                ? const Text('Rust extension core initialized')
+                ? Text(
+                    'Rust extension core initialized\n'
+                    'Installed extensions: ${installedExtensionCount ?? 0}',
+                    textAlign: TextAlign.center,
+                  )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
