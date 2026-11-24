@@ -25,7 +25,7 @@ pub enum CapabilityKind {
     Details,
     /// Episodes (anime) or chapters (manga) of one title.
     Episodes,
-    /// Playable streams (anime) or page images (manga) of one episode.
+    /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
 }
 
