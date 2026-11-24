@@ -117,6 +117,87 @@ mod tests {
     }
 
     #[test]
+    fn deserializes_all_extension_models_and_optional_fields() {
+        let details: ContentDetails = serde_json::from_value(serde_json::json!({
+            "id": 123,
+            "title": "Example",
+            "description": "Description",
+            "status": "Ongoing",
+            "genres": ["Action", "Adventure"],
+            "unknown": true
+        }))
+        .unwrap();
+        assert_eq!(details.id, "123");
+        assert_eq!(details.cover, None);
+        assert_eq!(details.genres, ["Action", "Adventure"]);
+        assert_eq!(details.url, None);
+
+        let episode: Episode = serde_json::from_value(serde_json::json!({
+            "id": "chapter-10",
+            "number": 10.5
+        }))
+        .unwrap();
+        assert_eq!(episode.number, Some(10.5));
+        assert_eq!(episode.title, None);
+        assert_eq!(episode.date, None);
+
+        let media: MediaSource = serde_json::from_value(serde_json::json!({
+            "url": "https://cdn.example/image.jpg",
+            "headers": { "referer": "https://example.com" }
+        }))
+        .unwrap();
+        assert_eq!(media.label, None);
+        assert_eq!(
+            media.headers.get("referer").map(String::as_str),
+            Some("https://example.com")
+        );
+    }
+
+    #[test]
+    fn page_defaults_has_next_and_preserves_explicit_value() {
+        let first: Page<ContentSummary> = serde_json::from_str(
+            r#"{"items":[{"id":"one","title":"One"}]}"#,
+        )
+        .unwrap();
+        assert!(!first.has_next);
+
+        let second: Page<ContentSummary> = serde_json::from_str(
+            r#"{"items":[],"has_next":true}"#,
+        )
+        .unwrap();
+        assert!(second.has_next);
+    }
+
+    #[test]
+    fn rejects_wrong_types_for_contract_fields() {
+        assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":"x","title":42}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":null,"title":"x"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<Page<ContentSummary>>(
+            r#"{"items":[],"has_next":"yes"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentDetails>(
+            r#"{"id":"x","title":"x","genres":"action"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<Episode>(
+            r#"{"id":"x","number":"10"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<MediaSource>(
+            r#"{"url":"https://cdn.example/video.m3u8","headers":{"referer":1}}"#
+        ).is_err());
+    }
+
+    #[test]
+    fn rejects_non_finite_episode_numbers() {
+        assert!(serde_json::from_str::<Episode>(
+            r#"{"id":"x","number":1e999}"#
+        ).is_err());
+    }
+
+    #[test]
     fn rejects_missing_required_fields() {
         assert!(serde_json::from_str::<ContentSummary>(r#"{"id":"x"}"#).is_err());
         assert!(serde_json::from_str::<ContentSummary>(r#"{"title":"x"}"#).is_err());
