@@ -129,7 +129,7 @@ mod tests {
         .unwrap();
         assert_eq!(details.id, "123");
         assert_eq!(details.cover, None);
-        assert_eq!(details.genres, ["Action", "Adventure"]);
+        assert_eq!(details.genres, vec!["Action".to_string(), "Adventure".to_string()]);
         assert_eq!(details.url, None);
 
         let episode: Episode = serde_json::from_value(serde_json::json!({
