@@ -47,11 +47,11 @@ as "Ongoing"), `genres?: string[]`, `url?`.
 `date?` (shown as is). For manga these are chapters. Order is up to you; the
 app shows them in the order returned.
 
-### `MediaSource[]` (sources)
+### `MediaSource[]` (media)
 
 `url` (required); `label?` (for example `"720p"`), `headers?: Record<string,string>`
 sent by the player or image loader (typically `referer`). For manga each item
-is one page image, in reading order.
+is one page image, in reading order. The `episode_id` is the chapter ID.
 
 ---
 
