@@ -10,12 +10,7 @@ import 'extension_failure.dart';
 import 'serial_task_queue.dart';
 
 /// Lifecycle state of the application-wide extension service.
-enum ExtensionServiceStatus {
-  uninitialized,
-  initializing,
-  initialized,
-  failed,
-}
+enum ExtensionServiceStatus { uninitialized, initializing, initialized, failed }
 
 /// Application boundary for the Rust-backed extension system.
 ///
@@ -67,9 +62,7 @@ class ExtensionService {
       );
       await extensionDirectory.create(recursive: true);
 
-      await _guard(
-        () => rust.initExtensions(rootDir: extensionDirectory.path),
-      );
+      await _guard(() => rust.initExtensions(rootDir: extensionDirectory.path));
 
       _status = ExtensionServiceStatus.initialized;
     } catch (error) {
@@ -88,8 +81,7 @@ class ExtensionService {
         message: switch (_status) {
           ExtensionServiceStatus.initializing =>
             'The extension service is still initializing.',
-          ExtensionServiceStatus.failed =>
-            'The extension service failed to initialize. Call initialize() to retry.',
+          ExtensionServiceStatus.failed => 'The extension service failed to initialize. Call initialize() to retry.',
           _ => 'ExtensionService.initialize() must be called first.',
         },
       );
@@ -230,10 +222,7 @@ class ExtensionService {
   }) {
     _requireInitialized();
     return _guard(
-      () => rust.fetchDetails(
-        extensionId: extensionId,
-        contentId: contentId,
-      ),
+      () => rust.fetchDetails(extensionId: extensionId, contentId: contentId),
     );
   }
 
@@ -243,10 +232,7 @@ class ExtensionService {
   }) {
     _requireInitialized();
     return _guard(
-      () => rust.fetchEpisodes(
-        extensionId: extensionId,
-        contentId: contentId,
-      ),
+      () => rust.fetchEpisodes(extensionId: extensionId, contentId: contentId),
     );
   }
 

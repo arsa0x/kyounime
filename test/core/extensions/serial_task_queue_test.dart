@@ -22,6 +22,7 @@ void main() {
         return 2;
       });
 
+      await pumpEventQueue();
       expect(events, ['first:start']);
 
       firstTaskGate.complete();

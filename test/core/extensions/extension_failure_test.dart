@@ -16,7 +16,10 @@ void main() {
       expect(failure.kind, rust.ErrorKind.invalidResult);
       expect(failure.message, 'The extension returned an invalid result.');
       expect(failure.extensionId, 'example.source');
-      expect(failure.toString(), '[example.source] The extension returned an invalid result.');
+      expect(
+        failure.toString(),
+        '[example.source] The extension returned an invalid result.',
+      );
     });
 
     test('formats errors without an extension id', () {
