@@ -1,7 +1,7 @@
 //! `ky`: develop, test and package extensions from the terminal.
 //!
 //! ```text
-//! cargo ky init   my_source --media-type anime
+//! cargo ky init   my_source --content-type anime
 //! cargo ky run    my_source                # every declared capability
 //! cargo ky run    my_source -c search -q naruto --watch
 //! cargo ky check  my_source
