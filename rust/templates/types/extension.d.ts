@@ -22,8 +22,8 @@ type ExtensionEpisode = Omit<Episode, "id"> & { id: ExtensionId };
 export interface Extension {
   /** Currently airing anime / recently updated manga. */
   ongoing?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
-  trending?(args: PageArgs): Awaitable<Page<ContentSummary>>;
-  search?(args: SearchArgs): Awaitable<Page<ContentSummary>>;
+  trending?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
+  search?(args: SearchArgs): Awaitable<Page<ExtensionContentSummary>>;
   details?(args: ContentArgs): Awaitable<ExtensionContentDetails>;
   /** Episodes (anime) or chapters (manga) of one title. */
   episodes?(args: ContentArgs): Awaitable<ExtensionEpisode[]>;
