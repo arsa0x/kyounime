@@ -56,7 +56,7 @@ void main() {
       await controller.loadExtensions();
 
       expect(controller.selectedExtensionId.value, 'manga-source');
-      expect(controller.selectedCapability.value, rust.CapabilityKind.search);
+      expect(controller.selectedCapability.value, rust.CapabilityKind.trending);
     });
 
     test('moves selection to the first extension when selected one disappears',
