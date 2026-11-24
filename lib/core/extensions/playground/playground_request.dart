@@ -1,5 +1,3 @@
-import 'package:kyounime/src/rust/api/types.dart' as rust;
-
 /// A typed request to execute one capability of an installed extension.
 sealed class PlaygroundRequest {
   const PlaygroundRequest({required this.extensionId});
@@ -64,9 +62,3 @@ final class MediaRequest extends PlaygroundRequest {
   final String contentId;
   final String episodeId;
 }
-
-/// Converts the native capability enum into the matching Playground request
-/// type only when a request can be fully described by the supplied arguments.
-///
-/// This helper is intentionally not provided: each capability has different
-/// required arguments, so callers should construct its concrete request type.
