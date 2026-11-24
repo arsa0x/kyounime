@@ -30,10 +30,10 @@ you rebuild the page (a slug or path).
 
 | Field      | Type             | Required | Notes                                  |
 | ---------- | ---------------- | -------- | -------------------------------------- |
-| `items`    | `MediaSummary[]` | yes      |                                        |
+| `items`    | `ContentSummary[]` | yes      |                                        |
 | `has_next` | `boolean`        | no       | Whether `page + 1` exists. Default `false`. |
 
-`MediaSummary`: `id` (required), `title` (required), `cover?`, `url?`
+`ContentSummary`: `id` (required), `title` (required), `cover?`, `url?`
 (the title's page on the website).
 
 ### `ContentDetails` (details)
@@ -61,7 +61,7 @@ is one page image, in reading order.
 | ---------- | ------------------------------------------ |
 | ongoing, trending | `{ page: number }`                   |
 | search     | `{ query: string, page: number }`          |
-| details, episodes | `{ id: string }` (a `MediaSummary.id`) |
+| details, episodes | `{ id: string }` (a `ContentSummary.id`) |
 | media      | `{ content_id: string, episode_id: string }` |
 
 ---
