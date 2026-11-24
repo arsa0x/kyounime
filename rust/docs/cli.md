@@ -39,7 +39,7 @@ Creates `manifest.json`, `index.js` (sample data that passes `run`),
 to write into a non-empty folder.
 
 To change what new extensions look like, edit the files in `templates/` and
-rebuild; `{{id}}`, `{{name}}` and `{{media_types}}` are substituted.
+rebuild; `{{id}}`, `{{name}}` and `{{content_type}}` are substituted.
 
 ## `kyounime run <path> [options]`
 
@@ -51,7 +51,7 @@ Run capabilities and print the results.
 | `-q, --query <text>`      | –                    | Search text.                                                                                      |
 | `-p, --page <n>`          | `1`                  | Page for listings.                                                                                |
 | `--id <id>`               | first listing result | Title id for `details`, `episodes`, `media`.                                                    |
-| `--episode <id>`          | first episode        | Episode id for `sources`.                                                                         |
+| `--episode <id>`          | first episode        | Episode id for `media`.                                                                         |
 | `--timeout <secs>`        | `30`                 | Deadline per call.                                                                                |
 | `--limit <n>`             | `5`                  | Items shown per result in the summary.                                                            |
 | `--json`                  | off                  | Print the full validated result as JSON instead of a summary.                                     |
@@ -66,7 +66,7 @@ How steps are chosen and chained:
 - **With `-c`**, a requested step that cannot run (missing `--query`, no id)
   or is not declared in the manifest is a _failure_.
 - `details`/`episodes` use `--id`, otherwise the first item of the first
-  successful listing; `sources` also needs an episode (`--episode`, otherwise
+  successful listing; `media` also needs an episode (`--episode`, otherwise
   the first episode). The line `using '…' for the next steps` tells you what
   was picked.
 - Results are validated like the app does, so a wrong shape shows as
