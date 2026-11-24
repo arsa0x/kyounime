@@ -13,16 +13,22 @@
 
 import type { Page, ContentSummary, ContentDetails, Episode, MediaSource } from "./kyounime";
 
+/** IDs may be numeric in scraped JSON; the host normalizes them to strings. */
+type ExtensionId = string | number;
+type ExtensionContentSummary = Omit<ContentSummary, "id"> & { id: ExtensionId };
+type ExtensionContentDetails = Omit<ContentDetails, "id"> & { id: ExtensionId };
+type ExtensionEpisode = Omit<Episode, "id"> & { id: ExtensionId };
+
 export interface Extension {
   /** Currently airing anime / recently updated manga. */
-  ongoing?(args: PageArgs): Awaitable<Page<ContentSummary>>;
+  ongoing?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   trending?(args: PageArgs): Awaitable<Page<ContentSummary>>;
   search?(args: SearchArgs): Awaitable<Page<ContentSummary>>;
-  details?(args: ContentArgs): Awaitable<ContentDetails>;
+  details?(args: ContentArgs): Awaitable<ExtensionContentDetails>;
   /** Episodes (anime) or chapters (manga) of one title. */
-  episodes?(args: ContentArgs): Awaitable<Episode[]>;
+  episodes?(args: ContentArgs): Awaitable<ExtensionEpisode[]>;
   /** Streams (anime) or page images (manga) of one episode. */
-  media?(args: SourcesArgs): Awaitable<MediaSource[]>;
+  media?(args: MediaArgs): Awaitable<MediaSource[]>;
 }
 
 interface PageArgs {
@@ -39,10 +45,10 @@ interface ContentArgs {
   id: string;
 }
 
-interface SourcesArgs {
-  /** The `id` of the `ContentSummary` the episode belongs to. */
+interface MediaArgs {
+  /** The `id` of the `ContentSummary` the episode or chapter belongs to. */
   content_id: string;
-  /** The `id` of the `Episode`. */
+  /** The `id` of the `Episode` or manga chapter. */
   episode_id: string;
 }
 
