@@ -512,8 +512,8 @@ impl ExtensionManager {
             .await
     }
 
-    /// Streams (anime) or page images (manga) of one episode.
-    pub async fn sources(
+    /// Streams (anime) or page images (manga) of one episode or chapter.
+    pub async fn media(
         &self,
         id: &str,
         content_id: &str,
