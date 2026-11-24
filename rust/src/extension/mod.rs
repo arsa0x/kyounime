@@ -610,22 +610,44 @@ mod tests {
         .await
         .unwrap();
 
-        let calls = [
-            (Capability::Ongoing, json!({ "page": 1 })),
-            (Capability::Trending, json!({ "page": 1 })),
-            (Capability::Search, json!({ "query": "x", "page": 1 })),
-            (Capability::Details, json!({ "id": "x" })),
-            (Capability::Episodes, json!({ "id": "x" })),
-            (
+        assert!(matches!(
+            extension.call::<Page<ContentSummary>>(
+                Capability::Ongoing, json!({ "page": 1 }), SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
+        assert!(matches!(
+            extension.call::<Page<ContentSummary>>(
+                Capability::Trending, json!({ "page": 1 }), SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
+        assert!(matches!(
+            extension.call::<Page<ContentSummary>>(
+                Capability::Search, json!({ "query": "x", "page": 1 }), SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
+        assert!(matches!(
+            extension.call::<ContentDetails>(
+                Capability::Details, json!({ "id": "x" }), SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
+        assert!(matches!(
+            extension.call::<Vec<Episode>>(
+                Capability::Episodes, json!({ "id": "x" }), SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
+        assert!(matches!(
+            extension.call::<Vec<MediaSource>>(
                 Capability::Media,
                 json!({ "content_id": "x", "episode_id": "y" }),
-            ),
-        ];
-
-        for (capability, args) in calls {
-            let result = extension.call_json(capability, args, SECOND).await;
-            assert!(result.is_ok(), "{capability} should return raw JSON: {result:?}");
-        }
+                SECOND
+            ).await,
+            Err(Error::InvalidResult(_))
+        ));
     }
 
     #[tokio::test]
