@@ -42,9 +42,7 @@ final class ExtensionPlaygroundController {
 
   final Signal<List<rust.ExtensionInfo>> extensions = signal([]);
   final Signal<String?> selectedExtensionId = signal(null);
-  final Signal<rust.CapabilityKind> selectedCapability = signal(
-    rust.CapabilityKind.ongoing,
-  );
+  final Signal<rust.CapabilityKind?> selectedCapability = signal(null);
 
   final Signal<bool> isLoading = signal(false);
   final Signal<bool> isExecuting = signal(false);
@@ -151,7 +149,10 @@ final class ExtensionPlaygroundController {
   }
 
   void _ensureSupportedCapability(rust.ExtensionInfo? extension) {
-    if (extension == null || extension.capabilities.isEmpty) return;
+    if (extension == null || extension.capabilities.isEmpty) {
+      selectedCapability.value = null;
+      return;
+    }
 
     if (!extension.capabilities.contains(selectedCapability.value)) {
       selectedCapability.value = extension.capabilities.first;
