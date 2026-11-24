@@ -23,10 +23,10 @@ broken data. Unknown extra fields are ignored; optional fields may be omitted,
 
 **Ids** are opaque strings. A number is accepted and converted
 (`id: 42` becomes `"42"`). Whatever you return as `id` is what the app later
-passes back to `details`, `episodes` and `sources`, so use something that lets
+passes back to `details`, `episodes` and `media`, so use something that lets
 you rebuild the page (a slug or path).
 
-### `Page<MediaSummary>` (ongoing, trending, search)
+### `Page<ContentSummary>` (ongoing, trending, search)
 
 | Field      | Type             | Required | Notes                                  |
 | ---------- | ---------------- | -------- | -------------------------------------- |
@@ -36,7 +36,7 @@ you rebuild the page (a slug or path).
 `MediaSummary`: `id` (required), `title` (required), `cover?`, `url?`
 (the title's page on the website).
 
-### `MediaDetails` (details)
+### `ContentDetails` (details)
 
 `id`, `title` (required); `cover?`, `description?`, `status?` (free text such
 as "Ongoing"), `genres?: string[]`, `url?`.
@@ -62,7 +62,7 @@ is one page image, in reading order.
 | ongoing, trending | `{ page: number }`                   |
 | search     | `{ query: string, page: number }`          |
 | details, episodes | `{ id: string }` (a `MediaSummary.id`) |
-| sources    | `{ media_id: string, episode_id: string }` |
+| media      | `{ content_id: string, episode_id: string }` |
 
 ---
 
