@@ -87,11 +87,16 @@ final class ExtensionPlaygroundController {
       extensions.value = loaded;
 
       final currentId = selectedExtensionId.value;
-      final current = loaded.where((item) => item.id == currentId);
-      final nextSelection = current.isNotEmpty
-          ? current.first
-          : loaded.firstOrNull;
+      rust.ExtensionInfo? nextSelection;
 
+      for (final extension in loaded) {
+        if (extension.id == currentId) {
+          nextSelection = extension;
+          break;
+        }
+      }
+
+      nextSelection ??= loaded.isEmpty ? null : loaded.first;
       selectedExtensionId.value = nextSelection?.id;
       _ensureSupportedCapability(nextSelection);
     } catch (error) {
