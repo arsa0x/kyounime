@@ -4,14 +4,14 @@ Kyounime is an anime/manga app whose sources are **extensions**: small
 JavaScript modules, shipped as zip files, that scrape a website. A Rust core
 runs them in a sandbox and hands the results to the Flutter app.
 
-| I want to…                                | Read                                                   |
-| ----------------------------------------- | ------------------------------------------------------ |
-| Write my first extension                  | [Getting started](extensions/getting-started.md)       |
-| Know what `manifest.json` accepts         | [Manifest reference](extensions/manifest.md)           |
-| See every function, type and global       | [API reference](extensions/api-reference.md)           |
-| Know what an extension may and may not do | [Sandbox and limits](extensions/sandbox-and-limits.md) |
-| Use the `kyounime` command line tool      | [CLI reference](cli.md)                                |
-| Understand or integrate the Rust core     | [Core architecture](core.md)                           |
+| I want to…                                | Read                                                        |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| Write my first extension                  | [Getting started](docs/extensions/getting-started.md)       |
+| Know what `manifest.json` accepts         | [Manifest reference](docs/extensions/manifest.md)           |
+| See every function, type and global       | [API reference](docs/extensions/api-reference.md)           |
+| Know what an extension may and may not do | [Sandbox and limits](docs/extensions/sandbox-and-limits.md) |
+| Use the `ky` command line tool            | [CLI reference](cli.md)                                     |
+| Understand or integrate the Rust core     | [Core architecture](core.md)                                |
 
 ## The 30 second picture
 
@@ -37,5 +37,5 @@ extension.zip ──install──▶ <app dir>/extensions/<id>/{manifest.json, i
   except the web-like properties of `Http`/`Document` (`statusCode`,
   `normalizedText`), which are `camelCase`.
 - Page numbers start at 1.
-- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`);
-  `kyounime init` copies them into every new extension.
+- Type definitions live in `types/` (`kyounime.d.ts`, `extension.d.ts`, `api.d.ts`, );
+  `ky init` copies them into every new extension.

@@ -79,16 +79,16 @@ let page = manager.ongoing("otakudesu", 1).await?;
 `ManagerConfig` defaults: `max_live = 4` running runtimes, `idle_timeout = 300 s`,
 `call_timeout = 30 s`.
 
-| Method | Purpose |
-| ------ | ------- |
-| `list`, `list_supporting(capability, media_type)`, `get(id)` | Registry queries (sync). |
-| `broken()` | Folders that failed to load, with the reason. |
-| `rescan()` | Re-read the folder (for hand-copied or edited extensions). |
-| `install(bytes)` / `uninstall(id)` | Add, update or remove. |
-| `ongoing`, `trending`, `search`, `details`, `episodes`, `sources` | Typed calls. |
-| `call`, `call_json` | Generic call for any capability. |
-| `search_all(query, page, media_type, options, callback)` | Fan out a search to many sources. |
-| `live_count`, `unload`, `unload_all`, `evict_idle` | Memory management. |
+| Method                                                            | Purpose                                                    |
+| ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `list`, `list_supporting(capability, media_type)`, `get(id)`      | Registry queries (sync).                                   |
+| `broken()`                                                        | Folders that failed to load, with the reason.              |
+| `rescan()`                                                        | Re-read the folder (for hand-copied or edited extensions). |
+| `install(bytes)` / `uninstall(id)`                                | Add, update or remove.                                     |
+| `ongoing`, `trending`, `search`, `details`, `episodes`, `sources` | Typed calls.                                               |
+| `call`, `call_json`                                               | Generic call for any capability.                           |
+| `search_all(query, page, media_type, options, callback)`          | Fan out a search to many sources.                          |
+| `live_count`, `unload`, `unload_all`, `evict_idle`                | Memory management.                                         |
 
 ### Registry vs runtimes
 
@@ -128,14 +128,14 @@ cancels outstanding sources. Used from Dart through a stream.
 After `flutter_rust_bridge_codegen generate`, these appear in Dart in
 camelCase. "Sync" functions return immediately; the rest return `Future`.
 
-| Group | Functions |
-| ----- | --------- |
-| Setup | `initExtensions(rootDir)`, `initExtensionsWith(config)` — call once at startup; safe to repeat (hot restart) |
-| Registry (sync) | `listExtensions()`, `listExtensionsSupporting(...)`, `getExtension(id)`, `brokenExtensions()` |
-| Install | `installExtension(package: Uint8List)`, `installExtensionFromFile(path)`, `uninstallExtension(id)`, `rescanExtensions()` |
-| Use | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails`, `fetchEpisodes`, `fetchSources` |
-| Search all | `searchAllExtensions(query, page, mediaKind, concurrency, timeoutSecs)` → `Stream<SourceSearchResult>` |
-| Memory (sync) | `evictIdleExtensions()`, `unloadAllExtensions()`, `runningExtensionCount()` |
+| Group           | Functions                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Setup           | `initExtensions(rootDir)`, `initExtensionsWith(config)` — call once at startup; safe to repeat (hot restart)             |
+| Registry (sync) | `listExtensions()`, `listExtensionsSupporting(...)`, `getExtension(id)`, `brokenExtensions()`                            |
+| Install         | `installExtension(package: Uint8List)`, `installExtensionFromFile(path)`, `uninstallExtension(id)`, `rescanExtensions()` |
+| Use             | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails`, `fetchEpisodes`, `fetchSources`                      |
+| Search all      | `searchAllExtensions(query, page, mediaKind, concurrency, timeoutSecs)` → `Stream<SourceSearchResult>`                   |
+| Memory (sync)   | `evictIdleExtensions()`, `unloadAllExtensions()`, `runningExtensionCount()`                                              |
 
 ```dart
 Future<void> main() async {
@@ -156,7 +156,7 @@ Failures throw an `ExtensionError { kind, message, extensionId }`. Branch on
 `InvalidManifest`, `Io`, `Script`, `Timeout`, `InvalidResult`, `MissingExport`,
 `WorkerStopped` (retry starts a fresh runtime).
 
-In `searchAllExtensions` an error is *data*: each `SourceSearchResult` has
+In `searchAllExtensions` an error is _data_: each `SourceSearchResult` has
 either `page` or `error`.
 
 ### Things to know
@@ -164,8 +164,8 @@ either `page` or `error`.
 - Cover images and streams are loaded by Dart, not Rust. Pass
   `MediaSource.headers` (such as `referer`) to the player/image loader.
 - Rust state survives Flutter hot restart; `init` is idempotent, but changed
-  Rust code needs a full rebuild. If you see *"Content hash on Dart side is
-  different from Rust side"*, delete `rust/target` and rebuild.
+  Rust code needs a full rebuild. If you see _"Content hash on Dart side is
+  different from Rust side"_, delete `rust/target` and rebuild.
 - After changing anything under `src/api/`, run
   `flutter_rust_bridge_codegen generate` (version must equal the
   `flutter_rust_bridge` crate version, currently `=2.13.0`).
