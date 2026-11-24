@@ -9,9 +9,9 @@ ignored. The file may be at most 64 KiB.
   "name": "Otakudesu",
   "version": "1.0.0",
   "api_version": 1,
-  "media_type": "anime",
+  "content_types": ["anime"],
   "entry": "index.js",
-  "capabilities": ["ongoing", "search", "details", "episodes", "sources"],
+  "capabilities": ["ongoing", "search", "details", "episodes", "media"],
   "allowed_origins": ["https://otakudesu.blog"]
 }
 ```
@@ -22,7 +22,7 @@ ignored. The file may be at most 64 KiB.
 | `name`            | yes      | 1–100 characters, shown to users.                                                                               |
 | `version`         | yes      | 1–32 characters. Free text, shown to users; the app does not compare versions, so always change it when you release. |
 | `api_version`     | yes      | Must be `1`.                                                                                                    |
-| `media_type`      | yes      | `"anime"` or `"manga"`.                                                                                         |
+| `content_types`   | yes      | Non-empty list containing `"anime"`, `"manga"`, or both.                                                       |
 | `entry`           | no       | Main script, default `index.js`. Relative path, no `..`, must end in `.js` or `.mjs`.                           |
 | `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                   |
 | `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.    |
@@ -31,12 +31,12 @@ ignored. The file may be at most 64 KiB.
 
 | Capability | Function  | Input                              | Returns                |
 | ---------- | --------- | ---------------------------------- | ---------------------- |
-| `ongoing`  | `ongoing` | `{ page }`                         | `Page<MediaSummary>`   |
+| `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
 | `trending` | `trending`| `{ page }`                         | `Page<MediaSummary>`   |
 | `search`   | `search`  | `{ query, page }`                  | `Page<MediaSummary>`   |
-| `details`  | `details` | `{ id }`                           | `MediaDetails`         |
+| `details`  | `details` | `{ id }`                           | `ContentDetails`         |
 | `episodes` | `episodes`| `{ id }`                           | `Episode[]` (chapters for manga) |
-| `sources`  | `sources` | `{ media_id, episode_id }`         | `MediaSource[]` (page images for manga) |
+| `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
 
 The app hides UI for capabilities an extension does not declare, so declare
 exactly what you implement. Full types: [API reference](api-reference.md).
