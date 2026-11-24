@@ -7,7 +7,7 @@ import 'package:signals/signals.dart';
 
 /// Read-only extension catalog required by the Playground controller.
 abstract interface class PlaygroundExtensionCatalog {
-  List<rust.ExtensionInfo> listExtensions();
+  Future<List<rust.ExtensionInfo>> listExtensions();
 }
 
 /// Production catalog backed by the application extension service.
@@ -18,7 +18,7 @@ final class ExtensionServicePlaygroundCatalog
   final ExtensionService extensionService;
 
   @override
-  List<rust.ExtensionInfo> listExtensions() {
+  Future<List<rust.ExtensionInfo>> listExtensions() async {
     return extensionService.listExtensions();
   }
 }
@@ -49,6 +49,8 @@ final class ExtensionPlaygroundController {
   final Signal<Object?> loadError = signal(null);
   final Signal<List<PlaygroundExecution>> history = signal([]);
 
+  Future<void>? _loadingTask;
+
   rust.ExtensionInfo? get selectedExtension {
     final id = selectedExtensionId.value;
     if (id == null) return null;
@@ -72,15 +74,22 @@ final class ExtensionPlaygroundController {
   ///
   /// Errors are exposed through [loadError] so the page can render its own
   /// error state without relying on thrown exceptions.
-  Future<void> loadExtensions() async {
-    if (isLoading.value) return;
+  Future<void> loadExtensions() {
+    final pending = _loadingTask;
+    if (pending != null) return pending;
 
     isLoading.value = true;
     loadError.value = null;
 
+    final task = _loadExtensions();
+    _loadingTask = task;
+    return task;
+  }
+
+  Future<void> _loadExtensions() async {
     try {
       final loaded = List<rust.ExtensionInfo>.unmodifiable(
-        _catalog.listExtensions(),
+        await _catalog.listExtensions(),
       );
       extensions.value = loaded;
 
@@ -101,6 +110,7 @@ final class ExtensionPlaygroundController {
       loadError.value = error;
     } finally {
       isLoading.value = false;
+      _loadingTask = null;
     }
   }
 
