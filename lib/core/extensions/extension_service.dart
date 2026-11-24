@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
 import 'package:kyounime/src/rust/api/extensions.dart' as rust;
 import 'package:kyounime/src/rust/api/types.dart' as types;
 import 'package:kyounime/src/rust/frb_generated.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'extension_failure.dart';
 import 'serial_task_queue.dart';
