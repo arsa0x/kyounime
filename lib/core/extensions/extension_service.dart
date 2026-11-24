@@ -8,6 +8,14 @@ import 'package:kyounime/src/rust/frb_generated.dart';
 
 import 'extension_failure.dart';
 
+/// Lifecycle state of the application-wide extension service.
+enum ExtensionServiceStatus {
+  uninitialized,
+  initializing,
+  initialized,
+  failed,
+}
+
 /// Application boundary for the Rust-backed extension system.
 ///
 /// Widgets and feature-level state objects should depend on this service,
@@ -18,18 +26,30 @@ class ExtensionService {
   static final ExtensionService instance = ExtensionService._();
 
   Future<void>? _initialization;
-  bool _initialized = false;
+  Future<void> _mutationQueue = Future<void>.value();
+  ExtensionServiceStatus _status = ExtensionServiceStatus.uninitialized;
+  Object? _initializationError;
 
-  bool get isInitialized => _initialized;
+  ExtensionServiceStatus get status => _status;
+
+  bool get isInitialized => _status == ExtensionServiceStatus.initialized;
+
+  bool get isInitializing => _status == ExtensionServiceStatus.initializing;
+
+  Object? get initializationError => _initializationError;
 
   /// Initializes FRB and opens the extension manager in app-private storage.
   ///
   /// Concurrent callers share the same initialization future. A failed
   /// initialization can be retried by calling this method again.
   Future<void> initialize() {
-    if (_initialized) return Future<void>.value();
+    if (isInitialized) return Future<void>.value();
+
     final pending = _initialization;
     if (pending != null) return pending;
+
+    _status = ExtensionServiceStatus.initializing;
+    _initializationError = null;
 
     final future = _initialize();
     _initialization = future;
@@ -49,19 +69,48 @@ class ExtensionService {
       await _guard(
         () => rust.initExtensions(rootDir: extensionDirectory.path),
       );
-      _initialized = true;
+
+      _status = ExtensionServiceStatus.initialized;
+    } catch (error) {
+      _initializationError = error;
+      _status = ExtensionServiceStatus.failed;
+      rethrow;
     } finally {
       _initialization = null;
     }
   }
 
   void _requireInitialized() {
-    if (!_initialized) {
-      throw const ExtensionFailure(
+    if (!isInitialized) {
+      throw ExtensionFailure(
         kind: types.ErrorKind.notInitialized,
-        message: 'ExtensionService.initialize() must be called first.',
+        message: switch (_status) {
+          ExtensionServiceStatus.initializing =>
+            'The extension service is still initializing.',
+          ExtensionServiceStatus.failed =>
+            'The extension service failed to initialize. Call initialize() to retry.',
+          _ => 'ExtensionService.initialize() must be called first.',
+        },
       );
     }
+  }
+
+  /// Runs manager mutations sequentially.
+  ///
+  /// Install, uninstall, and rescan all modify the same extension registry.
+  /// Serializing them avoids overlapping filesystem and registry operations.
+  Future<T> _enqueueMutation<T>(Future<T> Function() operation) {
+    final completer = Completer<T>();
+
+    _mutationQueue = _mutationQueue.then((_) async {
+      try {
+        completer.complete(await operation());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+
+    return completer.future;
   }
 
   T _guardSync<T>(T Function() action) {
@@ -110,22 +159,28 @@ class ExtensionService {
 
   Future<types.InstallResult> installExtension(List<int> package) {
     _requireInitialized();
-    return _guard(() => rust.installExtension(package: package));
+    return _enqueueMutation(
+      () => _guard(() => rust.installExtension(package: package)),
+    );
   }
 
   Future<types.InstallResult> installExtensionFromFile(String path) {
     _requireInitialized();
-    return _guard(() => rust.installExtensionFromFile(path: path));
+    return _enqueueMutation(
+      () => _guard(() => rust.installExtensionFromFile(path: path)),
+    );
   }
 
   Future<void> uninstallExtension(String id) {
     _requireInitialized();
-    return _guard(() => rust.uninstallExtension(id: id));
+    return _enqueueMutation(
+      () => _guard(() => rust.uninstallExtension(id: id)),
+    );
   }
 
   Future<void> rescanExtensions() {
     _requireInitialized();
-    return _guard(rust.rescanExtensions);
+    return _enqueueMutation(() => _guard(rust.rescanExtensions));
   }
 
   int evictIdleExtensions() {
