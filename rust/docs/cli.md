@@ -32,7 +32,7 @@ Create a new extension from the templates in `rust/templates/`.
 | --------------------------- | ----------------------- | ----------------------------------------------------------- |
 | `--id <id>`                 | folder name, lowercased | Manifest id (see [manifest rules](extensions/manifest.md)). |
 | `--name <name>`             | the id                  | Display name.                                               |
-| `--media-type anime\|manga` | `anime`                 |                                                             |
+| `--content-type anime\|manga` | `anime`                 |                                                             |
 
 Creates `manifest.json`, `index.js` (sample data that passes `run`),
 `jsconfig.json` and `types/*.d.ts` so editors type-check `index.js`. Refuses
@@ -47,10 +47,10 @@ Run capabilities and print the results.
 
 | Option                    | Default              | Meaning                                                                                           |
 | ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
-| `-c, --capability <name>` | all declared         | Run only this one; repeat for several. One of `ongoing trending search details episodes sources`. |
+| `-c, --capability <name>` | all declared         | Run only this one; repeat for several. One of `ongoing trending search details episodes media`. |
 | `-q, --query <text>`      | –                    | Search text.                                                                                      |
 | `-p, --page <n>`          | `1`                  | Page for listings.                                                                                |
-| `--id <id>`               | first listing result | Title id for `details`, `episodes`, `sources`.                                                    |
+| `--id <id>`               | first listing result | Title id for `details`, `episodes`, `media`.                                                    |
 | `--episode <id>`          | first episode        | Episode id for `sources`.                                                                         |
 | `--timeout <secs>`        | `30`                 | Deadline per call.                                                                                |
 | `--limit <n>`             | `5`                  | Items shown per result in the summary.                                                            |
@@ -59,7 +59,7 @@ Run capabilities and print the results.
 
 How steps are chosen and chained:
 
-- Steps run in a fixed order: ongoing, trending, search, details, episodes, sources.
+- Steps run in a fixed order: ongoing, trending, search, details, episodes, media.
 - **Without `-c`**, every capability in the manifest runs. A step that lacks its
   input is _skipped_ (shown as `- search skipped: pass --query`) and does not
   fail the run.
