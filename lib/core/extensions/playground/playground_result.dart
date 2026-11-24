@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/extension_failure.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 /// Typed data returned by a successful Playground execution.
