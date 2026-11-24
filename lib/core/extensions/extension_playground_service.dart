@@ -146,14 +146,13 @@ final class ExtensionPlaygroundService {
       TrendingRequest(:final extensionId, :final page) => PageData(
         await _gateway.fetchTrending(extensionId: extensionId, page: page),
       ),
-      SearchRequest(:final extensionId, :final query, :final page) =>
-        PageData(
-          await _gateway.search(
-            extensionId: extensionId,
-            query: query,
-            page: page,
-          ),
+      SearchRequest(:final extensionId, :final query, :final page) => PageData(
+        await _gateway.search(
+          extensionId: extensionId,
+          query: query,
+          page: page,
         ),
+      ),
       DetailsRequest(:final extensionId, :final contentId) => DetailsData(
         await _gateway.fetchDetails(
           extensionId: extensionId,
@@ -166,17 +165,14 @@ final class ExtensionPlaygroundService {
           contentId: contentId,
         ),
       ),
-      MediaRequest(
-        :final extensionId,
-        :final contentId,
-        :final episodeId,
-      ) => MediaData(
-        await _gateway.fetchMedia(
-          extensionId: extensionId,
-          contentId: contentId,
-          episodeId: episodeId,
+      MediaRequest(:final extensionId, :final contentId, :final episodeId) =>
+        MediaData(
+          await _gateway.fetchMedia(
+            extensionId: extensionId,
+            contentId: contentId,
+            episodeId: episodeId,
+          ),
         ),
-      ),
     };
   }
 }

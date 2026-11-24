@@ -47,10 +47,7 @@ final class PlaygroundSuccess extends PlaygroundOutcome {
 }
 
 final class PlaygroundError extends PlaygroundOutcome {
-  const PlaygroundError({
-    required this.error,
-    required this.stackTrace,
-  });
+  const PlaygroundError({required this.error, required this.stackTrace});
 
   /// Usually an [ExtensionFailure], but unexpected Dart errors are preserved
   /// too instead of being silently converted into strings.

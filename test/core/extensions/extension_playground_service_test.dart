@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyounime/core/extensions/extension_failure.dart';
 import 'package:kyounime/core/extensions/extension_playground_service.dart';
-import 'package:kyounime/core/extensions/playground/playground_execution.dart';
 import 'package:kyounime/core/extensions/playground/playground_request.dart';
 import 'package:kyounime/core/extensions/playground/playground_result.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -25,27 +24,17 @@ void main() {
       );
 
       expect(ongoing.outcome, isA<PlaygroundSuccess>());
-      expect(
-        (ongoing.outcome as PlaygroundSuccess).data,
-        isA<PageData>(),
-      );
+      expect((ongoing.outcome as PlaygroundSuccess).data, isA<PageData>());
       expect(gateway.calls, contains('ongoing:demo:2'));
 
       expect(trending.outcome, isA<PlaygroundSuccess>());
-      expect(
-        (trending.outcome as PlaygroundSuccess).data,
-        isA<PageData>(),
-      );
+      expect((trending.outcome as PlaygroundSuccess).data, isA<PageData>());
       expect(gateway.calls, contains('trending:demo:3'));
     });
 
     test('dispatches search with query and page', () async {
       final execution = await service.execute(
-        const SearchRequest(
-          extensionId: 'demo',
-          query: 'frieren',
-          page: 4,
-        ),
+        const SearchRequest(extensionId: 'demo', query: 'frieren', page: 4),
       );
 
       expect(execution.outcome, isA<PlaygroundSuccess>());
@@ -88,7 +77,10 @@ void main() {
       expect(execution.outcome, isA<PlaygroundSuccess>());
       final data = (execution.outcome as PlaygroundSuccess).data;
       expect(data, isA<MediaData>());
-      expect((data as MediaData).value.single.url, 'https://example.test/video');
+      expect(
+        (data as MediaData).value.single.url,
+        'https://example.test/video',
+      );
       expect(gateway.calls, contains('media:demo:title-1:episode-1'));
     });
 
@@ -113,21 +105,23 @@ void main() {
       expect(execution.succeeded, isFalse);
     });
 
-    test('captures unexpected Dart errors without losing the original object',
-        () async {
-      final failure = StateError('unexpected failure');
-      gateway.error = failure;
+    test(
+      'captures unexpected Dart errors without losing the original object',
+      () async {
+        final failure = StateError('unexpected failure');
+        gateway.error = failure;
 
-      final execution = await service.execute(
-        const DetailsRequest(extensionId: 'demo', contentId: 'title-1'),
-      );
+        final execution = await service.execute(
+          const DetailsRequest(extensionId: 'demo', contentId: 'title-1'),
+        );
 
-      expect(execution.outcome, isA<PlaygroundError>());
-      expect(
-        identical((execution.outcome as PlaygroundError).error, failure),
-        isTrue,
-      );
-    });
+        expect(execution.outcome, isA<PlaygroundError>());
+        expect(
+          identical((execution.outcome as PlaygroundError).error, failure),
+          isTrue,
+        );
+      },
+    );
 
     test('records request, start time, and execution duration', () async {
       final before = DateTime.now();
@@ -156,10 +150,7 @@ final class _FakeGateway implements ExtensionPlaygroundGateway {
     if (failure != null) throw failure;
   }
 
-  rust.ContentPage _page() => const rust.ContentPage(
-    items: [],
-    hasNext: false,
-  );
+  rust.ContentPage _page() => const rust.ContentPage(items: [], hasNext: false);
 
   @override
   Future<rust.ContentPage> fetchOngoing({
@@ -225,10 +216,7 @@ final class _FakeGateway implements ExtensionPlaygroundGateway {
     calls.add('media:$extensionId:$contentId:$episodeId');
     _throwIfConfigured();
     return const [
-      rust.MediaSource(
-        url: 'https://example.test/video',
-        headers: {},
-      ),
+      rust.MediaSource(url: 'https://example.test/video', headers: {}),
     ];
   }
 }

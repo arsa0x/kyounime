@@ -33,20 +33,14 @@ final class SearchRequest extends PlaygroundRequest {
 
 /// Fetches metadata for one title.
 final class DetailsRequest extends PlaygroundRequest {
-  const DetailsRequest({
-    required super.extensionId,
-    required this.contentId,
-  });
+  const DetailsRequest({required super.extensionId, required this.contentId});
 
   final String contentId;
 }
 
 /// Fetches episodes or chapters for one title.
 final class EpisodesRequest extends PlaygroundRequest {
-  const EpisodesRequest({
-    required super.extensionId,
-    required this.contentId,
-  });
+  const EpisodesRequest({required super.extensionId, required this.contentId});
 
   final String contentId;
 }
