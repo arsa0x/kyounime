@@ -5,21 +5,31 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   Object? initializationError;
+  int? installedExtensionCount;
   try {
     await ExtensionService.instance.initialize();
+    installedExtensionCount = ExtensionService.instance.listExtensions().length;
   } catch (error, stackTrace) {
     initializationError = error;
     debugPrint('Failed to initialize the extension system: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
 
-  runApp(MyApp(initializationError: initializationError));
+  runApp(MyApp(
+    initializationError: initializationError,
+    installedExtensionCount: installedExtensionCount,
+  ));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.initializationError});
+  const MyApp({
+    super.key,
+    this.initializationError,
+    this.installedExtensionCount,
+  });
 
   final Object? initializationError;
+  final int? installedExtensionCount;
 
   @override
   Widget build(BuildContext context) {
