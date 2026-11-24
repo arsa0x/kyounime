@@ -215,9 +215,9 @@ pub async fn fetch_episodes(
         .map_err(call_error(&extension_id))
 }
 
-/// Streams (anime) or page images (manga) of one episode. Apply each
-/// source's `headers` when playing or loading it.
-pub async fn fetch_sources(
+/// Streams (anime) or page images (manga) of one episode or chapter.
+/// Apply each media item's `headers` when playing or loading it.
+pub async fn fetch_media(
     extension_id: String,
     content_id: String,
     episode_id: String,
@@ -225,13 +225,13 @@ pub async fn fetch_sources(
     let manager = state::manager()?;
 
     manager
-        .sources(&extension_id, &content_id, &episode_id)
+        .media(&extension_id, &content_id, &episode_id)
         .await
         .map(|sources| sources.into_iter().map(Into::into).collect())
         .map_err(call_error(&extension_id))
 }
 
-/// Search every installed source that can search and stream each source's
+/// Search every installed source that can search and return each source's
 /// answer as soon as it arrives, so the UI fills in progressively. A failing
 /// or slow source only produces its own entry with `error` set.
 ///
