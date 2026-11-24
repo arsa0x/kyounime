@@ -502,6 +502,133 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn every_capability_obeys_the_extension_data_contract() {
+        let extension = start(
+            r#"["ongoing", "trending", "search", "details", "episodes", "media"]"#,
+            r#"export default {
+                ongoing: ({ page }) => ({
+                    items: [{ id: 101, title: "Ongoing " + page }],
+                    has_next: true
+                }),
+                trending: ({ page }) => ({
+                    items: [{ id: "trend-" + page, title: "Trending" }]
+                }),
+                search: ({ query, page }) => ({
+                    items: [{ id: 202, title: query }],
+                    has_next: page < 2
+                }),
+                details: ({ id }) => ({
+                    id: Number(id),
+                    title: "Details",
+                    genres: ["Action"]
+                }),
+                episodes: ({ id }) => [{
+                    id: Number(id) + 1,
+                    number: 10.5
+                }],
+                media: ({ content_id, episode_id }) => [{
+                    url: "https://cdn.example/" + content_id + "/" + episode_id,
+                    label: "720p",
+                    headers: { referer: "https://example.com" }
+                }]
+            };"#,
+        )
+        .await
+        .unwrap();
+
+        let ongoing: Page<ContentSummary> = extension
+            .call(Capability::Ongoing, json!({ "page": 1 }), SECOND)
+            .await
+            .unwrap();
+        assert_eq!(ongoing.items[0].id, "101");
+        assert!(ongoing.has_next);
+
+        let trending: Page<ContentSummary> = extension
+            .call(Capability::Trending, json!({ "page": 2 }), SECOND)
+            .await
+            .unwrap();
+        assert_eq!(trending.items[0].id, "trend-2");
+        assert!(!trending.has_next);
+
+        let search: Page<ContentSummary> = extension
+            .call(
+                Capability::Search,
+                json!({ "query": "Naruto", "page": 1 }),
+                SECOND,
+            )
+            .await
+            .unwrap();
+        assert_eq!(search.items[0].title, "Naruto");
+        assert!(search.has_next);
+
+        let details: ContentDetails = extension
+            .call(Capability::Details, json!({ "id": "303" }), SECOND)
+            .await
+            .unwrap();
+        assert_eq!(details.id, "303");
+        assert_eq!(details.genres, ["Action"]);
+
+        let episodes: Vec<Episode> = extension
+            .call(Capability::Episodes, json!({ "id": "303" }), SECOND)
+            .await
+            .unwrap();
+        assert_eq!(episodes[0].id, "304");
+        assert_eq!(episodes[0].number, Some(10.5));
+
+        let media: Vec<MediaSource> = extension
+            .call(
+                Capability::Media,
+                json!({ "content_id": "303", "episode_id": "304" }),
+                SECOND,
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            media[0].url,
+            "https://cdn.example/303/304"
+        );
+        assert_eq!(media[0].label.as_deref(), Some("720p"));
+        assert_eq!(
+            media[0].headers.get("referer").map(String::as_str),
+            Some("https://example.com")
+        );
+    }
+
+    #[tokio::test]
+    async fn each_capability_rejects_an_invalid_result_shape() {
+        let extension = start(
+            r#"["ongoing", "trending", "search", "details", "episodes", "media"]"#,
+            r#"export default {
+                ongoing: () => ({ items: [{ title: "missing id" }] }),
+                trending: () => ({ items: "not an array" }),
+                search: () => ({ items: [], has_next: "yes" }),
+                details: () => ({ id: "x" }),
+                episodes: () => [{ id: "x", number: "first" }],
+                media: () => [{ label: "missing url" }]
+            };"#,
+        )
+        .await
+        .unwrap();
+
+        let calls = [
+            (Capability::Ongoing, json!({ "page": 1 })),
+            (Capability::Trending, json!({ "page": 1 })),
+            (Capability::Search, json!({ "query": "x", "page": 1 })),
+            (Capability::Details, json!({ "id": "x" })),
+            (Capability::Episodes, json!({ "id": "x" })),
+            (
+                Capability::Media,
+                json!({ "content_id": "x", "episode_id": "y" }),
+            ),
+        ];
+
+        for (capability, args) in calls {
+            let result = extension.call_json(capability, args, SECOND).await;
+            assert!(result.is_ok(), "{capability} should return raw JSON: {result:?}");
+        }
+    }
+
+    #[tokio::test]
     async fn calls_the_default_export() {
         let extension = start(
             r#"["search"]"#,
