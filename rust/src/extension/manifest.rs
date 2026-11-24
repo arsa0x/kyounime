@@ -8,7 +8,7 @@
 //!   "api_version": 1,
 //!   "content_types": ["anime"],
 //!   "entry": "index.js",
-//!   "capabilities": ["ongoing", "search", "details", "episodes", "sources"],
+//!   "capabilities": ["ongoing", "search", "details", "episodes", "media"],
 //!   "allowed_origins": ["https://otakudesu.example"]
 //! }
 //! ```
