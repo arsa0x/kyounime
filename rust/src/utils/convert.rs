@@ -288,31 +288,45 @@ mod tests {
     #[test]
     fn core_errors_map_to_dart_error_kinds() {
         let cases = [
-            (Error::NotFound("missing".into()), ErrorKind::NotFound),
+            (
+                Error::NotFound("missing".into()),
+                ErrorKind::NotFound,
+                Some("missing"),
+            ),
             (
                 Error::Unsupported {
                     id: "site".into(),
                     capability: Capability::Media,
                 },
                 ErrorKind::Unsupported,
+                Some("site"),
             ),
-            (Error::Package("bad zip".into()), ErrorKind::InvalidPackage),
-            (Error::Manifest("bad manifest".into()), ErrorKind::InvalidManifest),
-            (Error::Io("disk error".into()), ErrorKind::Io),
+            (Error::Package("bad zip".into()), ErrorKind::InvalidPackage, Some("site")),
+            (
+                Error::Manifest("bad manifest".into()),
+                ErrorKind::InvalidManifest,
+                Some("site"),
+            ),
+            (Error::Io("disk error".into()), ErrorKind::Io, Some("site")),
             (
                 Error::MissingExport(Capability::Search),
                 ErrorKind::MissingExport,
+                Some("site"),
             ),
-            (Error::Script("script failed".into()), ErrorKind::Script),
-            (Error::Timeout, ErrorKind::Timeout),
-            (Error::InvalidResult("wrong shape".into()), ErrorKind::InvalidResult),
-            (Error::WorkerStopped, ErrorKind::WorkerStopped),
+            (Error::Script("script failed".into()), ErrorKind::Script, Some("site")),
+            (Error::Timeout, ErrorKind::Timeout, Some("site")),
+            (
+                Error::InvalidResult("wrong shape".into()),
+                ErrorKind::InvalidResult,
+                Some("site"),
+            ),
+            (Error::WorkerStopped, ErrorKind::WorkerStopped, Some("site")),
         ];
 
-        for (error, expected_kind) in cases {
+        for (error, expected_kind, expected_extension_id) in cases {
             let dart_error = ExtensionError::from(error).for_extension("site");
             assert_eq!(dart_error.kind, expected_kind);
-            assert_eq!(dart_error.extension_id.as_deref(), Some("site"));
+            assert_eq!(dart_error.extension_id.as_deref(), expected_extension_id);
             assert!(!dart_error.message.is_empty());
         }
     }
