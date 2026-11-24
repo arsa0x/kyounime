@@ -11,7 +11,7 @@
  * interrupted sooner) and may return at most 8 MiB of JSON.
  */
 
-import type { Page, ContentSummary, Episode, MediaSource } from "./kyounime";
+import type { Page, ContentSummary, ContentDetails, Episode, MediaSource } from "./kyounime";
 
 export interface Extension {
   /** Currently airing anime / recently updated manga. */
@@ -20,7 +20,7 @@ export interface Extension {
   search?(args: SearchArgs): Awaitable<Page<ContentSummary>>;
   details?(args: ContentArgs): Awaitable<ContentDetails>;
   /** Episodes (anime) or chapters (manga) of one title. */
-  // episodes?(args: MediaArgs): Awaitable<Episode[]>;
+  episodes?(args: ContentArgs): Awaitable<Episode[]>;
   /** Streams (anime) or page images (manga) of one episode. */
   media?(args: SourcesArgs): Awaitable<MediaSource[]>;
 }
