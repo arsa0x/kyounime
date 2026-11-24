@@ -7,6 +7,7 @@ import 'package:kyounime/src/rust/api/types.dart' as types;
 import 'package:kyounime/src/rust/frb_generated.dart';
 
 import 'extension_failure.dart';
+import 'serial_task_queue.dart';
 
 /// Lifecycle state of the application-wide extension service.
 enum ExtensionServiceStatus {
@@ -26,7 +27,7 @@ class ExtensionService {
   static final ExtensionService instance = ExtensionService._();
 
   Future<void>? _initialization;
-  Future<void> _mutationQueue = Future<void>.value();
+  final _mutationQueue = SerialTaskQueue();
   ExtensionServiceStatus _status = ExtensionServiceStatus.uninitialized;
   Object? _initializationError;
 
@@ -100,17 +101,7 @@ class ExtensionService {
   /// Install, uninstall, and rescan all modify the same extension registry.
   /// Serializing them avoids overlapping filesystem and registry operations.
   Future<T> _enqueueMutation<T>(Future<T> Function() operation) {
-    final completer = Completer<T>();
-
-    _mutationQueue = _mutationQueue.then((_) async {
-      try {
-        completer.complete(await operation());
-      } catch (error, stackTrace) {
-        completer.completeError(error, stackTrace);
-      }
-    });
-
-    return completer.future;
+    return _mutationQueue.run(operation);
   }
 
   T _guardSync<T>(T Function() action) {
