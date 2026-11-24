@@ -34,8 +34,7 @@ final class ExtensionPlaygroundController {
   }) : _catalog =
            catalog ??
            ExtensionServicePlaygroundCatalog(ExtensionService.instance),
-       _playgroundService =
-           playgroundService ?? ExtensionPlaygroundService();
+       _playgroundService = playgroundService ?? ExtensionPlaygroundService();
 
   final PlaygroundExtensionCatalog _catalog;
   final ExtensionPlaygroundService _playgroundService;

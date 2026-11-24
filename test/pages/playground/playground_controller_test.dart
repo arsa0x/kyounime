@@ -38,16 +38,22 @@ void main() {
       );
     });
 
-    test('loads extensions and selects the first available extension', () async {
-      await controller.loadExtensions();
+    test(
+      'loads extensions and selects the first available extension',
+      () async {
+        await controller.loadExtensions();
 
-      expect(controller.extensions.value, hasLength(2));
-      expect(controller.selectedExtensionId.value, 'anime-source');
-      expect(controller.selectedExtension?.name, 'anime-source');
-      expect(controller.selectedCapability.value, rust.CapabilityKind.ongoing);
-      expect(controller.isLoading.value, isFalse);
-      expect(controller.loadError.value, isNull);
-    });
+        expect(controller.extensions.value, hasLength(2));
+        expect(controller.selectedExtensionId.value, 'anime-source');
+        expect(controller.selectedExtension?.name, 'anime-source');
+        expect(
+          controller.selectedCapability.value,
+          rust.CapabilityKind.ongoing,
+        );
+        expect(controller.isLoading.value, isFalse);
+        expect(controller.loadError.value, isNull);
+      },
+    );
 
     test('shares concurrent extension loading calls', () async {
       final completer = Completer<List<rust.ExtensionInfo>>();
@@ -77,16 +83,18 @@ void main() {
       expect(controller.selectedCapability.value, rust.CapabilityKind.trending);
     });
 
-    test('moves selection to the first extension when selected one disappears',
-        () async {
-      await controller.loadExtensions();
-      controller.selectExtension('manga-source');
-      catalog.extensions = [catalog.extensions.first];
+    test(
+      'moves selection to the first extension when selected one disappears',
+      () async {
+        await controller.loadExtensions();
+        controller.selectExtension('manga-source');
+        catalog.extensions = [catalog.extensions.first];
 
-      await controller.loadExtensions();
+        await controller.loadExtensions();
 
-      expect(controller.selectedExtensionId.value, 'anime-source');
-    });
+        expect(controller.selectedExtensionId.value, 'anime-source');
+      },
+    );
 
     test('selects only capabilities supported by current extension', () async {
       await controller.loadExtensions();
@@ -115,9 +123,7 @@ void main() {
     });
 
     test('uses no capability when selected extension has none', () async {
-      catalog.extensions = [
-        _extension(id: 'empty-source', capabilities: []),
-      ];
+      catalog.extensions = [_extension(id: 'empty-source', capabilities: [])];
 
       await controller.loadExtensions();
 
@@ -193,9 +199,7 @@ void main() {
       expect(second, isNull);
       expect(gateway.calls, ['ongoing:anime-source:1']);
 
-      completer.complete(
-        const rust.ContentPage(items: [], hasNext: false),
-      );
+      completer.complete(const rust.ContentPage(items: [], hasNext: false));
       final first = await firstFuture;
 
       expect(first, isNotNull);
@@ -260,8 +264,7 @@ final class _FakeGateway implements ExtensionPlaygroundGateway {
     if (failure != null) throw failure;
   }
 
-  rust.ContentPage _page() =>
-      const rust.ContentPage(items: [], hasNext: false);
+  rust.ContentPage _page() => const rust.ContentPage(items: [], hasNext: false);
 
   @override
   Future<rust.ContentPage> fetchOngoing({
