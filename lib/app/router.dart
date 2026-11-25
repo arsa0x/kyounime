@@ -7,6 +7,7 @@ import '../pages/extension/extension_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/extension/content_source_page.dart';
 import '../pages/extension/content_details_page.dart';
+import '../pages/extension/extension_editor_page.dart';
 import '../pages/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -69,6 +70,14 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/extensions/:extensionId/editor',
+      name: 'extension-editor',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => ExtensionEditorPage(
+        extensionId: state.pathParameters['extensionId']!,
+      ),
     ),
     GoRoute(
       path: '/source/:extensionId',
