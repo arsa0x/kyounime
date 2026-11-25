@@ -6,25 +6,34 @@ The Rust crate `rust_lib_kyounime` contains the extension engine
 
 ```
 src/
-├── api/               what flutter_rust_bridge exposes to Dart (codegen reads only this)
-│   ├── extensions.rs    functions
-│   └── types.rs         plain structs/enums that become Dart classes
-├── convert.rs         core types <-> api types, errors
-├── state.rs           the process-wide manager (idempotent init)
-├── streaming.rs       "search all" glue
-├── files.rs           size-checked package reading
-├── frb_generated.rs   generated, do not edit
-├── send_check.rs      compile-time proof that every async API future is Send
-├── bin/main.rs        the CLI
-└── extension/         the engine; knows nothing about Flutter
-    ├── mod.rs           Source (files in memory) and Extension (one running script)
-    ├── manifest.rs      manifest parsing and validation
-    ├── models.rs        result types and their validation
-    ├── package.rs       safe zip reading
-    ├── runtime.rs       QuickJS setup, limits, origin policy
-    ├── manager.rs       registry, lazy runtimes, install, search_all
-    ├── error.rs         the Error enum
-    └── api/             what scripts can call: http.rs, html.rs, selector.rs
+├── api                 what flutter_rust_bridge exposes to Dart
+│   ├── extensions.rs   functions
+│   ├── mod.rs  
+│   └── types.rs        plain structs/enums that become Dart classes
+├── bin
+│   └── main.rs         the CLI
+├── extension           the engine; knows nothing about Flutter
+│   ├── api             what scripts can call: http.rs, html.rs, selector.rs
+│   │   ├── html.rs
+│   │   ├── http.rs
+│   │   ├── mod.rs
+│   │   └── selector.rs 
+│   ├── error.rs        Source (files in memory) and Extension (one running script)
+│   ├── manager.rs      registry, lazy runtimes, install, search_all
+│   ├── manifest.rs     manifest parsing and validation
+│   ├── models.rs       result types and their validation
+│   ├── mod.rs          Source (files in memory) and Extension (one running script)
+│   ├── package.rs      safe zip reading
+│   └── runtime.rs      QuickJS setup, limits, origin policy
+├── frb_generated.rs    generated, do not edit
+├── lib.rs
+└── utils               the utilities
+    ├── convert.rs      core types <-> api types, errors
+    ├── files.rs        size-checked package reading
+    ├── mod.rs
+    ├── send_check.rs   compile-time proof that every async API future is Send
+    ├── state.rs        the process-wide manager (idempotent init)
+    └── streaming.rs    "search all" glue
 ```
 
 Keep Flutter-specific code out of `extension/`, and keep helper modules out of
