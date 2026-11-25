@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/extensions/extension_editor_service.dart';
 import '../../core/extensions/extension_workspace.dart';
@@ -91,10 +91,7 @@ class _ExtensionEditorPageState extends State<ExtensionEditorPage> {
     return discard == true;
   }
 
-  Future<void> _openFile(
-    String path, {
-    bool confirmDiscard = true,
-  }) async {
+  Future<void> _openFile(String path, {bool confirmDiscard = true}) async {
     if (path == _selectedPath) return;
     if (confirmDiscard && !await _confirmDiscard()) return;
 
@@ -129,11 +126,7 @@ class _ExtensionEditorPageState extends State<ExtensionEditorPage> {
       _error = null;
     });
     try {
-      await _service.writeFile(
-        widget.extensionId,
-        path,
-        _textController.text,
-      );
+      await _service.writeFile(widget.extensionId, path, _textController.text);
       if (!mounted) return;
       setState(() {
         _dirty = false;
