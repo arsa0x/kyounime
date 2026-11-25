@@ -37,9 +37,7 @@ final class ExtensionWorkspace {
 
     Future<void> visit(Directory current, String prefix) async {
       await for (final entity in current.list(followLinks: false)) {
-        final name = entity.uri.pathSegments.isEmpty
-            ? entity.path
-            : entity.uri.pathSegments[entity.uri.pathSegments.length - 1];
+        final name = entity.path.split(Platform.pathSeparator).last;
         if (name.startsWith('.')) continue;
 
         final relative = prefix.isEmpty ? name : '$prefix/$name';
@@ -83,8 +81,9 @@ final class ExtensionWorkspace {
   ) async {
     final file = await _resolveFile(extensionId, relativePath);
     if (await file.length() > maxEditableFileBytes ||
-        contents.length > maxEditableFileBytes) {
-      throw StateError('Files edited in the app must be at most 1 MiB.');
+        utf8.encode(contents).length > maxEditableFileBytes ||
+        (relativePath == 'manifest.json' && utf8.encode(contents).length > 64 * 1024)) {
+      throw StateError('Files edited in the app must be at most 1 MiB (manifest.json: 64 KiB).');
     }
 
     final temporary = File(
