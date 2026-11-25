@@ -4,7 +4,6 @@ import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
-import 'content_gateway.dart';
 import 'content_source_controller.dart';
 
 class ContentSourcePage extends StatefulWidget {
@@ -25,14 +24,7 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
   @override
   void initState() {
     super.initState();
-    controller = ContentSourceController(
-      extensionId: widget.extensionId,
-      gateway: ExtensionServiceContentGateway(
-        // The service adapter is constructed here; the controller remains
-        // independent from Flutter and the router.
-        _extensionService,
-      ),
-    );
+    controller = ContentSourceController(extensionId: widget.extensionId);
     unawaited(controller.initialize());
   }
 
