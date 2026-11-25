@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 import '../pages/bookmark/bookmark_page.dart';
 import '../pages/extension/extension_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/extension/content_source_page.dart';
+import '../pages/extension/content_details_page.dart';
 import '../pages/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -73,7 +75,24 @@ final appRouter = GoRouter(
       name: 'content-source',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) =>
-          ContentSourcePage(extensionId: state.pathParameters['extensionId']!),
+          ContentSourcePage(
+            extensionId: state.pathParameters['extensionId']!,
+            contentKind: state.uri.queryParameters['kind'] == 'manga'
+                ? rust.ContentKind.manga
+                : rust.ContentKind.anime,
+          ),
+    ),
+    GoRoute(
+      path: '/source/:extensionId/content/:contentId',
+      name: 'content-details',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => ContentDetailsPage(
+        extensionId: state.pathParameters['extensionId']!,
+        contentId: state.pathParameters['contentId']!,
+        contentKind: state.uri.queryParameters['kind'] == 'manga'
+            ? rust.ContentKind.manga
+            : rust.ContentKind.anime,
+      ),
     ),
   ],
 );
