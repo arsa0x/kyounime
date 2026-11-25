@@ -167,6 +167,14 @@ class _ExtensionPageState extends State<ExtensionPage> {
                         title: Text(item.folder),
                         subtitle: Text(item.error),
                         isThreeLine: true,
+                        trailing: IconButton(
+                          tooltip: 'Repair extension files',
+                          onPressed: () => context.pushNamed(
+                            'extension-editor',
+                            pathParameters: {'extensionId': item.folder},
+                          ),
+                          icon: const Icon(Icons.code),
+                        ),
                       ),
                     ),
                 ],
