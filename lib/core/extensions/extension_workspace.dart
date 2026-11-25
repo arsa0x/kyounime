@@ -1,0 +1,175 @@
+import 'dart:io';
+
+/// A text file inside an installed extension that can be opened by the editor.
+final class ExtensionFileEntry {
+  const ExtensionFileEntry({
+    required this.path,
+    required this.size,
+    required this.isEntryPoint,
+  });
+
+  /// Path relative to the extension directory, using forward slashes.
+  final String path;
+  final int size;
+  final bool isEntryPoint;
+}
+
+/// Restricted filesystem access for the in-app extension editor.
+///
+/// Only regular text files inside an extension's private directory are
+/// exposed. Path traversal and symbolic links are rejected.
+final class ExtensionWorkspace {
+  ExtensionWorkspace(this._root);
+
+  final Directory _root;
+
+  static const maxEditableFileBytes = 1024 * 1024;
+  static const _editableExtensions = {
+    '.js', '.mjs', '.ts', '.json', '.txt', '.md',
+    '.html', '.css', '.xml', '.yaml', '.yml',
+  };
+
+  Future<List<ExtensionFileEntry>> listFiles(String extensionId) async {
+    final directory = await _extensionDirectory(extensionId);
+    final manifest = await _readManifest(directory);
+    final files = <ExtensionFileEntry>[];
+
+    Future<void> visit(Directory current, String prefix) async {
+      await for (final entity in current.list(followLinks: false)) {
+        final name = entity.uri.pathSegments.isEmpty
+            ? entity.path
+            : entity.uri.pathSegments[entity.uri.pathSegments.length - 1];
+        if (name.startsWith('.')) continue;
+
+        final relative = prefix.isEmpty ? name : '$prefix/$name';
+        final type = await FileSystemEntity.type(entity.path, followLinks: false);
+
+        if (type == FileSystemEntityType.directory) {
+          await visit(Directory(entity.path), relative);
+        } else if (type == FileSystemEntityType.file &&
+            _isEditable(relative)) {
+          final file = File(entity.path);
+          final size = await file.length();
+          if (size <= maxEditableFileBytes) {
+            files.add(ExtensionFileEntry(
+              path: relative,
+              size: size,
+              isEntryPoint: relative == manifest['entry'],
+            ));
+          }
+        }
+      }
+    }
+
+    await visit(directory, '');
+    files.sort((a, b) => a.path.compareTo(b.path));
+    return List.unmodifiable(files);
+  }
+
+  Future<String> readFile(String extensionId, String relativePath) async {
+    final file = await _resolveFile(extensionId, relativePath);
+    final size = await file.length();
+    if (size > maxEditableFileBytes) {
+      throw StateError('This file is larger than the 1 MiB editor limit.');
+    }
+    return file.readAsString();
+  }
+
+  Future<void> writeFile(
+    String extensionId,
+    String relativePath,
+    String contents,
+  ) async {
+    final file = await _resolveFile(extensionId, relativePath);
+    if (await file.length() > maxEditableFileBytes ||
+        contents.length > maxEditableFileBytes) {
+      throw StateError('Files edited in the app must be at most 1 MiB.');
+    }
+
+    final temporary = File(
+      '${file.path}.kyounime-${DateTime.now().microsecondsSinceEpoch}.tmp',
+    );
+    try {
+      await temporary.writeAsString(contents, flush: true);
+      await temporary.rename(file.path);
+    } finally {
+      if (await temporary.exists()) await temporary.delete();
+    }
+  }
+
+  Future<File> _resolveFile(String extensionId, String relativePath) async {
+    final directory = await _extensionDirectory(extensionId);
+    final parts = _validateRelativePath(relativePath);
+    var current = directory.path;
+
+    for (var index = 0; index < parts.length; index++) {
+      current = '$current${Platform.pathSeparator}${parts[index]}';
+      final type = await FileSystemEntity.type(current, followLinks: false);
+      if (type == FileSystemEntityType.link) {
+        throw StateError('Symbolic links cannot be edited.');
+      }
+      if (index < parts.length - 1 && type != FileSystemEntityType.directory) {
+        throw StateError('The selected file path is invalid.');
+      }
+    }
+
+    if (await FileSystemEntity.type(current, followLinks: false) !=
+        FileSystemEntityType.file) {
+      throw StateError('The selected file does not exist or is not a regular file.');
+    }
+    if (!_isEditable(relativePath)) {
+      throw StateError('This file type is not supported by the editor.');
+    }
+    return File(current);
+  }
+
+  Future<Directory> _extensionDirectory(String extensionId) async {
+    if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,63}$').hasMatch(extensionId) ||
+        extensionId.endsWith('.')) {
+      throw ArgumentError.value(extensionId, 'extensionId', 'Invalid extension id.');
+    }
+
+    final root = await _root.resolveSymbolicLinks();
+    final path = '$root${Platform.pathSeparator}$extensionId';
+    if (await FileSystemEntity.type(path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw StateError('Extension directory not found.');
+    }
+    return Directory(path);
+  }
+
+  Future<Map<String, dynamic>> _readManifest(Directory directory) async {
+    final manifest = File('${directory.path}${Platform.pathSeparator}manifest.json');
+    final type = await FileSystemEntity.type(manifest.path, followLinks: false);
+    if (type != FileSystemEntityType.file) {
+      throw StateError('manifest.json is missing or is not a regular file.');
+    }
+    final json = await manifest.readAsString();
+    final decoded = jsonDecode(json);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('manifest.json must contain a JSON object.');
+    }
+    return decoded;
+  }
+
+  List<String> _validateRelativePath(String path) {
+    if (path.isEmpty ||
+        path.startsWith('/') ||
+        path.startsWith(r'\\') ||
+        path.contains(':') ||
+        path.contains('\u0000')) {
+      throw ArgumentError.value(path, 'relativePath', 'Invalid relative path.');
+    }
+
+    final parts = path.split(RegExp(r'[/\\]'));
+    if (parts.any((part) => part.isEmpty || part == '.' || part == '..')) {
+      throw ArgumentError.value(path, 'relativePath', 'Invalid relative path.');
+    }
+    return parts;
+  }
+
+  bool _isEditable(String path) {
+    final lower = path.toLowerCase();
+    return _editableExtensions.any(lower.endsWith);
+  }
+}
