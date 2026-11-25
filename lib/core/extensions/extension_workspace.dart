@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 /// A text file inside an installed extension that can be opened by the editor.
