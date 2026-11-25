@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals_flutter.dart';
 
 import 'extension_controller.dart';
-import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 class ExtensionPage extends StatefulWidget {
   const ExtensionPage({super.key});
