@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
+
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -7,9 +9,10 @@ import 'package:signals/signals_flutter.dart';
 import 'content_source_controller.dart';
 
 class ContentSourcePage extends StatefulWidget {
-  const ContentSourcePage({required this.extensionId, super.key});
+  const ContentSourcePage({required this.extensionId, required this.contentKind, super.key});
 
   final String extensionId;
+  final rust.ContentKind contentKind;
 
   @override
   State<ContentSourcePage> createState() => _ContentSourcePageState();
@@ -170,15 +173,14 @@ class _ContentList extends StatelessWidget {
                   title: Text(item.title),
                   subtitle: Text(item.id),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Content details will be connected in the next step.',
-                        ),
-                      ),
-                    );
-                  },
+                  onTap: () => context.pushNamed(
+                    'content-details',
+                    pathParameters: {
+                      'extensionId': controller.extensionId,
+                      'contentId': item.id,
+                    },
+                    queryParameters: {'kind': widget.contentKind.name},
+                  ),
                 ),
               );
             },
