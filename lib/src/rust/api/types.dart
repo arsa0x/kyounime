@@ -43,7 +43,7 @@ enum CapabilityKind {
   /// Episodes (anime) or chapters (manga) of one title.
   episodes,
 
-  /// Playable streams (anime) or page images (manga) of one episode.
+  /// Playable streams (anime) or page images (manga) of one episode or chapter.
   media,
 }
 

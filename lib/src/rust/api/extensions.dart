@@ -123,8 +123,8 @@ Future<List<Episode>> fetchEpisodes({
   contentId: contentId,
 );
 
-/// Streams (anime) or page images (manga) of one episode. Apply each
-/// source's `headers` when playing or loading it.
+/// Resolve the `media` capability: streams (anime) or page images (manga)
+/// for one episode or chapter. Apply each item's `headers` when loading it.
 Future<List<MediaSource>> fetchSources({
   required String extensionId,
   required String contentId,
@@ -135,7 +135,7 @@ Future<List<MediaSource>> fetchSources({
   episodeId: episodeId,
 );
 
-/// Search every installed source that can search and stream each source's
+/// Search every installed source that can search and return each source's
 /// answer as soon as it arrives, so the UI fills in progressively. A failing
 /// or slow source only produces its own entry with `error` set.
 ///
