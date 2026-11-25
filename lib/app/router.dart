@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../pages/bookmark/bookmark_page.dart';
 import '../pages/extension/extension_page.dart';
 import '../pages/home/home_page.dart';
+import '../pages/extension/content_source_page.dart';
 import '../pages/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -66,6 +67,14 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/source/:extensionId',
+      name: 'content-source',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => ContentSourcePage(
+        extensionId: state.pathParameters['extensionId']!,
+      ),
     ),
   ],
 );
