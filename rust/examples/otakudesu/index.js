@@ -3,7 +3,8 @@
 // Otakudesu (Indonesian subbed anime). Ported from the Dart OtakudesuSource.
 
 const BASE_URL = "https://otakudesu.blog";
-const USER_AGENT = "Mozilla/5.0 (Android 13; Mobile; rv:156.0) Gecko/156.0 Firefox/156.0";
+const USER_AGENT =
+  "Mozilla/5.0 (Android 13; Mobile; rv:156.0) Gecko/156.0 Firefox/156.0";
 
 // WordPress ajax actions the site uses to hand out a nonce and to resolve a
 // mirror into its embed URL. They are site specific and may change.
@@ -28,19 +29,28 @@ const http = new Http(BASE_URL, { headers: { "user-agent": USER_AGENT } });
  */
 async function get(path, query) {
   for (let hop = 0; hop < 4; hop++) {
-    const response = await http.get(path, hop === 0 && query ? { query } : undefined);
+    const response = await http.get(
+      path,
+      hop === 0 && query ? { query } : undefined,
+    );
 
     if (response.statusCode >= 300 && response.statusCode < 400) {
       const location = response.headers["location"];
-      if (!location) throw new Error(`HTTP ${response.statusCode} without a location (${path})`);
+      if (!location)
+        throw new Error(
+          `HTTP ${response.statusCode} without a location (${path})`,
+        );
       if (!location.startsWith("/") && !location.startsWith(BASE_URL)) {
         throw new Error(`redirected to another site: ${location}`);
       }
-      path = location.startsWith(BASE_URL) ? location.slice(BASE_URL.length) : location;
+      path = location.startsWith(BASE_URL)
+        ? location.slice(BASE_URL.length)
+        : location;
       continue;
     }
 
-    if (!response.ok) throw new Error(`HTTP ${response.statusCode} for ${path}`);
+    if (!response.ok)
+      throw new Error(`HTTP ${response.statusCode} for ${path}`);
     return response;
   }
 
@@ -76,10 +86,14 @@ function field(root, label) {
   const row = findRow(root, label);
   const b = row?.selectFirst("b");
   if (!row || !b) return "";
-  return row.normalizedText.replace(b.normalizedText, "").replace(/^\s*:\s*/, "").trim();
+  return row.normalizedText
+    .replace(b.normalizedText, "")
+    .replace(/^\s*:\s*/, "")
+    .trim();
 }
 
-const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const BASE64 =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /**
  * The runtime has no atob/TextDecoder, so decode base64 + UTF-8 by hand.
@@ -101,13 +115,15 @@ function decodeBase64(input) {
   }
 
   try {
-    return decodeURIComponent(bytes.map((byte) => "%" + byte.toString(16).padStart(2, "0")).join(""));
+    return decodeURIComponent(
+      bytes.map((byte) => "%" + byte.toString(16).padStart(2, "0")).join(""),
+    );
   } catch {
     return String.fromCharCode(...bytes); // not valid UTF-8: fall back to Latin-1
   }
 }
 
-/** @returns {Kyounime.MediaSummary} */
+/** @returns @{import(")MediaSummary} */
 function parseSummary(/** @type {Element} */ el) {
   const url = el.selectFirst(".thumb a")?.attr("href") ?? "";
 
@@ -124,21 +140,23 @@ async function listing(path, page) {
   const response = await get(page <= 1 ? path : `${path}page/${page}/`);
   const doc = new Document(response.text);
 
-  /** @type {Kyounime.MediaSummary[]} */
+  /** @type {import("./types/kyounime").ContentSummary[]} */
   const items = doc
     .select(".rapi .venz ul li .detpost")
     .map(parseSummary)
     .filter((item) => item.id !== "" && item.title !== "");
 
-  return { items, has_next: doc.selectFirst("a.next.page-numbers") !== undefined };
+  return {
+    items,
+    has_next: doc.selectFirst("a.next.page-numbers") !== undefined,
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Capabilities
 // ---------------------------------------------------------------------------
 
-/** @type {Kyounime.Extension} */
-const extension = {
+export default /** @type {import("./types/extension").Extension} */ ({
   ongoing({ page }) {
     return listing("/ongoing-anime/", page);
   },
@@ -148,7 +166,7 @@ const extension = {
     const response = await get("/", { s: query, post_type: "anime" });
     const doc = new Document(response.text);
 
-    /** @type {Kyounime.MediaSummary[]} */
+    /** @type {import("./types/kyounime").ContentSummary[]} */
     const items = [];
 
     for (const el of doc.select("ul.chivsrc li")) {
@@ -157,7 +175,12 @@ const extension = {
       const title = link?.normalizedText ?? "";
       if (!url || !title) continue;
 
-      items.push({ id: idFromUrl(url), title, cover: el.selectFirst("img")?.attr("src"), url });
+      items.push({
+        id: idFromUrl(url),
+        title,
+        cover: el.selectFirst("img")?.attr("src"),
+        url,
+      });
     }
 
     return { items, has_next: false };
@@ -196,7 +219,7 @@ const extension = {
     const lists = root.select(".episodelist");
     const list = lists.length > 1 ? lists[1] : undefined;
 
-    /** @type {Kyounime.Episode[]} */
+    /** @type {import("./types/kyounime").Episode[]} */
     const episodes = [];
 
     for (const li of list?.select("ul li") ?? []) {
@@ -228,11 +251,18 @@ const extension = {
     const mirrors = [];
 
     for (const list of doc.select("div.mirrorstream ul")) {
-      const quality = ["360p", "480p", "720p", "1080p"].find((q) => list.hasClass(`m${q}`)) ?? "unknown";
+      const quality =
+        ["360p", "480p", "720p", "1080p"].find((q) => list.hasClass(`m${q}`)) ??
+        "unknown";
 
       for (const link of list.select("li a[data-content]")) {
         const payload = (link.attr("data-content") ?? "").trim();
-        if (payload) mirrors.push({ server: link.normalizedText || "Server", quality, payload });
+        if (payload)
+          mirrors.push({
+            server: link.normalizedText || "Server",
+            quality,
+            payload,
+          });
       }
     }
 
@@ -245,11 +275,15 @@ const extension = {
     };
 
     // One nonce serves every mirror of this episode.
-    const nonceResponse = await http.postForm(AJAX_PATH, { form: { action: NONCE_ACTION }, headers });
+    const nonceResponse = await http.postForm(AJAX_PATH, {
+      form: { action: NONCE_ACTION },
+      headers,
+    });
     const nonce = JSON.parse(nonceResponse.text).data;
-    if (!nonce) throw new Error("the site did not return a nonce (ajax action changed?)");
+    if (!nonce)
+      throw new Error("the site did not return a nonce (ajax action changed?)");
 
-    /** @type {(Kyounime.MediaSource | undefined)[]} */
+    /** @type {import("./types/kyounime").MediaSource[] | undefined[]} */
     const resolved = new Array(mirrors.length).fill(undefined);
     /** @type {string[]} */
     const failures = [];
@@ -282,14 +316,22 @@ const extension = {
       }
     };
 
-    await Promise.all(Array.from({ length: Math.min(MIRROR_CONCURRENCY, mirrors.length) }, worker));
+    await Promise.all(
+      Array.from(
+        { length: Math.min(MIRROR_CONCURRENCY, mirrors.length) },
+        worker,
+      ),
+    );
 
-    const found = /** @type {Kyounime.MediaSource[]} */ (resolved.filter((source) => source !== undefined));
+    const found = /** @type {import("./types/kyounime").MediaSource[]} */ (
+      resolved.filter((source) => source !== undefined)
+    );
 
-    if (found.length === 0) throw new Error(`no mirror could be resolved: ${failures.slice(0, 3).join("; ")}`);
+    if (found.length === 0)
+      throw new Error(
+        `no mirror could be resolved: ${failures.slice(0, 3).join("; ")}`,
+      );
 
     return found;
   },
-};
-
-export default extension;
+});
