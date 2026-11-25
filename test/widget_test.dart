@@ -23,7 +23,7 @@ void main() {
     await tester.tap(find.text('Extensions').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Your extensions'), findsOneWidget);
+    expect(find.text('Installed (0)'), findsOneWidget);
 
     await tester.tap(find.text('Bookmarks').last);
     await tester.pumpAndSettle();
