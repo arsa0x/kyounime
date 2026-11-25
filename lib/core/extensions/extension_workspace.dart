@@ -80,6 +80,18 @@ final class ExtensionWorkspace {
     String contents,
   ) async {
     final file = await _resolveFile(extensionId, relativePath);
+    if (relativePath == 'manifest.json') {
+      try {
+        final decoded = jsonDecode(contents);
+        if (decoded is Map && decoded['id'] != extensionId) {
+          throw StateError(
+            'The manifest id must remain "$extensionId" because it is the extension folder name.',
+          );
+        }
+      } on FormatException {
+        // Allow temporarily invalid JSON so it can be edited and repaired.
+      }
+    }
     if (await file.length() > maxEditableFileBytes ||
         utf8.encode(contents).length > maxEditableFileBytes ||
         (relativePath == 'manifest.json' && utf8.encode(contents).length > 64 * 1024)) {
