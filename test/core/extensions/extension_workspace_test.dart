@@ -75,6 +75,28 @@ void main() {
     );
   });
 
+  test('keeps a malformed manifest editable for repair', () async {
+    final manifest = File(
+      '${extensionDirectory.path}${Platform.pathSeparator}manifest.json',
+    );
+    await manifest.writeAsString('{ invalid json');
+    final files = await workspace.listFiles('sample');
+
+    expect(files.any((file) => file.path == 'manifest.json'), isTrue);
+    expect(await workspace.readFile('sample', 'manifest.json'), '{ invalid json');
+  });
+
+  test('prevents changing the extension folder identity', () async {
+    await expectLater(
+      workspace.writeFile(
+        'sample',
+        'manifest.json',
+        '{"id":"different-id"}',
+      ),
+      throwsStateError,
+    );
+  });
+
   test('rejects invalid extension ids and oversized files', () async {
     await expectLater(
       workspace.listFiles('../sample'),
