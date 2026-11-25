@@ -97,7 +97,12 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                     ),
                   ),
                 ),
-              Expanded(child: _ContentList(controller: controller)),
+              Expanded(
+                child: _ContentList(
+                  controller: controller,
+                  contentKind: widget.contentKind,
+                ),
+              ),
             ],
           );
         },
@@ -114,9 +119,10 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
 }
 
 class _ContentList extends StatelessWidget {
-  const _ContentList({required this.controller});
+  const _ContentList({required this.controller, required this.contentKind});
 
   final ContentSourceController controller;
+  final rust.ContentKind contentKind;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +185,7 @@ class _ContentList extends StatelessWidget {
                       'extensionId': controller.extensionId,
                       'contentId': item.id,
                     },
-                    queryParameters: {'kind': widget.contentKind.name},
+                    queryParameters: {'kind': contentKind.name},
                   ),
                 ),
               );
