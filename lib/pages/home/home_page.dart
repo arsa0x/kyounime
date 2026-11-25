@@ -125,6 +125,7 @@ class _HomePageState extends State<HomePage> {
                         onTap: () => context.pushNamed(
                           'content-source',
                           pathParameters: {'extensionId': extension.id},
+                          queryParameters: {'kind': kind.name},
                         ),
                       ),
                     ),
