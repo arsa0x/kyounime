@@ -126,7 +126,7 @@ function decodeBase64(input) {
   }
 }
 
-/** @returns @{import(")MediaSummary} */
+/** @returns {import("./types/kyounime").ContentSummary} */
 function parseSummary(/** @type {Element} */ el) {
   const url = el.selectFirst(".thumb a")?.attr("href") ?? "";
 
