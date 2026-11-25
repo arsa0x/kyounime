@@ -86,6 +86,24 @@ void main() {
     expect(await workspace.readFile('sample', 'manifest.json'), '{ invalid json');
   });
 
+  test('can recreate a missing manifest', () async {
+    final manifest = File(
+      '${extensionDirectory.path}${Platform.pathSeparator}manifest.json',
+    );
+    await manifest.delete();
+
+    final files = await workspace.listFiles('sample');
+    expect(files.any((file) => file.path == 'manifest.json'), isTrue);
+    expect(await workspace.readFile('sample', 'manifest.json'), '');
+
+    await workspace.writeFile(
+      'sample',
+      'manifest.json',
+      '{"id":"sample","name":"Sample"}',
+    );
+    expect(await manifest.readAsString(), '{"id":"sample","name":"Sample"}');
+  });
+
   test('prevents changing the extension folder identity', () async {
     await expectLater(
       workspace.writeFile(
