@@ -146,7 +146,7 @@ pub struct Http {
 #[derive(Clone, Trace, JsLifetime)]
 #[rquickjs::class]
 pub struct HttpResponse {
-    #[qjs(get)]
+    #[qjs(get, rename = "statusCode")]
     status_code: u16,
 
     #[qjs(skip_trace)]
@@ -307,7 +307,7 @@ impl Http {
     pub fn new<'js>(
         ctx: Ctx<'js>,
         base_url: String,
-        options: Opt<Object<'js>>,
+        options: Opt<Option<Object<'js>>>,
     ) -> rquickjs::Result<Self> {
         let mut base_url =
             Url::parse(&base_url).map_err(|e| Self::js_error(&ctx, e.to_string()))?;
@@ -339,7 +339,7 @@ impl Http {
 
         let mut default_headers = HeaderMap::new();
 
-        if let Some(options) = options.0 {
+        if let Some(options) = options.0.flatten() {
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
             default_headers = Self::parse_headers(&ctx, headers)?;
@@ -355,12 +355,12 @@ impl Http {
         &self,
         ctx: Ctx<'js>,
         path: String,
-        options: Opt<Object<'js>>,
+        options: Opt<Option<Object<'js>>>,
     ) -> rquickjs::Result<Class<'js, HttpResponse>> {
         let url = self.build_url(&ctx, &path)?;
         let mut request = self.client.get(url);
 
-        if let Some(options) = options.0 {
+        if let Some(options) = options.0.flatten() {
             let query = Self::read_string_options(&ctx, &options, "query")?;
 
             if !query.is_empty() {
@@ -389,7 +389,7 @@ impl Http {
         ctx: Ctx<'js>,
         path: String,
         json_body: String,
-        options: Opt<Object<'js>>,
+        options: Opt<Option<Object<'js>>>,
     ) -> rquickjs::Result<Class<'js, HttpResponse>> {
         let url = self.build_url(&ctx, &path)?;
 
@@ -402,7 +402,7 @@ impl Http {
             .header("Content-Type", "application/json")
             .json(&json);
 
-        if let Some(options) = options.0 {
+        if let Some(options) = options.0.flatten() {
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
             for (name, value) in Self::parse_headers(&ctx, headers)? {
@@ -410,6 +410,43 @@ impl Http {
                     request = request.header(header_name, value);
                 }
             }
+        }
+
+        let response = request
+            .send()
+            .await
+            .map_err(|e| Self::js_error(&ctx, e.to_string()))?;
+
+        Self::make_response(ctx, response).await
+    }
+
+    /// POST with an `application/x-www-form-urlencoded` body, which is what
+    /// classic server-rendered sites (for example WordPress `admin-ajax.php`)
+    /// expect. Options: `{ form: {...}, headers: {...} }`.
+    #[qjs(rename = "postForm")]
+    pub async fn post_form<'js>(
+        &self,
+        ctx: Ctx<'js>,
+        path: String,
+        options: Opt<Option<Object<'js>>>,
+    ) -> rquickjs::Result<Class<'js, HttpResponse>> {
+        let url = self.build_url(&ctx, &path)?;
+        let mut request = self.client.post(url);
+
+        if let Some(options) = options.0.flatten() {
+            let form = Self::read_string_options(&ctx, &options, "form")?;
+
+            request = request.form(&form);
+
+            let headers = Self::read_string_options(&ctx, &options, "headers")?;
+
+            for (name, value) in Self::parse_headers(&ctx, headers)? {
+                if let Some(header_name) = name {
+                    request = request.header(header_name, value);
+                }
+            }
+        } else {
+            request = request.form(&HashMap::<String, String>::new());
         }
 
         let response = request
