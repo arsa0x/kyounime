@@ -145,11 +145,14 @@ final class ExtensionWorkspace {
       throw StateError('manifest.json is missing or is not a regular file.');
     }
     final json = await manifest.readAsString();
-    final decoded = jsonDecode(json);
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('manifest.json must contain a JSON object.');
+    try {
+      final decoded = jsonDecode(json);
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } on FormatException {
+      // Keep manifest.json editable even when it is malformed, so users can
+      // repair a broken extension from inside the app.
+      return <String, dynamic>{};
     }
-    return decoded;
   }
 
   List<String> _validateRelativePath(String path) {
