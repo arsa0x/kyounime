@@ -102,6 +102,7 @@ final class ContentSourceController {
     final requestedPage = reset ? 1 : page.value + 1;
     if (reset) {
       isLoading.value = true;
+      isLoadingMore.value = false;
       error.value = null;
     } else {
       isLoadingMore.value = true;
