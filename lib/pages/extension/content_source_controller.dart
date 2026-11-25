@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
@@ -8,10 +9,7 @@ final class ContentSourceController {
   ContentSourceController({
     required this.extensionId,
     ContentGateway? gateway,
-  }) : _gateway = gateway ?? _defaultGateway();
-
-  static ContentGateway _defaultGateway() =>
-      throw StateError('Provide a ContentGateway through the page provider.');
+  }) : _gateway = gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
 
   final String extensionId;
   final ContentGateway _gateway;
