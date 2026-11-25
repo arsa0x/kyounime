@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -144,6 +145,10 @@ class _ExtensionPageState extends State<ExtensionPage> {
                           extension.id,
                       onUninstall: () =>
                           _uninstallExtension(extension.id, extension.name),
+                      onEdit: () => context.pushNamed(
+                        'extension-editor',
+                        pathParameters: {'extensionId': extension.id},
+                      ),
                     ),
                 if (broken.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -179,11 +184,13 @@ class _ExtensionTile extends StatelessWidget {
     required this.extension,
     required this.isUninstalling,
     required this.onUninstall,
+    required this.onEdit,
   });
 
   final rust.ExtensionInfo extension;
   final bool isUninstalling;
   final VoidCallback onUninstall;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -209,15 +216,25 @@ class _ExtensionTile extends StatelessWidget {
             ],
           ),
           isThreeLine: true,
-          trailing: IconButton(
-            tooltip: 'Uninstall',
-            onPressed: isUninstalling ? null : onUninstall,
-            icon: isUninstalling
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.delete_outline),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Edit extension files',
+                onPressed: onEdit,
+                icon: const Icon(Icons.code),
+              ),
+              IconButton(
+                tooltip: 'Uninstall',
+                onPressed: isUninstalling ? null : onUninstall,
+                icon: isUninstalling
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.delete_outline),
+              ),
+            ],
           ),
         ),
       ),
