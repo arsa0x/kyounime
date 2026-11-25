@@ -1,0 +1,191 @@
+# API reference
+
+An extension is an ES module. Export an object with one function per declared
+capability, either as the default export or as named exports:
+
+```js
+export default {
+  async search({ query, page }) {
+    /* ... */
+  },
+};
+// or
+export async function search({ query, page }) {
+  /* ... */
+}
+```
+
+Functions may be `async`. Machine-readable versions of everything below are in
+`types/extension.d.ts` (the contract) and `types/kyounime.d.ts` (the globals).
+
+---
+
+## 1. What you return
+
+The core validates every result. A missing required field, or a field of the
+wrong type, fails the call with an _invalid result_ error instead of showing
+broken data. Unknown extra fields are ignored; optional fields may be omitted,
+`undefined` or `null`. Results larger than 8 MiB are rejected.
+
+**Ids** are opaque strings. A number is accepted and converted
+(`id: 42` becomes `"42"`). Whatever you return as `id` is what the app later
+passes back to `details`, `episodes` and `sources`, so use something that lets
+you rebuild the page (a slug or path).
+
+### `Page<MediaSummary>` (ongoing, trending, search)
+
+| Field      | Type             | Required | Notes                                       |
+| ---------- | ---------------- | -------- | ------------------------------------------- |
+| `items`    | `MediaSummary[]` | yes      |                                             |
+| `has_next` | `boolean`        | no       | Whether `page + 1` exists. Default `false`. |
+
+`MediaSummary`: `id` (required), `title` (required), `cover?`, `url?`
+(the title's page on the website).
+
+### `MediaDetails` (details)
+
+`id`, `title` (required); `cover?`, `description?`, `status?` (free text such
+as "Ongoing"), `genres?: string[]`, `url?`.
+
+### `Episode[]` (episodes)
+
+`id` (required); `title?`, `number?` (a number, may be fractional: `10.5`),
+`date?` (shown as is). For manga these are chapters. Order is up to you; the
+app shows them in the order returned.
+
+### `MediaSource[]` (sources)
+
+`url` (required); `label?` (for example `"720p"`), `headers?: Record<string,string>`
+sent by the player or image loader (typically `referer`). For manga each item
+is one page image, in reading order.
+
+---
+
+## 2. What you receive
+
+| Capability        | Argument                                   |
+| ----------------- | ------------------------------------------ |
+| ongoing, trending | `{ page: number }`                         |
+| search            | `{ query: string, page: number }`          |
+| details, episodes | `{ id: string }` (a `MediaSummary.id`)     |
+| sources           | `{ media_id: string, episode_id: string }` |
+
+---
+
+## 3. Globals
+
+Only `Http` and `Document` exist, plus standard ECMAScript built-ins
+(`JSON`, `Promise`, `Map`, `RegExp`, …). There is **no**
+`fetch`, `console`, `setTimeout`, `require`, `window` or `document`.
+
+### `Http`
+
+```js
+const http = new Http("https://example.com", {
+  headers: { "user-agent": "…" },
+});
+const response = await http.get("/search", { query: { q: "naruto", page: 2 } });
+const posted = await http.post("/api", JSON.stringify({ a: 1 }));
+const form = await http.postForm("/ajax", { form: { action: "x", id: 5 } });
+```
+
+| Member                                | Description                                                                                                                                                                                                    |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Http(baseUrl, { headers? })`     | `baseUrl` must be http(s), no credentials, and its origin must be in `allowed_origins`, otherwise **it throws**. A path in `baseUrl` becomes a prefix for all requests. `headers` are sent with every request. |
+| `get(path, { query?, headers? })`     | `path` is relative to the base URL (a leading `/` is fine). `query` values may be strings or numbers and are URL-encoded for you. Per-request `headers` override client ones.                                  |
+| `post(path, jsonBody, { headers? })`  | `jsonBody` is an **already serialized** JSON string (`JSON.stringify(...)`); invalid JSON throws. Sent as `application/json`.                                                                                  |
+| `postForm(path, { form?, headers? })` | Sends `form` (string or number values) as `application/x-www-form-urlencoded`, like an HTML form or WordPress `admin-ajax.php`.                                                                                |
+
+Both return `Promise<HttpResponse>`:
+
+| Property     | Description                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `statusCode` | Number, e.g. `200`.                                                                                        |
+| `ok`         | `true` for 200–299. Non-2xx responses **do not throw**; check this.                                        |
+| `text`       | Body decoded as UTF-8.                                                                                     |
+| `headers`    | Object of **lowercase** header names. Invalid-text headers are omitted; a repeated header keeps one value. |
+
+Behaviour to remember:
+
+- **Redirects are not followed.** A 301/302 comes back as a normal response;
+  read `headers["location"]` and request it yourself.
+- Timeout 15 s per request; response body limit 2 MiB; UTF-8 text only.
+- A path that resolves to a different origin is rejected.
+- HTTPS is verified against bundled Mozilla root certificates.
+- Network errors (DNS, TLS, timeout) reject the promise with a message.
+- There is no cookie jar. Send cookies yourself through `headers` if needed.
+
+### `Document` and `Element`
+
+```js
+const doc = new Document(html); // never fails on bad HTML
+const links = doc.select("ul.list > li a"); // Element[]
+const first = doc.selectFirst("h1"); // Element | undefined
+```
+
+Parsing is lenient (like a browser's) but this is **not a DOM**: no elements
+are implied or moved, so `<tr>` is not wrapped in `<tbody>`. Limits: 4 MiB of
+input, 200,000 elements, nesting depth 256 (exceeding one throws).
+
+`Document`: `text`, `select(css)`, `selectFirst(css)`.
+
+`Element` properties:
+
+| Property                                   | Meaning                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `tag`                                      | lowercase tag name                                                   |
+| `id`, `className`                          | the attributes, `""` when absent                                     |
+| `classList`                                | `string[]`                                                           |
+| `text`                                     | descendant text, entities decoded, whitespace untouched              |
+| `normalizedText`                           | `text` with whitespace collapsed and trimmed (what you usually want) |
+| `attrs`                                    | all attributes by lowercase name                                     |
+| `parent`, `nextSibling`, `previousSibling` | `Element \| undefined`                                               |
+| `children`                                 | direct child elements (no text nodes)                                |
+
+`Element` methods: `attr(name)` (→ `string | undefined`, case-insensitive),
+`hasAttr(name)`, `hasClass(name)`, `select(css)`, `selectFirst(css)`,
+`matches(css)`, `closest(css)`.
+
+`element.select()` searches descendants only (not the element itself), but
+the selector may mention ancestors outside it, like `querySelectorAll`.
+
+Elements stay valid as long as you hold a reference.
+
+#### Supported selectors
+
+Tag, `*`, `#id`, `.class`; attributes `[a]`, `[a=v]`, `[a~=v]`, `[a|=v]`,
+`[a^=v]`, `[a$=v]`, `[a*=v]` (optional ` i` flag for case-insensitive);
+combinators ` `, `>`, `+`, `~`; lists `a, b`; pseudo-classes `:first-child`,
+`:last-child`, `:only-child`, `:first-of-type`, `:last-of-type`,
+`:only-of-type`, `:nth-child()`, `:nth-last-child()`, `:nth-of-type()`,
+`:nth-last-of-type()`, `:root`, `:not()`.
+
+**Not supported:** backslash escapes, `:has()`, `:is()`, pseudo-elements.
+An invalid or unsupported selector throws.
+
+---
+
+## 4. Errors
+
+Throw an `Error` for anything that goes wrong; the message is shown to the
+developer and logged. Rejected promises and thrown errors are equivalent.
+
+How the host classifies failures:
+
+| Kind          | When                                                                |
+| ------------- | ------------------------------------------------------------------- |
+| Script        | your code threw / rejected, hit a resource limit, or failed to load |
+| InvalidResult | returned data of the wrong shape                                    |
+| MissingExport | declared in the manifest, not exported                              |
+| Timeout       | the call exceeded its deadline (30 s by default)                    |
+| Unsupported   | the app called a capability the manifest does not declare           |
+
+After a timeout the extension's runtime is discarded and recreated on the next
+call, so module-level state does not survive it.
+
+## 5. State between calls
+
+Module-level variables persist between calls **while the runtime is alive**
+(handy for caching a token or an id map), but the app may unload an idle
+extension at any time and restarts it on demand. Treat module state as a cache,
+never as storage.

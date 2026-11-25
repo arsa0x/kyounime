@@ -1,59 +1,42 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
-class App extends StatelessWidget {
-  final StatefulNavigationShell navigationShell;
+import 'router.dart';
 
-  const App({super.key, required this.navigationShell});
+class KyouNimeApp extends StatelessWidget {
+  const KyouNimeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    const darkColorScheme = ColorScheme.dark(
+      primary: Color(0xFFE0E0E0),
+      onPrimary: Color(0xFF202020),
+      secondary: Color(0xFFBDBDBD),
+      surface: Color(0xFF171717),
+    );
 
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
-        onTap: (int index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        type: BottomNavigationBarType.fixed,
-        showUnselectedLabels: false,
-        showSelectedLabels: false,
-        currentIndex: navigationShell.currentIndex,
-        selectedItemColor: colorScheme.primary,
-        backgroundColor: colorScheme.surface,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(LucideIcons.bookOpen300),
-            activeIcon: Icon(LucideIcons.bookOpen400),
-            label: "Manga",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(LucideIcons.clapperboard300),
-            activeIcon: Icon(LucideIcons.clapperboard400),
-            label: "Anime",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(LucideIcons.house300),
-            activeIcon: Icon(LucideIcons.house400),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(LucideIcons.bookmark300),
-            activeIcon: Icon(LucideIcons.bookmark400),
-            label: "Bookmark",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(LucideIcons.user300),
-            activeIcon: Icon(LucideIcons.user400),
-            label: "Profile",
-          ),
-        ],
+    return MaterialApp.router(
+      title: 'KyouNime',
+      debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.dark,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF303030),
+          secondary: Color(0xFF616161),
+        ),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: darkColorScheme,
+        scaffoldBackgroundColor: const Color(0xFF111111),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF111111),
+          foregroundColor: Color(0xFFF2F2F2),
+          elevation: 0,
+          centerTitle: false,
+        ),
+      ),
+      routerConfig: appRouter,
     );
   }
 }

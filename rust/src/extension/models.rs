@@ -1,0 +1,208 @@
+//! The data extensions return, validated on the Rust side.
+//!
+//! Extension scripts are third-party code, so everything they return is
+//! deserialized into these types and rejected if a required field is missing
+//! or has the wrong type. Unknown extra fields are ignored. Field names are
+//! `snake_case` in JavaScript, matching `types/extension.d.ts`.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Deserializer, Serialize};
+use typeshare::typeshare;
+
+/// Ids are opaque strings, but scrapers often get them as numbers from JSON
+/// APIs, so a number is accepted and converted.
+fn id_from_string_or_number<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<String, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Id {
+        Text(String),
+        Number(serde_json::Number),
+    }
+
+    match Id::deserialize(deserializer)? {
+        Id::Text(text) => Ok(text),
+        Id::Number(number) => Ok(number.to_string()),
+    }
+}
+
+/// One page of a listing. Page numbers start at 1.
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Page<T> {
+    pub items: Vec<T>,
+    #[serde(default)]
+    pub has_next: bool,
+}
+
+/// A title in a listing (ongoing, trending, search results).
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentSummary {
+    #[serde(deserialize_with = "id_from_string_or_number")]
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub cover: Option<String>,
+    /// The page on the original website, if any.
+    #[serde(default)]
+    pub url: Option<String>,
+}
+
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentDetails {
+    #[serde(deserialize_with = "id_from_string_or_number")]
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub cover: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Free text such as "Ongoing" or "Completed"; sites do not agree on a
+    /// vocabulary, so it is not an enum.
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub genres: Vec<String>,
+    #[serde(default)]
+    pub url: Option<String>,
+}
+
+/// An anime episode or a manga chapter.
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Episode {
+    #[serde(deserialize_with = "id_from_string_or_number")]
+    pub id: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub number: Option<f64>,
+    /// As shown by the site; no date format is enforced.
+    #[serde(default)]
+    pub date: Option<String>,
+}
+
+/// A playable stream (anime) or a page image (manga).
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MediaSource {
+    pub url: String,
+    /// For example "720p" or "Server 2".
+    #[serde(default)]
+    pub label: Option<String>,
+    /// Headers the player or image loader must send, such as `referer`.
+    #[typeshare(serialized_as = "HashMap<String, String>")]
+    #[serde(default)]
+    pub headers: BTreeMap<String, String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_numeric_ids_and_missing_optionals() {
+        let page: Page<ContentSummary> = serde_json::from_str(
+            r#"{"items":[{"id":42,"title":"A"},{"id":"b","title":"B","cover":"c","extra":1}]}"#,
+        )
+        .unwrap();
+
+        assert_eq!(page.items[0].id, "42");
+        assert_eq!(page.items[1].cover.as_deref(), Some("c"));
+        assert!(!page.has_next);
+    }
+
+    #[test]
+    fn deserializes_all_extension_models_and_optional_fields() {
+        let details: ContentDetails = serde_json::from_value(serde_json::json!({
+            "id": 123,
+            "title": "Example",
+            "description": "Description",
+            "status": "Ongoing",
+            "genres": ["Action", "Adventure"],
+            "unknown": true
+        }))
+        .unwrap();
+        assert_eq!(details.id, "123");
+        assert_eq!(details.cover, None);
+        assert_eq!(details.genres, vec!["Action".to_string(), "Adventure".to_string()]);
+        assert_eq!(details.url, None);
+
+        let episode: Episode = serde_json::from_value(serde_json::json!({
+            "id": "chapter-10",
+            "number": 10.5
+        }))
+        .unwrap();
+        assert_eq!(episode.number, Some(10.5));
+        assert_eq!(episode.title, None);
+        assert_eq!(episode.date, None);
+
+        let media: MediaSource = serde_json::from_value(serde_json::json!({
+            "url": "https://cdn.example/image.jpg",
+            "headers": { "referer": "https://example.com" }
+        }))
+        .unwrap();
+        assert_eq!(media.label, None);
+        assert_eq!(
+            media.headers.get("referer").map(String::as_str),
+            Some("https://example.com")
+        );
+    }
+
+    #[test]
+    fn page_defaults_has_next_and_preserves_explicit_value() {
+        let first: Page<ContentSummary> = serde_json::from_str(
+            r#"{"items":[{"id":"one","title":"One"}]}"#,
+        )
+        .unwrap();
+        assert!(!first.has_next);
+
+        let second: Page<ContentSummary> = serde_json::from_str(
+            r#"{"items":[],"has_next":true}"#,
+        )
+        .unwrap();
+        assert!(second.has_next);
+    }
+
+    #[test]
+    fn rejects_wrong_types_for_contract_fields() {
+        assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":"x","title":42}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":null,"title":"x"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<Page<ContentSummary>>(
+            r#"{"items":[],"has_next":"yes"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentDetails>(
+            r#"{"id":"x","title":"x","genres":"action"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<Episode>(
+            r#"{"id":"x","number":"10"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<MediaSource>(
+            r#"{"url":"https://cdn.example/video.m3u8","headers":{"referer":1}}"#
+        ).is_err());
+    }
+
+    #[test]
+    fn rejects_non_finite_episode_numbers() {
+        assert!(serde_json::from_str::<Episode>(
+            r#"{"id":"x","number":1e999}"#
+        ).is_err());
+    }
+
+    #[test]
+    fn rejects_missing_required_fields() {
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"id":"x"}"#).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"title":"x"}"#).is_err());
+        assert!(serde_json::from_str::<Page<ContentSummary>>(r#"{"has_next":true}"#).is_err());
+        assert!(serde_json::from_str::<MediaSource>(r#"{"label":"x"}"#).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(r#"{"id":true,"title":"x"}"#).is_err());
+    }
+}

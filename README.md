@@ -1,35 +1,17 @@
-# KyouNime
+# kyounime
 
-KyouNime is a Flutter application for discovering and watching anime, as well as reading manga from multiple online sources.
+A new Flutter project.
 
-The project aims to provide a simple user experience while maintaining a clean, modular, and extensible codebase.
+## Getting Started
 
-> [!NOTE]
-> KyouNime is currently under development. Features, UI, architecture, and project structure may change as development progresses.
+This project is a starting point for a Flutter application.
 
-## Goals
+A few resources to get you started if this is your first Flutter project:
 
-- Support multiple anime and manga sources.
-- Keep source-specific implementations separate and modular.
-- Maintain a clean, readable, and extensible codebase.
-- Make it easy to add new sources and features.
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
 
-## Sources Compatibility
-
-KyouNime is designed to support multiple content sources, each with different capabilities and feature support.
-
-## Anime
-
-The following table describes the contracts currently supported by each anime source.
-
-|  Source   | Search | Ongoing | Completed | Trending | Detail | Stream | Download |
-| :-------: | :----: | :-----: | :-------: | :------: | :----: | :----: | :------: |
-| Otakudesu |   ✅   |   ✅    |    ✅     |    ❌    |   ✅   |        |          |
-|  Animein  |   ✅   |   ✅    |           |    ✅    |   ✅   |        |          |
-| Alqanime  |   ✅   |   ✅    |           |          |        |        |          |
-| Mynimeku  |   ✅   |   ✅    |           |          |        |        |          |
-|  Nekopoi  |   ✅   |   ✅    |           |          |        |        |          |
-
-## License
-
-Licensed under the MIT License. See [LICENSE](https://github.com/arsa0x/kyounime/blob/main/LICENSE) for more information.
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.

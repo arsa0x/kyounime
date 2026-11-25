@@ -1,97 +1,151 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/app/routes/app_route_names.dart';
-import 'package:kyounime/app/routes/app_route_paths.dart';
-import 'package:kyounime/features/anime/anime.dart';
-import 'package:kyounime/features/anime/anime_routes.dart';
-import 'package:kyounime/features/anime/pages/anime_search_page.dart';
-import 'package:kyounime/features/bookmark/bookmark.dart';
-import 'package:kyounime/features/home/home.dart';
-import 'package:kyounime/features/manga/manga.dart';
-import 'package:kyounime/features/settings/settings.dart';
-import 'package:kyounime/features/user/user.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 
-import 'app.dart';
+import '../pages/bookmark/bookmark_page.dart';
+import '../pages/extension/extension_page.dart';
+import '../pages/home/home_page.dart';
+import '../pages/extension/content_source_page.dart';
+import '../pages/extension/content_details_page.dart';
+import '../pages/extension/extension_editor_page.dart';
+import '../pages/settings/settings_page.dart';
 
-final router = GoRouter(
-  initialLocation: AppRoutePaths.home,
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _homeNavigatorKey = GlobalKey<NavigatorState>();
+final _extensionNavigatorKey = GlobalKey<NavigatorState>();
+final _bookmarkNavigatorKey = GlobalKey<NavigatorState>();
+final _settingsNavigatorKey = GlobalKey<NavigatorState>();
+
+final appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: '/home',
   routes: [
-    // Full-screen routes share the root navigator. In particular, opening
-    // anime details from Search must not push from the root navigator into
-    // a StatefulShellBranch navigator.
-    GoRoute(
-      name: AppRouteNames.search,
-      path: AppRoutePaths.search,
-      builder: (context, state) => const AnimeSearchPage(),
-    ),
-    GoRoute(
-      name: AppRouteNames.sourceSettings,
-      path: AppRoutePaths.sourceSettings,
-      builder: (context, state) => const SourceSettingsPage(),
-    ),
-    ...buildAnimeRoutes(),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
-        return App(navigationShell: navigationShell);
+        return _AppNavigationShell(navigationShell: navigationShell);
       },
       branches: [
-        // Branch order must match the bottom-navigation item order in App.
         StatefulShellBranch(
+          navigatorKey: _homeNavigatorKey,
           routes: [
             GoRoute(
-              path: AppRoutePaths.manga,
-              builder: (context, state) => const Manga(),
+              path: '/home',
+              name: 'home',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: HomePage()),
             ),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _extensionNavigatorKey,
           routes: [
             GoRoute(
-              name: AppRouteNames.anime,
-              path: AppRoutePaths.anime,
-              builder: (context, state) => const Anime(),
+              path: '/extensions',
+              name: 'extensions',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: ExtensionPage()),
             ),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _bookmarkNavigatorKey,
           routes: [
             GoRoute(
-              path: AppRoutePaths.home,
-              builder: (context, state) => const Home(),
+              path: '/bookmarks',
+              name: 'bookmarks',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: BookmarkPage()),
             ),
           ],
         ),
         StatefulShellBranch(
+          navigatorKey: _settingsNavigatorKey,
           routes: [
             GoRoute(
-              path: AppRoutePaths.bookmark,
-              builder: (context, state) => const Bookmark(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutePaths.user,
-              builder: (context, state) => const User(),
+              path: '/settings',
+              name: 'settings',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: SettingsPage()),
             ),
           ],
         ),
       ],
     ),
-  ],
-  errorBuilder: (context, state) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Page not found')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            state.error?.toString() ?? 'The requested page could not be found.',
-            textAlign: TextAlign.center,
+    GoRoute(
+      path: '/extensions/:extensionId/editor',
+      name: 'extension-editor',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => ExtensionEditorPage(
+        extensionId: state.pathParameters['extensionId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/source/:extensionId',
+      name: 'content-source',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) =>
+          ContentSourcePage(
+            extensionId: state.pathParameters['extensionId']!,
+            contentKind: state.uri.queryParameters['kind'] == 'manga'
+                ? rust.ContentKind.manga
+                : rust.ContentKind.anime,
           ),
-        ),
+    ),
+    GoRoute(
+      path: '/source/:extensionId/content/:contentId',
+      name: 'content-details',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => ContentDetailsPage(
+        extensionId: state.pathParameters['extensionId']!,
+        contentId: state.pathParameters['contentId']!,
+        contentKind: state.uri.queryParameters['kind'] == 'manga'
+            ? rust.ContentKind.manga
+            : rust.ContentKind.anime,
+      ),
+    ),
+  ],
+);
+
+class _AppNavigationShell extends StatelessWidget {
+  const _AppNavigationShell({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) {
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.extension_outlined),
+            selectedIcon: Icon(Icons.extension_rounded),
+            label: 'Extensions',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bookmark_border_rounded),
+            selectedIcon: Icon(Icons.bookmark_rounded),
+            label: 'Bookmarks',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Settings',
+          ),
+        ],
       ),
     );
-  },
-);
+  }
+}

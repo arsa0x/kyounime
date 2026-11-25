@@ -1,16 +1,30 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:kyounime/main.dart';
+import 'package:kyounime/app/app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const Main());
+  testWidgets('starts on Home and exposes the main navigation', (tester) async {
+    await tester.pumpWidget(const KyouNimeApp());
+
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Extensions'), findsOneWidget);
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('switches between the main navigation destinations', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const KyouNimeApp());
+
+    await tester.tap(find.text('Extensions').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Installed (0)'), findsOneWidget);
+
+    await tester.tap(find.text('Bookmarks').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your library'), findsOneWidget);
   });
 }

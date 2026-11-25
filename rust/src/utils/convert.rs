@@ -1,0 +1,340 @@
+//! Conversions between `kyounime_core` types and the Dart-facing ones.
+//! Kept outside `api/` so flutter_rust_bridge does not try to expose them.
+
+use std::fmt;
+
+use crate::api::types::*;
+use crate::extension::error::Error;
+use crate::extension::manager::{BrokenExtension, InstallOutcome, SourceSearch};
+use crate::extension::manifest::{Capability, ContentType, Manifest};
+use crate::extension::models;
+
+impl From<ContentKind> for ContentType {
+    fn from(kind: ContentKind) -> Self {
+        match kind {
+            ContentKind::Anime => ContentType::Anime,
+            ContentKind::Manga => ContentType::Manga,
+        }
+    }
+}
+
+impl From<ContentType> for ContentKind {
+    fn from(content_type: ContentType) -> Self {
+        match content_type {
+            ContentType::Anime => ContentKind::Anime,
+            ContentType::Manga => ContentKind::Manga,
+        }
+    }
+}
+
+impl From<CapabilityKind> for Capability {
+    fn from(kind: CapabilityKind) -> Self {
+        match kind {
+            CapabilityKind::Ongoing => Capability::Ongoing,
+            CapabilityKind::Trending => Capability::Trending,
+            CapabilityKind::Search => Capability::Search,
+            CapabilityKind::Details => Capability::Details,
+            CapabilityKind::Episodes => Capability::Episodes,
+            CapabilityKind::Media => Capability::Media,
+        }
+    }
+}
+
+impl From<Capability> for CapabilityKind {
+    fn from(capability: Capability) -> Self {
+        match capability {
+            Capability::Ongoing => CapabilityKind::Ongoing,
+            Capability::Trending => CapabilityKind::Trending,
+            Capability::Search => CapabilityKind::Search,
+            Capability::Details => CapabilityKind::Details,
+            Capability::Episodes => CapabilityKind::Episodes,
+            Capability::Media => CapabilityKind::Media,
+        }
+    }
+}
+
+impl From<Manifest> for ExtensionInfo {
+    fn from(manifest: Manifest) -> Self {
+        Self {
+            id: manifest.id,
+            name: manifest.name,
+            version: manifest.version,
+            content_kinds: manifest.content_types.into_iter().map(Into::into).collect(),
+            capabilities: manifest.capabilities.into_iter().map(Into::into).collect(),
+            allowed_origins: manifest.allowed_origins,
+        }
+    }
+}
+
+impl From<BrokenExtension> for BrokenExtensionInfo {
+    fn from(broken: BrokenExtension) -> Self {
+        Self {
+            folder: broken.folder,
+            error: broken.error,
+        }
+    }
+}
+
+impl From<InstallOutcome> for InstallResult {
+    fn from(outcome: InstallOutcome) -> Self {
+        Self {
+            extension: outcome.manifest.into(),
+            previous_version: outcome.previous_version,
+        }
+    }
+}
+
+impl From<models::ContentSummary> for ContentSummary {
+    fn from(item: models::ContentSummary) -> Self {
+        Self {
+            id: item.id,
+            title: item.title,
+            cover: item.cover,
+            url: item.url,
+        }
+    }
+}
+
+impl From<models::Page<models::ContentSummary>> for ContentPage {
+    fn from(page: models::Page<models::ContentSummary>) -> Self {
+        Self {
+            items: page.items.into_iter().map(Into::into).collect(),
+            has_next: page.has_next,
+        }
+    }
+}
+
+impl From<models::ContentDetails> for ContentDetails {
+    fn from(details: models::ContentDetails) -> Self {
+        Self {
+            id: details.id,
+            title: details.title,
+            cover: details.cover,
+            description: details.description,
+            status: details.status,
+            genres: details.genres,
+            url: details.url,
+        }
+    }
+}
+
+impl From<models::Episode> for Episode {
+    fn from(episode: models::Episode) -> Self {
+        Self {
+            id: episode.id,
+            title: episode.title,
+            number: episode.number,
+            date: episode.date,
+        }
+    }
+}
+
+impl From<models::MediaSource> for MediaSource {
+    fn from(source: models::MediaSource) -> Self {
+        Self {
+            url: source.url,
+            label: source.label,
+            headers: source.headers.into_iter().collect(),
+        }
+    }
+}
+
+impl From<Error> for ExtensionError {
+    fn from(error: Error) -> Self {
+        let message = error.to_string();
+
+        let (kind, extension_id) = match error {
+            Error::NotFound(id) => (ErrorKind::NotFound, Some(id)),
+            Error::Unsupported { id, .. } => (ErrorKind::Unsupported, Some(id)),
+            Error::Package(_) => (ErrorKind::InvalidPackage, None),
+            Error::Manifest(_) => (ErrorKind::InvalidManifest, None),
+            Error::Io(_) => (ErrorKind::Io, None),
+            Error::MissingExport(_) => (ErrorKind::MissingExport, None),
+            Error::Script(_) => (ErrorKind::Script, None),
+            Error::Timeout => (ErrorKind::Timeout, None),
+            Error::InvalidResult(_) => (ErrorKind::InvalidResult, None),
+            Error::WorkerStopped => (ErrorKind::WorkerStopped, None),
+        };
+
+        Self {
+            kind,
+            message,
+            extension_id,
+        }
+    }
+}
+
+impl ExtensionError {
+    pub(crate) fn not_initialized() -> Self {
+        Self {
+            kind: ErrorKind::NotInitialized,
+            message: "init_extensions must be called before using extensions".into(),
+            extension_id: None,
+        }
+    }
+
+    /// Attach the extension a failure belongs to, unless already known.
+    pub(crate) fn for_extension(mut self, id: &str) -> Self {
+        self.extension_id.get_or_insert_with(|| id.to_owned());
+        self
+    }
+}
+
+impl fmt::Display for ExtensionError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for ExtensionError {}
+
+impl From<SourceSearch> for SourceSearchResult {
+    fn from(answer: SourceSearch) -> Self {
+        let id = answer.extension.id.clone();
+
+        let (page, error) = match answer.result {
+            Ok(page) => (Some(page.into()), None),
+            Err(error) => (None, Some(ExtensionError::from(error).for_extension(&id))),
+        };
+
+        Self {
+            extension_id: id,
+            extension_name: answer.extension.name,
+            page,
+            error,
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::{BTreeMap, HashMap};
+
+    #[test]
+    fn content_and_capability_enums_round_trip() {
+        for (kind, content_type) in [
+            (ContentKind::Anime, ContentType::Anime),
+            (ContentKind::Manga, ContentType::Manga),
+        ] {
+            assert_eq!(ContentType::from(kind), content_type);
+            assert_eq!(ContentKind::from(content_type), kind);
+        }
+
+        for (kind, capability) in [
+            (CapabilityKind::Ongoing, Capability::Ongoing),
+            (CapabilityKind::Trending, Capability::Trending),
+            (CapabilityKind::Search, Capability::Search),
+            (CapabilityKind::Details, Capability::Details),
+            (CapabilityKind::Episodes, Capability::Episodes),
+            (CapabilityKind::Media, Capability::Media),
+        ] {
+            assert_eq!(Capability::from(kind), capability);
+            assert_eq!(CapabilityKind::from(capability), kind);
+        }
+    }
+
+    #[test]
+    fn extension_models_convert_to_dart_models_without_losing_fields() {
+        let summary = models::ContentSummary {
+            id: "42".into(),
+            title: "Example".into(),
+            cover: Some("cover.jpg".into()),
+            url: Some("https://example.com/title".into()),
+        };
+        let page = models::Page {
+            items: vec![summary],
+            has_next: true,
+        };
+        let dart_page = ContentPage::from(page);
+        assert_eq!(dart_page.items[0].id, "42");
+        assert_eq!(dart_page.items[0].cover.as_deref(), Some("cover.jpg"));
+        assert!(dart_page.has_next);
+
+        let details = ContentDetails::from(models::ContentDetails {
+            id: "42".into(),
+            title: "Example".into(),
+            cover: None,
+            description: Some("Description".into()),
+            status: Some("Ongoing".into()),
+            genres: vec!["Action".into()],
+            url: None,
+        });
+        assert_eq!(details.description.as_deref(), Some("Description"));
+        assert_eq!(details.genres, ["Action"]);
+
+        let episode = Episode::from(models::Episode {
+            id: "chapter-10".into(),
+            title: Some("Chapter 10".into()),
+            number: Some(10.5),
+            date: None,
+        });
+        assert_eq!(episode.id, "chapter-10");
+        assert_eq!(episode.number, Some(10.5));
+
+        let media = MediaSource::from(models::MediaSource {
+            url: "https://cdn.example/page.jpg".into(),
+            label: Some("Page 1".into()),
+            headers: BTreeMap::from([("referer".into(), "https://example.com".into())]),
+        });
+        assert_eq!(media.label.as_deref(), Some("Page 1"));
+        assert_eq!(
+            media.headers,
+            HashMap::from([("referer".into(), "https://example.com".into())])
+        );
+    }
+
+    #[test]
+    fn core_errors_map_to_dart_error_kinds() {
+        let cases = [
+            (
+                Error::NotFound("missing".into()),
+                ErrorKind::NotFound,
+                Some("missing"),
+            ),
+            (
+                Error::Unsupported {
+                    id: "site".into(),
+                    capability: Capability::Media,
+                },
+                ErrorKind::Unsupported,
+                Some("site"),
+            ),
+            (Error::Package("bad zip".into()), ErrorKind::InvalidPackage, Some("site")),
+            (
+                Error::Manifest("bad manifest".into()),
+                ErrorKind::InvalidManifest,
+                Some("site"),
+            ),
+            (Error::Io("disk error".into()), ErrorKind::Io, Some("site")),
+            (
+                Error::MissingExport(Capability::Search),
+                ErrorKind::MissingExport,
+                Some("site"),
+            ),
+            (Error::Script("script failed".into()), ErrorKind::Script, Some("site")),
+            (Error::Timeout, ErrorKind::Timeout, Some("site")),
+            (
+                Error::InvalidResult("wrong shape".into()),
+                ErrorKind::InvalidResult,
+                Some("site"),
+            ),
+            (Error::WorkerStopped, ErrorKind::WorkerStopped, Some("site")),
+        ];
+
+        for (error, expected_kind, expected_extension_id) in cases {
+            let dart_error = ExtensionError::from(error).for_extension("site");
+            assert_eq!(dart_error.kind, expected_kind);
+            assert_eq!(dart_error.extension_id.as_deref(), expected_extension_id);
+            assert!(!dart_error.message.is_empty());
+        }
+    }
+
+    #[test]
+    fn known_extension_ids_are_not_overwritten_when_attaching_context() {
+        let error = ExtensionError::from(Error::NotFound("missing".into()))
+            .for_extension("fallback");
+        assert_eq!(error.extension_id.as_deref(), Some("missing"));
+    }
+}
