@@ -9,8 +9,7 @@ This page is the extension-development entry point. The detailed API and runtime
 From the repository's `rust/` directory:
 
 ```sh
-cargo ky init my-source --content-type anime
-cd my-source
+cargo ky init examples/my-source --content-type anime
 ```
 
 Edit `manifest.json` to add the website origins the extension needs under `allowed_origins`, then implement the capabilities declared by the manifest in `index.js`.
@@ -18,15 +17,15 @@ Edit `manifest.json` to add the website origins the extension needs under `allow
 Validate and run the extension:
 
 ```sh
-cargo ky check .
-cargo ky run . --capability ongoing
-cargo ky run . --query example
+cargo ky check examples/my-source
+cargo ky run examples/my-source --capability ongoing
+cargo ky run examples/my-source --query example
 ```
 
 Package it for installation:
 
 ```sh
-cargo ky bundle .
+cargo ky bundle examples/my-source
 ```
 
 For command syntax, chaining behavior, watch mode, and packaging details, read the [CLI reference](../../rust/docs/cli.md).
