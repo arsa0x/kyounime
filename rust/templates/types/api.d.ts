@@ -38,6 +38,13 @@ interface HttpPostOptions {
   headers?: Record<string, HttpValue>;
 }
 
+interface HttpPostFormOptions {
+  /** Form fields; values are URL-encoded by the host. */
+  form?: Record<string, HttpValue>;
+  /** Extra headers for this request, applied after the client defaults. */
+  headers?: Record<string, HttpValue>;
+}
+
 /**
  * An HTTP client bound to a single origin.
  *
@@ -74,6 +81,15 @@ declare class Http {
     jsonBody: string,
     options?: HttpPostOptions,
   ): Promise<HttpResponse>;
+
+  /**
+   * Sends `application/x-www-form-urlencoded` fields, as a classic HTML form
+   * (or WordPress `admin-ajax.php`) expects.
+   *
+   * @param options.form Field names and values (numbers are converted).
+   * @param options.headers Extra headers, applied after the client defaults.
+   */
+  postForm(path: string, options?: HttpPostFormOptions): Promise<HttpResponse>;
 }
 
 /** The result of `Http.get` / `Http.post`. Non-2xx statuses do not throw. */
