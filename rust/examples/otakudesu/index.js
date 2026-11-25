@@ -29,10 +29,13 @@ const http = new Http(BASE_URL, { headers: { "user-agent": USER_AGENT } });
  */
 async function get(path, query) {
   for (let hop = 0; hop < 4; hop++) {
-    const response = await http.get(
-      path,
-      hop === 0 && query ? { query } : undefined,
-    );
+    // Do not pass an explicit `undefined` for the optional native
+    // options argument. QuickJS CLI accepts it, but the Flutter-hosted
+    // binding may try to convert it into an Object before applying Opt.
+    const response =
+      hop === 0 && query
+        ? await http.get(path, { query })
+        : await http.get(path);
 
     if (response.statusCode >= 300 && response.statusCode < 400) {
       const location = response.headers["location"];
