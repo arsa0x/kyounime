@@ -87,10 +87,7 @@ void main() {
     });
 
     test('preserves update information in the notice', () async {
-      picker.package = const ExtensionPackage(
-        name: 'alpha.zip',
-        bytes: [1],
-      );
+      picker.package = const ExtensionPackage(name: 'alpha.zip', bytes: [1]);
       gateway.installResult = rust.InstallResult(
         extension_: _extension('alpha', version: '2.0.0'),
         previousVersion: '1.0.0',
@@ -102,10 +99,7 @@ void main() {
     });
 
     test('captures installation errors and resets loading state', () async {
-      picker.package = const ExtensionPackage(
-        name: 'invalid.zip',
-        bytes: [1],
-      );
+      picker.package = const ExtensionPackage(name: 'invalid.zip', bytes: [1]);
       gateway.installError = StateError('Invalid package');
 
       final result = await controller.installFromFile();

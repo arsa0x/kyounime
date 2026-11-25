@@ -39,26 +39,48 @@ class _HomePageState extends State<HomePage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
-                Text('Discover', style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  'Discover',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
                 const SizedBox(height: 8),
                 const Text('Choose an installed source to browse its catalog.'),
                 const SizedBox(height: 20),
                 SegmentedButton<rust.ContentKind>(
                   segments: const [
-                    ButtonSegment(value: rust.ContentKind.anime, label: Text('Anime'), icon: Icon(Icons.movie_outlined)),
-                    ButtonSegment(value: rust.ContentKind.manga, label: Text('Manga'), icon: Icon(Icons.menu_book_outlined)),
+                    ButtonSegment(
+                      value: rust.ContentKind.anime,
+                      label: Text('Anime'),
+                      icon: Icon(Icons.movie_outlined),
+                    ),
+                    ButtonSegment(
+                      value: rust.ContentKind.manga,
+                      label: Text('Manga'),
+                      icon: Icon(Icons.menu_book_outlined),
+                    ),
                   ],
                   selected: {kind},
-                  onSelectionChanged: (selection) => controller.selectContentKind(selection.first),
+                  onSelectionChanged: (selection) =>
+                      controller.selectContentKind(selection.first),
                 ),
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Expanded(child: Text('Sources (${extensions.length})', style: Theme.of(context).textTheme.titleLarge)),
-                    IconButton(onPressed: controller.load, tooltip: 'Refresh sources', icon: const Icon(Icons.refresh)),
+                    Expanded(
+                      child: Text(
+                        'Sources (${extensions.length})',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: controller.load,
+                      tooltip: 'Refresh sources',
+                      icon: const Icon(Icons.refresh),
+                    ),
                   ],
                 ),
-                if (controller.isLoading.value && controller.extensions.value.isEmpty)
+                if (controller.isLoading.value &&
+                    controller.extensions.value.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(child: CircularProgressIndicator()),
@@ -67,12 +89,16 @@ class _HomePageState extends State<HomePage> {
                   _HomeMessage(
                     icon: Icons.error_outline,
                     message: error.toString(),
-                    action: TextButton(onPressed: controller.load, child: const Text('Retry')),
+                    action: TextButton(
+                      onPressed: controller.load,
+                      child: const Text('Retry'),
+                    ),
                   )
                 else if (extensions.isEmpty)
                   _HomeMessage(
                     icon: Icons.extension_outlined,
-                    message: 'No ${kind.name} sources installed yet. Install an extension to start browsing.',
+                    message:
+                        'No ${kind.name} sources installed yet. Install an extension to start browsing.',
                     action: TextButton(
                       onPressed: () => context.go('/extensions'),
                       child: const Text('Manage extensions'),
@@ -83,7 +109,11 @@ class _HomePageState extends State<HomePage> {
                     Card(
                       child: ListTile(
                         leading: CircleAvatar(
-                          child: Icon(kind == rust.ContentKind.anime ? Icons.movie_outlined : Icons.menu_book_outlined),
+                          child: Icon(
+                            kind == rust.ContentKind.anime
+                                ? Icons.movie_outlined
+                                : Icons.menu_book_outlined,
+                          ),
                         ),
                         title: Text(extension.name),
                         subtitle: Text(
@@ -123,7 +153,7 @@ class _HomeMessage extends StatelessWidget {
           Icon(icon, size: 30),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
-          if (action != null) action!,
+          ?action,
         ],
       ),
     ),

@@ -72,9 +72,8 @@ final appRouter = GoRouter(
       path: '/source/:extensionId',
       name: 'content-source',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => ContentSourcePage(
-        extensionId: state.pathParameters['extensionId']!,
-      ),
+      builder: (context, state) =>
+          ContentSourcePage(extensionId: state.pathParameters['extensionId']!),
     ),
   ],
 );

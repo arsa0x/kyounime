@@ -16,8 +16,7 @@ abstract interface class ExtensionManagerGateway {
 }
 
 /// Production adapter between the feature controller and the Rust service.
-final class ExtensionServiceManagerGateway
-    implements ExtensionManagerGateway {
+final class ExtensionServiceManagerGateway implements ExtensionManagerGateway {
   const ExtensionServiceManagerGateway(this.service);
 
   final ExtensionService service;

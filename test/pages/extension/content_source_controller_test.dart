@@ -47,11 +47,16 @@ void main() {
       await controller.loadMore();
 
       expect(gateway.searchPages, [1, 2]);
-      expect(controller.items.value.map((item) => item.id), ['search-1', 'search-2']);
+      expect(controller.items.value.map((item) => item.id), [
+        'search-1',
+        'search-2',
+      ]);
     });
 
     test('does not search when extension lacks search capability', () async {
-      gateway.installed = [_extension(capabilities: const [rust.CapabilityKind.ongoing])];
+      gateway.installed = [
+        _extension(capabilities: const [rust.CapabilityKind.ongoing]),
+      ];
 
       await controller.initialize();
       await controller.search('test');
@@ -145,11 +150,8 @@ final class _FakeGateway implements ContentGateway {
   Future<rust.ContentDetails> fetchDetails({
     required String extensionId,
     required String contentId,
-  }) async => rust.ContentDetails(
-    id: contentId,
-    title: contentId,
-    genres: const [],
-  );
+  }) async =>
+      rust.ContentDetails(id: contentId, title: contentId, genres: const []);
 
   @override
   Future<List<rust.Episode>> fetchEpisodes({

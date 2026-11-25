@@ -6,10 +6,9 @@ import 'content_gateway.dart';
 
 /// State for browsing one installed extension as a content source.
 final class ContentSourceController {
-  ContentSourceController({
-    required this.extensionId,
-    ContentGateway? gateway,
-  }) : _gateway = gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
+  ContentSourceController({required this.extensionId, ContentGateway? gateway})
+    : _gateway =
+          gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
 
   final String extensionId;
   final ContentGateway _gateway;
@@ -27,11 +26,14 @@ final class ContentSourceController {
   int _requestVersion = 0;
 
   bool get supportsOngoing =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.ongoing) ?? false;
+      extension.value?.capabilities.contains(rust.CapabilityKind.ongoing) ??
+      false;
   bool get supportsTrending =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.trending) ?? false;
+      extension.value?.capabilities.contains(rust.CapabilityKind.trending) ??
+      false;
   bool get supportsSearch =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.search) ?? false;
+      extension.value?.capabilities.contains(rust.CapabilityKind.search) ??
+      false;
 
   List<rust.CapabilityKind> get listingCapabilities => [
     if (supportsOngoing) rust.CapabilityKind.ongoing,
@@ -53,7 +55,9 @@ final class ContentSourceController {
       } else if (supportsSearch) {
         selectedCapability.value = rust.CapabilityKind.search;
       } else {
-        throw StateError('This extension does not provide a browsing capability.');
+        throw StateError(
+          'This extension does not provide a browsing capability.',
+        );
       }
     } catch (cause) {
       error.value = cause;

@@ -142,10 +142,8 @@ class _ExtensionPageState extends State<ExtensionPage> {
                       isUninstalling:
                           controller.uninstallingExtensionId.value ==
                           extension.id,
-                      onUninstall: () => _uninstallExtension(
-                        extension.id,
-                        extension.name,
-                      ),
+                      onUninstall: () =>
+                          _uninstallExtension(extension.id, extension.name),
                     ),
                 if (broken.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -200,9 +198,7 @@ class _ExtensionTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: ListTile(
-          leading: const CircleAvatar(
-            child: Icon(Icons.extension_outlined),
-          ),
+          leading: const CircleAvatar(child: Icon(Icons.extension_outlined)),
           title: Text(extension.name),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

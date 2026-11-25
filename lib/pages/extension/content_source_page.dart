@@ -7,10 +7,7 @@ import 'package:signals/signals_flutter.dart';
 import 'content_source_controller.dart';
 
 class ContentSourcePage extends StatefulWidget {
-  const ContentSourcePage({
-    required this.extensionId,
-    super.key,
-  });
+  const ContentSourcePage({required this.extensionId, super.key});
 
   final String extensionId;
 
@@ -33,7 +30,8 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
     return Scaffold(
       appBar: AppBar(
         title: SignalBuilder(
-          builder: (context) => Text(controller.extension.value?.name ?? 'Source'),
+          builder: (context) =>
+              Text(controller.extension.value?.name ?? 'Source'),
         ),
       ),
       body: SignalBuilder(
@@ -44,7 +42,10 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (error != null && extension == null) {
-            return _ErrorView(message: error.toString(), onRetry: controller.initialize);
+            return _ErrorView(
+              message: error.toString(),
+              onRetry: controller.initialize,
+            );
           }
 
           return Column(
@@ -73,8 +74,11 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: ChoiceChip(
                             label: Text(_capabilityLabel(capability)),
-                            selected: controller.selectedCapability.value == capability,
-                            onSelected: (_) => controller.selectCapability(capability),
+                            selected:
+                                controller.selectedCapability.value ==
+                                capability,
+                            onSelected: (_) =>
+                                controller.selectCapability(capability),
                           ),
                         ),
                     ],
@@ -83,11 +87,14 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Text(error.toString(), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  child: Text(
+                    error.toString(),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ),
-              Expanded(
-                child: _ContentList(controller: controller),
-              ),
+              Expanded(child: _ContentList(controller: controller)),
             ],
           );
         },
@@ -95,11 +102,12 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
     );
   }
 
-  String _capabilityLabel(rust.CapabilityKind capability) => switch (capability) {
-    rust.CapabilityKind.ongoing => 'Ongoing',
-    rust.CapabilityKind.trending => 'Trending',
-    _ => capability.name,
-  };
+  String _capabilityLabel(rust.CapabilityKind capability) =>
+      switch (capability) {
+        rust.CapabilityKind.ongoing => 'Ongoing',
+        rust.CapabilityKind.trending => 'Trending',
+        _ => capability.name,
+      };
 }
 
 class _ContentList extends StatelessWidget {
@@ -129,9 +137,14 @@ class _ContentList extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: Center(
                     child: OutlinedButton(
-                      onPressed: controller.isLoadingMore.value ? null : controller.loadMore,
+                      onPressed: controller.isLoadingMore.value
+                          ? null
+                          : controller.loadMore,
                       child: controller.isLoadingMore.value
-                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Load more'),
                     ),
                   ),
@@ -141,18 +154,29 @@ class _ContentList extends StatelessWidget {
               return Card(
                 child: ListTile(
                   leading: item.cover == null
-                      ? const SizedBox(width: 48, child: Icon(Icons.image_outlined))
+                      ? const SizedBox(
+                          width: 48,
+                          child: Icon(Icons.image_outlined),
+                        )
                       : SizedBox(
                           width: 48,
-                          child: Image.network(item.cover!, fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined)),
+                          child: Image.network(
+                            item.cover!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) =>
+                                const Icon(Icons.broken_image_outlined),
+                          ),
                         ),
                   title: Text(item.title),
                   subtitle: Text(item.id),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Content details will be connected in the next step.')),
+                      const SnackBar(
+                        content: Text(
+                          'Content details will be connected in the next step.',
+                        ),
+                      ),
                     );
                   },
                 ),

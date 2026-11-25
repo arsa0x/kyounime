@@ -7,11 +7,7 @@ const maxExtensionPackageBytes = 16 * 1024 * 1024;
 /// Prefer [path] when available so the Rust core can read the file directly.
 /// [bytes] is the fallback for platforms that do not expose a local path.
 class ExtensionPackage {
-  const ExtensionPackage({
-    required this.name,
-    this.path,
-    this.bytes,
-  });
+  const ExtensionPackage({required this.name, this.path, this.bytes});
 
   final String name;
   final String? path;
@@ -22,8 +18,7 @@ abstract interface class ExtensionPackagePicker {
   Future<ExtensionPackage?> pickPackage();
 }
 
-final class FilePickerExtensionPackagePicker
-    implements ExtensionPackagePicker {
+final class FilePickerExtensionPackagePicker implements ExtensionPackagePicker {
   const FilePickerExtensionPackagePicker();
 
   @override
@@ -51,9 +46,6 @@ final class FilePickerExtensionPackagePicker
       );
     }
 
-    return ExtensionPackage(
-      name: file.name,
-      bytes: await file.readAsBytes(),
-    );
+    return ExtensionPackage(name: file.name, bytes: await file.readAsBytes());
   }
 }

@@ -7,7 +7,8 @@ import '../extension/content_gateway.dart';
 /// Loads and filters the sources available on the Home page.
 final class HomeController {
   HomeController({ContentGateway? gateway})
-    : _gateway = gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
+    : _gateway =
+          gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
 
   final ContentGateway _gateway;
 

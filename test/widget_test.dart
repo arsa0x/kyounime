@@ -1,11 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyounime/app/app.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('starts on Home and exposes the main navigation', (
-    tester,
-  ) async {
+  testWidgets('starts on Home and exposes the main navigation', (tester) async {
     await tester.pumpWidget(const KyouNimeApp());
 
     expect(find.text('Discover'), findsOneWidget);
