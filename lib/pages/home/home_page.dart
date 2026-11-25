@@ -1,80 +1,131 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
+import 'dart:async';
 
-class HomePage extends StatelessWidget {
+import 'package:go_router/go_router.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
+import 'package:material_ui/material_ui.dart';
+import 'package:signals/signals_flutter.dart';
+
+import 'home_controller.dart';
+
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final HomeController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = HomeController();
+    unawaited(controller.load());
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('KyouNime')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text('Discover', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          Text(
-            'Explore anime and manga from your installed sources.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 28),
-          Text('Anime', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          const _DiscoveryPlaceholder(
-            icon: Icons.movie_outlined,
-            title: 'Anime discovery',
-            description: 'Anime recommendations and updates will appear here.',
-          ),
-          const SizedBox(height: 24),
-          Text('Manga', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          const _DiscoveryPlaceholder(
-            icon: Icons.menu_book_outlined,
-            title: 'Manga discovery',
-            description: 'Discover manga from the sources you install.',
-          ),
-          const SizedBox(height: 24),
-          OutlinedButton.icon(
-            onPressed: () => context.go('/extensions'),
-            icon: const Icon(Icons.extension_outlined),
-            label: const Text('Manage extensions'),
-          ),
-        ],
+      body: SignalBuilder(
+        builder: (context) {
+          final kind = controller.contentKind.value;
+          final extensions = controller.visibleExtensions;
+          final error = controller.error.value;
+
+          return RefreshIndicator(
+            onRefresh: controller.load,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              children: [
+                Text('Discover', style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 8),
+                const Text('Choose an installed source to browse its catalog.'),
+                const SizedBox(height: 20),
+                SegmentedButton<rust.ContentKind>(
+                  segments: const [
+                    ButtonSegment(value: rust.ContentKind.anime, label: Text('Anime'), icon: Icon(Icons.movie_outlined)),
+                    ButtonSegment(value: rust.ContentKind.manga, label: Text('Manga'), icon: Icon(Icons.menu_book_outlined)),
+                  ],
+                  selected: {kind},
+                  onSelectionChanged: (selection) => controller.selectContentKind(selection.first),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(child: Text('Sources (${extensions.length})', style: Theme.of(context).textTheme.titleLarge)),
+                    IconButton(onPressed: controller.load, tooltip: 'Refresh sources', icon: const Icon(Icons.refresh)),
+                  ],
+                ),
+                if (controller.isLoading.value && controller.extensions.value.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (error != null)
+                  _HomeMessage(
+                    icon: Icons.error_outline,
+                    message: error.toString(),
+                    action: TextButton(onPressed: controller.load, child: const Text('Retry')),
+                  )
+                else if (extensions.isEmpty)
+                  _HomeMessage(
+                    icon: Icons.extension_outlined,
+                    message: 'No ${kind.name} sources installed yet. Install an extension to start browsing.',
+                    action: TextButton(
+                      onPressed: () => context.go('/extensions'),
+                      child: const Text('Manage extensions'),
+                    ),
+                  )
+                else
+                  for (final extension in extensions)
+                    Card(
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          child: Icon(kind == rust.ContentKind.anime ? Icons.movie_outlined : Icons.menu_book_outlined),
+                        ),
+                        title: Text(extension.name),
+                        subtitle: Text(
+                          'v${extension.version} · ${extension.capabilities.map((item) => item.name).join(', ')}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.pushNamed(
+                          'content-source',
+                          pathParameters: {'extensionId': extension.id},
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-class _DiscoveryPlaceholder extends StatelessWidget {
-  const _DiscoveryPlaceholder({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
+class _HomeMessage extends StatelessWidget {
+  const _HomeMessage({required this.icon, required this.message, this.action});
 
   final IconData icon;
-  final String title;
-  final String description;
+  final String message;
+  final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
+  Widget build(BuildContext context) => Card(
+    child: Padding(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 28),
-          const SizedBox(height: 16),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 6),
-          Text(description, style: Theme.of(context).textTheme.bodyMedium),
+          Icon(icon, size: 30),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          if (action != null) action!,
         ],
       ),
-    );
-  }
+    ),
+  );
 }
