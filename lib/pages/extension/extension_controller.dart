@@ -85,7 +85,7 @@ final class ExtensionManagerController {
           : 'Updated ${result.extension_.name} from $previousVersion '
                 'to ${result.extension_.version}.';
 
-      await refresh();
+      await _refreshAfterMutation();
       return result;
     } catch (cause) {
       error.value = cause;
@@ -105,12 +105,19 @@ final class ExtensionManagerController {
     try {
       await _gateway.uninstallExtension(extensionId);
       notice.value = 'Extension $extensionId was uninstalled.';
-      await refresh();
+      await _refreshAfterMutation();
     } catch (cause) {
       error.value = cause;
     } finally {
       uninstallingExtensionId.value = null;
     }
+  }
+
+  /// Ensures a refresh started before a mutation cannot leave stale data.
+  Future<void> _refreshAfterMutation() async {
+    final pending = _refreshTask;
+    if (pending != null) await pending;
+    await refresh();
   }
 
   Future<void> rescan() async {
@@ -120,7 +127,7 @@ final class ExtensionManagerController {
     try {
       await _gateway.rescanExtensions();
       notice.value = 'Extension registry refreshed.';
-      await refresh();
+      await _refreshAfterMutation();
     } catch (cause) {
       error.value = cause;
     }
