@@ -201,20 +201,6 @@ pub async fn fetch_details(
         .map_err(call_error(&extension_id))
 }
 
-/// Episodes (anime) or chapters (manga) of a title.
-pub async fn fetch_episodes(
-    extension_id: String,
-    content_id: String,
-) -> Result<Vec<Episode>, ExtensionError> {
-    let manager = state::manager()?;
-
-    manager
-        .episodes(&extension_id, &content_id)
-        .await
-        .map(|episodes| episodes.into_iter().map(Into::into).collect())
-        .map_err(call_error(&extension_id))
-}
-
 /// Resolve the `media` capability: streams (anime) or page images (manga)
 /// for one episode or chapter. Apply each item's `headers` when loading it.
 pub async fn fetch_sources(

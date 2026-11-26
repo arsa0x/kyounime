@@ -47,7 +47,7 @@ For command syntax, chaining behavior, watch mode, and packaging details, read t
 - The runtime does not provide a browser engine. HTTP returns response content; HTML parsing is performed by `Document`.
 - Do not assume redirects are followed automatically.
 - The app displays or enables operations based on the extension's declared capabilities.
-- For manga, `episodes` represent chapters and `media` entries represent page images.
+- `details` returns the title together with its `episodes`; for manga these represent chapters and `media` entries represent page images.
 
 ## Example extension
 

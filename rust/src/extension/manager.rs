@@ -46,7 +46,7 @@ use tokio::task::JoinSet;
 
 use crate::extension::error::{Error, Result};
 use crate::extension::manifest::{Capability, ContentType, Manifest};
-use crate::extension::models::{ContentDetails, ContentSummary, Episode, MediaSource, Page};
+use crate::extension::models::{ContentDetails, ContentSummary, MediaSource, Page};
 use crate::extension::package::{MAX_MANIFEST_BYTES, Package};
 use crate::extension::{Extension, Source};
 
@@ -503,12 +503,6 @@ impl ExtensionManager {
 
     pub async fn details(&self, id: &str, content_id: &str) -> Result<ContentDetails> {
         self.call(id, Capability::Details, json!({ "id": content_id }))
-            .await
-    }
-
-    /// Episodes (anime) or chapters (manga) of a title.
-    pub async fn episodes(&self, id: &str, content_id: &str) -> Result<Vec<Episode>> {
-        self.call(id, Capability::Episodes, json!({ "id": content_id }))
             .await
     }
 

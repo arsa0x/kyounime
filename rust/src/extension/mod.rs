@@ -454,7 +454,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::extension::models::{ContentDetails, ContentSummary, Episode, MediaSource, Page};
+    use crate::extension::models::{ContentDetails, ContentSummary, MediaSource, Page};
 
     const SECOND: Duration = Duration::from_secs(1);
 
@@ -504,7 +504,7 @@ mod tests {
     #[tokio::test]
     async fn every_capability_obeys_the_extension_data_contract() {
         let extension = start(
-            r#"["ongoing", "trending", "search", "details", "episodes", "media"]"#,
+            r#"["ongoing", "trending", "search", "details", "media"]"#,
             r#"export default {
                 ongoing: ({ page }) => ({
                     items: [{ id: 101, title: "Ongoing " + page }],
@@ -520,12 +520,9 @@ mod tests {
                 details: ({ id }) => ({
                     id: Number(id),
                     title: "Details",
-                    genres: ["Action"]
+                    genres: ["Action"],
+                    episodes: [{ id: Number(id) + 1, number: 10.5 }]
                 }),
-                episodes: ({ id }) => [{
-                    id: Number(id) + 1,
-                    number: 10.5
-                }],
                 media: ({ content_id, episode_id }) => [{
                     url: "https://cdn.example/" + content_id + "/" + episode_id,
                     label: "720p",
@@ -568,12 +565,9 @@ mod tests {
         assert_eq!(details.id, "303");
         assert_eq!(details.genres, vec!["Action".to_string()]);
 
-        let episodes: Vec<Episode> = extension
-            .call(Capability::Episodes, json!({ "id": "303" }), SECOND)
-            .await
-            .unwrap();
-        assert_eq!(episodes[0].id, "304");
-        assert_eq!(episodes[0].number, Some(10.5));
+        assert_eq!(details.episodes.len(), 1);
+        assert_eq!(details.episodes[0].id, "304");
+        assert_eq!(details.episodes[0].number, Some(10.5));
 
         let media: Vec<MediaSource> = extension
             .call(
@@ -594,13 +588,12 @@ mod tests {
     #[tokio::test]
     async fn each_capability_rejects_an_invalid_result_shape() {
         let extension = start(
-            r#"["ongoing", "trending", "search", "details", "episodes", "media"]"#,
+            r#"["ongoing", "trending", "search", "details", "media"]"#,
             r#"export default {
                 ongoing: () => ({ items: [{ title: "missing id" }] }),
                 trending: () => ({ items: "not an array" }),
                 search: () => ({ items: [], has_next: "yes" }),
                 details: () => ({ id: "x" }),
-                episodes: () => [{ id: "x", number: "first" }],
                 media: () => [{ label: "missing url" }]
             };"#,
         )
@@ -632,17 +625,33 @@ mod tests {
             Err(Error::InvalidResult(_))
         ));
         assert!(matches!(
-            extension.call::<Vec<Episode>>(
-                Capability::Episodes, json!({ "id": "x" }), SECOND
-            ).await,
-            Err(Error::InvalidResult(_))
-        ));
-        assert!(matches!(
             extension.call::<Vec<MediaSource>>(
                 Capability::Media,
                 json!({ "content_id": "x", "episode_id": "y" }),
                 SECOND
             ).await,
+            Err(Error::InvalidResult(_))
+        ));
+    }
+
+    #[tokio::test]
+    async fn an_invalid_episode_inside_details_rejects_the_whole_result() {
+        let extension = start(
+            r#"["details"]"#,
+            r#"export default {
+                details: () => ({
+                    id: "x", title: "x",
+                    episodes: [{ id: "1", number: 1 }, { id: "2", number: "second" }]
+                })
+            };"#,
+        )
+        .await
+        .unwrap();
+
+        assert!(matches!(
+            extension
+                .call::<ContentDetails>(Capability::Details, json!({ "id": "x" }), SECOND)
+                .await,
             Err(Error::InvalidResult(_))
         ));
     }

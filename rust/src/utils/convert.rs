@@ -34,7 +34,6 @@ impl From<CapabilityKind> for Capability {
             CapabilityKind::Trending => Capability::Trending,
             CapabilityKind::Search => Capability::Search,
             CapabilityKind::Details => Capability::Details,
-            CapabilityKind::Episodes => Capability::Episodes,
             CapabilityKind::Media => Capability::Media,
         }
     }
@@ -47,7 +46,6 @@ impl From<Capability> for CapabilityKind {
             Capability::Trending => CapabilityKind::Trending,
             Capability::Search => CapabilityKind::Search,
             Capability::Details => CapabilityKind::Details,
-            Capability::Episodes => CapabilityKind::Episodes,
             Capability::Media => CapabilityKind::Media,
         }
     }
@@ -114,6 +112,7 @@ impl From<models::ContentDetails> for ContentDetails {
             status: details.status,
             genres: details.genres,
             url: details.url,
+            episodes: details.episodes.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -227,7 +226,6 @@ mod tests {
             (CapabilityKind::Trending, Capability::Trending),
             (CapabilityKind::Search, Capability::Search),
             (CapabilityKind::Details, Capability::Details),
-            (CapabilityKind::Episodes, Capability::Episodes),
             (CapabilityKind::Media, Capability::Media),
         ] {
             assert_eq!(Capability::from(kind), capability);
@@ -260,9 +258,18 @@ mod tests {
             status: Some("Ongoing".into()),
             genres: vec!["Action".into()],
             url: None,
+            episodes: vec![models::Episode {
+                id: "e1".into(),
+                title: Some("One".into()),
+                number: Some(1.0),
+                date: None,
+            }],
         });
         assert_eq!(details.description.as_deref(), Some("Description"));
         assert_eq!(details.genres, ["Action"]);
+        assert_eq!(details.episodes.len(), 1);
+        assert_eq!(details.episodes[0].id, "e1");
+        assert_eq!(details.episodes[0].number, Some(1.0));
 
         let episode = Episode::from(models::Episode {
             id: "chapter-10".into(),

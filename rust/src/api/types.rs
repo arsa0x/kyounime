@@ -21,10 +21,8 @@ pub enum CapabilityKind {
     Ongoing,
     Trending,
     Search,
-    /// Metadata for one title.
+    /// One title with its metadata and its episodes (anime) or chapters (manga).
     Details,
-    /// Episodes (anime) or chapters (manga) of one title.
-    Episodes,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
 }
@@ -83,6 +81,8 @@ pub struct ContentDetails {
     pub status: Option<String>,
     pub genres: Vec<String>,
     pub url: Option<String>,
+    /// Episodes (anime) or chapters (manga), in display order.
+    pub episodes: Vec<Episode>,
 }
 
 /// An anime episode or a manga chapter.

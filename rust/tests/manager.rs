@@ -576,10 +576,10 @@ async fn can_filter_sources_by_capability_and_content_type() {
     let manga = zip_of(&[
         (
             "manifest.json",
-            &manifest_json("manga-m", "1.0.0", r#"["search","episodes"]"#, "[]")
+            &manifest_json("manga-m", "1.0.0", r#"["search","details"]"#, "[]")
                 .replace("\"anime\"", "\"manga\""),
         ),
-        ("index.js", "export default { search() {}, episodes() {} };"),
+        ("index.js", "export default { search() {}, details() {} };"),
     ]);
     manager.install(manga).await.unwrap();
 
@@ -596,7 +596,7 @@ async fn can_filter_sources_by_capability_and_content_type() {
         ["manga-m"]
     );
     assert_eq!(
-        ids(manager.list_supporting(Capability::Episodes, &[])),
+        ids(manager.list_supporting(Capability::Details, &[])),
         ["manga-m"]
     );
     assert!(

@@ -8,7 +8,7 @@
 //!   "api_version": 1,
 //!   "content_types": ["anime"],
 //!   "entry": "index.js",
-//!   "capabilities": ["ongoing", "search", "details", "episodes", "media"],
+//!   "capabilities": ["ongoing", "search", "details", "media"],
 //!   "allowed_origins": ["https://otakudesu.example"]
 //! }
 //! ```
@@ -42,10 +42,8 @@ pub enum Capability {
     Ongoing,
     Trending,
     Search,
-    /// Metadata for one title.
+    /// One title with its metadata and its episodes (anime) or chapters (manga).
     Details,
-    /// Episodes (anime) or chapters (manga) of one title.
-    Episodes,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
 }
@@ -58,7 +56,6 @@ impl Capability {
             Self::Trending => "trending",
             Self::Search => "search",
             Self::Details => "details",
-            Self::Episodes => "episodes",
             Self::Media => "media",
         }
     }

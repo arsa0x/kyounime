@@ -59,7 +59,7 @@ export default {
 
     return { items, has_next: doc.selectFirst("a.next") !== undefined };
   },
-  // trending, search, details, episodes, media ...
+  // trending, search, details (with its episodes), media ...
 };
 ```
 
@@ -75,7 +75,7 @@ kyounime check .                       # manifest, exports, common mistakes
 ```
 
 `run` without `-c` runs every declared capability in order and chains them:
-`details`, `episodes` and `media` use the first result of the earlier steps,
+`details` and `media` use the first result of the earlier steps (the first listing item, then the first episode of its `details`),
 so one command exercises the whole flow. Pass `--id` / `--episode` to pick
 specific ones.
 
