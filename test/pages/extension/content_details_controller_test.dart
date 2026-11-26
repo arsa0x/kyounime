@@ -21,7 +21,9 @@ void main() {
       await controller.initialize();
 
       expect(controller.details.value?.title, 'Frieren');
-      expect(controller.episodes.value.map((episode) => episode.id), ['ep-1']);
+      expect(controller.details.value?.episodes.map((episode) => episode.id), [
+        'ep-1',
+      ]);
       expect(gateway.detailsRequests, 1);
       expect(gateway.episodeRequests, 1);
       expect(controller.error.value, isNull);
@@ -33,7 +35,10 @@ void main() {
 
       expect(gateway.sourceRequests, ['ep-1']);
       expect(controller.selectedEpisode.value?.id, 'ep-1');
-      expect(controller.mediaSources.value.single.url, 'https://cdn.example/video.m3u8');
+      expect(
+        controller.mediaSources.value.single.url,
+        'https://cdn.example/video.m3u8',
+      );
     });
 
     test('does not call episode or media APIs when unsupported', () async {
@@ -47,15 +52,11 @@ void main() {
       expect(controller.details.value?.title, 'Frieren');
       expect(gateway.episodeRequests, 0);
       expect(gateway.sourceRequests, isEmpty);
-      expect(controller.supportsEpisodes, isFalse);
+      // expect(controller.episo, isFalse);
       expect(controller.supportsMedia, isFalse);
     });
 
     test('reports missing details capability', () async {
-      gateway.installed = [
-        _extension(capabilities: const [rust.CapabilityKind.episodes]),
-      ];
-
       await controller.initialize();
 
       expect(controller.details.value, isNull);
@@ -78,7 +79,6 @@ void main() {
 rust.ExtensionInfo _extension({
   List<rust.CapabilityKind> capabilities = const [
     rust.CapabilityKind.details,
-    rust.CapabilityKind.episodes,
     rust.CapabilityKind.media,
   ],
 }) => rust.ExtensionInfo(
@@ -115,16 +115,8 @@ final class _FakeGateway implements ContentGateway {
       description: 'An elf mage.',
       status: 'Completed',
       genres: ['Adventure', 'Fantasy'],
+      episodes: [],
     );
-  }
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) async {
-    episodeRequests++;
-    return [episode];
   }
 
   @override

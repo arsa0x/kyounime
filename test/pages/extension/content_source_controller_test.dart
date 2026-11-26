@@ -150,14 +150,12 @@ final class _FakeGateway implements ContentGateway {
   Future<rust.ContentDetails> fetchDetails({
     required String extensionId,
     required String contentId,
-  }) async =>
-      rust.ContentDetails(id: contentId, title: contentId, genres: const []);
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) async => [];
+  }) async => rust.ContentDetails(
+    id: contentId,
+    title: contentId,
+    genres: const [],
+    episodes: const [],
+  );
 
   @override
   Future<List<rust.MediaSource>> fetchSources({

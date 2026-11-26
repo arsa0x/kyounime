@@ -226,16 +226,6 @@ class ExtensionService {
     );
   }
 
-  Future<List<types.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) {
-    _requireInitialized();
-    return _guard(
-      () => rust.fetchEpisodes(extensionId: extensionId, contentId: contentId),
-    );
-  }
-
   Future<List<types.MediaSource>> fetchSources({
     required String extensionId,
     required String contentId,

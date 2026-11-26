@@ -37,11 +37,8 @@ enum CapabilityKind {
   trending,
   search,
 
-  /// Metadata for one title.
+  /// One title with its metadata and its episodes (anime) or chapters (manga).
   details,
-
-  /// Episodes (anime) or chapters (manga) of one title.
-  episodes,
 
   /// Playable streams (anime) or page images (manga) of one episode or chapter.
   media,
@@ -58,6 +55,9 @@ class ContentDetails {
   final List<String> genres;
   final String? url;
 
+  /// Episodes (anime) or chapters (manga), in display order.
+  final List<Episode> episodes;
+
   const ContentDetails({
     required this.id,
     required this.title,
@@ -66,6 +66,7 @@ class ContentDetails {
     this.status,
     required this.genres,
     this.url,
+    required this.episodes,
   });
 
   @override
@@ -76,7 +77,8 @@ class ContentDetails {
       description.hashCode ^
       status.hashCode ^
       genres.hashCode ^
-      url.hashCode;
+      url.hashCode ^
+      episodes.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -89,7 +91,8 @@ class ContentDetails {
           description == other.description &&
           status == other.status &&
           genres == other.genres &&
-          url == other.url;
+          url == other.url &&
+          episodes == other.episodes;
 }
 
 /// Whether a source provides anime or manga.

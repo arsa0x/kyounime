@@ -56,7 +56,8 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
           }
           if (details == null) {
             return _FailurePanel(
-              message: controller.error.value?.toString() ?? 'Content not found.',
+              message:
+                  controller.error.value?.toString() ?? 'Content not found.',
               onRetry: controller.initialize,
             );
           }
@@ -71,7 +72,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                     width: 116,
                     height: 164,
                     child: details.cover == null
-                        ? const Card(child: Icon(Icons.image_outlined, size: 36))
+                        ? const Card(
+                            child: Icon(Icons.image_outlined, size: 36),
+                          )
                         : ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
@@ -87,7 +90,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(details.title, style: Theme.of(context).textTheme.titleLarge),
+                        Text(
+                          details.title,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                         if (details.status case final status?)
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
@@ -108,16 +114,13 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                   padding: const EdgeInsets.only(top: 20),
                   child: Text(description),
                 ),
-              const SizedBox(height: 24),
-              if (controller.supportsEpisodes) ...[
-                Text(entryLabel, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                _EpisodeSection(
-                  controller: controller,
-                  isManga: isManga,
-                ),
-              ] else
-                const Text('This source does not provide episodes or chapters.'),
+              Text(entryLabel, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              _EpisodeSection(
+                controller: controller,
+                episodes: details.episodes,
+                isManga: isManga,
+              ),
             ],
           );
         },
@@ -127,58 +130,46 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
 }
 
 class _EpisodeSection extends StatelessWidget {
-  const _EpisodeSection({required this.controller, required this.isManga});
+  const _EpisodeSection({
+    required this.controller,
+    required this.episodes,
+    required this.isManga,
+  });
 
   final ContentDetailsController controller;
+  final List<rust.Episode> episodes;
   final bool isManga;
 
   @override
   Widget build(BuildContext context) {
-    return SignalBuilder(
-      builder: (context) {
-        if (controller.isLoadingEpisodes.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (controller.episodeError.value != null) {
-          return _FailurePanel(
-            message: controller.episodeError.value.toString(),
-            onRetry: controller.loadEpisodes,
-          );
-        }
-        if (controller.episodes.value.isEmpty) {
-          return const Text('No episodes or chapters found.');
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final episode in controller.episodes.value)
-              Card(
-                child: ListTile(
-                  selected: controller.selectedEpisode.value?.id == episode.id,
-                  title: Text(
-                    episode.title ??
-                        (episode.number == null
-                            ? episode.id
-                            : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}'),
-                  ),
-                  subtitle: episode.date == null ? null : Text(episode.date!),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => controller.selectEpisode(episode),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final episode in episodes)
+          Card(
+            child: ListTile(
+              selected: controller.selectedEpisode.value?.id == episode.id,
+              title: Text(
+                episode.title ??
+                    (episode.number == null
+                        ? episode.id
+                        : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}'),
               ),
-            if (controller.selectedEpisode.value != null) ...[
-              const SizedBox(height: 20),
-              Text(
-                isManga ? 'Chapter pages' : 'Available media sources',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              _MediaSection(controller: controller, isManga: isManga),
-            ],
-          ],
-        );
-      },
+              subtitle: episode.date == null ? null : Text(episode.date!),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => controller.selectEpisode(episode),
+            ),
+          ),
+        if (controller.selectedEpisode.value != null) ...[
+          const SizedBox(height: 20),
+          Text(
+            isManga ? 'Chapter pages' : 'Available media sources',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          _MediaSection(controller: controller, isManga: isManga),
+        ],
+      ],
     );
   }
 }
@@ -237,7 +228,11 @@ class _MediaSection extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.play_circle_outline),
                   title: Text(source.label ?? 'Media source'),
-                  subtitle: Text(source.url, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    source.url,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: IconButton(
                     tooltip: 'Copy URL',
                     icon: const Icon(Icons.copy),

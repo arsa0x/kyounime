@@ -31,11 +31,6 @@ abstract interface class ExtensionPlaygroundGateway {
     required String contentId,
   });
 
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  });
-
   Future<List<rust.MediaSource>> fetchMedia({
     required String extensionId,
     required String contentId,
@@ -78,15 +73,6 @@ final class ExtensionServicePlaygroundGateway
     required String extensionId,
     required String contentId,
   }) => extensionService.fetchDetails(
-    extensionId: extensionId,
-    contentId: contentId,
-  );
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) => extensionService.fetchEpisodes(
     extensionId: extensionId,
     contentId: contentId,
   );
@@ -155,12 +141,6 @@ final class ExtensionPlaygroundService {
       ),
       DetailsRequest(:final extensionId, :final contentId) => DetailsData(
         await _gateway.fetchDetails(
-          extensionId: extensionId,
-          contentId: contentId,
-        ),
-      ),
-      EpisodesRequest(:final extensionId, :final contentId) => EpisodesData(
-        await _gateway.fetchEpisodes(
           extensionId: extensionId,
           contentId: contentId,
         ),

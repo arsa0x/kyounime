@@ -53,18 +53,6 @@ void main() {
       expect(gateway.calls, contains('details:demo:title-1'));
     });
 
-    test('dispatches episodes and preserves typed result', () async {
-      final execution = await service.execute(
-        const EpisodesRequest(extensionId: 'demo', contentId: 'title-1'),
-      );
-
-      expect(execution.outcome, isA<PlaygroundSuccess>());
-      final data = (execution.outcome as PlaygroundSuccess).data;
-      expect(data, isA<EpisodesData>());
-      expect((data as EpisodesData).value.single.id, 'episode-1');
-      expect(gateway.calls, contains('episodes:demo:title-1'));
-    });
-
     test('dispatches media and preserves typed result', () async {
       final execution = await service.execute(
         const MediaRequest(
@@ -194,17 +182,8 @@ final class _FakeGateway implements ExtensionPlaygroundGateway {
       id: contentId,
       title: 'Example title',
       genres: const [],
+      episodes: const [],
     );
-  }
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) async {
-    calls.add('episodes:$extensionId:$contentId');
-    _throwIfConfigured();
-    return const [rust.Episode(id: 'episode-1')];
   }
 
   @override

@@ -19,11 +19,9 @@ final class ContentDetailsController {
 
   final Signal<rust.ExtensionInfo?> extension = signal(null);
   final Signal<rust.ContentDetails?> details = signal(null);
-  final Signal<List<rust.Episode>> episodes = signal([]);
   final Signal<rust.Episode?> selectedEpisode = signal(null);
   final Signal<List<rust.MediaSource>> mediaSources = signal([]);
   final Signal<bool> isLoading = signal(false);
-  final Signal<bool> isLoadingEpisodes = signal(false);
   final Signal<bool> isLoadingSources = signal(false);
   final Signal<Object?> error = signal(null);
   final Signal<Object?> episodeError = signal(null);
@@ -31,9 +29,9 @@ final class ContentDetailsController {
 
   int _sourceRequestVersion = 0;
 
-  bool get supportsEpisodes =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.episodes) ??
-      false;
+  // bool get supportsEpisodes =>
+  //     extension.value?.capabilities.contains(rust.CapabilityKind.episodes) ??
+  //     false;
 
   bool get supportsMedia =>
       extension.value?.capabilities.contains(rust.CapabilityKind.media) ??
@@ -59,32 +57,10 @@ final class ContentDetailsController {
         extensionId: extensionId,
         contentId: contentId,
       );
-
-      if (source.capabilities.contains(rust.CapabilityKind.episodes)) {
-        await loadEpisodes();
-      }
     } catch (cause) {
       error.value = cause;
     } finally {
       isLoading.value = false;
-    }
-  }
-
-  Future<void> loadEpisodes() async {
-    if (!supportsEpisodes) return;
-    isLoadingEpisodes.value = true;
-    episodeError.value = null;
-    try {
-      episodes.value = List.unmodifiable(
-        await _gateway.fetchEpisodes(
-          extensionId: extensionId,
-          contentId: contentId,
-        ),
-      );
-    } catch (cause) {
-      episodeError.value = cause;
-    } finally {
-      isLoadingEpisodes.value = false;
     }
   }
 

@@ -114,15 +114,6 @@ Future<ContentDetails> fetchDetails({
   contentId: contentId,
 );
 
-/// Episodes (anime) or chapters (manga) of a title.
-Future<List<Episode>> fetchEpisodes({
-  required String extensionId,
-  required String contentId,
-}) => RustLib.instance.api.crateApiExtensionsFetchEpisodes(
-  extensionId: extensionId,
-  contentId: contentId,
-);
-
 /// Resolve the `media` capability: streams (anime) or page images (manga)
 /// for one episode or chapter. Apply each item's `headers` when loading it.
 Future<List<MediaSource>> fetchSources({

@@ -310,17 +310,8 @@ final class _FakeGateway implements ExtensionPlaygroundGateway {
       id: contentId,
       title: 'Example title',
       genres: const [],
+      episodes: const [],
     );
-  }
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) async {
-    calls.add('episodes:$extensionId:$contentId');
-    _throwIfConfigured();
-    return const [rust.Episode(id: 'episode-1')];
   }
 
   @override

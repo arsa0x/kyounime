@@ -26,11 +26,6 @@ abstract interface class ContentGateway {
     required String contentId,
   });
 
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  });
-
   Future<List<rust.MediaSource>> fetchSources({
     required String extensionId,
     required String contentId,
@@ -76,12 +71,6 @@ final class ExtensionServiceContentGateway implements ContentGateway {
     required String extensionId,
     required String contentId,
   }) => service.fetchDetails(extensionId: extensionId, contentId: contentId);
-
-  @override
-  Future<List<rust.Episode>> fetchEpisodes({
-    required String extensionId,
-    required String contentId,
-  }) => service.fetchEpisodes(extensionId: extensionId, contentId: contentId);
 
   @override
   Future<List<rust.MediaSource>> fetchSources({
