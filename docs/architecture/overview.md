@@ -122,12 +122,11 @@ An extension declares the content types and capabilities it supports in `manifes
 - `trending`
 - `search`
 - `details`
-- `episodes`
 - `media`
 
 The application should discover available operations from the extension's declared capabilities. It must not assume every extension supports every operation.
 
-The same contract serves anime and manga. For manga, episodes represent chapters and media sources represent page images. For anime, episodes represent episodes and media sources represent playable media.
+The same contract serves anime and manga. `details` returns the title together with its episodes. For manga, episodes represent chapters and media sources represent page images. For anime, episodes represent episodes and media sources represent playable media.
 
 Detailed contracts are maintained in the [manifest reference](../../rust/docs/extensions/manifest.md) and [API reference](../../rust/docs/extensions/api-reference.md).
 

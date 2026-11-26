@@ -11,7 +11,7 @@ ignored. The file may be at most 64 KiB.
   "api_version": 1,
   "content_types": ["anime"],
   "entry": "index.js",
-  "capabilities": ["ongoing", "search", "details", "episodes", "media"],
+  "capabilities": ["ongoing", "search", "details", "media"],
   "allowed_origins": ["https://otakudesu.blog"]
 }
 ```
@@ -34,8 +34,7 @@ ignored. The file may be at most 64 KiB.
 | `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
 | `trending` | `trending`| `{ page }`                         | `Page<ContentSummary>`   |
 | `search`   | `search`  | `{ query, page }`                  | `Page<ContentSummary>`   |
-| `details`  | `details` | `{ id }`                           | `ContentDetails`         |
-| `episodes` | `episodes`| `{ id }`                           | `Episode[]` (chapters for manga) |
+| `details`  | `details` | `{ id }`                           | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
 
 The app hides UI for capabilities an extension does not declare, so declare

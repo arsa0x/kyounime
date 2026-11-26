@@ -47,10 +47,10 @@ Run capabilities and print the results.
 
 | Option                    | Default              | Meaning                                                                                           |
 | ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
-| `-c, --capability <name>` | all declared         | Run only this one; repeat for several. One of `ongoing trending search details episodes media`. |
+| `-c, --capability <name>` | all declared         | Run only this one; repeat for several. One of `ongoing trending search details media`. |
 | `-q, --query <text>`      | –                    | Search text.                                                                                      |
 | `-p, --page <n>`          | `1`                  | Page for listings.                                                                                |
-| `--id <id>`               | first listing result | Title id for `details`, `episodes`, `media`.                                                    |
+| `--id <id>`               | first listing result | Title id for `details`, `media`.                                                    |
 | `--episode <id>`          | first episode        | Episode id for `media`.                                                                         |
 | `--timeout <secs>`        | `30`                 | Deadline per call.                                                                                |
 | `--limit <n>`             | `5`                  | Items shown per result in the summary.                                                            |
@@ -59,15 +59,15 @@ Run capabilities and print the results.
 
 How steps are chosen and chained:
 
-- Steps run in a fixed order: ongoing, trending, search, details, episodes, media.
+- Steps run in a fixed order: ongoing, trending, search, details, media.
 - **Without `-c`**, every capability in the manifest runs. A step that lacks its
   input is _skipped_ (shown as `- search skipped: pass --query`) and does not
   fail the run.
 - **With `-c`**, a requested step that cannot run (missing `--query`, no id)
   or is not declared in the manifest is a _failure_.
-- `details`/`episodes` use `--id`, otherwise the first item of the first
-  successful listing; `media` also needs an episode (`--episode`, otherwise
-  the first episode). The line `using '…' for the next steps` tells you what
+- `details` uses `--id`, otherwise the first item of the first successful
+  listing; `media` also needs an episode (`--episode`, otherwise the first
+  episode returned by `details`). The line `using '…' for the next steps` tells you what
   was picked.
 - Results are validated like the app does, so a wrong shape shows as
   `invalid result: …`. Warnings (`⚠ no items`, `⚠ no cover`) mark data that is
@@ -79,7 +79,7 @@ Examples:
 ky run .                                  # everything, no search
 ky run . -q naruto                        # everything, with search
 ky run . -c search -q naruto --json       # one capability, full output
-ky run . -c sources --id abc --episode abc-12
+ky run . -c media --id abc --episode abc-12
 ky run dist/site-1.0.0.zip -c ongoing     # test the exact zip you ship
 ky run . -c ongoing --watch               # edit, save, see the result
 ```

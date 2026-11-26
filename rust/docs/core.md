@@ -85,7 +85,7 @@ let page = manager.ongoing("otakudesu", 1).await?;
 | `broken()`                                                        | Folders that failed to load, with the reason.              |
 | `rescan()`                                                        | Re-read the folder (for hand-copied or edited extensions). |
 | `install(bytes)` / `uninstall(id)`                                | Add, update or remove.                                     |
-| `ongoing`, `trending`, `search`, `details`, `episodes`, `sources` | Typed calls.                                               |
+| `ongoing`, `trending`, `search`, `details`, `media` | Typed calls.                                               |
 | `call`, `call_json`                                               | Generic call for any capability.                           |
 | `search_all(query, page, media_type, options, callback)`          | Fan out a search to many sources.                          |
 | `live_count`, `unload`, `unload_all`, `evict_idle`                | Memory management.                                         |
@@ -133,7 +133,7 @@ camelCase. "Sync" functions return immediately; the rest return `Future`.
 | Setup           | `initExtensions(rootDir)`, `initExtensionsWith(config)` — call once at startup; safe to repeat (hot restart)             |
 | Registry (sync) | `listExtensions()`, `listExtensionsSupporting(...)`, `getExtension(id)`, `brokenExtensions()`                            |
 | Install         | `installExtension(package: Uint8List)`, `installExtensionFromFile(path)`, `uninstallExtension(id)`, `rescanExtensions()` |
-| Use             | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails`, `fetchEpisodes`, `fetchSources`                      |
+| Use             | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails` (includes episodes), `fetchSources`                      |
 | Search all      | `searchAllExtensions(query, page, mediaKind, concurrency, timeoutSecs)` → `Stream<SourceSearchResult>`                   |
 | Memory (sync)   | `evictIdleExtensions()`, `unloadAllExtensions()`, `runningExtensionCount()`                                              |
 

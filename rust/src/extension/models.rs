@@ -51,6 +51,9 @@ pub struct ContentSummary {
     pub url: Option<String>,
 }
 
+/// A title with everything needed to open it, including its episodes
+/// (anime) or chapters (manga), so the app needs one call, and one page
+/// fetch on the website, to show a title.
 #[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ContentDetails {
@@ -69,6 +72,10 @@ pub struct ContentDetails {
     pub genres: Vec<String>,
     #[serde(default)]
     pub url: Option<String>,
+    /// Episodes (anime) or chapters (manga), in the order the app should show
+    /// them. Empty for a title without any (yet).
+    #[serde(default)]
+    pub episodes: Vec<Episode>,
 }
 
 /// An anime episode or a manga chapter.
@@ -124,13 +131,21 @@ mod tests {
             "description": "Description",
             "status": "Ongoing",
             "genres": ["Action", "Adventure"],
+            "episodes": [{ "id": 7, "number": 1 }, { "id": "8", "title": "Two" }],
             "unknown": true
         }))
         .unwrap();
+        assert_eq!(details.episodes.len(), 2);
+        assert_eq!(details.episodes[0].id, "7");
+        assert_eq!(details.episodes[1].title.as_deref(), Some("Two"));
         assert_eq!(details.id, "123");
         assert_eq!(details.cover, None);
         assert_eq!(details.genres, vec!["Action".to_string(), "Adventure".to_string()]);
         assert_eq!(details.url, None);
+
+        let bare: ContentDetails =
+            serde_json::from_str(r#"{"id":"x","title":"x"}"#).unwrap();
+        assert!(bare.episodes.is_empty(), "episodes default to none");
 
         let episode: Episode = serde_json::from_value(serde_json::json!({
             "id": "chapter-10",
@@ -181,6 +196,12 @@ mod tests {
         ).is_err());
         assert!(serde_json::from_str::<ContentDetails>(
             r#"{"id":"x","title":"x","genres":"action"}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentDetails>(
+            r#"{"id":"x","title":"x","episodes":[{"title":"no id"}]}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentDetails>(
+            r#"{"id":"x","title":"x","episodes":{"id":"1"}}"#
         ).is_err());
         assert!(serde_json::from_str::<Episode>(
             r#"{"id":"x","number":"10"}"#

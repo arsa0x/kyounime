@@ -25,7 +25,7 @@ extension.zip ──install──▶ <app dir>/extensions/<id>/{manifest.json, i
 ```
 
 - An extension declares **capabilities** (`ongoing`, `trending`, `search`,
-  `details`, `episodes`, `media`) and implements one function for each.
+  `details`, `media`) and implements one function for each.
 - It can only reach websites listed in its manifest (`allowed_origins`).
 - Everything it returns is validated by the core before the app sees it.
 - The `kyounime` CLI runs the same code as the app, so what you see in the

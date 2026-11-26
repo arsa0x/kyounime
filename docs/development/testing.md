@@ -73,7 +73,7 @@ For an extension change, test more than just whether the script loads:
 5. Install the package in the Flutter app.
 6. Test the same capability in the app.
 7. For HTTP changes, test both requests with options and requests without optional arguments.
-8. For details/episodes/media, test the complete chain using IDs returned by the preceding operation.
+8. For details/media, test the complete chain using IDs returned by the preceding operation (the episodes come with `details`).
 
 A CLI run does not update an already installed extension package in the app. Reinstall the newly packaged ZIP when validating script changes.
 

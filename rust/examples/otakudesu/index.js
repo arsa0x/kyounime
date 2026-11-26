@@ -202,22 +202,6 @@ export default /** @type {import("./types/extension").Extension} */ ({
       .map((a) => a.normalizedText)
       .filter((text) => text !== "");
 
-    return {
-      id,
-      title: field(root, "Judul") || id,
-      cover: root.selectFirst("img")?.attr("src"),
-      description: paragraphs.length ? paragraphs.join("\n\n") : undefined,
-      status: field(root, "Status") || undefined,
-      genres,
-      url: `${BASE_URL}/anime/${id}/`,
-    };
-  },
-
-  async episodes({ id }) {
-    const response = await get(`/anime/${id}/`);
-    const root = new Document(response.text).selectFirst(".venser");
-    if (!root) throw new Error("anime detail not found (layout changed?)");
-
     // The first .episodelist is a "recommended" strip; the full list is the second.
     const lists = root.select(".episodelist");
     const list = lists.length > 1 ? lists[1] : undefined;
@@ -241,8 +225,17 @@ export default /** @type {import("./types/extension").Extension} */ ({
       });
     }
 
-    // The site lists newest first; return oldest first.
-    return episodes.reverse();
+    return {
+      id,
+      title: field(root, "Judul") || id,
+      cover: root.selectFirst("img")?.attr("src"),
+      description: paragraphs.length ? paragraphs.join("\n\n") : undefined,
+      status: field(root, "Status") || undefined,
+      genres,
+      url: `${BASE_URL}/anime/${id}/`,
+      // The site lists newest first; return oldest first.
+      episodes: episodes.reverse(),
+    };
   },
 
   async media({ episode_id }) {

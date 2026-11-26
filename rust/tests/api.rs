@@ -37,13 +37,13 @@ async fn installing_describes_the_extension() {
                 "api-info",
                 "1.0.0",
                 "manga",
-                r#"["search","ongoing","episodes"]"#,
+                r#"["search","ongoing","details"]"#,
                 r#"["https://Example.com:443"]"#,
             ),
         ),
         (
             "index.js",
-            "export default { search() {}, ongoing() {}, episodes() {} };",
+            "export default { search() {}, ongoing() {}, details() {} };",
         ),
     ]);
 
@@ -65,7 +65,7 @@ async fn installing_describes_the_extension() {
         [
             CapabilityKind::Ongoing,
             CapabilityKind::Search,
-            CapabilityKind::Episodes
+            CapabilityKind::Details
         ]
     );
 
@@ -104,7 +104,7 @@ async fn results_arrive_in_dart_shaped_types() {
 
     install_extension(package(
         "api-data",
-        r#"["ongoing","search","details","episodes","media"]"#,
+        r#"["ongoing","search","details","media"]"#,
         r#"export default {
             ongoing: ({ page }) => ({
                 items: [
@@ -117,11 +117,11 @@ async fn results_arrive_in_dart_shaped_types() {
             details: ({ id }) => ({
                 id, title: "T:" + id, description: "d", status: "Ongoing",
                 genres: ["Action", "Drama"],
+                episodes: [
+                    { id: 1, title: "Ep 1", number: 1 },
+                    { id: "e10.5", number: 10.5, date: "2026-01-02" },
+                ],
             }),
-            episodes: ({ id }) => [
-                { id: 1, title: "Ep 1", number: 1 },
-                { id: "e10.5", number: 10.5, date: "2026-01-02" },
-            ],
             media: ({ content_id, episode_id }) => [
                 { url: "https://cdn/" + content_id + "/" + episode_id, label: "720p",
                   headers: { referer: "https://x" } },
@@ -171,27 +171,21 @@ async fn results_arrive_in_dart_shaped_types() {
             status: Some("Ongoing".into()),
             genres: vec!["Action".into(), "Drama".into()],
             url: None,
+            episodes: vec![
+                Episode {
+                    id: "1".into(),
+                    title: Some("Ep 1".into()),
+                    number: Some(1.0),
+                    date: None
+                },
+                Episode {
+                    id: "e10.5".into(),
+                    title: None,
+                    number: Some(10.5),
+                    date: Some("2026-01-02".into())
+                },
+            ],
         }
-    );
-
-    assert_eq!(
-        fetch_episodes("api-data".into(), "42".into())
-            .await
-            .unwrap(),
-        vec![
-            Episode {
-                id: "1".into(),
-                title: Some("Ep 1".into()),
-                number: Some(1.0),
-                date: None
-            },
-            Episode {
-                id: "e10.5".into(),
-                title: None,
-                number: Some(10.5),
-                date: Some("2026-01-02".into())
-            },
-        ]
     );
 
     assert_eq!(
@@ -219,14 +213,13 @@ async fn failures_have_a_kind_and_name_the_extension() {
 
     install_extension(package(
         "api-errors",
-        r#"["search","details","episodes"]"#,
+        r#"["search","details"]"#,
         r#"export default {
             search: ({ query }) => {
                 if (query === "hang") while (true) {}
                 throw new Error("site layout changed");
             },
             details: () => "not an object",
-            episodes: () => [],
         };"#,
     ))
     .await
@@ -270,13 +263,6 @@ async fn failures_have_a_kind_and_name_the_extension() {
     // ...and a timed-out extension recovers on the next call.
     let (k, _) = kind(search_extension("api-errors".into(), "q".into(), 1).await);
     assert_eq!(k, ErrorKind::Script);
-    assert_eq!(
-        fetch_episodes("api-errors".into(), "1".into())
-            .await
-            .unwrap(),
-        vec![]
-    );
-
     // Messages are usable as they are.
     assert_eq!(e.to_string(), e.message);
 }

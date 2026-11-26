@@ -29,7 +29,7 @@ broken data. Unknown extra fields are ignored; optional fields may be omitted,
 
 **Ids** are opaque strings. A number is accepted and converted
 (`id: 42` becomes `"42"`). Whatever you return as `id` is what the app later
-passes back to `details`, `episodes` and `sources`, so use something that lets
+passes back to `details` and `media`, so use something that lets
 you rebuild the page (a slug or path).
 
 ### `Page<MediaSummary>` (ongoing, trending, search)
@@ -42,16 +42,22 @@ you rebuild the page (a slug or path).
 `MediaSummary`: `id` (required), `title` (required), `cover?`, `url?`
 (the title's page on the website).
 
-### `MediaDetails` (details)
+### `ContentDetails` (details)
+
+One call returns the whole title: its metadata **and its episodes**, so the app
+opens a title with a single call (and you with a single page fetch).
 
 `id`, `title` (required); `cover?`, `description?`, `status?` (free text such
-as "Ongoing"), `genres?: string[]`, `url?`.
+as "Ongoing"), `genres?: string[]`, `url?`, and `episodes?: Episode[]`
+(default: none).
 
-### `Episode[]` (episodes)
+`Episode`: `id` (required); `title?`, `number?` (a number, may be fractional:
+`10.5`), `date?` (shown as is). For manga these are chapters. The app shows
+them **in the order returned**, so choose the order users expect (usually
+oldest first).
 
-`id` (required); `title?`, `number?` (a number, may be fractional: `10.5`),
-`date?` (shown as is). For manga these are chapters. Order is up to you; the
-app shows them in the order returned.
+If any episode has the wrong shape (for example a missing `id`), the whole
+`details` result is rejected as *invalid result*.
 
 ### `MediaSource[]` (sources)
 
@@ -67,7 +73,7 @@ is one page image, in reading order.
 | ----------------- | ------------------------------------------ |
 | ongoing, trending | `{ page: number }`                         |
 | search            | `{ query: string, page: number }`          |
-| details, episodes | `{ id: string }` (a `MediaSummary.id`)     |
+| details           | `{ id: string }` (a `MediaSummary.id`)     |
 | sources           | `{ media_id: string, episode_id: string }` |
 
 ---

@@ -31,12 +31,11 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 6] = [
+const ALL_CAPABILITIES: [Capability; 5] = [
     Capability::Ongoing,
     Capability::Trending,
     Capability::Search,
     Capability::Details,
-    Capability::Episodes,
     Capability::Media,
 ];
 
@@ -72,7 +71,6 @@ enum Cap {
     Trending,
     Search,
     Details,
-    Episodes,
     Media,
 }
 
@@ -83,7 +81,6 @@ impl From<Cap> for Capability {
             Cap::Trending => Capability::Trending,
             Cap::Search => Capability::Search,
             Cap::Details => Capability::Details,
-            Cap::Episodes => Capability::Episodes,
             Cap::Media => Capability::Media,
         }
     }
@@ -102,9 +99,9 @@ struct RunArgs {
 
     /// Capability to run (repeatable). Default: all the manifest declares.
     ///
-    /// details, episodes and sources need a title / episode id. Unless you
-    /// pass --id / --episode, they use the first result of the earlier steps
-    /// of the same run.
+    /// details and media need a title id, and media also an episode id.
+    /// Unless you pass --id / --episode, they use the first result of the
+    /// earlier steps of the same run (a listing, then the title's episodes).
     #[arg(short = 'c', long = "capability", value_enum)]
     capabilities: Vec<Cap>,
 
@@ -116,11 +113,11 @@ struct RunArgs {
     #[arg(short, long, default_value_t = 1)]
     page: u32,
 
-    /// Title id for details / episodes / sources
+    /// Title id for details / media
     #[arg(long)]
     id: Option<String>,
 
-    /// Episode id for sources
+    /// Episode id for media
     #[arg(long)]
     episode: Option<String>,
 
@@ -428,7 +425,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|query| json!({ "query": query, "page": args.page }))
                 .ok_or("pass --query to run it"),
-            Capability::Details | Capability::Episodes => content_id
+            Capability::Details => content_id
                 .as_ref()
                 .map(|id| json!({ "id": id }))
                 .ok_or("needs a title id: pass --id, or also run a listing"),
@@ -437,7 +434,7 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     Ok(json!({ "content_id": media, "episode_id": episode }))
                 }
                 _ => Err(
-                    "needs a title and episode id: pass --id and --episode, or also run episodes",
+                    "needs a title and episode id: pass --id and --episode, or also run details",
                 ),
             },
         };
@@ -483,20 +480,11 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     invoke::<ContentDetails>(&extension, capability, call_args, timeout).await;
 
                 match result {
-                    Ok(details) => show_details(name, took, &details, args),
-                    Err(error) => all_ok &= report_failure(name, took, &error),
-                }
-            }
-            Capability::Episodes => {
-                let (result, took) =
-                    invoke::<Vec<Episode>>(&extension, capability, call_args, timeout).await;
-
-                match result {
-                    Ok(episodes) => {
-                        show_episodes(name, took, &episodes, args);
+                    Ok(details) => {
+                        show_details(name, took, &details, args);
 
                         if episode_id.is_none()
-                            && let Some(first) = episodes.first()
+                            && let Some(first) = details.episodes.first()
                         {
                             println!("  using episode '{}' for the next steps", first.id);
                             episode_id = Some(first.id.clone());
@@ -617,33 +605,26 @@ fn show_details(name: &str, took: Duration, details: &ContentDetails, args: &Run
         Some(text) => println!("    description: {}", clip(text, 160)),
         None => println!("    description: (none)"),
     }
+
+    show_episodes(&details.episodes, args);
 }
 
-fn show_episodes(name: &str, took: Duration, episodes: &[Episode], args: &RunArgs) {
-    if args.json {
-        return print_json(&episodes);
+fn show_episodes(episodes: &[Episode], args: &RunArgs) {
+    if episodes.is_empty() {
+        return println!("    episodes: (none)  ⚠ no episodes");
     }
 
-    let warning = if episodes.is_empty() {
-        "  ⚠ no episodes"
-    } else {
-        ""
-    };
-
-    println!(
-        "✓ {name:<9} {} episodes{warning}  ({took:.0?})",
-        episodes.len()
-    );
+    println!("    episodes: {}", episodes.len());
 
     for episode in episodes.iter().take(args.limit) {
         let number = episode.number.map_or(String::new(), |n| format!("#{n} "));
         let title = episode.title.as_deref().unwrap_or("");
 
-        println!("    • {number}[{}] {}", episode.id, clip(title, 70));
+        println!("      • {number}[{}] {}", episode.id, clip(title, 70));
     }
 
     if episodes.len() > args.limit {
-        println!("    … {} more", episodes.len() - args.limit);
+        println!("      … {} more", episodes.len() - args.limit);
     }
 }
 
