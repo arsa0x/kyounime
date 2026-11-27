@@ -118,15 +118,19 @@ pub async fn resolve_vidhide(
         .error_for_status()
         .map_err(|error| MediaResolveError::Request(error.to_string()))?;
 
+    let final_page_url = response.url().clone();
     let html = response.text().await
         .map_err(|error| MediaResolveError::Request(error.to_string()))?;
-    let stream_url = extract_vidhide_stream(&html, &page_url)
+    let stream_url = extract_vidhide_stream(&html, &final_page_url)
         .ok_or(MediaResolveError::StreamNotFound)?;
 
     let format = MediaFormat::from_url(&stream_url).unwrap_or(MediaFormat::Unknown);
-    let mut playback_headers = reference.headers.clone();
-    set_header(&mut playback_headers, "referer", page_url.as_str());
-    set_header(&mut playback_headers, "origin", &page_url.origin().ascii_serialization());
+    // Do not blindly forward extension cookies or authorization headers to a
+    // potentially different CDN origin. The old Dart extractor also emitted
+    // only these playback headers.
+    let mut playback_headers = BTreeMap::new();
+    set_header(&mut playback_headers, "referer", final_page_url.as_str());
+    set_header(&mut playback_headers, "origin", &final_page_url.origin().ascii_serialization());
     set_header(&mut playback_headers, "user-agent", DEFAULT_USER_AGENT);
 
     Ok(ResolvedMedia {
@@ -153,7 +157,7 @@ fn request_headers(source: &BTreeMap<String, String>) -> Result<HeaderMap, Media
     for (name, value) in source {
         let name = HeaderName::from_bytes(name.as_bytes())
             .map_err(|error| MediaResolveError::Request(error.to_string()))?;
-        let value = HeaderValue::from_str(value)
+        let value = HeaderValue::from_bytes(value.as_bytes())
             .map_err(|error| MediaResolveError::Request(error.to_string()))?;
         headers.insert(name, value);
     }
