@@ -7,9 +7,11 @@ plugins {
 android {
     namespace = "com.example.kyounime"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = providers.gradleProperty("androidNdkVersion")
-        .orElse(providers.provider { System.getenv("ANDROID_NDK_VERSION") ?: flutter.ndkVersion })
-        .get()
+    ndkVersion = providers.provider {
+        System.getenv("ANDROID_NDK_VERSION")
+            ?: providers.gradleProperty("androidNdkVersion").orNull
+            ?: flutter.ndkVersion
+    }.get()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -24,7 +26,7 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-splits)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
         versionCode = flutter.versionCode
