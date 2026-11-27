@@ -1,11 +1,11 @@
-//! `ky`: develop, test and package extensions from the terminal.
+//! `kyx`: develop, test and package extensions from the terminal.
 //!
 //! ```text
-//! cargo ky init   my_source --content-type anime
-//! cargo ky run    my_source                # every declared capability
-//! cargo ky run    my_source -c search -q naruto --watch
-//! cargo ky check  my_source
-//! cargo ky bundle my_source                # -> my_source-0.1.0.zip
+//! cargo kyx init   my_source --content-type anime
+//! cargo kyx run    my_source                # every declared capability
+//! cargo kyx run    my_source -c search -q naruto --watch
+//! cargo kyx check  my_source
+//! cargo kyx bundle my_source                # -> my_source-0.1.0.zip
 //! ```
 //!
 //! It runs the extension through exactly the same code as the app (same
@@ -41,7 +41,7 @@ const ALL_CAPABILITIES: [Capability; 5] = [
 
 #[derive(Parser)]
 #[command(
-    name = "ky",
+    name = "kyx",
     version,
     about = "Develop, test and package kyounime extensions"
 )]
@@ -170,7 +170,7 @@ struct InitArgs {
 }
 
 fn main() -> ExitCode {
-    // `kyounime run x | head` closes our stdout early; exit quietly like other
+    // `kyx run x | head` closes our stdout early; exit quietly like other
     // command line tools instead of printing a panic.
     let default_hook = std::panic::take_hook();
 
@@ -231,7 +231,7 @@ impl TempDir {
             .duration_since(SystemTime::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
         let path =
-            std::env::temp_dir().join(format!("kyounime-cli-{}-{nanos}", std::process::id()));
+            std::env::temp_dir().join(format!("kyx-cli-{}-{nanos}", std::process::id()));
 
         fs::create_dir_all(&path)?;
 
@@ -1010,7 +1010,7 @@ fn init(args: InitArgs) -> Result<(), String> {
         println!("    {relative}");
     }
 
-    println!("  next: kyounime run {} --query test", args.dir.display());
+    println!("  next: kyx run {} --query test", args.dir.display());
 
     Ok(())
 }
