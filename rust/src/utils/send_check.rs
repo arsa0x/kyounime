@@ -8,6 +8,7 @@
 use std::future::Future;
 
 use crate::api::catalog::*;
+use crate::api::media::*;
 use crate::api::extensions::*;
 use crate::api::types::*;
 use crate::frb_generated::StreamSink;
@@ -25,6 +26,11 @@ fn api_futures_are_send(sink: StreamSink<SourceSearchResult>) {
     is_send(search_extension(String::new(), String::new(), 1));
     is_send(fetch_details(String::new(), String::new()));
     is_send(fetch_sources(String::new(), String::new(), String::new()));
+    is_send(resolve_media(MediaSource {
+        url: String::new(),
+        label: None,
+        headers: Default::default(),
+    }));
     is_send(fetch_catalog(None));
     is_send(install_catalog_extension(None, String::new()));
     is_send(search_all_extensions(

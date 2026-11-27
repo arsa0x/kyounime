@@ -5,8 +5,10 @@ use std::time::Duration;
 
 use crate::api::types::{ExtensionError, ExtensionsConfig};
 use crate::extension::manager::{ExtensionManager, ManagerConfig};
+use crate::media::MediaResolverRegistry;
 
 static MANAGER: OnceLock<ExtensionManager> = OnceLock::new();
+static MEDIA: OnceLock<MediaResolverRegistry> = OnceLock::new();
 
 /// Create the manager. Calling it again is a harmless no-op that keeps the
 /// first configuration: Flutter's hot restart re-runs `main()` but does not
@@ -31,4 +33,10 @@ pub(crate) fn initialize(config: ExtensionsConfig) -> Result<(), ExtensionError>
 
 pub(crate) fn manager() -> Result<&'static ExtensionManager, ExtensionError> {
     MANAGER.get().ok_or_else(ExtensionError::not_initialized)
+}
+
+/// The shared media resolvers. Needs no initialization, so resolving works
+/// before (or without) `init_extensions`.
+pub(crate) fn media_resolvers() -> &'static MediaResolverRegistry {
+    MEDIA.get_or_init(MediaResolverRegistry::new)
 }
