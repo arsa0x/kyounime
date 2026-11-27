@@ -2,74 +2,51 @@
 
 ## Responsibility
 
-Anime extensions return `MediaSource` values. A source can be a direct
-playable URL or a browser-oriented embed page. The player backend must receive
-a playable media URL, not an embed page.
+Anime extensions return MediaSource values. A source can be a direct playable
+URL or a browser-oriented embed page. The player backend must receive a
+playable media URL, not an embed page.
 
-The Rust media subsystem owns the conversion:
-
-```text
-Extension MediaSource
-        |
-        v
-MediaReference
-        |
-        v
-Provider classification
-        |
-        +--> Direct media URL -------------------+
-        |                                        |
-        +--> Provider-specific resolver          |
-                 |                               |
-                 v                               |
-             ResolvedMedia <---------------------+
-                 |
-                 v
-             Flutter player
-```
-
-Flutter owns player UI and playback state. The Rust subsystem owns provider
-selection, HTTP requests, cookies, request headers, and extraction. QuickJS
-may be used by a provider implementation when its extraction algorithm needs
-JavaScript; it is not a browser and does not execute a full embed player.
+The Rust media subsystem owns provider selection and extraction. Flutter owns
+player UI and playback state. QuickJS may be used by a provider implementation
+when its extraction algorithm needs JavaScript; it is not a browser and does
+not execute a full embed player.
 
 ## Current implementation
 
-The first slice adds pure URL classification and shared input/output types.
-It recognizes direct HLS, DASH, MP4, and WebM URLs, plus the initial embed
-families observed in KyouNime sources:
+The subsystem currently provides:
 
-- Vidhide: `odvidhide.com`
-- MEGA: `mega.nz`
-- ODCdn: `desustream.net/dstream/odcdn/`
+- URL classification for direct HLS, DASH, MP4, and WebM URLs.
+- Initial embed classification for Vidhide, MEGA, and ODCdn.
+- A Vidhide HTTP resolver based on the existing Dart implementation: fetch
+  embed HTML, inspect script configuration, unpack a classic Dean Edwards
+  Packer payload when needed, and extract a stream URL.
+- Source labels and extension headers are preserved. The extension Referer
+  is used for the embed-page request; the embed URL becomes the playback
+  Referer, with its origin and a browser User-Agent.
 
-This classification does not fetch or resolve embed pages yet. Provider
-extractors are added independently after their request flow and required
-headers have been investigated. An unknown provider must not be treated as a
-direct stream.
+The resolver does not execute arbitrary page JavaScript or load a browser
+engine. It currently recognizes hls4, hls3, hls2, and an HLS-valued file field.
+
+## Limitations
+
+- This is an initial port of the Dart extraction strategy, not a guarantee
+  that every current Vidhide page variant is supported.
+- Packer extraction handles the common single- or double-quoted payload form.
+- No live provider request is performed by unit tests. Use sanitized captured
+  HTML fixtures for deterministic regression tests.
+- A resolved stream can still expire or require cookies/tokens not present in
+  the page response. Playback must use the returned headers.
+- MEGA and ODCdn are classified but do not have extractors yet.
 
 ## Design constraints
 
 - Resolver implementations are shared by all anime extensions.
-- Preserve source labels and headers across resolution.
-- A provider failure must be isolated to that source; it must not discard
-  other sources returned by the extension.
+- A provider failure is isolated to that source; it must not discard other
+  sources returned by the extension.
 - Prefer HTTP-based extraction. Use QuickJS only for JavaScript-specific
   transformations or algorithms.
 - Do not launch a browser engine as part of the default resolver path.
-- Keep resolver output format-neutral: HLS, DASH, MP4, WebM, and future
-  supported formats are represented explicitly.
+- Resolver HTTP requests validate URL schemes and preserve provider request
+  context. Do not forward sensitive headers to unrelated origins.
 - Signed URLs and tokens may expire; do not persist resolved URLs as durable
   source identifiers.
-- Resolver HTTP requests must validate URL schemes and avoid forwarding
-  sensitive headers across unrelated origins.
-
-## Next steps
-
-1. Implement the resolver orchestration and direct-source pass-through.
-2. Investigate and implement Vidhide extraction, with fixture-based tests.
-3. Investigate ODCdn and MEGA separately; do not assume they share a protocol.
-4. Expose the resolver through the Rust API and coordinate FRB generation
-   before adding Dart callers.
-5. Add player integration only after the Rust resolver returns a validated
-   playable source.
