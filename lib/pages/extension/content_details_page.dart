@@ -6,8 +6,8 @@ import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
-import 'content_details_controller.dart';
 import '../player/player_page.dart';
+import 'content_details_controller.dart';
 
 class ContentDetailsPage extends StatefulWidget {
   const ContentDetailsPage({
@@ -237,9 +237,12 @@ class _MediaSection extends StatelessWidget {
                   ),
                   onTap: () {
                     final episode = controller.selectedEpisode.value;
-                    final contentTitle = controller.details.value?.title ?? 'Now playing';
+                    final contentTitle =
+                        controller.details.value?.title ?? 'Now playing';
                     final episodeTitle = episode?.title ??
-                        (episode?.number == null ? 'Episode' : 'Episode ${episode!.number}');
+                        (episode == null || episode.number == null
+                            ? 'Episode'
+                            : 'Episode ${episode.number}');
                     context.pushNamed(
                       'player',
                       extra: PlayerRouteArguments(
