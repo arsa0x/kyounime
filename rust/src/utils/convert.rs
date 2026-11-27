@@ -4,6 +4,7 @@
 use std::fmt;
 
 use crate::api::types::*;
+use crate::extension::catalog::CatalogEntry;
 use crate::extension::error::Error;
 use crate::extension::manager::{BrokenExtension, InstallOutcome, SourceSearch};
 use crate::extension::manifest::{Capability, ContentType, Manifest};
@@ -138,6 +139,27 @@ impl From<models::MediaSource> for MediaSource {
     }
 }
 
+impl CatalogExtension {
+    pub(crate) fn new(entry: CatalogEntry, installed_version: Option<String>) -> Self {
+        Self {
+            update_available: installed_version
+                .as_deref()
+                .is_some_and(|installed| entry.is_update_for(installed)),
+            compatible: entry.is_compatible(),
+            installed_version,
+            id: entry.id,
+            name: entry.name,
+            version: entry.version,
+            description: entry.description,
+            content_kinds: entry.content_types.into_iter().map(Into::into).collect(),
+            capabilities: entry.capabilities.into_iter().map(Into::into).collect(),
+            icon: entry.icon,
+            homepage: entry.homepage,
+            maintainers: entry.maintainers,
+        }
+    }
+}
+
 impl From<Error> for ExtensionError {
     fn from(error: Error) -> Self {
         let message = error.to_string();
@@ -153,6 +175,10 @@ impl From<Error> for ExtensionError {
             Error::Timeout => (ErrorKind::Timeout, None),
             Error::InvalidResult(_) => (ErrorKind::InvalidResult, None),
             Error::WorkerStopped => (ErrorKind::WorkerStopped, None),
+            Error::Network(_) => (ErrorKind::Network, None),
+            Error::Catalog(_) => (ErrorKind::InvalidCatalog, None),
+            Error::ChecksumMismatch => (ErrorKind::ChecksumMismatch, None),
+            Error::Incompatible { id, .. } => (ErrorKind::Incompatible, Some(id)),
         };
 
         Self {
@@ -322,6 +348,9 @@ mod tests {
             ),
             (Error::Script("script failed".into()), ErrorKind::Script, Some("site")),
             (Error::Timeout, ErrorKind::Timeout, Some("site")),
+            (Error::Network("offline".into()), ErrorKind::Network, Some("site")),
+            (Error::Catalog("bad".into()), ErrorKind::InvalidCatalog, Some("site")),
+            (Error::ChecksumMismatch, ErrorKind::ChecksumMismatch, Some("site")),
             (
                 Error::InvalidResult("wrong shape".into()),
                 ErrorKind::InvalidResult,

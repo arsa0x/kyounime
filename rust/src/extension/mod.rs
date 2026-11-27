@@ -14,6 +14,7 @@
 //! files, which are served from memory: there is no filesystem access.
 
 pub mod api;
+pub mod catalog;
 pub mod error;
 pub mod manager;
 pub mod manifest;

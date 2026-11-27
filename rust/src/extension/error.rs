@@ -41,6 +41,23 @@ pub enum Error {
     /// The extension's runtime stopped while the call was queued.
     #[error("the extension runtime stopped unexpectedly")]
     WorkerStopped,
+
+    /// A download failed: no connection, TLS problem, bad HTTP status, too
+    /// large, or too slow.
+    #[error("network error: {0}")]
+    Network(String),
+
+    /// The catalog could not be read, or does not have the expected shape.
+    #[error("invalid catalog: {0}")]
+    Catalog(String),
+
+    /// The downloaded package is not the one the catalog promised.
+    #[error("the downloaded package does not match the catalog checksum")]
+    ChecksumMismatch,
+
+    /// The extension targets an API version this app does not support.
+    #[error("extension '{id}' needs extension API version {api_version}, which this app does not support")]
+    Incompatible { id: String, api_version: u32 },
 }
 
 impl From<std::io::Error> for Error {
