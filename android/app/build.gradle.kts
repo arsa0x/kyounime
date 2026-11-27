@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.example.kyounime"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = providers.gradleProperty("androidNdkVersion")
+        .orElse(providers.provider { System.getenv("ANDROID_NDK_VERSION") ?: flutter.ndkVersion })
+        .get()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
