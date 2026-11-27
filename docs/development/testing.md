@@ -1,6 +1,6 @@
 # Testing and verification
 
-KyouNime has Dart unit/controller tests, Flutter widget tests, Rust tests, and an extension KYX CLI that can exercise the same extension runtime used by the app.
+KyouNime has Dart unit/controller tests, Flutter widget tests, Rust tests, and the KYX extension CLI that can exercise the same extension runtime used by the app.
 
 Run checks that cover the layers touched by your change. Do not report a check as passing unless it was actually executed.
 
