@@ -78,7 +78,7 @@ See [Testing guide](testing.md) for which checks to run for different changes.
 
 Android builds require the Android SDK and NDK. The repository pins the shared NDK version in `android/gradle.properties` under `androidNdkVersion`; Gradle and the Rust cross-compilation helpers use that same version by default.
 
-Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) if your SDK is not in the platform default location. The helpers support overriding the NDK with `ANDROID_NDK_VERSION`, or supplying a complete NDK path with `ANDROID_NDK_HOME`. If you override the NDK, both Gradle and Cargo receive the same version/path.
+Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) if your SDK is not in the platform default location. The helpers support overriding the NDK with `ANDROID_NDK_VERSION`, or supplying a complete NDK path with `ANDROID_NDK_HOME`. Gradle selects the matching NDK version from the Android SDK; therefore, if `ANDROID_NDK_HOME` points outside the SDK, that same NDK version must also be installed under the SDK's `ndk/` directory for Gradle.
 
 ### Linux and macOS
 
@@ -132,7 +132,7 @@ $env:ANDROID_NDK_VERSION = "28.2.13676358"
 . .\scripts\android-env.ps1
 ```
 
-If the NDK is installed outside the SDK's `ndk/<version>` directory, set `ANDROID_NDK_HOME` to its full path instead. When using a custom NDK path, its directory name is used as the NDK version unless `ANDROID_NDK_VERSION` is also set.
+If the NDK is installed outside the SDK's `ndk/<version>` directory, set `ANDROID_NDK_HOME` to its full path for Rust/bindgen. The directory name is used as the NDK version unless `ANDROID_NDK_VERSION` is also set; Gradle still requires that version to be installed in the SDK.
 
 The Android APK helpers accept additional Flutter build arguments. For example:
 
