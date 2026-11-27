@@ -83,7 +83,9 @@ final appRouter = GoRouter(
           return Scaffold(
             appBar: AppBar(title: const Text('Player')),
             body: const Center(
-              child: Text('Playback session is unavailable. Open an episode again.'),
+              child: Text(
+                'Playback session is unavailable. Open an episode again.',
+              ),
             ),
           );
         }
@@ -108,13 +110,12 @@ final appRouter = GoRouter(
       path: '/source/:extensionId',
       name: 'content-source',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) =>
-          ContentSourcePage(
-            extensionId: state.pathParameters['extensionId']!,
-            contentKind: state.uri.queryParameters['kind'] == 'manga'
-                ? rust.ContentKind.manga
-                : rust.ContentKind.anime,
-          ),
+      builder: (context, state) => ContentSourcePage(
+        extensionId: state.pathParameters['extensionId']!,
+        contentKind: state.uri.queryParameters['kind'] == 'manga'
+            ? rust.ContentKind.manga
+            : rust.ContentKind.anime,
+      ),
     ),
     GoRoute(
       path: '/source/:extensionId/content/:contentId',

@@ -9,7 +9,11 @@ import 'package:signals/signals_flutter.dart';
 import 'content_source_controller.dart';
 
 class ContentSourcePage extends StatefulWidget {
-  const ContentSourcePage({required this.extensionId, required this.contentKind, super.key});
+  const ContentSourcePage({
+    required this.extensionId,
+    required this.contentKind,
+    super.key,
+  });
 
   final String extensionId;
   final rust.ContentKind contentKind;

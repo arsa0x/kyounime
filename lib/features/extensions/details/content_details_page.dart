@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
 import 'package:kyounime/features/player/player_page.dart';
+
 import 'content_details_controller.dart';
 
 class ContentDetailsPage extends StatefulWidget {
@@ -239,7 +240,8 @@ class _MediaSection extends StatelessWidget {
                     final episode = controller.selectedEpisode.value;
                     final contentTitle =
                         controller.details.value?.title ?? 'Now playing';
-                    final episodeTitle = episode?.title ??
+                    final episodeTitle =
+                        episode?.title ??
                         (episode == null || episode.number == null
                             ? 'Episode'
                             : 'Episode ${episode.number}');

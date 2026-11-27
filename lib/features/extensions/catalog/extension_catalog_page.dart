@@ -31,7 +31,8 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
     await controller.install(entry);
     if (!mounted) return;
 
-    final message = controller.error.value?.toString() ?? controller.notice.value;
+    final message =
+        controller.error.value?.toString() ?? controller.notice.value;
     if (message == null) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

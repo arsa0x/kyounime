@@ -124,10 +124,7 @@ class _PlayerPageState extends State<PlayerPage> {
         children: [
           ColoredBox(
             color: Colors.black,
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: _buildVideo(),
-            ),
+            child: AspectRatio(aspectRatio: 16 / 9, child: _buildVideo()),
           ),
           if (_initializationError != null)
             Padding(
@@ -200,9 +197,8 @@ class _PlayerPageState extends State<PlayerPage> {
                         children: [
                           IconButton(
                             tooltip: 'Back 10 seconds',
-                            onPressed: () => _seekBy(
-                              const Duration(seconds: -10),
-                            ),
+                            onPressed: () =>
+                                _seekBy(const Duration(seconds: -10)),
                             icon: const Icon(Icons.replay_10),
                             iconSize: 32,
                           ),
@@ -211,9 +207,7 @@ class _PlayerPageState extends State<PlayerPage> {
                             tooltip: value.isPlaying ? 'Pause' : 'Play',
                             onPressed: _togglePlayback,
                             icon: Icon(
-                              value.isPlaying
-                                  ? Icons.pause
-                                  : Icons.play_arrow,
+                              value.isPlaying ? Icons.pause : Icons.play_arrow,
                             ),
                             iconSize: 32,
                           ),
@@ -245,7 +239,11 @@ class _PlayerPageState extends State<PlayerPage> {
   Widget _buildVideo() {
     if (_initializationError != null) {
       return const Center(
-        child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
+        child: Icon(
+          Icons.broken_image_outlined,
+          color: Colors.white54,
+          size: 48,
+        ),
       );
     }
 
