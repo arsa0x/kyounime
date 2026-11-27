@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/extensions/extension_editor_service.dart';
-import '../../core/extensions/extension_workspace.dart';
+import 'package:kyounime/core/extensions/extension_editor_service.dart';
+import 'package:kyounime/core/extensions/extension_workspace.dart';
 
 /// A small in-app text editor for files owned by one installed extension.
 class ExtensionEditorPage extends StatefulWidget {

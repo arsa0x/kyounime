@@ -50,10 +50,16 @@ The extension CLI uses the same Rust extension engine. It is useful for validati
 | `lib/main.dart` | Initializes Flutter and the application extension service before starting the app. |
 | `lib/app/` | Root application widget, theme configuration, and go_router routes. |
 | `lib/core/extensions/` | Application-level extension service, error mapping, serialized mutations, workspace/editor and Playground service contracts. |
-| `lib/pages/home/` | Home source catalog and its Signals controller. |
-| `lib/pages/extension/` | Extension manager, content source browsing, content details, and editor UI. |
-| `lib/pages/playground/` | Developer Playground controller and UI entry point. |
-| `lib/pages/bookmark/`, `lib/pages/settings/` | Bookmark and settings pages. |
+| `lib/features/home/` | Home source catalog and its Signals controller. |
+| `lib/features/extensions/manager/` | Installed extension management and local ZIP installation. |
+| `lib/features/extensions/catalog/` | Online extension catalog and installation workflow. |
+| `lib/features/extensions/source/` | Browsing content provided by an installed extension. |
+| `lib/features/extensions/details/` | Content details, episodes/chapters, and media selection. |
+| `lib/features/extensions/editor/` | Editing installed extension files. |
+| `lib/features/extensions/shared/` | Gateways shared by extension subfeatures. |
+| `lib/features/player/` | In-app media playback. |
+| `lib/features/playground/` | Developer Playground controller and UI entry point. |
+| `lib/features/bookmarks/`, `lib/features/settings/` | Bookmark and settings features. |
 | `lib/shared/` | Reusable widgets shared across features. |
 | `lib/src/rust/` | Generated FRB Dart bindings; generated output, not hand-maintained source. |
 
