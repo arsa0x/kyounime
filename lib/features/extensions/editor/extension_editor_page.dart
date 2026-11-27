@@ -190,7 +190,7 @@ class _ExtensionEditorPageState extends State<ExtensionEditorPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: DropdownButtonFormField<String>(
-                      value: selected,
+                      initialValue: selected,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Extension file',

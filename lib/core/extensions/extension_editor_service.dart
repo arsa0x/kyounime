@@ -8,10 +8,9 @@ import 'extension_workspace.dart';
 /// App-facing editor operations for files belonging to installed extensions.
 final class ExtensionEditorService {
   ExtensionEditorService({
-    ExtensionWorkspace? workspace,
+    this._workspace,
     Future<Directory> Function()? supportDirectoryProvider,
-  }) : _workspace = workspace,
-       _supportDirectoryProvider =
+  }) : _supportDirectoryProvider =
            supportDirectoryProvider ?? getApplicationSupportDirectory;
 
   final ExtensionWorkspace? _workspace;

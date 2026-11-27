@@ -25,7 +25,6 @@ void main() {
         'ep-1',
       ]);
       expect(gateway.detailsRequests, 1);
-      expect(gateway.episodeRequests, 1);
       expect(controller.error.value, isNull);
     });
 
@@ -50,13 +49,13 @@ void main() {
       await controller.selectEpisode(gateway.episode);
 
       expect(controller.details.value?.title, 'Frieren');
-      expect(gateway.episodeRequests, 0);
       expect(gateway.sourceRequests, isEmpty);
-      // expect(controller.episo, isFalse);
       expect(controller.supportsMedia, isFalse);
     });
 
     test('reports missing details capability', () async {
+      gateway.installed = [_extension(capabilities: const [])];
+
       await controller.initialize();
 
       expect(controller.details.value, isNull);
@@ -93,7 +92,6 @@ rust.ExtensionInfo _extension({
 final class _FakeGateway implements ContentGateway {
   List<rust.ExtensionInfo> installed = [_extension()];
   int detailsRequests = 0;
-  int episodeRequests = 0;
   final List<String> sourceRequests = [];
   Object? sourceError;
 
@@ -115,7 +113,7 @@ final class _FakeGateway implements ContentGateway {
       description: 'An elf mage.',
       status: 'Completed',
       genres: ['Adventure', 'Fantasy'],
-      episodes: [],
+      episodes: [rust.Episode(id: 'ep-1', title: 'Episode 1', number: 1)],
     );
   }
 
