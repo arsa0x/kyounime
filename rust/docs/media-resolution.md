@@ -11,32 +11,51 @@ player UI and playback state. QuickJS may be used by a provider implementation
 when its extraction algorithm needs JavaScript; it is not a browser and does
 not execute a full embed player.
 
+## Architecture
+
+The media subsystem is organized around provider-specific implementations of
+the MediaResolver trait:
+
+- types.rs contains shared input, output, provider, format, and error types.
+- resolver.rs defines MediaResolver and MediaResolverRegistry.
+- resolvers/ contains one implementation per embed provider.
+- mod.rs exposes the public media API.
+
+A resolver reports its stable name, checks whether it supports a URL, and
+resolves a MediaReference into ResolvedMedia. The registry stores heterogeneous
+resolver implementations behind trait objects. The trait returns a boxed
+future so it remains object-safe without requiring an additional async-trait
+dependency.
+
+Direct HLS, DASH, MP4, and WebM URLs bypass provider resolvers and are returned
+with their source metadata intact. Embed URLs are delegated to the first
+registered resolver whose supports method accepts the URL.
+
 ## Current implementation
 
-The subsystem currently provides:
+The default registry currently registers Vidhide. Its resolver:
 
-- URL classification for direct HLS, DASH, MP4, and WebM URLs.
-- Initial embed classification for Vidhide, MEGA, and ODCdn.
-- A Vidhide HTTP resolver based on the existing Dart implementation: fetch
-  embed HTML, inspect script configuration, unpack a classic Dean Edwards
-  Packer payload when needed, and extract a stream URL.
-- Source labels and extension headers are preserved. The extension Referer
-  is used for the embed-page request; the embed URL becomes the playback
-  Referer, with its origin and a browser User-Agent.
+- Fetches the embed page using the source headers and a browser User-Agent.
+- Inspects script configuration for hls4, hls3, hls2, or an HLS-valued file
+  field.
+- Unpacks the common Dean Edwards Packer payload form when needed.
+- Resolves relative stream URLs against the final embed-page URL.
+- Returns playback Referer, Origin, and User-Agent headers.
 
-The resolver does not execute arbitrary page JavaScript or load a browser
-engine. It currently recognizes hls4, hls3, hls2, and an HLS-valued file field.
+MEGA and ODCdn are currently recognized by URL classification only. They do
+not have resolver implementations yet.
 
 ## Limitations
 
-- This is an initial port of the Dart extraction strategy, not a guarantee
-  that every current Vidhide page variant is supported.
+- Vidhide extraction is an initial port of the previous Dart strategy, not a
+  guarantee that every current Vidhide page variant is supported.
 - Packer extraction handles the common single- or double-quoted payload form.
 - No live provider request is performed by unit tests. Use sanitized captured
   HTML fixtures for deterministic regression tests.
 - A resolved stream can still expire or require cookies/tokens not present in
   the page response. Playback must use the returned headers.
-- MEGA and ODCdn are classified but do not have extractors yet.
+- The resolver does not execute arbitrary page JavaScript or load a browser
+  engine.
 
 ## Design constraints
 
