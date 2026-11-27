@@ -85,7 +85,7 @@ fn set_header(headers: &mut BTreeMap<String, String>, name: &str, value: &str) {
 }
 
 fn extract_vidhide_stream(html: &str, page_url: &Url) -> Option<Url> {
-    let script_regex = Regex::new(r"(?is)<script\\b[^>]*>(.*?)</script\\s*>").ok()?;
+    let script_regex = Regex::new(r"(?is)<script\b[^>]*>(.*?)</script\s*>").ok()?;
     for captures in script_regex.captures_iter(html) {
         let script = captures.get(1)?.as_str();
         if let Some(url) = find_stream_in_text(script).and_then(|v| resolve_url(page_url, &v)) {
@@ -103,7 +103,7 @@ fn extract_vidhide_stream(html: &str, page_url: &Url) -> Option<Url> {
 fn find_stream_in_text(text: &str) -> Option<String> {
     for key in ["hls4", "hls3", "hls2", "file"] {
         let pattern = format!(
-            r#"(?is)["']?{}["']?\\s*:\\s*["']([^"']+)["']"#,
+            r#"(?is)["']?{}["']?\s*:\s*["']([^"']+)["']"#,
             regex::escape(key)
         );
         let regex = Regex::new(&pattern).ok()?;
@@ -125,10 +125,10 @@ fn find_stream_in_text(text: &str) -> Option<String> {
 /// }('payload', radix, count, 'word|list'.split('|'), ...).
 fn unpack_packer_script(script: &str) -> Option<String> {
     let single = Regex::new(
-        r#"(?s)\\}\\s*\\(\\s*'(?P<p>.*?)'\\s*,\\s*(?P<radix>\\d+)\\s*,\\s*(?P<count>\\d+)\\s*,\\s*'(?P<words>.*?)'\\s*\\.split\\(\\s*'\\|'\\s*\\)"#,
+        r#"(?s)\}\s*\(\s*'(?P<p>.*?)'\s*,\s*(?P<radix>\d+)\s*,\s*(?P<count>\d+)\s*,\s*'(?P<words>.*?)'\s*\.split\(\s*'\|'\s*\)"#,
     ).ok()?;
     let double = Regex::new(
-        r#"(?s)\\}\\s*\\(\\s*"(?P<p>.*?)"\\s*,\\s*(?P<radix>\\d+)\\s*,\\s*(?P<count>\\d+)\\s*,\\s*"(?P<words>.*?)"\\s*\\.split\\(\\s*"\\|"\\s*\\)"#,
+        r#"(?s)\}\s*\(\s*"(?P<p>.*?)"\s*,\s*(?P<radix>\d+)\s*,\s*(?P<count>\d+)\s*,\s*"(?P<words>.*?)"\s*\.split\(\s*"\|"\s*\)"#,
     ).ok()?;
 
     let captures = single.captures(script).or_else(|| double.captures(script))?;
@@ -149,7 +149,7 @@ fn unpack_packer_script(script: &str) -> Option<String> {
         }
     }
 
-    let token_regex = Regex::new(r"\\b[0-9A-Za-z]+\\b").ok()?;
+    let token_regex = Regex::new(r"\b[0-9A-Za-z]+\b").ok()?;
     Some(token_regex.replace_all(payload, |captures: &regex::Captures<'_>| {
         let token = captures.get(0).map(|value| value.as_str()).unwrap_or_default();
         dictionary.get(token).cloned().unwrap_or_else(|| token.to_string())
