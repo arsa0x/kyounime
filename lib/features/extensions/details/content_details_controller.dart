@@ -27,6 +27,10 @@ final class ContentDetailsController {
   final Signal<Object?> episodeError = signal(null);
   final Signal<Object?> sourceError = signal(null);
 
+  /// The source currently being resolved into a playable stream, if any.
+  final Signal<Object?> resolveError = signal(null);
+  final Signal<rust.MediaSource?> resolvingSource = signal(null);
+
   int _sourceRequestVersion = 0;
 
   // bool get supportsEpisodes =>
@@ -61,6 +65,27 @@ final class ContentDetailsController {
       error.value = cause;
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// Resolves [source] into a playable stream right before playback.
+  ///
+  /// Resolved URLs are often signed and short lived, so the result is not
+  /// cached. Returns null (and sets [resolveError]) on failure; one failing
+  /// source does not affect the others.
+  Future<rust.ResolvedMedia?> resolveSource(rust.MediaSource source) async {
+    if (resolvingSource.value != null) return null;
+
+    resolvingSource.value = source;
+    resolveError.value = null;
+
+    try {
+      return await _gateway.resolveMedia(source);
+    } catch (cause) {
+      resolveError.value = cause;
+      return null;
+    } finally {
+      resolvingSource.value = null;
     }
   }
 

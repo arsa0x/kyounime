@@ -229,14 +229,36 @@ class _MediaSection extends StatelessWidget {
             for (final source in sources)
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.play_circle_outline),
+                  leading: controller.resolvingSource.value == source
+                      ? const SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.play_circle_outline),
                   title: Text(source.label ?? 'Media source'),
                   subtitle: Text(
                     source.url,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  onTap: () {
+                  enabled: controller.resolvingSource.value == null,
+                  onTap: () async {
+                    final resolved = await controller.resolveSource(source);
+                    if (!context.mounted) return;
+                    if (resolved == null) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              controller.resolveError.value?.toString() ??
+                                  'Unable to resolve this source.',
+                            ),
+                          ),
+                        );
+                      return;
+                    }
+
                     final episode = controller.selectedEpisode.value;
                     final contentTitle =
                         controller.details.value?.title ?? 'Now playing';
@@ -248,8 +270,8 @@ class _MediaSection extends StatelessWidget {
                     context.pushNamed(
                       'player',
                       extra: PlayerRouteArguments(
-                        sourceUrl: source.url,
-                        headers: source.headers,
+                        sourceUrl: resolved.url,
+                        headers: resolved.headers,
                         contentTitle: contentTitle,
                         episodeTitle: episodeTitle,
                       ),
