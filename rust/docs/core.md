@@ -132,7 +132,38 @@ with either that source's page or its error. One slow or failing site never
 delays or fails the others. The callback returns `false` to stop early, which
 cancels outstanding sources. Used from Dart through a stream.
 
-## Flutter API (`src/api/extensions.rs`)
+### The online catalog
+
+`extension/catalog.rs` lists and downloads extensions from the catalog in the
+[`kyounime_extensions`](https://github.com/arsa0x/kyounime_extensions)
+repository (`catalog/catalog.json`, format in that repository's
+`docs/catalog.md`). All networking is done in Rust, so TLS (bundled roots),
+limits and verification are identical on every platform and the UI cannot skip
+them.
+
+```
+fetch_catalog ─▶ GET catalog.json (≤ 1 MiB, https, 15 s)
+              ─▶ parse; malformed or too-new entries are skipped, not fatal
+install_catalog_extension(id)
+              ─▶ fetch catalog again and look `id` up   (the app never supplies a URL or hash)
+              ─▶ api_version must be supported           (else `Incompatible`)
+              ─▶ GET package (≤ 16 MiB, ≤ 5 redirects, https only, 120 s)
+              ─▶ SHA-256 must equal the catalog's        (else `ChecksumMismatch`)
+              ─▶ the zip's manifest id + version must equal the entry's
+              ─▶ the normal staged, atomic install
+```
+
+Because the catalog pins the SHA-256 of the exact zip, the server that hosts
+the file (GitHub Releases redirect to a CDN) does not have to be trusted; the
+catalog is the trust root. Plain `http` is only accepted for loopback addresses
+(tests and local development). A failed download or install never changes what
+is installed.
+
+`CatalogExtension` (what Dart receives) already merges install state:
+`installedVersion`, `updateAvailable` (numeric `a.b.c` comparison; if either
+version is not plain numeric, any difference counts) and `compatible`.
+
+## Flutter API (`src/api/extensions.rs`, `src/api/catalog.rs`)
 
 After `flutter_rust_bridge_codegen generate`, these appear in Dart in
 camelCase. "Sync" functions return immediately; the rest return `Future`.
@@ -143,6 +174,7 @@ camelCase. "Sync" functions return immediately; the rest return `Future`.
 | Registry (sync) | `listExtensions()`, `listExtensionsSupporting(...)`, `getExtension(id)`, `brokenExtensions()`                            |
 | Install         | `installExtension(package: Uint8List)`, `installExtensionFromFile(path)`, `uninstallExtension(id)`, `rescanExtensions()` |
 | Use             | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails` (includes episodes), `fetchSources`                      |
+| Catalog         | `defaultCatalogUrl()` (sync), `fetchCatalog(catalogUrl?)` → `CatalogListing`, `installCatalogExtension(catalogUrl?, id)` → `InstallResult`   |
 | Search all      | `searchAllExtensions(query, page, mediaKind, concurrency, timeoutSecs)` → `Stream<SourceSearchResult>`                   |
 | Memory (sync)   | `evictIdleExtensions()`, `unloadAllExtensions()`, `runningExtensionCount()`                                              |
 
@@ -163,7 +195,8 @@ Failures throw an `ExtensionError { kind, message, extensionId }`. Branch on
 
 `NotInitialized`, `NotFound`, `Unsupported`, `InvalidPackage`,
 `InvalidManifest`, `Io`, `Script`, `Timeout`, `InvalidResult`, `MissingExport`,
-`WorkerStopped` (retry starts a fresh runtime).
+`WorkerStopped` (retry starts a fresh runtime), and for the catalog `Network`,
+`InvalidCatalog`, `ChecksumMismatch`, `Incompatible`.
 
 In `searchAllExtensions` an error is _data_: each `SourceSearchResult` has
 either `page` or `error`.

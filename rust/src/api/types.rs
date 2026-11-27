@@ -141,6 +141,44 @@ pub enum ErrorKind {
     /// The extension's runtime stopped while the call was waiting; retrying
     /// starts a fresh one.
     WorkerStopped,
+    /// A download failed (no connection, TLS, bad HTTP status, too large).
+    Network,
+    /// The catalog is unreadable or has an unsupported format.
+    InvalidCatalog,
+    /// The downloaded package does not match the catalog's checksum.
+    ChecksumMismatch,
+    /// The extension needs an extension API version this app does not support.
+    Incompatible,
+}
+
+/// An extension offered by the online catalog.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CatalogExtension {
+    pub id: String,
+    pub name: String,
+    /// The version the catalog offers.
+    pub version: String,
+    pub description: String,
+    pub content_kinds: Vec<ContentKind>,
+    pub capabilities: Vec<CapabilityKind>,
+    pub icon: Option<String>,
+    pub homepage: Option<String>,
+    pub maintainers: Vec<String>,
+    /// The installed version, if this extension is installed.
+    pub installed_version: Option<String>,
+    /// Installed, and the catalog offers a newer version.
+    pub update_available: bool,
+    /// `false` when the extension needs a newer app; installing it fails.
+    pub compatible: bool,
+}
+
+/// The online catalog, with install state merged in.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CatalogListing {
+    /// Sorted by name.
+    pub extensions: Vec<CatalogExtension>,
+    /// Entries ignored because they were malformed or too new to understand.
+    pub skipped: u32,
 }
 
 /// One source's answer in `search_all_extensions`. Exactly one of `page` and

@@ -15,7 +15,7 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 /// operating system's store: on Android the platform verifier needs JNI
 /// initialisation that a Rust library loaded by Flutter does not get, so
 /// every HTTPS request would fail.
-fn bundled_roots() -> Vec<reqwest::Certificate> {
+pub(crate) fn bundled_roots() -> Vec<reqwest::Certificate> {
     static ROOTS: std::sync::OnceLock<Vec<reqwest::Certificate>> = std::sync::OnceLock::new();
 
     ROOTS

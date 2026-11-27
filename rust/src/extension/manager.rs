@@ -44,6 +44,7 @@ use serde_json::json;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
+use crate::extension::catalog::CatalogClient;
 use crate::extension::error::{Error, Result};
 use crate::extension::manifest::{Capability, ContentType, Manifest};
 use crate::extension::models::{ContentDetails, ContentSummary, MediaSource, Page};
@@ -253,6 +254,45 @@ impl ExtensionManager {
     }
 
     // -- install / uninstall -------------------------------------------------
+
+    /// Install (or update) `id` from the online catalog.
+    ///
+    /// The entry is looked up in the catalog by id (callers cannot supply a
+    /// URL or checksum), the package is downloaded within the size limit and
+    /// checked against the catalog's SHA-256, and its manifest must agree with
+    /// the entry before the normal [`install`](Self::install) runs.
+    pub async fn install_from_catalog(
+        &self,
+        client: &CatalogClient,
+        id: &str,
+    ) -> Result<InstallOutcome> {
+        let catalog = client.fetch().await?;
+        let entry = catalog
+            .find(id)
+            .ok_or_else(|| Error::Catalog(format!("'{id}' is not in the catalog")))?;
+
+        if !entry.is_compatible() {
+            return Err(Error::Incompatible {
+                id: entry.id.clone(),
+                api_version: entry.api_version,
+            });
+        }
+
+        let bytes = client.download(entry).await?;
+
+        // A correct checksum proves the file is the one the catalog lists; this
+        // proves the catalog entry describes what is inside it.
+        let manifest = Package::open(bytes.clone())?.manifest()?;
+
+        if manifest.id != entry.id || manifest.version != entry.version {
+            return Err(Error::Catalog(format!(
+                "package contains '{}' {} but the catalog lists '{}' {}",
+                manifest.id, manifest.version, entry.id, entry.version
+            )));
+        }
+
+        self.install(bytes).await
+    }
 
     /// Install (or update) an extension from the bytes of a zip file.
     pub async fn install(&self, package: Vec<u8>) -> Result<InstallOutcome> {
