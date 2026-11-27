@@ -36,6 +36,11 @@ class _ExtensionPageState extends State<ExtensionPage> {
     }
   }
 
+  Future<void> _openCatalog() async {
+    final changed = await context.pushNamed<bool>('extension-catalog');
+    if (changed == true) await controller.refresh();
+  }
+
   Future<void> _uninstallExtension(String id, String name) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -76,6 +81,11 @@ class _ExtensionPageState extends State<ExtensionPage> {
       appBar: AppBar(
         title: const Text('Extensions'),
         actions: [
+          IconButton(
+            tooltip: 'Browse catalog',
+            onPressed: _openCatalog,
+            icon: const Icon(Icons.cloud_download_outlined),
+          ),
           IconButton(
             tooltip: 'Rescan extension directory',
             onPressed: controller.rescan,

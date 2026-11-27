@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 import '../pages/bookmark/bookmark_page.dart';
+import '../pages/extension/extension_catalog_page.dart';
 import '../pages/extension/extension_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/extension/content_source_page.dart';
@@ -70,6 +71,12 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/extensions/catalog',
+      name: 'extension-catalog',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const ExtensionCatalogPage(),
     ),
     GoRoute(
       path: '/extensions/:extensionId/editor',
