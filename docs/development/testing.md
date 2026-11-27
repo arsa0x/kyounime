@@ -21,6 +21,12 @@ cd rust
 cargo test
 ```
 
+When changing the extension CLI, also compile its optional binary explicitly:
+
+```sh
+cargo check --features cli --bin kyx
+```
+
 For extension implementation changes, from `rust/`:
 
 ```sh
