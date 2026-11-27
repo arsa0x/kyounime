@@ -54,12 +54,12 @@ cd rust
 cargo test
 ```
 
-The extension development CLI is an optional Cargo feature. From `rust/`, the repository config provides the `cargo ky` alias:
+The extension development CLI is an optional Cargo feature. From `rust/`, the repository config provides the `cargo kyx` alias:
 
 ```sh
-cargo ky --help
-cargo ky check examples/otakudesu
-cargo ky run examples/otakudesu --capability ongoing
+cargo kyx --help
+cargo kyx check examples/otakudesu
+cargo kyx run examples/otakudesu --capability ongoing
 ```
 
 See the [CLI reference](../../rust/docs/cli.md) for all commands and options.
