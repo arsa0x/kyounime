@@ -1945,6 +1945,7 @@ dependencies = [
  "clap",
  "flutter_rust_bridge",
  "rcgen",
+ "regex",
  "reqwest",
  "rquickjs",
  "serde",
