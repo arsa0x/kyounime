@@ -22,8 +22,6 @@ cargo --version
 flutter doctor -v
 ```
 
-The Android helper script currently defaults to an SDK at `$HOME/Applications/android/Sdk` and NDK `27.0.12077973`. Override these through `ANDROID_HOME` and `ANDROID_NDK_VERSION` when your local installation differs. The script is Linux-oriented.
-
 ## Get the source
 
 ```sh
@@ -76,20 +74,70 @@ flutter test
 
 See [Testing guide](testing.md) for which checks to run for different changes.
 
-## Android APK
+## Android SDK and NDK setup
 
-The repository includes a Linux-oriented helper script:
+Android builds require the Android SDK and NDK. The repository pins the shared NDK version in `android/gradle.properties` under `androidNdkVersion`; Gradle and the Rust cross-compilation helpers use that same version by default.
+
+Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) if your SDK is not in the platform default location. The helpers support overriding the NDK with `ANDROID_NDK_VERSION`, or supplying a complete NDK path with `ANDROID_NDK_HOME`. If you override the NDK, both Gradle and Cargo receive the same version/path.
+
+### Linux and macOS
+
+From the repository root, source the environment helper in each shell session where you build or run the Android app:
+
+```sh
+source scripts/android-env.sh
+flutter run
+```
+
+Then build an APK with:
 
 ```sh
 ./scripts/build-android-apk.sh
 ```
 
-It validates the configured Android SDK/NDK toolchain, runs `flutter doctor -v`, and invokes `flutter build apk --split-per-abi`. Additional Flutter build arguments can be passed to the script.
+The shell helper detects Linux x86_64, macOS Intel, and macOS Apple Silicon NDK host toolchains. It configures Cargo linkers and bindgen sysroot arguments. Sourcing it is important: running it as a separate process would not export environment variables into the current shell.
 
-You can also use Flutter directly when your Android toolchain is configured:
+### Windows (PowerShell)
+
+Dot-source the environment helper in the PowerShell session where you build or run the Android app:
+
+```powershell
+. .\scripts\android-env.ps1
+flutter run
+```
+
+Build an APK with:
+
+```powershell
+.\scripts\build-android-apk.ps1
+```
+
+The PowerShell helper configures the Windows NDK host toolchain, Cargo linkers, and bindgen sysroot arguments.
+
+### Custom SDK or NDK locations
+
+Linux/macOS:
 
 ```sh
-flutter build apk --split-per-abi
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_NDK_VERSION="28.2.13676358"
+source scripts/android-env.sh
+```
+
+Windows PowerShell:
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_NDK_VERSION = "28.2.13676358"
+. .\scripts\android-env.ps1
+```
+
+If the NDK is installed outside the SDK's `ndk/<version>` directory, set `ANDROID_NDK_HOME` to its full path instead. When using a custom NDK path, its directory name is used as the NDK version unless `ANDROID_NDK_VERSION` is also set.
+
+The Android APK helpers accept additional Flutter build arguments. For example:
+
+```sh
+./scripts/build-android-apk.sh --debug
 ```
 
 ## Rust / FRB integration note
@@ -105,4 +153,5 @@ A Rust implementation-only change may still require rebuilding the native Flutte
 - **Flutter cannot find the Rust library:** check the local Rust builder setup and use the repository's established native build workflow. Do not work around the issue by editing generated bindings.
 - **The app reports an extension service initialization error:** inspect the original error and verify that the native Rust library was built for the current target.
 - **The CLI works but the app fails:** compare the installed extension package and runtime path, then capture the app-side error. CLI success is useful evidence but does not prove that a previously installed app package has been updated.
-- **Android build cannot find the NDK:** set `ANDROID_HOME` and `ANDROID_NDK_VERSION` to match the local SDK installation, then verify the required NDK toolchain is present.
+- **Android build cannot find the NDK:** verify that the selected NDK version is installed under the configured SDK, or set `ANDROID_NDK_HOME` to its full path.
+- **Cargo or bindgen cannot find Android headers/linkers:** source the platform helper again after changing SDK/NDK variables, then inspect the exported `CARGO_TARGET_*_LINKER` and `BINDGEN_EXTRA_CLANG_ARGS_*` values.
