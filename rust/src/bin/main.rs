@@ -43,7 +43,7 @@ const ALL_CAPABILITIES: [Capability; 5] = [
 #[command(
     name = "kyx",
     version,
-    about = "Develop, test and package kyounime extensions"
+    about = "Develop, test and package KyouNime extensions"
 )]
 struct Cli {
     #[command(subcommand)]
