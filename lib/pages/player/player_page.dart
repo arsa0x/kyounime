@@ -73,6 +73,20 @@ class _PlayerPageState extends State<PlayerPage> {
     await _controller.seekTo(bounded);
   }
 
+  Future<void> _togglePlayback() async {
+    final value = _controller.value;
+    if (!value.isInitialized) return;
+
+    if (value.isCompleted) {
+      await _controller.seekTo(Duration.zero);
+    }
+    if (value.isPlaying) {
+      await _controller.pause();
+    } else {
+      await _controller.play();
+    }
+  }
+
   String _formatDuration(Duration duration) {
     String twoDigits(int value) => value.toString().padLeft(2, '0');
     final hours = duration.inHours;
@@ -138,6 +152,15 @@ class _PlayerPageState extends State<PlayerPage> {
             ValueListenableBuilder<VideoPlayerValue>(
               valueListenable: _controller,
               builder: (context, value, _) {
+                if (value.hasError) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      value.errorDescription ?? 'Playback failed.',
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
                 if (!value.isInitialized) {
                   return const Padding(
                     padding: EdgeInsets.all(24),
@@ -186,9 +209,7 @@ class _PlayerPageState extends State<PlayerPage> {
                           const SizedBox(width: 20),
                           IconButton.filled(
                             tooltip: value.isPlaying ? 'Pause' : 'Play',
-                            onPressed: () => value.isPlaying
-                                ? _controller.pause()
-                                : _controller.play(),
+                            onPressed: _togglePlayback,
                             icon: Icon(
                               value.isPlaying
                                   ? Icons.pause
@@ -231,6 +252,15 @@ class _PlayerPageState extends State<PlayerPage> {
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: _controller,
       builder: (context, value, _) {
+        if (value.hasError) {
+          return const Center(
+            child: Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white54,
+              size: 48,
+            ),
+          );
+        }
         if (!value.isInitialized) {
           return const Center(child: CircularProgressIndicator());
         }
