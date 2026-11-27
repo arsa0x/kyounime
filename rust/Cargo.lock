@@ -1941,11 +1941,11 @@ dependencies = [
 name = "rust_lib_kyounime"
 version = "0.1.0"
 dependencies = [
- "regex",
  "astral-html",
  "clap",
  "flutter_rust_bridge",
  "rcgen",
+ "regex",
  "reqwest",
  "rquickjs",
  "serde",
