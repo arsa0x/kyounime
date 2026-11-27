@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1968901344;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 785728337;
 
 // Section: executor
 
@@ -76,6 +76,35 @@ fn wire__crate__api__extensions__broken_extensions_impl(
         },
     )
 }
+fn wire__crate__api__catalog__default_catalog_url_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "default_catalog_url",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::catalog::default_catalog_url())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__extensions__evict_idle_extensions_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -102,6 +131,42 @@ fn wire__crate__api__extensions__evict_idle_extensions_impl(
                 let output_ok = crate::api::extensions::evict_idle_extensions()?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__catalog__fetch_catalog_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "fetch_catalog",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_catalog_url = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::types::ExtensionError>(
+                    (move || async move {
+                        let output_ok = crate::api::catalog::fetch_catalog(api_catalog_url).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
         },
     )
 }
@@ -391,6 +456,45 @@ fn wire__crate__api__extensions__init_extensions_with_impl(
                     let output_ok = crate::api::extensions::init_extensions_with(api_config)?;
                     std::result::Result::Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__catalog__install_catalog_extension_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "install_catalog_extension",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_catalog_url = <Option<String>>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::types::ExtensionError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::catalog::install_catalog_extension(api_catalog_url, api_id)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -832,6 +936,52 @@ impl SseDecode for crate::api::types::CapabilityKind {
     }
 }
 
+impl SseDecode for crate::api::types::CatalogExtension {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_version = <String>::sse_decode(deserializer);
+        let mut var_description = <String>::sse_decode(deserializer);
+        let mut var_contentKinds = <Vec<crate::api::types::ContentKind>>::sse_decode(deserializer);
+        let mut var_capabilities =
+            <Vec<crate::api::types::CapabilityKind>>::sse_decode(deserializer);
+        let mut var_icon = <Option<String>>::sse_decode(deserializer);
+        let mut var_homepage = <Option<String>>::sse_decode(deserializer);
+        let mut var_maintainers = <Vec<String>>::sse_decode(deserializer);
+        let mut var_installedVersion = <Option<String>>::sse_decode(deserializer);
+        let mut var_updateAvailable = <bool>::sse_decode(deserializer);
+        let mut var_compatible = <bool>::sse_decode(deserializer);
+        return crate::api::types::CatalogExtension {
+            id: var_id,
+            name: var_name,
+            version: var_version,
+            description: var_description,
+            content_kinds: var_contentKinds,
+            capabilities: var_capabilities,
+            icon: var_icon,
+            homepage: var_homepage,
+            maintainers: var_maintainers,
+            installed_version: var_installedVersion,
+            update_available: var_updateAvailable,
+            compatible: var_compatible,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::CatalogListing {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_extensions =
+            <Vec<crate::api::types::CatalogExtension>>::sse_decode(deserializer);
+        let mut var_skipped = <u32>::sse_decode(deserializer);
+        return crate::api::types::CatalogListing {
+            extensions: var_extensions,
+            skipped: var_skipped,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::ContentDetails {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -928,6 +1078,10 @@ impl SseDecode for crate::api::types::ErrorKind {
             8 => crate::api::types::ErrorKind::InvalidResult,
             9 => crate::api::types::ErrorKind::MissingExport,
             10 => crate::api::types::ErrorKind::WorkerStopped,
+            11 => crate::api::types::ErrorKind::Network,
+            12 => crate::api::types::ErrorKind::InvalidCatalog,
+            13 => crate::api::types::ErrorKind::ChecksumMismatch,
+            14 => crate::api::types::ErrorKind::Incompatible,
             _ => unreachable!("Invalid variant for ErrorKind: {}", inner),
         };
     }
@@ -1043,6 +1197,20 @@ impl SseDecode for Vec<crate::api::types::CapabilityKind> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::types::CapabilityKind>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::types::CatalogExtension> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::types::CatalogExtension>::sse_decode(
                 deserializer,
             ));
         }
@@ -1271,40 +1439,47 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        3 => wire__crate__api__extensions__fetch_details_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__extensions__fetch_ongoing_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__extensions__fetch_sources_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__extensions__fetch_trending_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__extensions__init_app_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__extensions__init_extensions_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__extensions__init_extensions_with_impl(
+        4 => wire__crate__api__catalog__fetch_catalog_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__extensions__fetch_details_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__extensions__fetch_ongoing_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__extensions__fetch_sources_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__extensions__fetch_trending_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__extensions__init_app_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__extensions__init_extensions_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__extensions__init_extensions_with_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => {
+        13 => wire__crate__api__catalog__install_catalog_extension_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        14 => {
             wire__crate__api__extensions__install_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        12 => wire__crate__api__extensions__install_extension_from_file_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        15 => {
-            wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
-        }
-        17 => wire__crate__api__extensions__search_all_extensions_impl(
+        15 => wire__crate__api__extensions__install_extension_from_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         18 => {
+            wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
+        }
+        20 => wire__crate__api__extensions__search_all_extensions_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        21 => {
             wire__crate__api__extensions__search_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        19 => wire__crate__api__extensions__uninstall_extension_impl(
+        22 => wire__crate__api__extensions__uninstall_extension_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1323,18 +1498,19 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         1 => wire__crate__api__extensions__broken_extensions_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__extensions__evict_idle_extensions_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__extensions__get_extension_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__extensions__list_extensions_supporting_impl(
+        2 => wire__crate__api__catalog__default_catalog_url_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__extensions__evict_idle_extensions_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__extensions__get_extension_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__extensions__list_extensions_supporting_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => {
+        19 => {
             wire__crate__api__extensions__running_extension_count_impl(ptr, rust_vec_len, data_len)
         }
-        20 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1383,6 +1559,58 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::CapabilityKind>
     for crate::api::types::CapabilityKind
 {
     fn into_into_dart(self) -> crate::api::types::CapabilityKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::CatalogExtension {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.version.into_into_dart().into_dart(),
+            self.description.into_into_dart().into_dart(),
+            self.content_kinds.into_into_dart().into_dart(),
+            self.capabilities.into_into_dart().into_dart(),
+            self.icon.into_into_dart().into_dart(),
+            self.homepage.into_into_dart().into_dart(),
+            self.maintainers.into_into_dart().into_dart(),
+            self.installed_version.into_into_dart().into_dart(),
+            self.update_available.into_into_dart().into_dart(),
+            self.compatible.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::CatalogExtension
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::CatalogExtension>
+    for crate::api::types::CatalogExtension
+{
+    fn into_into_dart(self) -> crate::api::types::CatalogExtension {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::CatalogListing {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.extensions.into_into_dart().into_dart(),
+            self.skipped.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::CatalogListing
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::CatalogListing>
+    for crate::api::types::CatalogListing
+{
+    fn into_into_dart(self) -> crate::api::types::CatalogListing {
         self
     }
 }
@@ -1511,6 +1739,10 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ErrorKind {
             Self::InvalidResult => 8.into_dart(),
             Self::MissingExport => 9.into_dart(),
             Self::WorkerStopped => 10.into_dart(),
+            Self::Network => 11.into_dart(),
+            Self::InvalidCatalog => 12.into_dart(),
+            Self::ChecksumMismatch => 13.into_dart(),
+            Self::Incompatible => 14.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -1727,6 +1959,32 @@ impl SseEncode for crate::api::types::CapabilityKind {
     }
 }
 
+impl SseEncode for crate::api::types::CatalogExtension {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.version, serializer);
+        <String>::sse_encode(self.description, serializer);
+        <Vec<crate::api::types::ContentKind>>::sse_encode(self.content_kinds, serializer);
+        <Vec<crate::api::types::CapabilityKind>>::sse_encode(self.capabilities, serializer);
+        <Option<String>>::sse_encode(self.icon, serializer);
+        <Option<String>>::sse_encode(self.homepage, serializer);
+        <Vec<String>>::sse_encode(self.maintainers, serializer);
+        <Option<String>>::sse_encode(self.installed_version, serializer);
+        <bool>::sse_encode(self.update_available, serializer);
+        <bool>::sse_encode(self.compatible, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::CatalogListing {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::types::CatalogExtension>>::sse_encode(self.extensions, serializer);
+        <u32>::sse_encode(self.skipped, serializer);
+    }
+}
+
 impl SseEncode for crate::api::types::ContentDetails {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1801,6 +2059,10 @@ impl SseEncode for crate::api::types::ErrorKind {
                 crate::api::types::ErrorKind::InvalidResult => 8,
                 crate::api::types::ErrorKind::MissingExport => 9,
                 crate::api::types::ErrorKind::WorkerStopped => 10,
+                crate::api::types::ErrorKind::Network => 11,
+                crate::api::types::ErrorKind::InvalidCatalog => 12,
+                crate::api::types::ErrorKind::ChecksumMismatch => 13,
+                crate::api::types::ErrorKind::Incompatible => 14,
                 _ => {
                     unimplemented!("");
                 }
@@ -1889,6 +2151,16 @@ impl SseEncode for Vec<crate::api::types::CapabilityKind> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::types::CapabilityKind>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::types::CatalogExtension> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::types::CatalogExtension>::sse_encode(item, serializer);
         }
     }
 }

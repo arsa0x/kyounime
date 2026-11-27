@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// A folder in the extensions directory that could not be loaded, with the
 /// reason, so the UI can offer to delete or report it.
@@ -42,6 +42,100 @@ enum CapabilityKind {
 
   /// Playable streams (anime) or page images (manga) of one episode or chapter.
   media,
+}
+
+/// An extension offered by the online catalog.
+class CatalogExtension {
+  final String id;
+  final String name;
+
+  /// The version the catalog offers.
+  final String version;
+  final String description;
+  final List<ContentKind> contentKinds;
+  final List<CapabilityKind> capabilities;
+  final String? icon;
+  final String? homepage;
+  final List<String> maintainers;
+
+  /// The installed version, if this extension is installed.
+  final String? installedVersion;
+
+  /// Installed, and the catalog offers a newer version.
+  final bool updateAvailable;
+
+  /// `false` when the extension needs a newer app; installing it fails.
+  final bool compatible;
+
+  const CatalogExtension({
+    required this.id,
+    required this.name,
+    required this.version,
+    required this.description,
+    required this.contentKinds,
+    required this.capabilities,
+    this.icon,
+    this.homepage,
+    required this.maintainers,
+    this.installedVersion,
+    required this.updateAvailable,
+    required this.compatible,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      version.hashCode ^
+      description.hashCode ^
+      contentKinds.hashCode ^
+      capabilities.hashCode ^
+      icon.hashCode ^
+      homepage.hashCode ^
+      maintainers.hashCode ^
+      installedVersion.hashCode ^
+      updateAvailable.hashCode ^
+      compatible.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CatalogExtension &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          version == other.version &&
+          description == other.description &&
+          contentKinds == other.contentKinds &&
+          capabilities == other.capabilities &&
+          icon == other.icon &&
+          homepage == other.homepage &&
+          maintainers == other.maintainers &&
+          installedVersion == other.installedVersion &&
+          updateAvailable == other.updateAvailable &&
+          compatible == other.compatible;
+}
+
+/// The online catalog, with install state merged in.
+class CatalogListing {
+  /// Sorted by name.
+  final List<CatalogExtension> extensions;
+
+  /// Entries ignored because they were malformed or too new to understand.
+  final int skipped;
+
+  const CatalogListing({required this.extensions, required this.skipped});
+
+  @override
+  int get hashCode => extensions.hashCode ^ skipped.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CatalogListing &&
+          runtimeType == other.runtimeType &&
+          extensions == other.extensions &&
+          skipped == other.skipped;
 }
 
 class ContentDetails {
@@ -209,6 +303,18 @@ enum ErrorKind {
   /// The extension's runtime stopped while the call was waiting; retrying
   /// starts a fresh one.
   workerStopped,
+
+  /// A download failed (no connection, TLS, bad HTTP status, too large).
+  network,
+
+  /// The catalog is unreadable or has an unsupported format.
+  invalidCatalog,
+
+  /// The downloaded package does not match the catalog's checksum.
+  checksumMismatch,
+
+  /// The extension needs an extension API version this app does not support.
+  incompatible,
 }
 
 /// Why a call failed. Branch on `kind`; show `message` to the user or log it.

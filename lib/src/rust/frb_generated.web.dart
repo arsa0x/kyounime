@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/catalog.dart';
 import 'api/extensions.dart';
 import 'api/types.dart';
 
@@ -65,6 +66,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapabilityKind dco_decode_capability_kind(dynamic raw);
 
   @protected
+  CatalogExtension dco_decode_catalog_extension(dynamic raw);
+
+  @protected
+  CatalogListing dco_decode_catalog_listing(dynamic raw);
+
+  @protected
   ContentDetails dco_decode_content_details(dynamic raw);
 
   @protected
@@ -108,6 +115,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw);
+
+  @protected
+  List<CatalogExtension> dco_decode_list_catalog_extension(dynamic raw);
 
   @protected
   List<ContentKind> dco_decode_list_content_kind(dynamic raw);
@@ -220,6 +230,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer);
 
   @protected
+  CatalogExtension sse_decode_catalog_extension(SseDeserializer deserializer);
+
+  @protected
+  CatalogListing sse_decode_catalog_listing(SseDeserializer deserializer);
+
+  @protected
   ContentDetails sse_decode_content_details(SseDeserializer deserializer);
 
   @protected
@@ -265,6 +281,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CapabilityKind> sse_decode_list_capability_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CatalogExtension> sse_decode_list_catalog_extension(
     SseDeserializer deserializer,
   );
 
@@ -411,6 +432,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_catalog_extension(
+    CatalogExtension self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_catalog_listing(
+    CatalogListing self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_content_details(
     ContentDetails self,
     SseSerializer serializer,
@@ -470,6 +503,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_capability_kind(
     List<CapabilityKind> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_catalog_extension(
+    List<CatalogExtension> self,
     SseSerializer serializer,
   );
 
