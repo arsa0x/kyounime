@@ -8,6 +8,7 @@
 
 import 'api/catalog.dart';
 import 'api/extensions.dart';
+import 'api/media.dart';
 import 'api/types.dart';
 
 import 'dart:async';
@@ -55,6 +56,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  MediaSource dco_decode_box_autoadd_media_source(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -144,6 +148,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
 
   @protected
+  MediaFormat dco_decode_media_format(dynamic raw);
+
+  @protected
   MediaSource dco_decode_media_source(dynamic raw);
 
   @protected
@@ -166,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
+
+  @protected
+  ResolvedMedia dco_decode_resolved_media(dynamic raw);
 
   @protected
   SourceSearchResult dco_decode_source_search_result(dynamic raw);
@@ -217,6 +227,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  MediaSource sse_decode_box_autoadd_media_source(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -320,6 +333,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MediaFormat sse_decode_media_format(SseDeserializer deserializer);
+
+  @protected
   MediaSource sse_decode_media_source(SseDeserializer deserializer);
 
   @protected
@@ -350,6 +366,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ResolvedMedia sse_decode_resolved_media(SseDeserializer deserializer);
 
   @protected
   SourceSearchResult sse_decode_source_search_result(
@@ -415,6 +434,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_media_source(
+    MediaSource self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -555,6 +580,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_media_format(MediaFormat self, SseSerializer serializer);
+
+  @protected
   void sse_encode_media_source(MediaSource self, SseSerializer serializer);
 
   @protected
@@ -589,6 +617,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     (String, String) self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_resolved_media(ResolvedMedia self, SseSerializer serializer);
 
   @protected
   void sse_encode_source_search_result(

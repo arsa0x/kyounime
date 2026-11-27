@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// A folder in the extensions directory that could not be loaded, with the
 /// reason, so the UI can offer to delete or report it.
@@ -315,6 +315,12 @@ enum ErrorKind {
 
   /// The extension needs an extension API version this app does not support.
   incompatible,
+
+  /// No resolver exists for this media provider (or the URL is not http/https).
+  unsupportedMedia,
+
+  /// Resolving failed: the provider page could not be fetched or held no stream.
+  mediaResolve,
 }
 
 /// Why a call failed. Branch on `kind`; show `message` to the user or log it.
@@ -448,6 +454,9 @@ class InstallResult {
           previousVersion == other.previousVersion;
 }
 
+/// The container or streaming protocol of a resolved stream.
+enum MediaFormat { hls, dash, mp4, webm, unknown }
+
 /// A playable stream (anime) or a page image (manga).
 class MediaSource {
   final String url;
@@ -471,6 +480,40 @@ class MediaSource {
           url == other.url &&
           label == other.label &&
           headers == other.headers;
+}
+
+/// A stream the player can open directly.
+///
+/// Resolved URLs are often signed and expire: resolve right before playing and
+/// never store the result.
+class ResolvedMedia {
+  final String url;
+  final String? label;
+
+  /// Headers the player must send (`referer`, `origin`, `user-agent`).
+  final Map<String, String> headers;
+  final MediaFormat format;
+
+  const ResolvedMedia({
+    required this.url,
+    this.label,
+    required this.headers,
+    required this.format,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^ label.hashCode ^ headers.hashCode ^ format.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResolvedMedia &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          label == other.label &&
+          headers == other.headers &&
+          format == other.format;
 }
 
 /// One source's answer in `search_all_extensions`. Exactly one of `page` and

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 785728337;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1709959729;
 
 // Section: executor
 
@@ -672,6 +672,42 @@ fn wire__crate__api__extensions__rescan_extensions_impl(
         },
     )
 }
+fn wire__crate__api__media__resolve_media_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "resolve_media",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_source = <crate::api::types::MediaSource>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::types::ExtensionError>(
+                    (move || async move {
+                        let output_ok = crate::api::media::resolve_media(api_source).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__extensions__running_extension_count_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1082,6 +1118,8 @@ impl SseDecode for crate::api::types::ErrorKind {
             12 => crate::api::types::ErrorKind::InvalidCatalog,
             13 => crate::api::types::ErrorKind::ChecksumMismatch,
             14 => crate::api::types::ErrorKind::Incompatible,
+            15 => crate::api::types::ErrorKind::UnsupportedMedia,
+            16 => crate::api::types::ErrorKind::MediaResolve,
             _ => unreachable!("Invalid variant for ErrorKind: {}", inner),
         };
     }
@@ -1304,6 +1342,21 @@ impl SseDecode for Vec<(String, String)> {
     }
 }
 
+impl SseDecode for crate::api::types::MediaFormat {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::types::MediaFormat::Hls,
+            1 => crate::api::types::MediaFormat::Dash,
+            2 => crate::api::types::MediaFormat::Mp4,
+            3 => crate::api::types::MediaFormat::Webm,
+            4 => crate::api::types::MediaFormat::Unknown,
+            _ => unreachable!("Invalid variant for MediaFormat: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::MediaSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1395,6 +1448,22 @@ impl SseDecode for (String, String) {
     }
 }
 
+impl SseDecode for crate::api::types::ResolvedMedia {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_label = <Option<String>>::sse_decode(deserializer);
+        let mut var_headers = <std::collections::HashMap<String, String>>::sse_decode(deserializer);
+        let mut var_format = <crate::api::types::MediaFormat>::sse_decode(deserializer);
+        return crate::api::types::ResolvedMedia {
+            url: var_url,
+            label: var_label,
+            headers: var_headers,
+            format: var_format,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::SourceSearchResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1470,16 +1539,17 @@ fn pde_ffi_dispatcher_primary_impl(
         18 => {
             wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
         }
-        20 => wire__crate__api__extensions__search_all_extensions_impl(
+        19 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__extensions__search_all_extensions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => {
+        22 => {
             wire__crate__api__extensions__search_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        22 => wire__crate__api__extensions__uninstall_extension_impl(
+        23 => wire__crate__api__extensions__uninstall_extension_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1507,10 +1577,10 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        19 => {
+        20 => {
             wire__crate__api__extensions__running_extension_count_impl(ptr, rust_vec_len, data_len)
         }
-        23 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1743,6 +1813,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ErrorKind {
             Self::InvalidCatalog => 12.into_dart(),
             Self::ChecksumMismatch => 13.into_dart(),
             Self::Incompatible => 14.into_dart(),
+            Self::UnsupportedMedia => 15.into_dart(),
+            Self::MediaResolve => 16.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -1847,6 +1919,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::InstallResult>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::MediaFormat {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Hls => 0.into_dart(),
+            Self::Dash => 1.into_dart(),
+            Self::Mp4 => 2.into_dart(),
+            Self::Webm => 3.into_dart(),
+            Self::Unknown => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::MediaFormat
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaFormat>
+    for crate::api::types::MediaFormat
+{
+    fn into_into_dart(self) -> crate::api::types::MediaFormat {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::types::MediaSource {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1865,6 +1961,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaSource>
     for crate::api::types::MediaSource
 {
     fn into_into_dart(self) -> crate::api::types::MediaSource {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ResolvedMedia {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.url.into_into_dart().into_dart(),
+            self.label.into_into_dart().into_dart(),
+            self.headers.into_into_dart().into_dart(),
+            self.format.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ResolvedMedia
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ResolvedMedia>
+    for crate::api::types::ResolvedMedia
+{
+    fn into_into_dart(self) -> crate::api::types::ResolvedMedia {
         self
     }
 }
@@ -2063,6 +2182,8 @@ impl SseEncode for crate::api::types::ErrorKind {
                 crate::api::types::ErrorKind::InvalidCatalog => 12,
                 crate::api::types::ErrorKind::ChecksumMismatch => 13,
                 crate::api::types::ErrorKind::Incompatible => 14,
+                crate::api::types::ErrorKind::UnsupportedMedia => 15,
+                crate::api::types::ErrorKind::MediaResolve => 16,
                 _ => {
                     unimplemented!("");
                 }
@@ -2235,6 +2356,25 @@ impl SseEncode for Vec<(String, String)> {
     }
 }
 
+impl SseEncode for crate::api::types::MediaFormat {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::types::MediaFormat::Hls => 0,
+                crate::api::types::MediaFormat::Dash => 1,
+                crate::api::types::MediaFormat::Mp4 => 2,
+                crate::api::types::MediaFormat::Webm => 3,
+                crate::api::types::MediaFormat::Unknown => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::api::types::MediaSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2309,6 +2449,16 @@ impl SseEncode for (String, String) {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.0, serializer);
         <String>::sse_encode(self.1, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::ResolvedMedia {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <Option<String>>::sse_encode(self.label, serializer);
+        <std::collections::HashMap<String, String>>::sse_encode(self.headers, serializer);
+        <crate::api::types::MediaFormat>::sse_encode(self.format, serializer);
     }
 }
 
