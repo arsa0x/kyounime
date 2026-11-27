@@ -1,20 +1,20 @@
-# CLI reference
+# KYX CLI reference
 
-`kyounime` is the development tool for extension authors. It loads
+`kyx` is the development tool for extension authors. It executes extensions through the same Rust/QuickJS engine used by the KyouNime app. It loads
 extensions through the same code the app uses (runtime, limits, origin checks,
 result validation), so a result here is what the app gets.
 
-## Building it
+## Building and installing it
 
 The CLI is behind the `cli` cargo feature so app builds never compile it.
 
 ```sh
 cd rust
-cargo ky <command> …          # alias from rust/.cargo/config.toml
+cargo kyx <command> …          # alias from rust/.cargo/config.toml
 # which is shorthand for:
-cargo run --features cli --bin ky -- <command> …
+cargo run --features cli --bin kyx -- <command> …
 
-cargo install --path . --features cli --bin ky   # optional: install as `kyounime`
+cargo install --path . --features cli --bin kyx   # optional: install as `kyx`
 ```
 
 Exit codes: `0` everything passed, `1` something failed or the command could
@@ -24,7 +24,7 @@ not run. Errors go to stderr, results to stdout, so it works in scripts and CI.
 
 ---
 
-## `kyounime init <dir>`
+## `kyx init <dir>`
 
 Create a new extension from the templates in `rust/templates/`.
 
@@ -41,7 +41,7 @@ to write into a non-empty folder.
 To change what new extensions look like, edit the files in `templates/` and
 rebuild; `{{id}}`, `{{name}}` and `{{content_type}}` are substituted.
 
-## `kyounime run <path> [options]`
+## `kyx run <path> [options]`
 
 Run capabilities and print the results.
 
@@ -76,15 +76,15 @@ How steps are chosen and chained:
 Examples:
 
 ```sh
-ky run .                                  # everything, no search
-ky run . -q naruto                        # everything, with search
-ky run . -c search -q naruto --json       # one capability, full output
-ky run . -c media --id abc --episode abc-12
-ky run dist/site-1.0.0.zip -c ongoing     # test the exact zip you ship
-ky run . -c ongoing --watch               # edit, save, see the result
+kyx run .                                  # everything, no search
+kyx run . -q naruto                        # everything, with search
+kyx run . -c search -q naruto --json       # one capability, full output
+kyx run . -c media --id abc --episode abc-12
+kyx run dist/site-1.0.0.zip -c ongoing     # test the exact zip you ship
+kyx run . -c ongoing --watch               # edit, save, see the result
 ```
 
-## `ky check <path>`
+## `kyx check <path>`
 
 Validate without calling any capability:
 
@@ -99,7 +99,7 @@ Validate without calling any capability:
 
 Warnings do not change the exit code; load failures do.
 
-## `ky bundle <dir> [options]`
+## `kyx bundle <dir> [options]`
 
 Build the zip that users install.
 
@@ -125,23 +125,22 @@ Prints the file list and size. The zip must stay under 16 MiB.
 ## Typical workflow
 
 ```sh
-ky init mysite && cd mysite
+kyx init mysite && cd mysite
 # edit manifest.json (allowed_origins) and index.js
-ky run . -c ongoing --watch      # develop one capability at a time
-ky run . -q test                 # whole flow
-ky check .
+kyx run . -c ongoing --watch      # develop one capability at a time
+kyx run . -q test                 # whole flow
+kyx check .
 # bump "version" in manifest.json
-ky bundle . -o ../dist/
+kyx bundle . -o ../dist/
 ```
 
 ## CI example
 
 ```yaml
-- run: cargo ky check extensions/mysite
-- run: cargo ky bundle extensions/mysite -o dist/
+- run: cargo kyx check extensions/mysite
+- run: cargo kyx bundle extensions/mysite -o dist/
 - uses: actions/upload-artifact@v4
   with: { name: extensions, path: dist/*.zip }
 ```
 
-Note that `run` talks to the real website, so keep it out of CI unless you
-want site-availability checks.
+`kyx run` talks to real websites. Use it for local runtime testing; keep live-site runs out of CI unless you intentionally want site-availability checks. The repository's Node.js tooling remains responsible for source-level checks and package builds.
