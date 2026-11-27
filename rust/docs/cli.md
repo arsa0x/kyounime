@@ -120,6 +120,42 @@ Prints the file list and size. The zip must stay under 16 MiB.
 
 ---
 
+## `kyx media resolve <url> [options]`
+
+Resolve a media URL (an embed page or a direct stream) with the same resolver
+registry the app uses, and show what the player would receive. See
+[Media source resolution](media-resolution.md).
+
+| Option | Meaning |
+| ------ | ------- |
+| `-H, --header "Name: value"` | Request header sent while resolving (repeatable). |
+| `--referer <url>` | Shortcut for `--header "Referer: <url>"`. |
+| `--json` | Print `provider`, `status`, `format`, `url`, `headers` and `resolution_ms` as JSON. |
+
+```text
+$ kyx media resolve https://odvidhide.com/embed/abc --referer https://site.test/ep
+
+Media Resolver
+
+Provider: Vidhide
+Status:   Resolved
+
+Format:   HLS
+URL:      https://cdn.example/video.m3u8
+
+Headers:
+  Origin:     https://odvidhide.com
+  Referer:    https://odvidhide.com/embed/abc
+  User-Agent: Mozilla/5.0 ...
+
+Resolution time: 1.24s
+```
+
+Exit code is `0` when resolved and `1` when resolution failed (`Status:   Failed`
+and an `Error:` line are printed instead). Direct `.m3u8`/`.mpd`/`.mp4`/`.webm`
+URLs resolve immediately with the headers you passed. This command makes real
+network requests.
+
 ## Typical workflow
 
 ```sh

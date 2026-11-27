@@ -163,4 +163,8 @@ final class _FakeGateway implements ContentGateway {
     required String contentId,
     required String episodeId,
   }) async => [];
+
+  @override
+  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async =>
+      throw UnimplementedError();
 }

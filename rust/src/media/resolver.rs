@@ -6,7 +6,7 @@ use reqwest::Url;
 
 use super::{
     types::{
-        MediaFormat, MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia,
+        MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia,
         classify, parse_http_url,
     },
     resolvers::VidhideResolver,
@@ -38,7 +38,14 @@ pub struct MediaResolverRegistry {
 impl MediaResolverRegistry {
     /// Creates a registry with the currently implemented built-in resolvers.
     pub fn new() -> Self {
-        let client = reqwest::Client::new();
+        // Bundled roots, like the rest of the engine: the platform verifier
+        // needs JNI setup that a Rust library inside a Flutter app lacks.
+        let client = reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(10))
+            .timeout(std::time::Duration::from_secs(20))
+            .tls_certs_only(crate::extension::api::http::bundled_roots())
+            .build()
+            .unwrap_or_default();
         Self::with_resolvers(vec![Box::new(VidhideResolver::new(client))])
     }
 
@@ -90,6 +97,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
+    use crate::media::MediaFormat;
 
     #[tokio::test]
     async fn resolves_direct_media_without_a_provider_resolver() {

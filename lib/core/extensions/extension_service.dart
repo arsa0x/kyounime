@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:kyounime/src/rust/api/catalog.dart' as rust_catalog;
 import 'package:kyounime/src/rust/api/extensions.dart' as rust;
+import 'package:kyounime/src/rust/api/media.dart' as rust_media;
 import 'package:kyounime/src/rust/api/types.dart' as types;
 import 'package:kyounime/src/rust/frb_generated.dart';
 import 'package:path_provider/path_provider.dart';
@@ -266,6 +267,16 @@ class ExtensionService {
         episodeId: episodeId,
       ),
     );
+  }
+
+  /// Turns an extension's [source] into a stream the player can open.
+  ///
+  /// Direct streams come back unchanged; embed pages of supported providers
+  /// are resolved in Rust. Does not need the extension manager, but is kept
+  /// behind the same initialization check as the rest of the service.
+  Future<types.ResolvedMedia> resolveMedia(types.MediaSource source) {
+    _requireInitialized();
+    return _guard(() => rust_media.resolveMedia(source: source));
   }
 
   Stream<types.SourceSearchResult> searchAllExtensions({

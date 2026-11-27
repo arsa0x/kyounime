@@ -149,6 +149,33 @@ pub enum ErrorKind {
     ChecksumMismatch,
     /// The extension needs an extension API version this app does not support.
     Incompatible,
+    /// No resolver exists for this media provider (or the URL is not http/https).
+    UnsupportedMedia,
+    /// Resolving failed: the provider page could not be fetched or held no stream.
+    MediaResolve,
+}
+
+/// The container or streaming protocol of a resolved stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaFormat {
+    Hls,
+    Dash,
+    Mp4,
+    Webm,
+    Unknown,
+}
+
+/// A stream the player can open directly.
+///
+/// Resolved URLs are often signed and expire: resolve right before playing and
+/// never store the result.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResolvedMedia {
+    pub url: String,
+    pub label: Option<String>,
+    /// Headers the player must send (`referer`, `origin`, `user-agent`).
+    pub headers: HashMap<String, String>,
+    pub format: MediaFormat,
 }
 
 /// An extension offered by the online catalog.

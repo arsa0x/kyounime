@@ -139,6 +139,58 @@ impl From<models::MediaSource> for MediaSource {
     }
 }
 
+impl From<MediaSource> for crate::media::MediaReference {
+    fn from(source: MediaSource) -> Self {
+        Self {
+            url: source.url,
+            label: source.label,
+            headers: source.headers.into_iter().collect(),
+        }
+    }
+}
+
+impl From<crate::media::MediaFormat> for MediaFormat {
+    fn from(format: crate::media::MediaFormat) -> Self {
+        use crate::media::MediaFormat as Core;
+
+        match format {
+            Core::Hls => Self::Hls,
+            Core::Dash => Self::Dash,
+            Core::Mp4 => Self::Mp4,
+            Core::Webm => Self::Webm,
+            Core::Unknown => Self::Unknown,
+        }
+    }
+}
+
+impl From<crate::media::ResolvedMedia> for ResolvedMedia {
+    fn from(media: crate::media::ResolvedMedia) -> Self {
+        Self {
+            url: media.url,
+            label: media.label,
+            headers: media.headers.into_iter().collect(),
+            format: media.format.into(),
+        }
+    }
+}
+
+impl From<crate::media::MediaResolveError> for ExtensionError {
+    fn from(error: crate::media::MediaResolveError) -> Self {
+        use crate::media::MediaResolveError as Core;
+
+        let kind = match error {
+            Core::InvalidUrl(_) | Core::UnsupportedProvider(_) => ErrorKind::UnsupportedMedia,
+            Core::Request(_) | Core::StreamNotFound => ErrorKind::MediaResolve,
+        };
+
+        Self {
+            kind,
+            message: error.to_string(),
+            extension_id: None,
+        }
+    }
+}
+
 impl CatalogExtension {
     pub(crate) fn new(entry: CatalogEntry, installed_version: Option<String>) -> Self {
         Self {

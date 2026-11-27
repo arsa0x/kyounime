@@ -28,6 +28,38 @@ void main() {
       expect(controller.error.value, isNull);
     });
 
+    test('resolves a source into a playable stream', () async {
+      const source = rust.MediaSource(
+        url: 'https://embed.example/e/1',
+        label: '720p',
+        headers: {},
+      );
+
+      final resolved = await controller.resolveSource(source);
+
+      expect(gateway.resolveRequests, ['https://embed.example/e/1']);
+      expect(resolved?.url, 'https://cdn.example/resolved.m3u8');
+      expect(resolved?.headers['referer'], 'https://embed.example/');
+      expect(controller.resolveError.value, isNull);
+      expect(controller.resolvingSource.value, isNull);
+    });
+
+    test('a failed resolve reports the error and can be retried', () async {
+      const source = rust.MediaSource(
+        url: 'https://embed.example/e/1',
+        headers: {},
+      );
+      gateway.resolveError = StateError('no stream');
+
+      expect(await controller.resolveSource(source), isNull);
+      expect(controller.resolveError.value, isA<StateError>());
+      expect(controller.resolvingSource.value, isNull);
+
+      gateway.resolveError = null;
+      expect(await controller.resolveSource(source), isNotNull);
+      expect(controller.resolveError.value, isNull);
+    });
+
     test('loads media sources when an episode is selected', () async {
       await controller.initialize();
       await controller.selectEpisode(gateway.episode);
@@ -94,6 +126,8 @@ final class _FakeGateway implements ContentGateway {
   int detailsRequests = 0;
   final List<String> sourceRequests = [];
   Object? sourceError;
+  Object? resolveError;
+  final List<String> resolveRequests = [];
 
   rust.Episode get episode =>
       const rust.Episode(id: 'ep-1', title: 'Episode 1', number: 1);
@@ -132,6 +166,18 @@ final class _FakeGateway implements ContentGateway {
         headers: {},
       ),
     ];
+  }
+
+  @override
+  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async {
+    resolveRequests.add(source.url);
+    if (resolveError case final error?) throw error;
+    return rust.ResolvedMedia(
+      url: 'https://cdn.example/resolved.m3u8',
+      label: source.label,
+      headers: const {'referer': 'https://embed.example/'},
+      format: rust.MediaFormat.hls,
+    );
   }
 
   @override
