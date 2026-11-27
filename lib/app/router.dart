@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
-import '../pages/bookmark/bookmark_page.dart';
-import '../pages/extension/extension_catalog_page.dart';
-import '../pages/extension/extension_page.dart';
-import '../pages/home/home_page.dart';
-import '../pages/extension/content_source_page.dart';
-import '../pages/extension/content_details_page.dart';
-import '../pages/player/player_page.dart';
-import '../pages/extension/extension_editor_page.dart';
-import '../pages/settings/settings_page.dart';
+import 'package:kyounime/features/bookmarks/bookmark_page.dart';
+import 'package:kyounime/features/extensions/catalog/extension_catalog_page.dart';
+import 'package:kyounime/features/extensions/manager/extension_page.dart';
+import 'package:kyounime/features/home/home_page.dart';
+import 'package:kyounime/features/extensions/source/content_source_page.dart';
+import 'package:kyounime/features/extensions/details/content_details_page.dart';
+import 'package:kyounime/features/player/player_page.dart';
+import 'package:kyounime/features/extensions/editor/extension_editor_page.dart';
+import 'package:kyounime/features/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeNavigatorKey = GlobalKey<NavigatorState>();

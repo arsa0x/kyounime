@@ -2,7 +2,7 @@ import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
-import 'content_gateway.dart';
+import '../shared/content_gateway.dart';
 
 /// Loads a title, its episodes/chapters, and media for a selected entry.
 final class ContentDetailsController {

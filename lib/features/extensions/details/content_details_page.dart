@@ -6,7 +6,7 @@ import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
-import '../player/player_page.dart';
+import 'package:kyounime/features/player/player_page.dart';
 import 'content_details_controller.dart';
 
 class ContentDetailsPage extends StatefulWidget {

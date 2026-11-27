@@ -43,8 +43,8 @@ Use the exact capability name and arguments required by the extension. The KYX C
 Tests are grouped by the feature or core service they cover:
 
 - `test/core/extensions/` — extension failures, workspace behavior, serial mutation queue, and Playground service.
-- `test/pages/extension/` — extension manager, content source, and content details controllers.
-- `test/pages/playground/` — Playground controller.
+- `test/features/extensions/` — extension manager, content source, and content details controllers.
+- `test/features/playground/` — Playground controller.
 - `test/widget_test.dart` — application/widget-level test entry point.
 
 Prefer controller/service tests with injected fake gateways for asynchronous state transitions. These tests should not require a real installed extension or network access.

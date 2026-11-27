@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyounime/core/extensions/extension_playground_service.dart';
 import 'package:kyounime/core/extensions/playground/playground_request.dart';
-import 'package:kyounime/pages/playground/playground_controller.dart';
+import 'package:kyounime/features/playground/playground_controller.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 void main() {

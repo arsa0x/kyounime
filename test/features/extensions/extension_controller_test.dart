@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kyounime/pages/extension/extension_controller.dart';
-import 'package:kyounime/pages/extension/extension_manager_gateway.dart';
-import 'package:kyounime/pages/extension/extension_package_picker.dart';
+import 'package:kyounime/features/extensions/manager/extension_controller.dart';
+import 'package:kyounime/features/extensions/manager/extension_manager_gateway.dart';
+import 'package:kyounime/features/extensions/manager/extension_package_picker.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 void main() {
