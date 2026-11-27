@@ -1,12 +1,12 @@
 # Getting started
 
 This walks through creating, running and packaging an extension with the CLI.
-(`cargo kyounime …` is the same as `kyounime …`; see the [CLI reference](../cli.md).)
+(`cargo kyx …` is the same as `kyx …`; see the [CLI reference](../cli.md).)
 
 ## 1. Create it
 
 ```sh
-kyounime init otakudesu --content-type anime
+kyx init otakudesu --content-type anime
 cd otakudesu
 ```
 
@@ -23,7 +23,7 @@ otakudesu/
 The generated `index.js` returns sample data, so this already works:
 
 ```sh
-kyounime run . --query one
+kyx run . --query one
 ```
 
 ## 2. Allow the website
@@ -69,9 +69,9 @@ If you only implement some capabilities, **remove the others from
 ## 4. Iterate quickly
 
 ```sh
-kyounime run . -c ongoing --watch      # re-runs on every save
-kyounime run . -c ongoing --json       # exactly what the app receives
-kyounime check .                       # manifest, exports, common mistakes
+kyx run . -c ongoing --watch      # re-runs on every save
+kyx run . -c ongoing --json       # exactly what the app receives
+kyx check .                       # manifest, exports, common mistakes
 ```
 
 `run` without `-c` runs every declared capability in order and chains them:
@@ -82,7 +82,7 @@ specific ones.
 ## 5. Package and install
 
 ```sh
-kyounime bundle .          # -> otakudesu-0.1.0.zip
+kyx bundle .          # -> otakudesu-0.1.0.zip
 ```
 
 The zip contains only `manifest.json` and the scripts; `types/` and
@@ -103,4 +103,4 @@ version working.
 | `invalid result: missing field 'title'`           | Every item needs `id` and `title`; check selectors that returned `undefined`.                       |
 | A selector returns nothing                         | The site changed, or the page is rendered by JavaScript (not supported: you get raw HTML only).     |
 | `console.log` is not defined                      | There is no `console`. Throw an `Error` containing the data, or use `--json`.                       |
-| `fetch`, `setTimeout`, `require` not defined      | Not available. Use `Http`. `kyounime check` warns about them.                                       |
+| `fetch`, `setTimeout`, `require` not defined      | Not available. Use `Http`. `kyx check` warns about them.                                       |

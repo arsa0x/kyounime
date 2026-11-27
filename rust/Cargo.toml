@@ -11,7 +11,7 @@ cli = ["dep:clap"]
 crate-type = ["cdylib", "rlib", "staticlib"]
 
 [[bin]]
-name = "ky"
+name = "kyx"
 path = "src/bin/main.rs"
 required-features = ["cli"]
 

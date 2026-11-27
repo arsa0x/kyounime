@@ -4,12 +4,33 @@ KyouNime extensions are JavaScript modules packaged as ZIP files. They declare t
 
 This page is the extension-development entry point. The detailed API and runtime contract live under `rust/docs/`.
 
+## Development runtime testing
+
+Use the **KYX CLI** from the KyouNime repository whenever you need to run an extension during development. KYX invokes the same Rust/QuickJS runtime used by the app, so it is the runtime-level test tool; Node.js scripts in this repository are for source checks and building packages, not for executing the extension.
+
+Build or install KYX from a KyouNime source checkout (Rust toolchain required):
+
+```sh
+cd kyounime/rust
+cargo kyx --help
+cargo install --path . --features cli --bin kyx  # optional: install globally
+```
+
+Then, from this repository, run the extension directly:
+
+```sh
+kyx check extensions/otakudesu
+kyx run extensions/otakudesu --capability ongoing --watch
+```
+
+Use `npm run check` for repository checks and `npm run build` for source package builds. Use `kyx run` to exercise live behavior in the actual host runtime. Since `kyx run` contacts the real website, do not run it in ordinary CI jobs unless live-site availability is the explicit test target.
+
 ## Quick start
 
 From the repository's `rust/` directory:
 
 ```sh
-cargo ky init examples/my-source --content-type anime
+cargo kyx init examples/my-source --content-type anime
 ```
 
 Edit `manifest.json` to add the website origins the extension needs under `allowed_origins`, then implement the capabilities declared by the manifest in `index.js`.
@@ -17,18 +38,18 @@ Edit `manifest.json` to add the website origins the extension needs under `allow
 Validate and run the extension:
 
 ```sh
-cargo ky check examples/my-source
-cargo ky run examples/my-source --capability ongoing
-cargo ky run examples/my-source --query example
+cargo kyx check examples/my-source
+cargo kyx run examples/my-source --capability ongoing
+cargo kyx run examples/my-source --query example
 ```
 
 Package it for installation:
 
 ```sh
-cargo ky bundle examples/my-source
+cargo kyx bundle examples/my-source
 ```
 
-For command syntax, chaining behavior, watch mode, and packaging details, read the [CLI reference](../../rust/docs/cli.md).
+For command syntax, chaining behavior, watch mode, and packaging details, read the [KYX CLI reference](../../rust/docs/cli.md).
 
 ## Required reading
 
@@ -55,7 +76,7 @@ The repository includes an Otakudesu example at [rust/examples/otakudesu](../../
 
 ## Debugging
 
-Use the CLI first to isolate manifest, script-loading, scraping, and result-validation problems. Then install the newly bundled ZIP into the app and repeat the same operation there.
+Use KYX first to isolate manifest, script-loading, scraping, and result-validation problems. Then install the newly bundled ZIP into the app and repeat the same operation there.
 
 The CLI and app use the same Rust engine, but they are separate execution environments. In particular, rebuilding the app does not replace an extension ZIP already installed in the app's private extension directory; reinstall the updated package when testing script changes.
 

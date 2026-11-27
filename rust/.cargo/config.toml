@@ -1,5 +1,5 @@
 [alias]
-ky = "run --features cli --bin ky --"
+kyx = "run --features cli --bin kyx --"
 
 [target.aarch64-linux-android]
 linker = "/home/arsa/Applications/android/Sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang"
