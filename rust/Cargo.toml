@@ -20,7 +20,7 @@ astral-html = "0.0.4"
 clap = { version = "4.6.9", features = ["derive"], optional = true }
 flutter_rust_bridge = "=2.13.0"
 regex = "1.10.2"
-reqwest = { version = "0.13.5", features = ["json", "query", "form"] }
+reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
 rquickjs = { version = "0.14.0", features = ["futures", "loader", "macro"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -47,3 +47,7 @@ opt-level = "z"
 strip = true
 lto = "fat"
 codegen-units = 1
+
+[profile.release-cli]
+inherits = "release"
+opt-level = 3
