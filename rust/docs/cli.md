@@ -1,12 +1,10 @@
 # KYX CLI reference
 
-`kyx` is the development tool for extension authors. It executes extensions through the same Rust/QuickJS engine used by the KyouNime app. It loads
-extensions through the same code the app uses (runtime, limits, origin checks,
-result validation), so a result here is what the app gets.
+`kyx` is the development tool for extension authors. It executes extensions through the same Rust/QuickJS engine used by the KyouNime app (runtime, limits, origin checks, and result validation), so a result here is what the app gets.
 
 ## Building and installing it
 
-The CLI is behind the `cli` cargo feature so app builds never compile it.
+The CLI is behind the optional `cli` Cargo feature, so ordinary app builds do not compile the binary. From the KyouNime repository's `rust/` directory, the `cargo kyx` alias runs it from source. To use `kyx` from any directory, install it with `cargo install` as shown below.
 
 ```sh
 cd rust
