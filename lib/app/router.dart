@@ -8,6 +8,7 @@ import '../pages/extension/extension_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/extension/content_source_page.dart';
 import '../pages/extension/content_details_page.dart';
+import '../pages/player/player_page.dart';
 import '../pages/extension/extension_editor_page.dart';
 import '../pages/settings/settings_page.dart';
 
@@ -71,6 +72,23 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/player',
+      name: 'player',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final arguments = state.extra;
+        if (arguments is! PlayerRouteArguments) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Player')),
+            body: const Center(
+              child: Text('Playback session is unavailable. Open an episode again.'),
+            ),
+          );
+        }
+        return PlayerPage(arguments: arguments);
+      },
     ),
     GoRoute(
       path: '/extensions/catalog',
