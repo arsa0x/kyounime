@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
+import '../player/player_page.dart';
 import 'content_details_controller.dart';
 
 class ContentDetailsPage extends StatefulWidget {
@@ -233,6 +235,24 @@ class _MediaSection extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  onTap: () {
+                    final episode = controller.selectedEpisode.value;
+                    final contentTitle =
+                        controller.details.value?.title ?? 'Now playing';
+                    final episodeTitle = episode?.title ??
+                        (episode == null || episode.number == null
+                            ? 'Episode'
+                            : 'Episode ${episode.number}');
+                    context.pushNamed(
+                      'player',
+                      extra: PlayerRouteArguments(
+                        sourceUrl: source.url,
+                        headers: source.headers,
+                        contentTitle: contentTitle,
+                        episodeTitle: episodeTitle,
+                      ),
+                    );
+                  },
                   trailing: IconButton(
                     tooltip: 'Copy URL',
                     icon: const Icon(Icons.copy),
