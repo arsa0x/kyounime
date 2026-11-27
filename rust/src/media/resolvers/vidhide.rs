@@ -138,18 +138,19 @@ fn extract_vidhide_stream(html: &str, page_url: &Url) -> Option<Url> {
     }
 
     candidates.extend(find_stream_candidates(html));
+    candidates.sort_by_key(|(priority, _)| *priority);
 
     candidates
         .iter()
-        .find_map(|value| resolve_url(page_url, value))
+        .find_map(|(_, value)| resolve_url(page_url, value))
 }
 
-/// Collect every candidate in provider preference order. A stale or malformed
-/// hls4 value must not hide a valid hls3/hls2 or sources-file fallback.
-fn find_stream_candidates(text: &str) -> Vec<String> {
+/// Collect every candidate while retaining the provider's hls4 -> hls3 ->
+/// hls2 -> file preference across the entire embed document.
+fn find_stream_candidates(text: &str) -> Vec<(usize, String)> {
     let mut candidates = Vec::new();
 
-    for key in ["hls4", "hls3", "hls2", "file"] {
+    for (priority, key) in ["hls4", "hls3", "hls2", "file"].into_iter().enumerate() {
         let pattern = format!(
             r#"(?is)["']?{}["']?\s*:\s*["']([^"']+)["']"#,
             regex::escape(key)
@@ -174,7 +175,7 @@ fn find_stream_candidates(text: &str) -> Vec<String> {
                 continue;
             }
 
-            candidates.push(value.to_string());
+            candidates.push((priority, value.to_string()));
         }
     }
 
@@ -343,6 +344,19 @@ mod tests {
         assert_eq!(
             extract_vidhide_stream(html, &base_url()).unwrap().as_str(),
             "https://odvidhide.com/hls/stream/master.m3u8"
+        );
+    }
+
+    #[test]
+    fn prefers_hls4_even_when_it_appears_in_a_later_script() {
+        let html = concat!(
+            r#"<script>var links = { hls3: "/hls3/stream.m3u8" };</script>"#,
+            r#"<script>var links = { hls4: "/hls4/stream.m3u8" };</script>"#
+        );
+
+        assert_eq!(
+            extract_vidhide_stream(html, &base_url()).unwrap().as_str(),
+            "https://odvidhide.com/hls4/stream.m3u8"
         );
     }
 
