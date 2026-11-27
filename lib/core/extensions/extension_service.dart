@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:kyounime/src/rust/api/catalog.dart' as rust_catalog;
 import 'package:kyounime/src/rust/api/extensions.dart' as rust;
 import 'package:kyounime/src/rust/api/types.dart' as types;
 import 'package:kyounime/src/rust/frb_generated.dart';
@@ -151,6 +152,32 @@ class ExtensionService {
     _requireInitialized();
     return _enqueueMutation(
       () => _guard(() => rust.installExtensionFromFile(path: path)),
+    );
+  }
+
+  /// The catalog URL the core uses when none is given.
+  String defaultCatalogUrl() => rust_catalog.defaultCatalogUrl();
+
+  /// Downloads and lists the online catalog. Passing null uses the default.
+  Future<types.CatalogListing> fetchCatalog({String? catalogUrl}) {
+    _requireInitialized();
+    return _guard(() => rust_catalog.fetchCatalog(catalogUrl: catalogUrl));
+  }
+
+  /// Installs [id] from the catalog. The core downloads, verifies and installs
+  /// it; the caller never supplies a URL or checksum.
+  Future<types.InstallResult> installCatalogExtension({
+    required String id,
+    String? catalogUrl,
+  }) {
+    _requireInitialized();
+    return _enqueueMutation(
+      () => _guard(
+        () => rust_catalog.installCatalogExtension(
+          catalogUrl: catalogUrl,
+          id: id,
+        ),
+      ),
     );
   }
 
