@@ -1,8 +1,7 @@
 import 'package:kyounime/core/extensions/extension_service.dart';
+import 'package:kyounime/features/extensions/shared/content_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
-
-import '../extension/content_gateway.dart';
 
 /// Loads and filters the sources available on the Home page.
 final class HomeController {
