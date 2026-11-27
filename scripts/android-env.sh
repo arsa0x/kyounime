@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Source this file to configure Android SDK/NDK variables for Cargo and bindgen.
-# Supported hosts: Linux x86_64, macOS Intel, and macOS Apple Silicon.
+# Supported hosts: Linux x86_64, macOS Intel, and macOS Apple Silicon (NDK uses darwin-x86_64 for both).
 
 _kyounime_android_fail() {
     printf 'Android environment: %s\n' "$1" >&2
@@ -18,7 +18,7 @@ case "$_kyounime_uname" in
     Darwin)
         case "$_kyounime_arch" in
             x86_64) _kyounime_host_tag="darwin-x86_64" ;;
-            arm64)  _kyounime_host_tag="darwin-arm64" ;;
+            arm64)  _kyounime_host_tag="darwin-x86_64" ;;
             *) _kyounime_android_fail "Unsupported macOS architecture: $_kyounime_arch"; return 1 ;;
         esac
         ;;
