@@ -107,11 +107,6 @@ class _ExtensionPageState extends State<ExtensionPage> {
       appBar: AppBar(
         title: const Text('Extensions'),
         actions: [
-          IconButton(
-            tooltip: 'Refresh extensions',
-            onPressed: controller.refresh,
-            icon: const Icon(Icons.refresh),
-          ),
           PopupMenuButton<_ExtensionMenuAction>(
             tooltip: 'More options',
             onSelected: _handleMenuAction,
