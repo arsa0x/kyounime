@@ -146,7 +146,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
                 const SizedBox(height: 28),
                 Text(
                   'Installed Extensions',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
                 if (error != null) ...[

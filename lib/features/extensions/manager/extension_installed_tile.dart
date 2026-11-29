@@ -51,7 +51,7 @@ class ExtensionInstalledTile extends StatelessWidget {
                     extension.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 3),
                   Text(
