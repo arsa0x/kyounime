@@ -185,7 +185,7 @@ class _ContentList extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.all(12),
                   child: Center(
-                    child: OutlinedButton(
+                    child: FilledButton.tonal(
                       onPressed: controller.isLoadingMore.value
                           ? null
                           : controller.loadMore,
