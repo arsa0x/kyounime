@@ -27,32 +27,28 @@ class ExtensionInstalledTile extends StatelessWidget {
         : Icons.menu_book_outlined;
 
     return Material(
-      color: AppColors.mantle,
-      borderRadius: BorderRadius.circular(12),
+      color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.mauve.withValues(alpha: 0.22),
-                      AppColors.surface0,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.surface0,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(kindIcon, color: AppColors.mauve, size: 23),
+                child: const Icon(
+                  Icons.extension_rounded,
+                  color: AppColors.mauve,
+                  size: 25,
+                ),
               ),
-              const SizedBox(width: 13),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,28 +57,14 @@ class ExtensionInstalledTile extends StatelessWidget {
                       extension.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            contentKinds.isEmpty ? 'Extension' : contentKinds,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: AppColors.subtext0),
-                          ),
-                        ),
-                        Text(
-                          '  ·  v${extension.version}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.overlay1),
-                        ),
-                      ],
+                    const SizedBox(height: 3),
+                    Text(
+                      '${contentKinds.isEmpty ? 'Extension' : contentKinds} · v${extension.version}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -91,20 +73,18 @@ class ExtensionInstalledTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.green.withValues(alpha: 0.09),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.surface0,
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.circle, size: 6, color: AppColors.green),
+                    const Icon(Icons.circle, size: 7, color: AppColors.green),
                     const SizedBox(width: 5),
                     Text(
-                      'Ready',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.green,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      'Installed',
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.green),
                     ),
                   ],
                 ),
