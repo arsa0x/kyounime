@@ -17,8 +17,6 @@ class ExtensionPage extends StatefulWidget {
   State<ExtensionPage> createState() => _ExtensionPageState();
 }
 
-enum _ExtensionMenuAction { installZip, rescan }
-
 enum _ExtensionFilter { all, anime, manga }
 
 class _ExtensionPageState extends State<ExtensionPage> {
@@ -47,17 +45,6 @@ class _ExtensionPageState extends State<ExtensionPage> {
   Future<void> _openCatalog() async {
     final changed = await context.pushNamed<bool>('extension-catalog');
     if (changed == true) await controller.refresh();
-  }
-
-  Future<void> _rescanExtensions() async {
-    await controller.rescan();
-    if (!mounted) return;
-
-    final message =
-        controller.error.value?.toString() ??
-        controller.notice.value ??
-        'Extension registry refreshed.';
-    _showMessage(message);
   }
 
   void _openExtensionSource(rust.ExtensionInfo extension) {
@@ -112,17 +99,6 @@ class _ExtensionPageState extends State<ExtensionPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _handleMenuAction(_ExtensionMenuAction action) {
-    switch (action) {
-      case _ExtensionMenuAction.installZip:
-        unawaited(_installExtension());
-        break;
-      case _ExtensionMenuAction.rescan:
-        unawaited(_rescanExtensions());
-        break;
-    }
   }
 
   @override
