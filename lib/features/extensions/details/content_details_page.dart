@@ -679,8 +679,9 @@ class _EpisodeSection extends StatelessWidget {
           ),
       SignalBuilder(
         builder: (context) {
-          if (controller.selectedEpisode.value == null)
+          if (controller.selectedEpisode.value == null) {
             return const SizedBox.shrink();
+          }
           return Padding(
             padding: const EdgeInsets.only(top: 20),
             child: _MediaSection(controller: controller, isManga: isManga),
