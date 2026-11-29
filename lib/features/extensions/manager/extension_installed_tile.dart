@@ -20,33 +20,43 @@ class ExtensionInstalledTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentKinds = extension.contentKinds
-        .map((kind) => kind.name)
-        .join(' · ');
+    final kinds = extension.contentKinds;
+    final contentKinds = kinds.map((kind) => kind.name).join('  ·  ');
+    final kindIcon = kinds.contains(rust.ContentKind.anime)
+        ? Icons.movie_outlined
+        : Icons.menu_book_outlined;
 
     return Material(
-      color: Colors.transparent,
+      color: AppColors.mantle,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.surface0),
+          ),
           child: Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.surface0,
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.mauve.withValues(alpha: 0.22),
+                      AppColors.surface0,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
-                  Icons.extension_rounded,
-                  color: AppColors.mauve,
-                  size: 25,
-                ),
+                child: Icon(kindIcon, color: AppColors.mauve, size: 23),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 13),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,14 +65,28 @@ class ExtensionInstalledTile extends StatelessWidget {
                       extension.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${contentKinds.isEmpty ? 'Extension' : contentKinds} · v${extension.version}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            contentKinds.isEmpty ? 'Extension' : contentKinds,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.subtext0),
+                          ),
+                        ),
+                        Text(
+                          '  ·  v${extension.version}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.overlay1),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -71,18 +95,20 @@ class ExtensionInstalledTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.surface0,
+                  color: AppColors.green.withValues(alpha: 0.09),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.circle, size: 7, color: AppColors.green),
+                    const Icon(Icons.circle, size: 6, color: AppColors.green),
                     const SizedBox(width: 5),
                     Text(
-                      'Installed',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: AppColors.green),
+                      'Ready',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.green,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -105,10 +131,7 @@ class ExtensionInstalledTile extends StatelessWidget {
                           dimension: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(
-                          Icons.more_vert,
-                          color: AppColors.subtext0,
-                        ),
+                      : const Icon(Icons.more_vert, color: AppColors.subtext0),
                 ),
               ),
             ],
