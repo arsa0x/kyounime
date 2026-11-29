@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/extensions/manager/extension_explore_card.dart';
 import 'package:kyounime/features/extensions/manager/extension_installed_tile.dart';
 import 'package:kyounime/features/extensions/manager/extension_message_panel.dart';
-import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -178,8 +177,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
                 else if (installed.isEmpty)
                   const ExtensionMessagePanel(
                     icon: Icons.extension_outlined,
-                    message:
-                        'No extensions installed yet. Explore the catalog or install a ZIP package to add a source.',
+                    message: 'No extensions installed yet. Explore the catalog or install a ZIP package to add a source.',
                   )
                 else
                   for (final extension in installed)
@@ -194,10 +192,8 @@ class _ExtensionPageState extends State<ExtensionPage> {
                           'extension-editor',
                           pathParameters: {'extensionId': extension.id},
                         ),
-                        onUninstall: () => _uninstallExtension(
-                          extension.id,
-                          extension.name,
-                        ),
+                        onUninstall: () =>
+                            _uninstallExtension(extension.id, extension.name),
                       ),
                     ),
                 if (isInstalling)
