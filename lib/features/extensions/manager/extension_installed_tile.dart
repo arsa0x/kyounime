@@ -28,9 +28,9 @@ class ExtensionInstalledTile extends StatelessWidget {
 
     return Material(
       color: AppColors.mantle,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         onTap: onOpen,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
@@ -48,7 +48,7 @@ class ExtensionInstalledTile extends StatelessWidget {
                       AppColors.surface0,
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(kindIcon, color: AppColors.mauve, size: 23),
               ),
@@ -92,7 +92,7 @@ class ExtensionInstalledTile extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: AppColors.green.withValues(alpha: 0.09),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
