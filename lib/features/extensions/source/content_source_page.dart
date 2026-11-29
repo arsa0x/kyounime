@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
-
+import 'package:kyounime/shared/theme/app_colors.dart';
+import 'package:kyounime/shared/widgets/content_tile.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -63,10 +63,14 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                   child: TextField(
                     onSubmitted: controller.search,
                     textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Search this source',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: AppColors.mantle,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                   ),
                 ),
@@ -79,12 +83,12 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                       for (final capability in controller.listingCapabilities)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: ChoiceChip(
-                            label: Text(_capabilityLabel(capability)),
+                          child: _CapabilityChip(
+                            label: _capabilityLabel(capability),
                             selected:
                                 controller.selectedCapability.value ==
                                 capability,
-                            onSelected: (_) =>
+                            onTap: () =>
                                 controller.selectCapability(capability),
                           ),
                         ),
@@ -122,6 +126,38 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
       };
 }
 
+class _CapabilityChip extends StatelessWidget {
+  const _CapabilityChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? AppColors.mauve : AppColors.mantle,
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: selected ? AppColors.crust : AppColors.subtext0,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _ContentList extends StatelessWidget {
   const _ContentList({required this.controller, required this.contentKind});
 
@@ -149,7 +185,7 @@ class _ContentList extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.all(12),
                   child: Center(
-                    child: OutlinedButton(
+                    child: FilledButton.tonal(
                       onPressed: controller.isLoadingMore.value
                           ? null
                           : controller.loadMore,
@@ -164,34 +200,12 @@ class _ContentList extends StatelessWidget {
                 );
               }
               final item = items[index];
-              return Card(
-                child: ListTile(
-                  leading: item.cover == null
-                      ? const SizedBox(
-                          width: 48,
-                          child: Icon(Icons.image_outlined),
-                        )
-                      : SizedBox(
-                          width: 48,
-                          child: Image.network(
-                            item.cover!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.broken_image_outlined),
-                          ),
-                        ),
-                  title: Text(item.title),
-                  subtitle: Text(item.id),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(
-                    'content-details',
-                    pathParameters: {
-                      'extensionId': controller.extensionId,
-                      'contentId': item.id,
-                    },
-                    queryParameters: {'kind': contentKind.name},
-                  ),
-                ),
+              return ContentTile(
+                key: ValueKey('${controller.extensionId}:${item.id}'),
+                content: item,
+                extensionId: controller.extensionId,
+                extensionName: controller.extension.value?.name ?? 'Source',
+                contentKind: contentKind,
               );
             },
           ),

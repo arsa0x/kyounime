@@ -7,8 +7,8 @@ void main() {
 
     expect(find.text('Discover'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Extensions'), findsOneWidget);
-    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Sources'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
   });
 
@@ -17,12 +17,12 @@ void main() {
   ) async {
     await tester.pumpWidget(const KyouNimeApp());
 
-    await tester.tap(find.text('Extensions').last);
+    await tester.tap(find.text('Sources').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Installed (0)'), findsOneWidget);
 
-    await tester.tap(find.text('Bookmarks').last);
+    await tester.tap(find.text('Saved').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Your library'), findsOneWidget);

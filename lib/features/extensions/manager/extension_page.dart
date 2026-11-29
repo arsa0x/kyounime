@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/src/rust/api/types.dart' as rust;
+import 'package:kyounime/features/extensions/manager/extension_explore_card.dart';
+import 'package:kyounime/features/extensions/manager/extension_installed_tile.dart';
+import 'package:kyounime/features/extensions/manager/extension_message_panel.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals_flutter.dart';
 
 import 'extension_controller.dart';
@@ -14,8 +17,11 @@ class ExtensionPage extends StatefulWidget {
   State<ExtensionPage> createState() => _ExtensionPageState();
 }
 
+enum _ExtensionFilter { all, anime, manga }
+
 class _ExtensionPageState extends State<ExtensionPage> {
   late final ExtensionManagerController controller;
+  _ExtensionFilter _filter = _ExtensionFilter.all;
 
   @override
   void initState() {
@@ -39,6 +45,26 @@ class _ExtensionPageState extends State<ExtensionPage> {
   Future<void> _openCatalog() async {
     final changed = await context.pushNamed<bool>('extension-catalog');
     if (changed == true) await controller.refresh();
+  }
+
+  void _openExtensionSource(rust.ExtensionInfo extension) {
+    final rust.ContentKind? kind =
+        extension.contentKinds.contains(rust.ContentKind.anime)
+        ? rust.ContentKind.anime
+        : extension.contentKinds.contains(rust.ContentKind.manga)
+        ? rust.ContentKind.manga
+        : null;
+
+    if (kind == null) {
+      _showMessage('This extension does not declare a supported content type.');
+      return;
+    }
+
+    context.pushNamed(
+      'content-source',
+      pathParameters: {'extensionId': extension.id},
+      queryParameters: {'kind': kind.name},
+    );
   }
 
   Future<void> _uninstallExtension(String id, String name) async {
@@ -78,112 +104,185 @@ class _ExtensionPageState extends State<ExtensionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Extensions'),
-        actions: [
-          IconButton(
-            tooltip: 'Browse catalog',
-            onPressed: _openCatalog,
-            icon: const Icon(Icons.cloud_download_outlined),
-          ),
-          IconButton(
-            tooltip: 'Rescan extension directory',
-            onPressed: controller.rescan,
-            icon: const Icon(Icons.sync),
-          ),
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: controller.refresh,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      floatingActionButton: SignalBuilder(
-        builder: (context) => FloatingActionButton.extended(
-          onPressed: controller.isInstalling.value ? null : _installExtension,
-          icon: controller.isInstalling.value
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.add),
-          label: Text(
-            controller.isInstalling.value ? 'Installing' : 'Install ZIP',
-          ),
-        ),
-      ),
+      appBar: AppBar(title: const Text('Extensions')),
       body: SignalBuilder(
         builder: (context) {
           final isLoading = controller.isLoading.value;
+          final isInstalling = controller.isInstalling.value;
           final installed = controller.extensions.value;
           final broken = controller.brokenExtensions.value;
           final error = controller.error.value;
-
-          if (isLoading && installed.isEmpty && broken.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          final animeCount = installed
+              .where(
+                (item) => item.contentKinds.contains(rust.ContentKind.anime),
+              )
+              .length;
+          final mangaCount = installed
+              .where(
+                (item) => item.contentKinds.contains(rust.ContentKind.manga),
+              )
+              .length;
+          final filtered = installed.where((item) {
+            return switch (_filter) {
+              _ExtensionFilter.all => true,
+              _ExtensionFilter.anime => item.contentKinds.contains(
+                rust.ContentKind.anime,
+              ),
+              _ExtensionFilter.manga => item.contentKinds.contains(
+                rust.ContentKind.manga,
+              ),
+            };
+          }).toList();
 
           return RefreshIndicator(
             onRefresh: controller.refresh,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
+                ExtensionExploreCard(
+                  onExplore: _openCatalog,
+                  onInstall: _installExtension,
+                ),
+                const SizedBox(height: 26),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ExtensionStat(
+                        icon: Icons.extension_rounded,
+                        label: 'Installed',
+                        value: installed.length.toString(),
+                        accent: const Color(0xFFCBA6F7),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _ExtensionStat(
+                        icon: Icons.movie_outlined,
+                        label: 'Anime',
+                        value: animeCount.toString(),
+                        accent: const Color(0xFF89B4FA),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _ExtensionStat(
+                        icon: Icons.menu_book_rounded,
+                        label: 'Manga',
+                        value: mangaCount.toString(),
+                        accent: const Color(0xFFF5C2E7),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 30),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Your library',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Manage the sources connected to KyouNime.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: const Color(0xFFA6ADC8)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (installed.isNotEmpty)
+                      Text(
+                        '${installed.length} SOURCES',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: const Color(0xFFA6ADC8),
+                          letterSpacing: 1.1,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    _filterChip('All', _ExtensionFilter.all, installed.length),
+                    _filterChip('Anime', _ExtensionFilter.anime, animeCount),
+                    _filterChip('Manga', _ExtensionFilter.manga, mangaCount),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 if (error != null) ...[
-                  _MessagePanel(
+                  ExtensionMessagePanel(
                     icon: Icons.error_outline,
                     message: error.toString(),
                     isError: true,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                 ],
-                Text(
-                  'Installed (${installed.length})',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                if (installed.isEmpty)
-                  const _MessagePanel(
+                if (isLoading && installed.isEmpty && broken.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (installed.isEmpty)
+                  const ExtensionMessagePanel(
                     icon: Icons.extension_outlined,
-                    message: 'No extensions installed yet. Install a .zip package to add a source.',
+                    message: 'No extensions installed yet. Explore the catalog or install a ZIP package to add your first source.',
+                  )
+                else if (filtered.isEmpty)
+                  ExtensionMessagePanel(
+                    icon: _filter == _ExtensionFilter.anime
+                        ? Icons.movie_outlined
+                        : Icons.menu_book_outlined,
+                    message:
+                        'No ${_filter.name} extensions installed. Try another filter or explore the catalog.',
                   )
                 else
-                  for (final extension in installed)
-                    _ExtensionTile(
-                      extension: extension,
-                      isUninstalling:
-                          controller.uninstallingExtensionId.value ==
-                          extension.id,
-                      onUninstall: () =>
-                          _uninstallExtension(extension.id, extension.name),
-                      onEdit: () => context.pushNamed(
-                        'extension-editor',
-                        pathParameters: {'extensionId': extension.id},
+                  for (final extension in filtered)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ExtensionInstalledTile(
+                        extension: extension,
+                        isUninstalling:
+                            controller.uninstallingExtensionId.value ==
+                            extension.id,
+                        onOpen: () => _openExtensionSource(extension),
+                        onEdit: () => context.pushNamed(
+                          'extension-editor',
+                          pathParameters: {'extensionId': extension.id},
+                        ),
+                        onUninstall: () =>
+                            _uninstallExtension(extension.id, extension.name),
                       ),
                     ),
+                if (isInstalling) ...[
+                  const SizedBox(height: 4),
+                  const LinearProgressIndicator(),
+                ],
                 if (broken.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   Text(
-                    'Could not load (${broken.length})',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    'Needs attention',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   for (final item in broken)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.warning_amber_rounded,
-                          color: Colors.orange,
-                        ),
-                        title: Text(item.folder),
-                        subtitle: Text(item.error),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: 'Repair extension files',
-                          onPressed: () => context.pushNamed(
-                            'extension-editor',
-                            pathParameters: {'extensionId': item.folder},
-                          ),
-                          icon: const Icon(Icons.code),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BrokenExtensionTile(
+                        folder: item.folder,
+                        error: item.error,
+                        onRepair: () => context.pushNamed(
+                          'extension-editor',
+                          pathParameters: {'extensionId': item.folder},
                         ),
                       ),
                     ),
@@ -195,98 +294,63 @@ class _ExtensionPageState extends State<ExtensionPage> {
       ),
     );
   }
-}
 
-class _ExtensionTile extends StatelessWidget {
-  const _ExtensionTile({
-    required this.extension,
-    required this.isUninstalling,
-    required this.onUninstall,
-    required this.onEdit,
-  });
-
-  final rust.ExtensionInfo extension;
-  final bool isUninstalling;
-  final VoidCallback onUninstall;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final contentKinds = extension.contentKinds
-        .map((kind) => kind.name)
-        .join(' · ');
-    final capabilities = extension.capabilities
-        .map((capability) => capability.name)
-        .join(', ');
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.extension_outlined)),
-          title: Text(extension.name),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('v${extension.version} · $contentKinds'),
-              const SizedBox(height: 4),
-              Text(capabilities),
-            ],
-          ),
-          isThreeLine: true,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: 'Edit extension files',
-                onPressed: onEdit,
-                icon: const Icon(Icons.code),
-              ),
-              IconButton(
-                tooltip: 'Uninstall',
-                onPressed: isUninstalling ? null : onUninstall,
-                icon: isUninstalling
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.delete_outline),
-              ),
-            ],
-          ),
-        ),
+  Widget _filterChip(String label, _ExtensionFilter value, int count) {
+    final selected = _filter == value;
+    return ChoiceChip(
+      selected: selected,
+      onSelected: (_) => setState(() => _filter = value),
+      label: Text('$label  $count'),
+      showCheckmark: false,
+      selectedColor: const Color(0xFFCBA6F7).withValues(alpha: 0.18),
+      side: BorderSide.none,
+      labelStyle: TextStyle(
+        color: selected ? const Color(0xFFCBA6F7) : null,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
   }
 }
 
-class _MessagePanel extends StatelessWidget {
-  const _MessagePanel({
+class _ExtensionStat extends StatelessWidget {
+  const _ExtensionStat({
     required this.icon,
-    required this.message,
-    this.isError = false,
+    required this.label,
+    required this.value,
+    required this.accent,
   });
 
   final IconData icon;
-  final String message;
-  final bool isError;
+  final String label;
+  final String value;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              icon,
-              color: isError ? Theme.of(context).colorScheme.error : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(message)),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF181825),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: accent, size: 19),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800, height: 1),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: const Color(0xFFA6ADC8)),
+          ),
+        ],
       ),
     );
   }
