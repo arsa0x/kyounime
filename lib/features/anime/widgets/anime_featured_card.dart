@@ -1,7 +1,5 @@
-import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/anime/anime_controller.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
-import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 
 class AnimeFeaturedCard extends StatelessWidget {
@@ -13,7 +11,7 @@ class AnimeFeaturedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cover = entry.content.cover;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         height: 218,
         child: Stack(
@@ -50,7 +48,11 @@ class AnimeFeaturedCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome, size: 13, color: AppColors.mauve),
+                      const Icon(
+                        Icons.auto_awesome,
+                        size: 13,
+                        color: AppColors.mauve,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'FEATURED',
@@ -73,27 +75,6 @@ class AnimeFeaturedCard extends StatelessWidget {
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                       height: 1.08,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => context.pushNamed(
-                        'content-details',
-                        pathParameters: {
-                          'extensionId': entry.extension.id,
-                          'contentId': entry.content.id,
-                        },
-                        queryParameters: {'kind': rust.ContentKind.anime.name},
-                      ),
-                      icon: const Icon(Icons.play_arrow_rounded, size: 19),
-                      label: const Text('View anime'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.mauve,
-                        foregroundColor: AppColors.crust,
-                        visualDensity: VisualDensity.compact,
-                      ),
                     ),
                   ),
                 ],
@@ -121,9 +102,8 @@ class _SourcePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.text,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: AppColors.text),
       ),
     ),
   );
