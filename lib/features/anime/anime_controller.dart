@@ -45,7 +45,7 @@ final class AnimeController {
 
   AnimeEntry? get featured => items.value.isEmpty ? null : items.value.first;
 
-  Future<void> initialize() async {
+  Future<void> initialize({bool loadInitialContent = true}) async {
     isLoading.value = true;
     error.value = null;
     try {
@@ -55,7 +55,7 @@ final class AnimeController {
           !available.any((item) => item.id == selectedExtensionId.value)) {
         selectedExtensionId.value = null;
       }
-      await loadContent();
+      if (loadInitialContent) await loadContent();
     } catch (cause) {
       error.value = cause;
     } finally {
