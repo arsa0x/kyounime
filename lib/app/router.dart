@@ -144,31 +144,28 @@ class _AppNavigationShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         onDestinationSelected: (index) {
           navigationShell.goBranch(
             index,
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: [
+        destinations: const [
           NavigationDestination(
             icon: Icon(LucideIcons.home),
             label: 'Home',
-            selectedIcon: Icon(LucideIcons.home, color: AppColors.subtext0),
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.blocks),
             label: 'Extensions',
-            selectedIcon: Icon(LucideIcons.blocks, color: AppColors.subtext0),
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.bookmark),
             label: 'Bookmarks',
-            selectedIcon: Icon(LucideIcons.bookmark, color: AppColors.subtext0),
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.settings),
-            selectedIcon: Icon(LucideIcons.settings, color: AppColors.subtext0),
             label: 'Settings',
           ),
         ],
