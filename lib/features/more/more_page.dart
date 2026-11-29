@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+class MorePage extends StatelessWidget {
+  const MorePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: const Text('More')),
       body: ListView(
         children: const [
           ListTile(

@@ -11,14 +11,14 @@ import 'package:kyounime/features/extensions/source/content_source_page.dart';
 import 'package:kyounime/features/extensions/details/content_details_page.dart';
 import 'package:kyounime/features/player/player_page.dart';
 import 'package:kyounime/features/extensions/editor/extension_editor_page.dart';
-import 'package:kyounime/features/settings/settings_page.dart';
+import 'package:kyounime/features/more/more_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _animeNavigatorKey = GlobalKey<NavigatorState>();
 final _mangaNavigatorKey = GlobalKey<NavigatorState>();
 final _extensionNavigatorKey = GlobalKey<NavigatorState>();
 final _bookmarkNavigatorKey = GlobalKey<NavigatorState>();
-final _settingsNavigatorKey = GlobalKey<NavigatorState>();
+final _moreNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -80,13 +80,13 @@ final appRouter = GoRouter(
           ],
         ),
         StatefulShellBranch(
-          navigatorKey: _settingsNavigatorKey,
+          navigatorKey: _moreNavigatorKey,
           routes: [
             GoRoute(
-              path: '/settings',
-              name: 'settings',
+              path: '/more',
+              name: 'more',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: SettingsPage()),
+                  const NoTransitionPage(child: MorePage()),
             ),
           ],
         ),
@@ -198,9 +198,9 @@ class _AppNavigationShell extends StatelessWidget {
             label: 'Saved',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: Icon(Icons.more_horiz),
+            selectedIcon: Icon(Icons.more_horiz_outlined),
+            label: 'More',
           ),
         ],
       ),
