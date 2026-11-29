@@ -6,7 +6,7 @@ class BookmarkPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bookmarks')),
+      appBar: AppBar(title: const Text('Saved')),
       body: const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
