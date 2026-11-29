@@ -5,6 +5,7 @@ import 'package:kyounime/features/extensions/manager/extension_explore_card.dart
 import 'package:kyounime/features/extensions/manager/extension_installed_tile.dart';
 import 'package:kyounime/features/extensions/manager/extension_message_panel.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals_flutter.dart';
 
 import 'extension_controller.dart';
@@ -171,6 +172,17 @@ class _ExtensionPageState extends State<ExtensionPage> {
                         isUninstalling:
                             controller.uninstallingExtensionId.value ==
                             extension.id,
+                        onOpen: () => context.pushNamed(
+                          'content-source',
+                          pathParameters: {'extensionId': extension.id},
+                          queryParameters: {
+                            'kind': extension.contentKinds.contains(
+                              rust.ContentKind.anime,
+                            )
+                                ? rust.ContentKind.anime.name
+                                : rust.ContentKind.manga.name,
+                          },
+                        ),
                         onEdit: () => context.pushNamed(
                           'extension-editor',
                           pathParameters: {'extensionId': extension.id},
