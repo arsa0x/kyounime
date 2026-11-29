@@ -1,3 +1,4 @@
+import 'package:kyounime/features/explore/explore_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -14,6 +15,7 @@ import 'package:kyounime/features/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeNavigatorKey = GlobalKey<NavigatorState>();
+final _exploreNavigatorKey = GlobalKey<NavigatorState>();
 final _extensionNavigatorKey = GlobalKey<NavigatorState>();
 final _bookmarkNavigatorKey = GlobalKey<NavigatorState>();
 final _settingsNavigatorKey = GlobalKey<NavigatorState>();
@@ -41,6 +43,17 @@ final appRouter = GoRouter(
               name: 'home',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: HomePage()),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _exploreNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/explore',
+              name: 'explore',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: ExplorePage()),
             ),
           ],
         ),
@@ -157,9 +170,10 @@ class _AppNavigationShell extends StatelessWidget {
           );
         },
         destinations: const [
+          NavigationDestination(icon: Icon(LucideIcons.home), label: 'Home'),
           NavigationDestination(
-            icon: Icon(LucideIcons.home),
-            label: 'Home',
+            icon: Icon(LucideIcons.compass),
+            label: 'Explore',
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.blocks),
@@ -178,7 +192,6 @@ class _AppNavigationShell extends StatelessWidget {
     );
   }
 }
-
 
 class _AnimatedBranchContainer extends StatefulWidget {
   const _AnimatedBranchContainer({
