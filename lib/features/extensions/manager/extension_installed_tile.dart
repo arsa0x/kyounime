@@ -22,9 +22,6 @@ class ExtensionInstalledTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final kinds = extension.contentKinds;
     final contentKinds = kinds.map((kind) => kind.name).join('  ·  ');
-    final kindIcon = kinds.contains(rust.ContentKind.anime)
-        ? Icons.movie_outlined
-        : Icons.menu_book_outlined;
 
     return Material(
       color: Colors.transparent,
