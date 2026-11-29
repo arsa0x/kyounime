@@ -23,8 +23,10 @@ class ExtensionInstalledTile extends StatelessWidget {
         .join(' · ');
 
     return Card(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(side: BorderSide.none),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
             Container(
@@ -32,7 +34,7 @@ class ExtensionInstalledTile extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: AppColors.surface0,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
                 Icons.extension_rounded,
@@ -75,9 +77,8 @@ class ExtensionInstalledTile extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     'Installed',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.green,
-                    ),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: AppColors.green),
                   ),
                 ],
               ),
@@ -91,10 +92,7 @@ class ExtensionInstalledTile extends StatelessWidget {
               },
               itemBuilder: (context) => const [
                 PopupMenuItem(value: 'edit', child: Text('Edit extension')),
-                PopupMenuItem(
-                  value: 'uninstall',
-                  child: Text('Uninstall'),
-                ),
+                PopupMenuItem(value: 'uninstall', child: Text('Uninstall')),
               ],
               child: Padding(
                 padding: const EdgeInsets.all(8),

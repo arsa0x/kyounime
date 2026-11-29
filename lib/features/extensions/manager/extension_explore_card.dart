@@ -12,10 +12,7 @@ class ExtensionExploreCard extends StatelessWidget {
 
     return Card(
       color: AppColors.mantle,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.surface0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
         child: Column(
@@ -36,9 +33,7 @@ class ExtensionExploreCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Find and install more extensions to enjoy more content sources.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.subtext0,
-              ),
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.subtext0),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
