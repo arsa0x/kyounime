@@ -28,9 +28,6 @@ class ContentDetailsPage extends StatefulWidget {
 
 class _ContentDetailsPageState extends State<ContentDetailsPage> {
   late final ContentDetailsController controller;
-  final _entriesKey = GlobalKey();
-  int _selectedTab = 0;
-
   bool get isManga => widget.contentKind == rust.ContentKind.manga;
 
   @override
@@ -49,21 +46,45 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
       _showMessage(isManga ? 'No chapters available yet.' : 'No episodes available yet.');
       return;
     }
+    await _openEpisode(entries.first);
+  }
 
-    setState(() => _selectedTab = 1);
-    await controller.selectEpisode(entries.first);
+  Future<void> _openEpisode(rust.Episode episode) async {
+    await controller.selectEpisode(episode);
+    if (!mounted || isManga) return;
+
+    if (controller.sourceError.value != null) {
+      _showMessage('Unable to load streaming sources: ${controller.sourceError.value}');
+      return;
+    }
+
+    final sources = controller.mediaSources.value;
+    if (sources.isEmpty) {
+      _showMessage('No streaming source is available for this episode.');
+      return;
+    }
+
+    // Open the first available server directly. If it cannot be resolved,
+    // the server list remains available below the episode list as a fallback.
+    final resolved = await controller.resolveSource(sources.first);
     if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _entriesKey.currentContext;
-      if (target != null) {
-        Scrollable.ensureVisible(
-          target,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-          alignment: 0.08,
-        );
-      }
-    });
+    if (resolved == null) {
+      _showMessage(controller.resolveError.value?.toString() ?? 'Unable to resolve this stream.');
+      return;
+    }
+
+    final details = controller.details.value;
+    final episodeTitle = episode.title ??
+        (episode.number == null ? 'Episode' : 'Episode ${episode.number}');
+    context.pushNamed(
+      'player',
+      extra: PlayerRouteArguments(
+        sourceUrl: resolved.url,
+        headers: resolved.headers,
+        contentTitle: details?.title ?? 'Now playing',
+        episodeTitle: episodeTitle,
+      ),
+    );
   }
 
   void _showMessage(String message) {
@@ -219,31 +240,22 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                               ],
                             ),
                             const SizedBox(height: 22),
-                            _ContentTabs(
-                              selectedIndex: _selectedTab,
-                              entryLabel: isManga ? 'Chapters' : 'Episodes',
-                              onChanged: (index) => setState(() => _selectedTab = index),
+                            _OverviewSection(
+                              description: details.description,
+                              status: details.status,
+                              genres: details.genres,
+                              sourceName: extension?.name,
+                              sourceUrl: details.url,
+                              entryCount: details.episodes.length,
+                              isManga: isManga,
                             ),
-                            const SizedBox(height: 18),
-                            if (_selectedTab == 0)
-                              _OverviewSection(
-                                description: details.description,
-                                status: details.status,
-                                genres: details.genres,
-                                sourceName: extension?.name,
-                                sourceUrl: details.url,
-                                entryCount: details.episodes.length,
-                                isManga: isManga,
-                              )
-                            else
-                              Container(
-                                key: _entriesKey,
-                                child: _EpisodeSection(
-                                  controller: controller,
-                                  episodes: details.episodes,
-                                  isManga: isManga,
-                                ),
-                              ),
+                            const SizedBox(height: 26),
+                            _EpisodeSection(
+                              controller: controller,
+                              episodes: details.episodes,
+                              isManga: isManga,
+                              onSelect: _openEpisode,
+                            ),
                           ],
                         ),
                       ),
@@ -318,7 +330,7 @@ class _Poster extends StatelessWidget {
             ? const Icon(Icons.image_outlined, size: 36, color: AppColors.overlay1)
             : Image.network(
                 url!,
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
               ),
       );
@@ -390,56 +402,6 @@ class _GenreChip extends StatelessWidget {
       );
 }
 
-class _ContentTabs extends StatelessWidget {
-  const _ContentTabs({
-    required this.selectedIndex,
-    required this.entryLabel,
-    required this.onChanged,
-  });
-
-  final int selectedIndex;
-  final String entryLabel;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final labels = ['Overview', entryLabel];
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.mantle,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.surface0),
-      ),
-      child: Row(
-        children: [
-          for (var index = 0; index < labels.length; index++)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onChanged(index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  decoration: BoxDecoration(
-                    color: selectedIndex == index ? AppColors.mauve : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    labels[index],
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: selectedIndex == index ? AppColors.crust : AppColors.subtext0,
-                        ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _OverviewSection extends StatelessWidget {
   const _OverviewSection({
     required this.description,
@@ -468,13 +430,8 @@ class _OverviewSection extends StatelessWidget {
       children: [
         Text('Synopsis', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 9),
-        Text(
-          hasDescription ? description! : 'No description is available for this title.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                height: 1.55,
-                color: hasDescription ? AppColors.subtext1 : AppColors.overlay1,
-              ),
-        ),
+        _ExpandableSynopsis(description: description),
+
         const SizedBox(height: 22),
         Text('Information', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
@@ -492,6 +449,63 @@ class _OverviewSection extends StatelessWidget {
           ),
         if (genres.isNotEmpty)
           _InfoRow(icon: Icons.local_offer_outlined, label: 'Genres', value: genres.join(', ')),
+      ],
+    );
+  }
+}
+
+class _ExpandableSynopsis extends StatefulWidget {
+  const _ExpandableSynopsis({required this.description});
+
+  final String? description;
+
+  @override
+  State<_ExpandableSynopsis> createState() => _ExpandableSynopsisState();
+}
+
+class _ExpandableSynopsisState extends State<_ExpandableSynopsis> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final description = widget.description?.trim() ?? '';
+    if (description.isEmpty) {
+      return Text(
+        'No description is available for this title.',
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              height: 1.55,
+              color: AppColors.overlay1,
+            ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: Text(
+            description,
+            maxLines: _expanded ? null : 4,
+            overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  height: 1.55,
+                  color: AppColors.subtext1,
+                ),
+          ),
+        ),
+        if (description.length > 220)
+          TextButton(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(_expanded ? 'Show less' : 'Read more'),
+          ),
       ],
     );
   }
@@ -526,11 +540,13 @@ class _EpisodeSection extends StatelessWidget {
     required this.controller,
     required this.episodes,
     required this.isManga,
+    required this.onSelect,
   });
 
   final ContentDetailsController controller;
   final List<rust.Episode> episodes;
   final bool isManga;
+  final ValueChanged<rust.Episode> onSelect;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -556,6 +572,7 @@ class _EpisodeSection extends StatelessWidget {
                 index: index,
                 isManga: isManga,
                 controller: controller,
+                onSelect: onSelect,
               ),
           SignalBuilder(
             builder: (context) {
@@ -576,12 +593,14 @@ class _EpisodeTile extends StatelessWidget {
     required this.index,
     required this.isManga,
     required this.controller,
+    required this.onSelect,
   });
 
   final rust.Episode episode;
   final int index;
   final bool isManga;
   final ContentDetailsController controller;
+  final ValueChanged<rust.Episode> onSelect;
 
   @override
   Widget build(BuildContext context) => SignalBuilder(
@@ -598,7 +617,7 @@ class _EpisodeTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => controller.selectEpisode(episode),
+                onTap: () => onSelect(episode),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
                   child: Row(
