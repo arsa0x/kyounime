@@ -57,6 +57,26 @@ class _ExtensionPageState extends State<ExtensionPage> {
     _showMessage(message);
   }
 
+  void _openExtensionSource(rust.ExtensionInfo extension) {
+    final rust.ContentKind? kind =
+        extension.contentKinds.contains(rust.ContentKind.anime)
+        ? rust.ContentKind.anime
+        : extension.contentKinds.contains(rust.ContentKind.manga)
+        ? rust.ContentKind.manga
+        : null;
+
+    if (kind == null) {
+      _showMessage('This extension does not declare a supported content type.');
+      return;
+    }
+
+    context.pushNamed(
+      'content-source',
+      pathParameters: {'extensionId': extension.id},
+      queryParameters: {'kind': kind.name},
+    );
+  }
+
   Future<void> _uninstallExtension(String id, String name) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -172,17 +192,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
                         isUninstalling:
                             controller.uninstallingExtensionId.value ==
                             extension.id,
-                        onOpen: () => context.pushNamed(
-                          'content-source',
-                          pathParameters: {'extensionId': extension.id},
-                          queryParameters: {
-                            'kind': extension.contentKinds.contains(
-                              rust.ContentKind.anime,
-                            )
-                                ? rust.ContentKind.anime.name
-                                : rust.ContentKind.manga.name,
-                          },
-                        ),
+                        onOpen: () => _openExtensionSource(extension),
                         onEdit: () => context.pushNamed(
                           'extension-editor',
                           pathParameters: {'extensionId': extension.id},
