@@ -11,9 +11,6 @@ class ExtensionExploreCard extends StatelessWidget {
   final VoidCallback onExplore;
   final VoidCallback onInstall;
 
-  static const _artworkUrl =
-      'https://cdn.pixabay.com/photo/2023/07/31/13/42/female-portrait-8161030_1280.png';
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -30,37 +27,6 @@ class ExtensionExploreCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 190,
-            child: Image.network(
-              _artworkUrl,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              errorBuilder: (context, error, stackTrace) =>
-                  const SizedBox.expand(),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    stops: const [0.0, 0.42, 1.0],
-                    colors: [
-                      const Color(0xFF28213F),
-                      const Color(0xFF28213F).withValues(alpha: 0.94),
-                      const Color(0xFF181825).withValues(alpha: 0.12),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
             child: Column(
