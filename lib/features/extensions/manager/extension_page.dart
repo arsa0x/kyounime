@@ -144,21 +144,9 @@ class _ExtensionPageState extends State<ExtensionPage> {
               children: [
                 ExtensionExploreCard(onExplore: _openCatalog),
                 const SizedBox(height: 28),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Installed Extensions',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Text(
-                      '${installed.length}',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Installed Extensions',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
                 if (error != null) ...[
