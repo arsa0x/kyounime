@@ -82,7 +82,8 @@ class _AnimePageState extends State<AnimePage> {
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: IconButton(
                         tooltip: 'Search',
-                        onPressed: () => controller.search(searchController.text),
+                        onPressed: () =>
+                            controller.search(searchController.text),
                         icon: const Icon(Icons.arrow_forward_rounded),
                       ),
                       filled: true,
@@ -101,23 +102,13 @@ class _AnimePageState extends State<AnimePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                 ],
                 _AnimeFilter(
                   selected: controller.filter.value,
                   onChanged: controller.selectFilter,
                 ),
-                const SizedBox(height: 22),
-                _SourceFilter(
-                  sources: controller.visibleSources,
-                  selectedId: controller.selectedExtensionId.value,
-                  onChanged: controller.selectSource,
-                ),
-                const SizedBox(height: 22),
-                if (controller.isLoading.value && items.isNotEmpty)
-                  const LinearProgressIndicator(minHeight: 2),
-                if (controller.isLoading.value && items.isNotEmpty)
-                  const SizedBox(height: 12),
+                const SizedBox(height: 12),
                 if (controller.isLoading.value && items.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 44),
@@ -142,8 +133,7 @@ class _AnimePageState extends State<AnimePage> {
                   _AnimeEmptyState(
                     icon: Icons.extension_outlined,
                     title: 'No anime sources installed',
-                    message:
-                        'Install an extension that supports anime to discover its catalog.',
+                    message: 'Install an extension that supports anime to discover its catalog.',
                     actionLabel: 'Refresh',
                     onAction: controller.refresh,
                   )
@@ -154,8 +144,14 @@ class _AnimePageState extends State<AnimePage> {
                     message:
                         'Try another source or switch the listing category.',
                   ),
+                const SizedBox(height: 12),
+                _SourceFilter(
+                  sources: controller.visibleSources,
+                  selectedId: controller.selectedExtensionId.value,
+                  onChanged: controller.selectSource,
+                ),
                 if (items.length > 1) ...[
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
                   _SectionHeading(
                     title: controller.searchQuery.value.isNotEmpty
                         ? 'Search results'
@@ -167,7 +163,9 @@ class _AnimePageState extends State<AnimePage> {
                   const SizedBox(height: 8),
                   for (final entry in items.skip(1))
                     AnimeContentTile(
-                      key: ValueKey('${entry.extension.id}:${entry.content.id}'),
+                      key: ValueKey(
+                        '${entry.extension.id}:${entry.content.id}',
+                      ),
                       entry: entry,
                     ),
                 ],
@@ -293,9 +291,8 @@ class _SectionHeading extends StatelessWidget {
       if (trailing != null)
         Text(
           trailing!,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: AppColors.overlay1,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: AppColors.overlay1),
         ),
     ],
   );
@@ -332,9 +329,8 @@ class _AnimeEmptyState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.subtext0,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppColors.subtext0),
         ),
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: 12),
