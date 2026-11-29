@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/features/extensions/manager/extension_explore_card.dart';
+import 'package:kyounime/features/extensions/manager/extension_installed_tile.dart';
+import 'package:kyounime/features/extensions/manager/extension_message_panel.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -13,6 +16,8 @@ class ExtensionPage extends StatefulWidget {
   @override
   State<ExtensionPage> createState() => _ExtensionPageState();
 }
+
+enum _ExtensionMenuAction { installZip, rescan }
 
 class _ExtensionPageState extends State<ExtensionPage> {
   late final ExtensionManagerController controller;
@@ -39,6 +44,17 @@ class _ExtensionPageState extends State<ExtensionPage> {
   Future<void> _openCatalog() async {
     final changed = await context.pushNamed<bool>('extension-catalog');
     if (changed == true) await controller.refresh();
+  }
+
+  Future<void> _rescanExtensions() async {
+    await controller.rescan();
+    if (!mounted) return;
+
+    final message =
+        controller.error.value?.toString() ??
+        controller.notice.value ??
+        'Extension registry refreshed.';
+    _showMessage(message);
   }
 
   Future<void> _uninstallExtension(String id, String name) async {
@@ -75,6 +91,15 @@ class _ExtensionPageState extends State<ExtensionPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _handleMenuAction(_ExtensionMenuAction action) {
+    switch (action) {
+      case _ExtensionMenuAction.installZip:
+        _installExtension();
+      case _ExtensionMenuAction.rescan:
+        _rescanExtensions();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,108 +107,118 @@ class _ExtensionPageState extends State<ExtensionPage> {
         title: const Text('Extensions'),
         actions: [
           IconButton(
-            tooltip: 'Browse catalog',
-            onPressed: _openCatalog,
-            icon: const Icon(Icons.cloud_download_outlined),
-          ),
-          IconButton(
-            tooltip: 'Rescan extension directory',
-            onPressed: controller.rescan,
-            icon: const Icon(Icons.sync),
-          ),
-          IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Refresh extensions',
             onPressed: controller.refresh,
             icon: const Icon(Icons.refresh),
           ),
-        ],
-      ),
-      floatingActionButton: SignalBuilder(
-        builder: (context) => FloatingActionButton.extended(
-          onPressed: controller.isInstalling.value ? null : _installExtension,
-          icon: controller.isInstalling.value
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.add),
-          label: Text(
-            controller.isInstalling.value ? 'Installing' : 'Install ZIP',
+          PopupMenuButton<_ExtensionMenuAction>(
+            tooltip: 'More options',
+            onSelected: _handleMenuAction,
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _ExtensionMenuAction.installZip,
+                child: Text('Install from ZIP'),
+              ),
+              PopupMenuItem(
+                value: _ExtensionMenuAction.rescan,
+                child: Text('Rescan extension directory'),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
       body: SignalBuilder(
         builder: (context) {
           final isLoading = controller.isLoading.value;
+          final isInstalling = controller.isInstalling.value;
           final installed = controller.extensions.value;
           final broken = controller.brokenExtensions.value;
           final error = controller.error.value;
 
-          if (isLoading && installed.isEmpty && broken.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
           return RefreshIndicator(
             onRefresh: controller.refresh,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
+                ExtensionExploreCard(onExplore: _openCatalog),
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Installed Extensions',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    Text(
+                      '${installed.length}',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 if (error != null) ...[
-                  _MessagePanel(
+                  ExtensionMessagePanel(
                     icon: Icons.error_outline,
                     message: error.toString(),
                     isError: true,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                 ],
-                Text(
-                  'Installed (${installed.length})',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                if (installed.isEmpty)
-                  const _MessagePanel(
+                if (isLoading && installed.isEmpty && broken.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (installed.isEmpty)
+                  const ExtensionMessagePanel(
                     icon: Icons.extension_outlined,
-                    message: 'No extensions installed yet. Install a .zip package to add a source.',
+                    message:
+                        'No extensions installed yet. Explore the catalog or install a ZIP package to add a source.',
                   )
                 else
                   for (final extension in installed)
-                    _ExtensionTile(
-                      extension: extension,
-                      isUninstalling:
-                          controller.uninstallingExtensionId.value ==
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ExtensionInstalledTile(
+                        extension: extension,
+                        isUninstalling:
+                            controller.uninstallingExtensionId.value ==
+                            extension.id,
+                        onEdit: () => context.pushNamed(
+                          'extension-editor',
+                          pathParameters: {'extensionId': extension.id},
+                        ),
+                        onUninstall: () => _uninstallExtension(
                           extension.id,
-                      onUninstall: () =>
-                          _uninstallExtension(extension.id, extension.name),
-                      onEdit: () => context.pushNamed(
-                        'extension-editor',
-                        pathParameters: {'extensionId': extension.id},
+                          extension.name,
+                        ),
                       ),
                     ),
+                if (isInstalling)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: LinearProgressIndicator(),
+                  ),
                 if (broken.isNotEmpty) ...[
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   Text(
-                    'Could not load (${broken.length})',
+                    'Needs Attention',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   for (final item in broken)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.warning_amber_rounded,
-                          color: Colors.orange,
-                        ),
-                        title: Text(item.folder),
-                        subtitle: Text(item.error),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: 'Repair extension files',
-                          onPressed: () => context.pushNamed(
-                            'extension-editor',
-                            pathParameters: {'extensionId': item.folder},
-                          ),
-                          icon: const Icon(Icons.code),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BrokenExtensionTile(
+                        folder: item.folder,
+                        error: item.error,
+                        onRepair: () => context.pushNamed(
+                          'extension-editor',
+                          pathParameters: {'extensionId': item.folder},
                         ),
                       ),
                     ),
@@ -192,101 +227,6 @@ class _ExtensionPageState extends State<ExtensionPage> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _ExtensionTile extends StatelessWidget {
-  const _ExtensionTile({
-    required this.extension,
-    required this.isUninstalling,
-    required this.onUninstall,
-    required this.onEdit,
-  });
-
-  final rust.ExtensionInfo extension;
-  final bool isUninstalling;
-  final VoidCallback onUninstall;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final contentKinds = extension.contentKinds
-        .map((kind) => kind.name)
-        .join(' · ');
-    final capabilities = extension.capabilities
-        .map((capability) => capability.name)
-        .join(', ');
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.extension_outlined)),
-          title: Text(extension.name),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('v${extension.version} · $contentKinds'),
-              const SizedBox(height: 4),
-              Text(capabilities),
-            ],
-          ),
-          isThreeLine: true,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: 'Edit extension files',
-                onPressed: onEdit,
-                icon: const Icon(Icons.code),
-              ),
-              IconButton(
-                tooltip: 'Uninstall',
-                onPressed: isUninstalling ? null : onUninstall,
-                icon: isUninstalling
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.delete_outline),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MessagePanel extends StatelessWidget {
-  const _MessagePanel({
-    required this.icon,
-    required this.message,
-    this.isError = false,
-  });
-
-  final IconData icon;
-  final String message;
-  final bool isError;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              icon,
-              color: isError ? Theme.of(context).colorScheme.error : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(message)),
-          ],
-        ),
       ),
     );
   }
