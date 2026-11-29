@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 
+import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -63,10 +64,14 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                   child: TextField(
                     onSubmitted: controller.search,
                     textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Search this source',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: AppColors.mantle,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                   ),
                 ),
@@ -79,13 +84,12 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                       for (final capability in controller.listingCapabilities)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: ChoiceChip(
-                            label: Text(_capabilityLabel(capability)),
+                          child: _CapabilityChip(
+                            label: _capabilityLabel(capability),
                             selected:
                                 controller.selectedCapability.value ==
                                 capability,
-                            onSelected: (_) =>
-                                controller.selectCapability(capability),
+                            onTap: () => controller.selectCapability(capability),
                           ),
                         ),
                     ],
@@ -120,6 +124,38 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
         rust.CapabilityKind.trending => 'Trending',
         _ => capability.name,
       };
+}
+
+class _CapabilityChip extends StatelessWidget {
+  const _CapabilityChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? AppColors.mauve : AppColors.mantle,
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: selected ? AppColors.crust : AppColors.subtext0,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _ContentList extends StatelessWidget {
@@ -164,32 +200,80 @@ class _ContentList extends StatelessWidget {
                 );
               }
               final item = items[index];
-              return Card(
-                child: ListTile(
-                  leading: item.cover == null
-                      ? const SizedBox(
-                          width: 48,
-                          child: Icon(Icons.image_outlined),
-                        )
-                      : SizedBox(
-                          width: 48,
-                          child: Image.network(
-                            item.cover!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.broken_image_outlined),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => context.pushNamed(
+                      'content-details',
+                      pathParameters: {
+                        'extensionId': controller.extensionId,
+                        'contentId': item.id,
+                      },
+                      queryParameters: {'kind': contentKind.name},
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SizedBox(
+                              width: 64,
+                              height: 84,
+                              child: item.cover == null
+                                  ? const ColoredBox(
+                                      color: AppColors.surface0,
+                                      child: Icon(
+                                        Icons.image_outlined,
+                                        color: AppColors.overlay1,
+                                      ),
+                                    )
+                                  : Image.network(
+                                      item.cover!,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                          const ColoredBox(
+                                            color: AppColors.surface0,
+                                            child: Icon(
+                                              Icons.broken_image_outlined,
+                                              color: AppColors.overlay1,
+                                            ),
+                                          ),
+                                    ),
+                            ),
                           ),
-                        ),
-                  title: Text(item.title),
-                  subtitle: Text(item.id),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(
-                    'content-details',
-                    pathParameters: {
-                      'extensionId': controller.extensionId,
-                      'contentId': item.id,
-                    },
-                    queryParameters: {'kind': contentKind.name},
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  item.id,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: AppColors.subtext0),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.overlay1,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               );
