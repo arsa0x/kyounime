@@ -246,7 +246,9 @@ class _DetailsAppBar extends StatelessWidget {
   final VoidCallback onBookmark;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: SizedBox(
     height: kToolbarHeight,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -266,6 +268,7 @@ class _DetailsAppBar extends StatelessWidget {
         ],
       ),
     ),
+  ),
   );
 }
 
