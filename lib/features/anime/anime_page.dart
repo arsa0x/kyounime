@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/anime/anime_controller.dart';
 import 'package:kyounime/features/anime/widgets/anime_content_tile.dart';
 import 'package:kyounime/features/anime/widgets/anime_featured_card.dart';
@@ -17,20 +18,16 @@ class AnimePage extends StatefulWidget {
 
 class _AnimePageState extends State<AnimePage> {
   late final AnimeController controller;
-  late final TextEditingController searchController;
-  bool searchVisible = false;
 
   @override
   void initState() {
     super.initState();
     controller = AnimeController();
-    searchController = TextEditingController();
     unawaited(controller.initialize());
   }
 
   @override
   void dispose() {
-    searchController.dispose();
     super.dispose();
   }
 
@@ -41,15 +38,9 @@ class _AnimePageState extends State<AnimePage> {
         title: const Text('Anime'),
         actions: [
           IconButton(
-            tooltip: searchVisible ? 'Close search' : 'Search anime',
-            onPressed: () {
-              setState(() => searchVisible = !searchVisible);
-              if (!searchVisible) {
-                searchController.clear();
-                unawaited(controller.search(''));
-              }
-            },
-            icon: Icon(searchVisible ? Icons.close : Icons.search),
+            tooltip: 'Search anime',
+            onPressed: () => context.pushNamed('anime-search'),
+            icon: const Icon(Icons.search),
           ),
           const SizedBox(width: 4),
         ],
@@ -71,39 +62,6 @@ class _AnimePageState extends State<AnimePage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
               children: [
-                if (searchVisible) ...[
-                  TextField(
-                    controller: searchController,
-                    autofocus: true,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: controller.search,
-                    decoration: InputDecoration(
-                      hintText: 'Search anime...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: IconButton(
-                        tooltip: 'Search',
-                        onPressed: () =>
-                            controller.search(searchController.text),
-                        icon: const Icon(Icons.arrow_forward_rounded),
-                      ),
-                      filled: true,
-                      fillColor: AppColors.mantle,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 _AnimeFilter(
                   selected: controller.filter.value,
                   onChanged: controller.selectFilter,
