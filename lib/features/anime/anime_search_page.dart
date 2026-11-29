@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/anime/anime_controller.dart';
 import 'package:kyounime/features/anime/widgets/anime_content_tile.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
@@ -18,13 +17,14 @@ class AnimeSearchPage extends StatefulWidget {
 class _AnimeSearchPageState extends State<AnimeSearchPage> {
   late final AnimeController controller;
   late final TextEditingController queryController;
+  late final Future<void> initialization;
 
   @override
   void initState() {
     super.initState();
     controller = AnimeController();
     queryController = TextEditingController();
-    unawaited(controller.initialize(loadInitialContent: false));
+    initialization = controller.initialize(loadInitialContent: false);
   }
 
   @override
@@ -36,6 +36,7 @@ class _AnimeSearchPageState extends State<AnimeSearchPage> {
   Future<void> _search() async {
     final query = queryController.text.trim();
     if (query.isEmpty) return;
+    await initialization;
     await controller.search(query);
   }
 
