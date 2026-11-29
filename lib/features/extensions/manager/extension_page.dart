@@ -337,11 +337,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
       label: Text('$label  $count'),
       showCheckmark: false,
       selectedColor: const Color(0xFFCBA6F7).withValues(alpha: 0.18),
-      side: BorderSide(
-        color: selected
-            ? const Color(0xFFCBA6F7)
-            : const Color(0xFF45475A),
-      ),
+      side: BorderSide.none,
       labelStyle: TextStyle(
         color: selected ? const Color(0xFFCBA6F7) : null,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -371,7 +367,7 @@ class _ExtensionStat extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF181825),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF313244)),
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
