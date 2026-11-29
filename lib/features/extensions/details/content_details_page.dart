@@ -130,27 +130,35 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
             ),
             slivers: [
               SliverAppBar(
-                expandedHeight: 320,
+                expandedHeight: 280,
                 pinned: true,
-                title: Text(
-                  details.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                leading: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.crust.withValues(alpha: 0.88),
+                      foregroundColor: AppColors.text,
+                    ),
+                  ),
                 ),
                 actions: [
-                  IconButton(
-                    tooltip: 'Copy content link',
-                    onPressed: details.url == null
-                        ? null
-                        : () async {
-                            await Clipboard.setData(
-                              ClipboardData(text: details.url!),
-                            );
-                            if (context.mounted) _showMessage('Link copied.');
-                          },
-                    icon: const Icon(Icons.link),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: IconButton(
+                      tooltip: 'Save to bookmarks',
+                      onPressed: () => _showMessage(
+                        'Bookmark saving is not available yet.',
+                      ),
+                      icon: const Icon(Icons.bookmark_add_outlined),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.crust.withValues(alpha: 0.88),
+                        foregroundColor: AppColors.text,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 4),
                 ],
                 flexibleSpace: LayoutBuilder(
                   builder: (context, constraints) {
@@ -164,7 +172,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                             Positioned(
                               left: 18,
                               right: 18,
-                              bottom: 20,
+                              bottom: 14,
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
@@ -221,14 +229,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (extension != null) ...[
-                        _SourcePill(name: extension.name),
-                        const SizedBox(height: 16),
-                      ],
                       if (details.genres.isNotEmpty) ...[
                         Wrap(
                           spacing: 7,
@@ -238,7 +242,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                               _GenreChip(label: genre),
                           ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 12),
                       ],
                       Row(
                         children: [
@@ -282,7 +286,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 18),
                       _OverviewSection(
                         description: details.description,
                         status: details.status,
@@ -292,7 +296,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                         entryCount: details.episodes.length,
                         isManga: isManga,
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 20),
                       _EpisodeSection(
                         controller: controller,
                         episodes: details.episodes,
