@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:kyounime/features/anime/anime_controller.dart';
 import 'package:kyounime/features/anime/widgets/anime_content_tile.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
