@@ -41,9 +41,12 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
   }
 
   Future<void> _openFirstEntry() async {
-    final entries = controller.details.value?.episodes ?? const <rust.Episode>[];
+    final entries =
+        controller.details.value?.episodes ?? const <rust.Episode>[];
     if (entries.isEmpty) {
-      _showMessage(isManga ? 'No chapters available yet.' : 'No episodes available yet.');
+      _showMessage(
+        isManga ? 'No chapters available yet.' : 'No episodes available yet.',
+      );
       return;
     }
     await _openEpisode(entries.first);
@@ -54,7 +57,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
     if (!mounted || isManga) return;
 
     if (controller.sourceError.value != null) {
-      _showMessage('Unable to load streaming sources: ${controller.sourceError.value}');
+      _showMessage(
+        'Unable to load streaming sources: ${controller.sourceError.value}',
+      );
       return;
     }
 
@@ -69,12 +74,16 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
     final resolved = await controller.resolveSource(sources.first);
     if (!mounted) return;
     if (resolved == null) {
-      _showMessage(controller.resolveError.value?.toString() ?? 'Unable to resolve this stream.');
+      _showMessage(
+        controller.resolveError.value?.toString() ??
+            'Unable to resolve this stream.',
+      );
       return;
     }
 
     final details = controller.details.value;
-    final episodeTitle = episode.title ??
+    final episodeTitle =
+        episode.title ??
         (episode.number == null ? 'Episode' : 'Episode ${episode.number}');
     context.pushNamed(
       'player',
@@ -106,7 +115,8 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
 
           if (details == null) {
             return _FailurePanel(
-              message: controller.error.value?.toString() ?? 'Content not found.',
+              message:
+                  controller.error.value?.toString() ?? 'Content not found.',
               onRetry: controller.initialize,
             );
           }
@@ -115,7 +125,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
           final kindLabel = isManga ? 'Manga' : 'Anime';
 
           return CustomScrollView(
-            key: PageStorageKey('content-${widget.extensionId}-${widget.contentId}'),
+            key: PageStorageKey(
+              'content-${widget.extensionId}-${widget.contentId}',
+            ),
             slivers: [
               SliverAppBar(
                 expandedHeight: 250,
@@ -131,7 +143,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                     onPressed: details.url == null
                         ? null
                         : () async {
-                            await Clipboard.setData(ClipboardData(text: details.url!));
+                            await Clipboard.setData(
+                              ClipboardData(text: details.url!),
+                            );
                             if (context.mounted) _showMessage('Link copied.');
                           },
                     icon: const Icon(Icons.link),
@@ -163,7 +177,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                                   children: [
                                     Text(
                                       details.title,
-                                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.copyWith(
                                             fontSize: 21,
                                             height: 1.2,
                                             fontWeight: FontWeight.w700,
@@ -172,7 +189,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                                     const SizedBox(height: 8),
                                     Text(
                                       kindLabel,
-                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
                                             color: AppColors.lavender,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -212,9 +232,17 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                               children: [
                                 Expanded(
                                   child: FilledButton.icon(
-                                    onPressed: details.episodes.isEmpty ? null : _openFirstEntry,
-                                    icon: Icon(isManga ? Icons.menu_book_rounded : Icons.play_arrow_rounded),
-                                    label: Text(isManga ? 'Read now' : 'Watch now'),
+                                    onPressed: details.episodes.isEmpty
+                                        ? null
+                                        : _openFirstEntry,
+                                    icon: Icon(
+                                      isManga
+                                          ? Icons.menu_book_rounded
+                                          : Icons.play_arrow_rounded,
+                                    ),
+                                    label: Text(
+                                      isManga ? 'Read now' : 'Watch now',
+                                    ),
                                     style: FilledButton.styleFrom(
                                       backgroundColor: AppColors.mauve,
                                       foregroundColor: AppColors.crust,
@@ -228,13 +256,18 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                                   onPressed: details.url == null
                                       ? null
                                       : () async {
-                                          await Clipboard.setData(ClipboardData(text: details.url!));
-                                          if (context.mounted) _showMessage('Link copied.');
+                                          await Clipboard.setData(
+                                            ClipboardData(text: details.url!),
+                                          );
+                                          if (context.mounted)
+                                            _showMessage('Link copied.');
                                         },
                                   icon: const Icon(Icons.ios_share_rounded),
                                   style: IconButton.styleFrom(
                                     minimumSize: const Size(48, 48),
-                                    side: const BorderSide(color: AppColors.surface1),
+                                    side: const BorderSide(
+                                      color: AppColors.surface1,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -277,32 +310,32 @@ class _BackdropImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          if (url != null)
-            Image.network(
-              url!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
-            )
-          else
-            const ColoredBox(color: AppColors.mantle),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.crust.withValues(alpha: 0.18),
-                  AppColors.crust.withValues(alpha: 0.48),
-                  AppColors.crust,
-                ],
-                stops: const [0, 0.52, 1],
-              ),
-            ),
+    fit: StackFit.expand,
+    children: [
+      if (url != null)
+        Image.network(
+          url!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
+        )
+      else
+        const ColoredBox(color: AppColors.mantle),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColors.crust.withValues(alpha: 0.18),
+              AppColors.crust.withValues(alpha: 0.48),
+              AppColors.crust,
+            ],
+            stops: const [0, 0.52, 1],
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 class _Poster extends StatelessWidget {
@@ -311,29 +344,29 @@ class _Poster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 112,
-        height: 158,
-        decoration: BoxDecoration(
-          color: AppColors.surface0,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.surface1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+    width: 112,
+    height: 158,
+    decoration: BoxDecoration(
+      color: AppColors.surface0,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.surface1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.28),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: url == null
-            ? const Icon(Icons.image_outlined, size: 36, color: AppColors.overlay1)
-            : Image.network(
-                url!,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
-              ),
-      );
+      ],
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: url == null
+        ? const Icon(Icons.image_outlined, size: 36, color: AppColors.overlay1)
+        : Image.network(
+            url!,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+          ),
+  );
 }
 
 class _SourcePill extends StatelessWidget {
@@ -342,23 +375,27 @@ class _SourcePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface0,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: AppColors.surface1),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.extension_rounded, size: 15, color: AppColors.lavender),
-              const SizedBox(width: 7),
-              Text(name, style: Theme.of(context).textTheme.labelMedium),
-            ],
+    decoration: BoxDecoration(
+      color: AppColors.surface0,
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(color: AppColors.surface1),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.extension_rounded,
+            size: 15,
+            color: AppColors.lavender,
           ),
-        ),
-      );
+          const SizedBox(width: 7),
+          Text(name, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      ),
+    ),
+  );
 }
 
 class _StatusPill extends StatelessWidget {
@@ -367,18 +404,19 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface0,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          child: Text(
-            status,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.green),
-          ),
-        ),
-      );
+    decoration: BoxDecoration(
+      color: AppColors.surface0,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: Text(
+        status,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: AppColors.green),
+      ),
+    ),
+  );
 }
 
 class _GenreChip extends StatelessWidget {
@@ -387,19 +425,20 @@ class _GenreChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.mantle,
-          border: Border.all(color: AppColors.surface0),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.subtext1),
-          ),
-        ),
-      );
+    decoration: BoxDecoration(
+      color: AppColors.mantle,
+      border: Border.all(color: AppColors.surface0),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: AppColors.subtext1),
+      ),
+    ),
+  );
 }
 
 class _OverviewSection extends StatelessWidget {
@@ -424,7 +463,7 @@ class _OverviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entryLabel = isManga ? 'Chapters' : 'Episodes';
-    final hasDescription = description?.trim().isNotEmpty == true;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -435,12 +474,24 @@ class _OverviewSection extends StatelessWidget {
         const SizedBox(height: 22),
         Text('Information', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
-        _InfoRow(icon: Icons.category_outlined, label: 'Type', value: isManga ? 'Manga' : 'Anime'),
+        _InfoRow(
+          icon: Icons.category_outlined,
+          label: 'Type',
+          value: isManga ? 'Manga' : 'Anime',
+        ),
         if (status != null)
           _InfoRow(icon: Icons.info_outline, label: 'Status', value: status!),
-        _InfoRow(icon: Icons.list_alt_rounded, label: entryLabel, value: entryCount.toString()),
+        _InfoRow(
+          icon: Icons.list_alt_rounded,
+          label: entryLabel,
+          value: entryCount.toString(),
+        ),
         if (sourceName != null)
-          _InfoRow(icon: Icons.extension_outlined, label: 'Source', value: sourceName!),
+          _InfoRow(
+            icon: Icons.extension_outlined,
+            label: 'Source',
+            value: sourceName!,
+          ),
         if (sourceUrl != null)
           _InfoRow(
             icon: Icons.language_rounded,
@@ -448,7 +499,11 @@ class _OverviewSection extends StatelessWidget {
             value: Uri.tryParse(sourceUrl!)?.host ?? sourceUrl!,
           ),
         if (genres.isNotEmpty)
-          _InfoRow(icon: Icons.local_offer_outlined, label: 'Genres', value: genres.join(', ')),
+          _InfoRow(
+            icon: Icons.local_offer_outlined,
+            label: 'Genres',
+            value: genres.join(', '),
+          ),
       ],
     );
   }
@@ -472,10 +527,8 @@ class _ExpandableSynopsisState extends State<_ExpandableSynopsis> {
     if (description.isEmpty) {
       return Text(
         'No description is available for this title.',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              height: 1.55,
-              color: AppColors.overlay1,
-            ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(height: 1.55, color: AppColors.overlay1),
       );
     }
 
@@ -490,10 +543,8 @@ class _ExpandableSynopsisState extends State<_ExpandableSynopsis> {
             description,
             maxLines: _expanded ? null : 4,
             overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  height: 1.55,
-                  color: AppColors.subtext1,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(height: 1.55, color: AppColors.subtext1),
           ),
         ),
         if (description.length > 220)
@@ -512,27 +563,33 @@ class _ExpandableSynopsisState extends State<_ExpandableSynopsis> {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
   final IconData icon;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: AppColors.lavender),
-            const SizedBox(width: 11),
-            SizedBox(
-              width: 76,
-              child: Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ),
-            Expanded(child: Text(value, style: Theme.of(context).textTheme.bodyMedium)),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: AppColors.lavender),
+        const SizedBox(width: 11),
+        SizedBox(
+          width: 76,
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
         ),
-      );
+        Expanded(
+          child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      ],
+    ),
+  );
 }
 
 class _EpisodeSection extends StatelessWidget {
@@ -550,41 +607,48 @@ class _EpisodeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              Text(isManga ? 'Chapters' : 'Episodes', style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
-              Text(
-                '${episodes.length} available',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.overlay1),
-              ),
-            ],
+          Text(
+            isManga ? 'Chapters' : 'Episodes',
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 10),
-          if (episodes.isEmpty)
-            const _EmptyPanel(message: 'This source has not provided any entries yet.')
-          else
-            for (var index = 0; index < episodes.length; index++)
-              _EpisodeTile(
-                episode: episodes[index],
-                index: index,
-                isManga: isManga,
-                controller: controller,
-                onSelect: onSelect,
-              ),
-          SignalBuilder(
-            builder: (context) {
-              if (controller.selectedEpisode.value == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: _MediaSection(controller: controller, isManga: isManga),
-              );
-            },
+          const Spacer(),
+          Text(
+            '${episodes.length} available',
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: AppColors.overlay1),
           ),
         ],
-      );
+      ),
+      const SizedBox(height: 10),
+      if (episodes.isEmpty)
+        const _EmptyPanel(
+          message: 'This source has not provided any entries yet.',
+        )
+      else
+        for (var index = 0; index < episodes.length; index++)
+          _EpisodeTile(
+            episode: episodes[index],
+            index: index,
+            isManga: isManga,
+            controller: controller,
+            onSelect: onSelect,
+          ),
+      SignalBuilder(
+        builder: (context) {
+          if (controller.selectedEpisode.value == null)
+            return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: _MediaSection(controller: controller, isManga: isManga),
+          );
+        },
+      ),
+    ],
+  );
 }
 
 class _EpisodeTile extends StatelessWidget {
@@ -604,67 +668,77 @@ class _EpisodeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SignalBuilder(
-        builder: (context) {
-          final selected = controller.selectedEpisode.value?.id == episode.id;
-          final title = episode.title ??
-              (episode.number == null
-                  ? '${isManga ? 'Chapter' : 'Episode'} ${index + 1}'
-                  : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}');
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Material(
-              color: selected ? AppColors.surface0 : AppColors.mantle,
-              borderRadius: BorderRadius.circular(12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => onSelect(episode),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: selected ? AppColors.mauve : AppColors.surface0,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${episode.number ?? index + 1}',
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: selected ? AppColors.crust : AppColors.subtext1,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
+    builder: (context) {
+      final selected = controller.selectedEpisode.value?.id == episode.id;
+      final title =
+          episode.title ??
+          (episode.number == null
+              ? '${isManga ? 'Chapter' : 'Episode'} ${index + 1}'
+              : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}');
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Material(
+          color: selected ? AppColors.surface0 : AppColors.mantle,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onSelect(episode),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.mauve : AppColors.surface0,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '${episode.number ?? index + 1}',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: selected ? AppColors.crust : AppColors.subtext1,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            if (episode.date != null) ...[
-                              const SizedBox(height: 3),
-                              Text(episode.date!, style: Theme.of(context).textTheme.bodySmall),
-                            ],
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        selected
-                            ? Icons.keyboard_arrow_up_rounded
-                            : (isManga ? Icons.menu_book_outlined : Icons.play_circle_outline),
-                        color: selected ? AppColors.mauve : AppColors.overlay1,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (episode.date != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            episode.date!,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    selected
+                        ? Icons.keyboard_arrow_up_rounded
+                        : (isManga
+                              ? Icons.menu_book_outlined
+                              : Icons.play_circle_outline),
+                    color: selected ? AppColors.mauve : AppColors.overlay1,
+                  ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }
 
 class _MediaSection extends StatelessWidget {
@@ -674,84 +748,102 @@ class _MediaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SignalBuilder(
-        builder: (context) {
-          if (!controller.supportsMedia) {
-            return const _EmptyPanel(message: 'This extension does not provide media for entries.');
-          }
-          if (controller.isLoadingSources.value) {
-            return const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (controller.sourceError.value != null) {
-            return _FailurePanel(
-              message: controller.sourceError.value.toString(),
-              onRetry: () {
-                final selected = controller.selectedEpisode.value;
-                if (selected != null) unawaited(controller.selectEpisode(selected));
-              },
-            );
-          }
+    builder: (context) {
+      if (!controller.supportsMedia) {
+        return const _EmptyPanel(
+          message: 'This extension does not provide media for entries.',
+        );
+      }
+      if (controller.isLoadingSources.value) {
+        return const Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      if (controller.sourceError.value != null) {
+        return _FailurePanel(
+          message: controller.sourceError.value.toString(),
+          onRetry: () {
+            final selected = controller.selectedEpisode.value;
+            if (selected != null) unawaited(controller.selectEpisode(selected));
+          },
+        );
+      }
 
-          final sources = controller.mediaSources.value;
-          if (sources.isEmpty) {
-            return const _EmptyPanel(message: 'No media sources were returned for this entry.');
-          }
+      final sources = controller.mediaSources.value;
+      if (sources.isEmpty) {
+        return const _EmptyPanel(
+          message: 'No media sources were returned for this entry.',
+        );
+      }
 
-          if (isManga) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Chapter pages', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 10),
-                for (var index = 0; index < sources.length; index++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        sources[index].url,
-                        headers: sources[index].headers,
-                        fit: BoxFit.contain,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return Container(
-                            height: 220,
-                            color: AppColors.mantle,
-                            alignment: Alignment.center,
-                            child: const CircularProgressIndicator(),
-                          );
-                        },
-                        errorBuilder: (_, _, _) => Container(
-                          padding: const EdgeInsets.all(16),
-                          color: AppColors.mantle,
-                          child: Row(
-                            children: [
-                              const Icon(Icons.broken_image_outlined, color: AppColors.overlay1),
-                              const SizedBox(width: 10),
-                              Expanded(child: Text(sources[index].label ?? 'Unable to load page ${index + 1}.')),
-                            ],
+      if (isManga) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Chapter pages',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            for (var index = 0; index < sources.length; index++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    sources[index].url,
+                    headers: sources[index].headers,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return Container(
+                        height: 220,
+                        color: AppColors.mantle,
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      );
+                    },
+                    errorBuilder: (_, _, _) => Container(
+                      padding: const EdgeInsets.all(16),
+                      color: AppColors.mantle,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.broken_image_outlined,
+                            color: AppColors.overlay1,
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              sources[index].label ??
+                                  'Unable to load page ${index + 1}.',
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-              ],
-            );
-          }
+                ),
+              ),
+          ],
+        );
+      }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Available servers', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
-              for (final source in sources)
-                _MediaSourceTile(controller: controller, source: source),
-            ],
-          );
-        },
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Available servers',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 10),
+          for (final source in sources)
+            _MediaSourceTile(controller: controller, source: source),
+        ],
       );
+    },
+  );
 }
 
 class _MediaSourceTile extends StatelessWidget {
@@ -761,65 +853,72 @@ class _MediaSourceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SignalBuilder(
-        builder: (context) {
-          final isResolving = controller.resolvingSource.value == source;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Material(
-              color: AppColors.mantle,
+    builder: (context) {
+      final isResolving = controller.resolvingSource.value == source;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: AppColors.mantle,
+          borderRadius: BorderRadius.circular(12),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              child: ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                leading: isResolving
-                    ? const SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.play_circle_outline_rounded, color: AppColors.lavender),
-                title: Text(source.label ?? 'Streaming server'),
-                subtitle: Text(
-                  Uri.tryParse(source.url)?.host ?? source.url,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                enabled: controller.resolvingSource.value == null,
-                onTap: () async {
-                  final resolved = await controller.resolveSource(source);
-                  if (!context.mounted) return;
-                  if (resolved == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          controller.resolveError.value?.toString() ?? 'Unable to resolve this source.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-
-                  final episode = controller.selectedEpisode.value;
-                  final details = controller.details.value;
-                  final episodeTitle = episode?.title ??
-                      (episode?.number == null
-                          ? 'Episode'
-                          : 'Episode ${episode!.number}');
-                  context.pushNamed(
-                    'player',
-                    extra: PlayerRouteArguments(
-                      sourceUrl: resolved.url,
-                      headers: resolved.headers,
-                      contentTitle: details?.title ?? 'Now playing',
-                      episodeTitle: episodeTitle,
-                    ),
-                  );
-                },
-              ),
             ),
-          );
-        },
+            leading: isResolving
+                ? const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(
+                    Icons.play_circle_outline_rounded,
+                    color: AppColors.lavender,
+                  ),
+            title: Text(source.label ?? 'Streaming server'),
+            subtitle: Text(
+              Uri.tryParse(source.url)?.host ?? source.url,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            enabled: controller.resolvingSource.value == null,
+            onTap: () async {
+              final resolved = await controller.resolveSource(source);
+              if (!context.mounted) return;
+              if (resolved == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      controller.resolveError.value?.toString() ??
+                          'Unable to resolve this source.',
+                    ),
+                  ),
+                );
+                return;
+              }
+
+              final episode = controller.selectedEpisode.value;
+              final details = controller.details.value;
+              final episodeTitle =
+                  episode?.title ??
+                  (episode?.number == null
+                      ? 'Episode'
+                      : 'Episode ${episode!.number}');
+              context.pushNamed(
+                'player',
+                extra: PlayerRouteArguments(
+                  sourceUrl: resolved.url,
+                  headers: resolved.headers,
+                  contentTitle: details?.title ?? 'Now playing',
+                  episodeTitle: episodeTitle,
+                ),
+              );
+            },
+          ),
+        ),
       );
+    },
+  );
 }
 
 class _EmptyPanel extends StatelessWidget {
@@ -828,19 +927,19 @@ class _EmptyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.mantle,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.surface0),
-        ),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: AppColors.mantle,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.surface0),
+    ),
+    child: Text(
+      message,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+  );
 }
 
 class _FailurePanel extends StatelessWidget {
@@ -850,21 +949,28 @@ class _FailurePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Content details')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline_rounded, size: 38, color: AppColors.red),
-                const SizedBox(height: 12),
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: 14),
-                FilledButton.tonal(onPressed: onRetry, child: const Text('Try again')),
-              ],
+    appBar: AppBar(title: const Text('Content details')),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 38,
+              color: AppColors.red,
             ),
-          ),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            FilledButton.tonal(
+              onPressed: onRetry,
+              child: const Text('Try again'),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
