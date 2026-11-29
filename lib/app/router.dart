@@ -190,12 +190,12 @@ class _AppNavigationShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.extension_outlined),
             selectedIcon: Icon(Icons.extension),
-            label: 'Extensions',
+            label: 'Sources',
           ),
           NavigationDestination(
             icon: Icon(Icons.bookmark_outline),
             selectedIcon: Icon(Icons.bookmark),
-            label: 'Bookmarks',
+            label: 'Saved',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
