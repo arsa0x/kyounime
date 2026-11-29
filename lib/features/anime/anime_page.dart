@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/anime/anime_controller.dart';
-import 'package:kyounime/shared/widgets/anime_content_tile.dart';
-import 'package:kyounime/features/anime/widgets/anime_featured_card.dart';
+import 'package:kyounime/shared/widgets/content_tile.dart';
+import 'package:kyounime/shared/widgets/content_featured_card.dart';
+import 'package:kyounime/shared/widgets/content_page_components.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -73,9 +74,13 @@ class _AnimePageState extends State<AnimePage> {
                     ),
                   )
                 else if (controller.featured case final featured?)
-                  AnimeFeaturedCard(entry: featured)
+                  ContentFeaturedCard(
+                    content: featured.content,
+                    sourceName: featured.extension.name,
+                    contentKind: rust.ContentKind.anime,
+                  )
                 else if (controller.error.value != null)
-                  _AnimeEmptyState(
+                  ContentEmptyState(
                     icon: Icons.cloud_off_outlined,
                     title: 'Could not load anime',
                     message: controller.error.value.toString(),
@@ -83,7 +88,7 @@ class _AnimePageState extends State<AnimePage> {
                     onAction: controller.loadContent,
                   )
                 else if (extensions.isEmpty)
-                  _AnimeEmptyState(
+                  ContentEmptyState(
                     icon: Icons.extension_outlined,
                     title: 'No anime sources installed',
                     message: 'Install an extension that supports anime to discover its catalog.',
@@ -91,21 +96,20 @@ class _AnimePageState extends State<AnimePage> {
                     onAction: controller.refresh,
                   )
                 else
-                  const _AnimeEmptyState(
+                  const ContentEmptyState(
                     icon: Icons.movie_filter_outlined,
                     title: 'No anime found',
-                    message:
-                        'Try another source or switch the listing category.',
+                    message: 'Try another source or switch the listing category.',
                   ),
                 const SizedBox(height: 12),
-                _SourceFilter(
+                ContentSourceSelector(
                   sources: controller.visibleSources,
                   selectedId: controller.selectedExtensionId.value,
                   onChanged: controller.selectSource,
                 ),
                 if (items.length > 1) ...[
                   const SizedBox(height: 12),
-                  _SectionHeading(
+                  ContentSectionHeading(
                     title: controller.searchQuery.value.isNotEmpty
                         ? 'Search results'
                         : controller.filter.value == AnimeListingFilter.ongoing
@@ -115,10 +119,8 @@ class _AnimePageState extends State<AnimePage> {
                   ),
                   const SizedBox(height: 8),
                   for (final entry in items.skip(1))
-                    AnimeContentTile(
-                      key: ValueKey(
-                        '${entry.extension.id}:${entry.content.id}',
-                      ),
+                    ContentTile(
+                      key: ValueKey('${entry.extension.id}:${entry.content.id}'),
                       content: entry.content,
                       extensionId: entry.extension.id,
                       extensionName: entry.extension.name,
@@ -143,156 +145,17 @@ class _AnimeFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      _FilterChip(
+      ContentFilterChip(
         label: 'All',
         selected: selected == AnimeListingFilter.all,
         onTap: () => onChanged(AnimeListingFilter.all),
       ),
       const SizedBox(width: 8),
-      _FilterChip(
+      ContentFilterChip(
         label: 'Ongoing',
         selected: selected == AnimeListingFilter.ongoing,
         onTap: () => onChanged(AnimeListingFilter.ongoing),
       ),
     ],
-  );
-}
-
-class _SourceFilter extends StatelessWidget {
-  const _SourceFilter({
-    required this.sources,
-    required this.selectedId,
-    required this.onChanged,
-  });
-
-  final List<rust.ExtensionInfo> sources;
-  final String? selectedId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeading(title: 'By Source', trailing: 'Installed'),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _FilterChip(
-                label: 'All',
-                selected: selectedId == null,
-                onTap: () => onChanged(null),
-              ),
-              for (final source in sources) ...[
-                const SizedBox(width: 8),
-                _FilterChip(
-                  label: source.name,
-                  selected: selectedId == source.id,
-                  onTap: () => onChanged(source.id),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.mauve : AppColors.mantle,
-    borderRadius: BorderRadius.circular(30),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(30),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: selected ? AppColors.crust : AppColors.subtext0,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, this.trailing});
-
-  final String title;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleMedium),
-      const Spacer(),
-      if (trailing != null)
-        Text(
-          trailing!,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: AppColors.overlay1),
-        ),
-    ],
-  );
-}
-
-class _AnimeEmptyState extends StatelessWidget {
-  const _AnimeEmptyState({
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 18),
-    child: Column(
-      children: [
-        Icon(icon, size: 36, color: AppColors.overlay1),
-        const SizedBox(height: 14),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppColors.subtext0),
-        ),
-        if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 12),
-          TextButton(onPressed: onAction, child: Text(actionLabel!)),
-        ],
-      ],
-    ),
   );
 }
