@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:kyounime/shared/theme/app_colors.dart';
-import 'package:kyounime/shared/widgets/anime_content_tile.dart';
+import 'package:kyounime/shared/widgets/content_tile.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -199,7 +199,7 @@ class _ContentList extends StatelessWidget {
                 );
               }
               final item = items[index];
-              return AnimeContentTile(
+              return ContentTile(
                 key: ValueKey('${controller.extensionId}:${item.id}'),
                 content: item,
                 extensionId: controller.extensionId,
