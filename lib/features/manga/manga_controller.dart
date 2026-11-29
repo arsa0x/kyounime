@@ -28,8 +28,9 @@ final class MangaController {
   final Signal<Object?> error = signal(null);
 
   List<rust.ExtensionInfo> get mangaExtensions => extensions.value
-      .where((extension) =>
-          extension.contentKinds.contains(rust.ContentKind.manga))
+      .where(
+        (extension) => extension.contentKinds.contains(rust.ContentKind.manga),
+      )
       .toList(growable: false);
 
   List<rust.ExtensionInfo> get visibleSources {
@@ -49,7 +50,9 @@ final class MangaController {
     try {
       extensions.value = List.unmodifiable(await _gateway.listExtensions());
       if (selectedExtensionId.value != null &&
-          !mangaExtensions.any((source) => source.id == selectedExtensionId.value)) {
+          !mangaExtensions.any(
+            (source) => source.id == selectedExtensionId.value,
+          )) {
         selectedExtensionId.value = null;
       }
       await loadContent();
@@ -63,7 +66,9 @@ final class MangaController {
   Future<void> selectFilter(MangaListingFilter value) async {
     if (filter.value == value) return;
     filter.value = value;
-    if (!visibleSources.any((source) => source.id == selectedExtensionId.value)) {
+    if (!visibleSources.any(
+      (source) => source.id == selectedExtensionId.value,
+    )) {
       selectedExtensionId.value = null;
     }
     await loadContent();
@@ -81,32 +86,40 @@ final class MangaController {
     final capability = filter.value == MangaListingFilter.ongoing
         ? rust.CapabilityKind.ongoing
         : rust.CapabilityKind.trending;
-    final candidates = mangaExtensions.where((source) {
-      if (selectedExtensionId.value != null &&
-          source.id != selectedExtensionId.value) {
-        return false;
-      }
-      return source.capabilities.contains(capability);
-    }).toList(growable: false);
+    final candidates = mangaExtensions
+        .where((source) {
+          if (selectedExtensionId.value != null &&
+              source.id != selectedExtensionId.value) {
+            return false;
+          }
+          return source.capabilities.contains(capability);
+        })
+        .toList(growable: false);
 
     isLoading.value = true;
     error.value = null;
     try {
-      final results = await Future.wait(candidates.map((source) async {
-        try {
-          final page = filter.value == MangaListingFilter.ongoing
-              ? await _gateway.fetchOngoing(extensionId: source.id, page: 1)
-              : await _gateway.fetchTrending(extensionId: source.id, page: 1);
-          return page.items
-              .map((content) => MangaEntry(extension: source, content: content))
-              .toList(growable: false);
-        } catch (_) {
-          return const <MangaEntry>[];
-        }
-      }));
+      final results = await Future.wait(
+        candidates.map((source) async {
+          try {
+            final page = filter.value == MangaListingFilter.ongoing
+                ? await _gateway.fetchOngoing(extensionId: source.id, page: 1)
+                : await _gateway.fetchTrending(extensionId: source.id, page: 1);
+            return page.items
+                .map(
+                  (content) => MangaEntry(extension: source, content: content),
+                )
+                .toList(growable: false);
+          } catch (_) {
+            return const <MangaEntry>[];
+          }
+        }),
+      );
       items.value = List.unmodifiable(results.expand((result) => result));
       if (items.value.isEmpty && candidates.isNotEmpty) {
-        error.value = StateError('No manga could be loaded from these sources.');
+        error.value = StateError(
+          'No manga could be loaded from these sources.',
+        );
       }
     } catch (cause) {
       error.value = cause;

@@ -30,18 +30,21 @@ final class AnimeController {
   final Signal<String> searchQuery = signal('');
 
   List<rust.ExtensionInfo> get animeExtensions => extensions.value
-      .where((extension) =>
-          extension.contentKinds.contains(rust.ContentKind.anime))
+      .where(
+        (extension) => extension.contentKinds.contains(rust.ContentKind.anime),
+      )
       .toList(growable: false);
 
-  List<rust.ExtensionInfo> get visibleSources => animeExtensions.where((item) {
-    final capability = searchQuery.value.isNotEmpty
-        ? rust.CapabilityKind.search
-        : filter.value == AnimeListingFilter.ongoing
-        ? rust.CapabilityKind.ongoing
-        : rust.CapabilityKind.trending;
-    return item.capabilities.contains(capability);
-  }).toList(growable: false);
+  List<rust.ExtensionInfo> get visibleSources => animeExtensions
+      .where((item) {
+        final capability = searchQuery.value.isNotEmpty
+            ? rust.CapabilityKind.search
+            : filter.value == AnimeListingFilter.ongoing
+            ? rust.CapabilityKind.ongoing
+            : rust.CapabilityKind.trending;
+        return item.capabilities.contains(capability);
+      })
+      .toList(growable: false);
 
   AnimeEntry? get featured => items.value.isEmpty ? null : items.value.first;
 
@@ -88,49 +91,58 @@ final class AnimeController {
 
   Future<void> loadContent() async {
     final query = searchQuery.value;
-    final candidates = animeExtensions.where((extension) {
-      if (selectedExtensionId.value != null &&
-          extension.id != selectedExtensionId.value) {
-        return false;
-      }
-      final capability = query.isNotEmpty
-          ? rust.CapabilityKind.search
-          : filter.value == AnimeListingFilter.ongoing
-          ? rust.CapabilityKind.ongoing
-          : rust.CapabilityKind.trending;
-      return extension.capabilities.contains(capability);
-    }).toList(growable: false);
+    final candidates = animeExtensions
+        .where((extension) {
+          if (selectedExtensionId.value != null &&
+              extension.id != selectedExtensionId.value) {
+            return false;
+          }
+          final capability = query.isNotEmpty
+              ? rust.CapabilityKind.search
+              : filter.value == AnimeListingFilter.ongoing
+              ? rust.CapabilityKind.ongoing
+              : rust.CapabilityKind.trending;
+          return extension.capabilities.contains(capability);
+        })
+        .toList(growable: false);
 
     isLoading.value = true;
     error.value = null;
     try {
-      final results = await Future.wait(candidates.map((extension) async {
-        try {
-          final page = query.isNotEmpty
-              ? await _gateway.search(
-                  extensionId: extension.id,
-                  query: query,
-                  page: 1,
+      final results = await Future.wait(
+        candidates.map((extension) async {
+          try {
+            final page = query.isNotEmpty
+                ? await _gateway.search(
+                    extensionId: extension.id,
+                    query: query,
+                    page: 1,
+                  )
+                : filter.value == AnimeListingFilter.ongoing
+                ? await _gateway.fetchOngoing(
+                    extensionId: extension.id,
+                    page: 1,
+                  )
+                : await _gateway.fetchTrending(
+                    extensionId: extension.id,
+                    page: 1,
+                  );
+            return page.items
+                .map(
+                  (content) =>
+                      AnimeEntry(extension: extension, content: content),
                 )
-              : filter.value == AnimeListingFilter.ongoing
-              ? await _gateway.fetchOngoing(extensionId: extension.id, page: 1)
-              : await _gateway.fetchTrending(
-                  extensionId: extension.id,
-                  page: 1,
-                );
-          return page.items
-              .map((content) => AnimeEntry(
-                    extension: extension,
-                    content: content,
-                  ))
-              .toList(growable: false);
-        } catch (_) {
-          return const <AnimeEntry>[];
-        }
-      }));
+                .toList(growable: false);
+          } catch (_) {
+            return const <AnimeEntry>[];
+          }
+        }),
+      );
       items.value = List.unmodifiable(results.expand((result) => result));
       if (items.value.isEmpty && candidates.isNotEmpty) {
-        error.value = StateError('No anime could be loaded from these sources.');
+        error.value = StateError(
+          'No anime could be loaded from these sources.',
+        );
       }
     } catch (cause) {
       error.value = cause;

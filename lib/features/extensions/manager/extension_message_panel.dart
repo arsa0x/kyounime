@@ -23,7 +23,9 @@ class ExtensionMessagePanel extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: isError ? Theme.of(context).colorScheme.error : AppColors.mauve,
+              color: isError
+                  ? Theme.of(context).colorScheme.error
+                  : AppColors.mauve,
             ),
             const SizedBox(width: 12),
             Expanded(child: Text(message)),

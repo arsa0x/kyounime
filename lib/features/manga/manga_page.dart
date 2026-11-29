@@ -87,7 +87,8 @@ class _MangaPageState extends State<MangaPage> {
                   const ContentEmptyState(
                     icon: Icons.menu_book_outlined,
                     title: 'No manga found',
-                    message: 'Try another source or switch the listing category.',
+                    message:
+                        'Try another source or switch the listing category.',
                   ),
                 const SizedBox(height: 12),
                 ContentSourceSelector(
@@ -106,7 +107,9 @@ class _MangaPageState extends State<MangaPage> {
                   const SizedBox(height: 8),
                   for (final entry in items.skip(1))
                     ContentTile(
-                      key: ValueKey('${entry.extension.id}:${entry.content.id}'),
+                      key: ValueKey(
+                        '${entry.extension.id}:${entry.content.id}',
+                      ),
                       content: entry.content,
                       extensionId: entry.extension.id,
                       extensionName: entry.extension.name,

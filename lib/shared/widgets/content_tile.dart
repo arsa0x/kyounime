@@ -48,7 +48,8 @@ class ContentTile extends StatelessWidget {
                       : Image.network(
                           cover,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _CoverFallback(icon: fallbackIcon),
+                          errorBuilder: (_, _, _) =>
+                              _CoverFallback(icon: fallbackIcon),
                         ),
                 ),
               ),
@@ -74,7 +75,8 @@ class ContentTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      contentKind.name[0].toUpperCase() + contentKind.name.substring(1),
+                      contentKind.name[0].toUpperCase() +
+                          contentKind.name.substring(1),
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: AppColors.overlay1),
                     ),
@@ -82,7 +84,11 @@ class ContentTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.overlay1, size: 20),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.overlay1,
+                size: 20,
+              ),
             ],
           ),
         ),

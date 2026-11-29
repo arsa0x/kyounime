@@ -59,7 +59,11 @@ class ContentFeaturedCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome, size: 13, color: AppColors.mauve),
+                      const Icon(
+                        Icons.auto_awesome,
+                        size: 13,
+                        color: AppColors.mauve,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'FEATURED',
@@ -108,7 +112,8 @@ class _SourcePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.text),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: AppColors.text),
       ),
     ),
   );

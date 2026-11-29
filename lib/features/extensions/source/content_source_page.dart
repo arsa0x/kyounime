@@ -88,7 +88,8 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                             selected:
                                 controller.selectedCapability.value ==
                                 capability,
-                            onTap: () => controller.selectCapability(capability),
+                            onTap: () =>
+                                controller.selectCapability(capability),
                           ),
                         ),
                     ],

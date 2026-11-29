@@ -63,9 +63,8 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 6),
                 Text(
                   'Choose a type, then pick a source to get started.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.subtext0,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.subtext0),
                 ),
                 const SizedBox(height: 24),
                 _ContentKindSelector(
@@ -83,9 +82,8 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(width: 10),
                     Text(
                       extensions.length.toString().padLeft(2, '0'),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: AppColors.overlay1,
-                      ),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: AppColors.overlay1),
                     ),
                     const Spacer(),
                     if (controller.isLoading.value && !isInitialLoading)
@@ -142,10 +140,7 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _ContentKindSelector extends StatelessWidget {
-  const _ContentKindSelector({
-    required this.selected,
-    required this.onChanged,
-  });
+  const _ContentKindSelector({required this.selected, required this.onChanged});
 
   final rust.ContentKind selected;
   final ValueChanged<rust.ContentKind> onChanged;
@@ -295,18 +290,16 @@ class _SourceRow extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.overlay1,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.overlay1),
                       ),
                     ],
                   ),
@@ -383,9 +376,8 @@ class _HomeMessage extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             message,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.subtext0,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.subtext0),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 14),

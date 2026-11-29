@@ -74,9 +74,11 @@ class _AnimeSearchPageState extends State<AnimeSearchPage> {
                 final isLoading = controller.isLoading.value;
                 final error = controller.error.value;
                 final searchableSources = controller.animeExtensions
-                    .where((source) => source.capabilities.contains(
-                      rust.CapabilityKind.search,
-                    ))
+                    .where(
+                      (source) => source.capabilities.contains(
+                        rust.CapabilityKind.search,
+                      ),
+                    )
                     .length;
 
                 if (isLoading && items.isEmpty) {
@@ -180,14 +182,10 @@ class _SearchMessage extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.subtext0,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.subtext0),
           ),
-          if (action != null) ...[
-            const SizedBox(height: 10),
-            action!,
-          ],
+          if (action != null) ...[const SizedBox(height: 10), action!],
         ],
       ),
     ),

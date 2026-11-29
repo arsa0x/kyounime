@@ -101,10 +101,8 @@ class MorePage extends StatelessWidget {
           Center(
             child: Text(
               'Made for anime & manga lovers',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.overlay1,
-                    letterSpacing: 0.3,
-                  ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: AppColors.overlay1, letterSpacing: 0.3),
             ),
           ),
         ],
@@ -133,9 +131,7 @@ class MorePage extends StatelessWidget {
   void _showComingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$feature is not available yet.')),
-      );
+      ..showSnackBar(SnackBar(content: Text('$feature is not available yet.')));
   }
 }
 
@@ -160,16 +156,14 @@ class _MoreProfileCard extends StatelessWidget {
               children: [
                 Text(
                   'KyouNime',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Your personal anime space',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.subtext0,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.subtext0),
                 ),
               ],
             ),
@@ -221,16 +215,14 @@ class _MoreSectionTitle extends StatelessWidget {
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 3),
         Text(
           subtitle,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.subtext0,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppColors.subtext0),
         ),
       ],
     );
@@ -298,16 +290,14 @@ class _MoreMenuTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         subtitle,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.subtext0,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.subtext0),
                       ),
                     ],
                   ),
