@@ -124,111 +124,99 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
           final extension = controller.extension.value;
           final kindLabel = isManga ? 'Manga' : 'Anime';
 
-          return Column(
-            children: [
-              _DetailsAppBar(
-                onBack: () => context.pop(),
-                onBookmark: () => _showMessage(
-                  'Bookmark saving is not available yet.',
+          return SingleChildScrollView(
+            key: PageStorageKey(
+              'content-${widget.extensionId}-${widget.contentId}',
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _DetailsHero(
+                  cover: details.cover,
+                  title: details.title,
+                  kindLabel: kindLabel,
+                  status: details.status,
                 ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  key: PageStorageKey(
-                    'content-${widget.extensionId}-${widget.contentId}',
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _DetailsHero(
-                        cover: details.cover,
-                        title: details.title,
-                        kindLabel: kindLabel,
-                        status: details.status,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      if (details.genres.isNotEmpty) ...[
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 7,
                           children: [
-                            if (details.genres.isNotEmpty) ...[
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 7,
-                                children: [
-                                  for (final genre in details.genres)
-                                    _GenreChip(label: genre),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed: details.episodes.isEmpty
-                                        ? null
-                                        : _openFirstEntry,
-                                    icon: Icon(
-                                      isManga
-                                          ? Icons.menu_book_rounded
-                                          : Icons.play_arrow_rounded,
-                                    ),
-                                    label: Text(isManga ? 'Read now' : 'Watch now'),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.mauve,
-                                      foregroundColor: AppColors.crust,
-                                      minimumSize: const Size.fromHeight(48),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                IconButton(
-                                  tooltip: 'Share content link',
-                                  onPressed: details.url == null
-                                      ? null
-                                      : () async {
-                                          await Clipboard.setData(
-                                            ClipboardData(text: details.url!),
-                                          );
-                                          if (context.mounted) {
-                                            _showMessage('Link copied.');
-                                          }
-                                        },
-                                  icon: const Icon(Icons.ios_share_rounded),
-                                  style: IconButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
-                                    backgroundColor: AppColors.surface0,
-                                    foregroundColor: AppColors.text,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            _OverviewSection(
-                              description: details.description,
-                              status: details.status,
-                              genres: details.genres,
-                              sourceName: extension?.name,
-                              sourceUrl: details.url,
-                              entryCount: details.episodes.length,
-                              isManga: isManga,
-                            ),
-                            const SizedBox(height: 20),
-                            _EpisodeSection(
-                              controller: controller,
-                              episodes: details.episodes,
-                              isManga: isManga,
-                              onSelect: _openEpisode,
-                            ),
+                            for (final genre in details.genres)
+                              _GenreChip(label: genre),
                           ],
                         ),
+                        const SizedBox(height: 12),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: details.episodes.isEmpty
+                                  ? null
+                                  : _openFirstEntry,
+                              icon: Icon(
+                                isManga
+                                    ? Icons.menu_book_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                              label: Text(isManga ? 'Read now' : 'Watch now'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.mauve,
+                                foregroundColor: AppColors.crust,
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          IconButton(
+                            tooltip: 'Share content link',
+                            onPressed: details.url == null
+                                ? null
+                                : () async {
+                                    await Clipboard.setData(
+                                      ClipboardData(text: details.url!),
+                                    );
+                                    if (context.mounted) {
+                                      _showMessage('Link copied.');
+                                    }
+                                  },
+                            icon: const Icon(Icons.ios_share_rounded),
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: AppColors.surface0,
+                              foregroundColor: AppColors.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _OverviewSection(
+                        description: details.description,
+                        status: details.status,
+                        genres: details.genres,
+                        sourceName: extension?.name,
+                        sourceUrl: details.url,
+                        entryCount: details.episodes.length,
+                        isManga: isManga,
+                      ),
+                      const SizedBox(height: 20),
+                      _EpisodeSection(
+                        controller: controller,
+                        episodes: details.episodes,
+                        isManga: isManga,
+                        onSelect: _openEpisode,
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -237,18 +225,13 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
 }
 
 class _DetailsAppBar extends StatelessWidget {
-  const _DetailsAppBar({
-    required this.onBack,
-    required this.onBookmark,
-  });
+  const _DetailsAppBar({required this.onBack, required this.onBookmark});
 
   final VoidCallback onBack;
   final VoidCallback onBookmark;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: kToolbarHeight,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -268,7 +251,6 @@ class _DetailsAppBar extends StatelessWidget {
         ],
       ),
     ),
-  ),
   );
 }
 
@@ -288,7 +270,7 @@ class _RoundActionButton extends StatelessWidget {
     button: true,
     label: tooltip,
     child: SizedBox.square(
-      dimension: 42,
+      dimension: 32,
       child: Material(
         color: AppColors.crust.withValues(alpha: 0.88),
         shape: const CircleBorder(),
@@ -296,9 +278,7 @@ class _RoundActionButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: Center(
-            child: Icon(icon, color: AppColors.text, size: 21),
-          ),
+          child: Center(child: Icon(icon, color: AppColors.text, size: 21)),
         ),
       ),
     ),
@@ -325,6 +305,23 @@ class _DetailsHero extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         _BackdropImage(url: cover),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: _DetailsAppBar(
+            onBack: () => context.pop(),
+            onBookmark: () {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text('Bookmark saving is not available yet.'),
+                  ),
+                );
+            },
+          ),
+        ),
         Positioned(
           left: 18,
           right: 18,
@@ -355,10 +352,11 @@ class _DetailsHero extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         kindLabel,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppColors.lavender,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: AppColors.lavender,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                       if (status != null) ...[
                         const SizedBox(height: 8),
@@ -437,35 +435,6 @@ class _Poster extends StatelessWidget {
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
           ),
-  );
-}
-
-class _SourcePill extends StatelessWidget {
-  const _SourcePill({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface0,
-      borderRadius: BorderRadius.circular(30),
-      border: Border.all(color: AppColors.surface1),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.extension_rounded,
-            size: 15,
-            color: AppColors.lavender,
-          ),
-          const SizedBox(width: 7),
-          Text(name, style: Theme.of(context).textTheme.labelMedium),
-        ],
-      ),
-    ),
   );
 }
 
