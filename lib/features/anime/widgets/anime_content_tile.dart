@@ -15,7 +15,7 @@ class AnimeContentTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         onTap: () => context.pushNamed(
           'content-details',
           pathParameters: {
@@ -27,12 +27,13 @@ class AnimeContentTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 child: SizedBox(
-                  width: 68,
-                  height: 88,
+                  width: 88,
+                  height: 120,
                   child: cover == null
                       ? const _CoverFallback()
                       : Image.network(
@@ -51,25 +52,22 @@ class AnimeContentTile extends StatelessWidget {
                       entry.content.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       entry.extension.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.subtext0,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.subtext0),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       'Anime',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.overlay1,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.overlay1),
                     ),
                   ],
                 ),
