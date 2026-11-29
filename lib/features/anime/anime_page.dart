@@ -4,6 +4,7 @@ import 'package:kyounime/features/anime/anime_controller.dart';
 import 'package:kyounime/features/anime/widgets/anime_content_tile.dart';
 import 'package:kyounime/features/anime/widgets/anime_featured_card.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -200,7 +201,7 @@ class _SourceFilter extends StatelessWidget {
     required this.onChanged,
   });
 
-  final List<dynamic> sources;
+  final List<rust.ExtensionInfo> sources;
   final String? selectedId;
   final ValueChanged<String?> onChanged;
 
@@ -223,9 +224,9 @@ class _SourceFilter extends StatelessWidget {
               for (final source in sources) ...[
                 const SizedBox(width: 8),
                 _FilterChip(
-                  label: source.name as String,
+                  label: source.name,
                   selected: selectedId == source.id,
-                  onTap: () => onChanged(source.id as String),
+                  onTap: () => onChanged(source.id),
                 ),
               ],
             ],
