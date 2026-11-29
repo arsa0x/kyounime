@@ -32,12 +32,8 @@ class ExtensionInstalledTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onOpen,
-        child: Container(
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.surface0),
-          ),
           child: Row(
             children: [
               Container(
