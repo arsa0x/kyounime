@@ -1,3 +1,4 @@
+import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -150,17 +151,24 @@ class _AppNavigationShell extends StatelessWidget {
           );
         },
         destinations: [
-          NavigationDestination(icon: Icon(LucideIcons.home), label: 'Home'),
+          NavigationDestination(
+            icon: Icon(LucideIcons.home),
+            label: 'Home',
+            selectedIcon: Icon(LucideIcons.home, color: AppColors.subtext0),
+          ),
           NavigationDestination(
             icon: Icon(LucideIcons.blocks),
             label: 'Extensions',
+            selectedIcon: Icon(LucideIcons.blocks, color: AppColors.subtext0),
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.bookmark),
             label: 'Bookmarks',
+            selectedIcon: Icon(LucideIcons.bookmark, color: AppColors.subtext0),
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.settings),
+            selectedIcon: Icon(LucideIcons.settings, color: AppColors.subtext0),
             label: 'Settings',
           ),
         ],

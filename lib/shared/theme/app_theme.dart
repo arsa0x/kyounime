@@ -45,7 +45,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.base,
+      scaffoldBackgroundColor: AppColors.crust,
       canvasColor: AppColors.base,
       dividerColor: AppColors.surface0,
       cardTheme: const CardThemeData(
@@ -59,7 +59,7 @@ abstract final class AppTheme {
         ),
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.base,
+        backgroundColor: AppColors.crust,
         foregroundColor: AppColors.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -114,10 +114,13 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: AppColors.mantle,
-        indicatorColor: AppColors.surface1,
+        indicatorColor: AppColors.surface0,
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(color: AppColors.subtext0),
+        ),
+        iconTheme: WidgetStatePropertyAll(
+          IconThemeData(color: AppColors.surface1),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
