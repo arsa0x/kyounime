@@ -85,7 +85,6 @@ class _HomePageState extends State<HomePage> {
                       extensions.length.toString().padLeft(2, '0'),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: AppColors.overlay1,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const Spacer(),
@@ -314,7 +313,7 @@ class _SourceRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 const Icon(
-                  Icons.arrow_forward_ios_rounded,
+                  Icons.chevron_right,
                   size: 15,
                   color: AppColors.overlay1,
                 ),
