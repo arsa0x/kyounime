@@ -35,7 +35,9 @@ final class AnimeController {
       .toList(growable: false);
 
   List<rust.ExtensionInfo> get visibleSources => animeExtensions.where((item) {
-    final capability = filter.value == AnimeListingFilter.ongoing
+    final capability = searchQuery.value.isNotEmpty
+        ? rust.CapabilityKind.search
+        : filter.value == AnimeListingFilter.ongoing
         ? rust.CapabilityKind.ongoing
         : rust.CapabilityKind.trending;
     return item.capabilities.contains(capability);
@@ -65,6 +67,9 @@ final class AnimeController {
     if (filter.value == value) return;
     filter.value = value;
     searchQuery.value = '';
+    if (!visibleSources.any((item) => item.id == selectedExtensionId.value)) {
+      selectedExtensionId.value = null;
+    }
     await loadContent();
   }
 
