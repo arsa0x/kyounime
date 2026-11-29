@@ -73,7 +73,8 @@ class AnimeContentTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      contentKind.name[0].toUpperCase() + contentKind.name.substring(1),
+                      contentKind.name[0].toUpperCase() +
+                          contentKind.name.substring(1),
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: AppColors.overlay1),
                     ),
