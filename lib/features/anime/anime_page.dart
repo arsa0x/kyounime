@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/anime/anime_controller.dart';
-import 'package:kyounime/features/anime/widgets/anime_content_tile.dart';
+import 'package:kyounime/shared/widgets/anime_content_tile.dart';
 import 'package:kyounime/features/anime/widgets/anime_featured_card.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -119,7 +119,10 @@ class _AnimePageState extends State<AnimePage> {
                       key: ValueKey(
                         '${entry.extension.id}:${entry.content.id}',
                       ),
-                      entry: entry,
+                      content: entry.content,
+                      extensionId: entry.extension.id,
+                      extensionName: entry.extension.name,
+                      contentKind: rust.ContentKind.anime,
                     ),
                 ],
               ],
