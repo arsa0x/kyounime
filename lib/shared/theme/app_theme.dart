@@ -112,16 +112,23 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: AppColors.blue, width: 1.5),
         ),
       ),
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.mantle,
         indicatorColor: AppColors.surface0,
         surfaceTintColor: Colors.transparent,
-        labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(color: AppColors.subtext0),
-        ),
-        iconTheme: WidgetStatePropertyAll(
-          IconThemeData(color: AppColors.surface1),
-        ),
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: selected ? AppColors.subtext0 : AppColors.overlay0,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? AppColors.subtext0 : AppColors.overlay0,
+          );
+        }),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.blue,
