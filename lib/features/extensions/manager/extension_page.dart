@@ -18,6 +18,7 @@ class ExtensionPage extends StatefulWidget {
 }
 
 enum _ExtensionMenuAction { installZip, rescan }
+
 enum _ExtensionFilter { all, anime, manga }
 
 class _ExtensionPageState extends State<ExtensionPage> {
@@ -127,25 +128,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Extensions'),
-        actions: [
-          PopupMenuButton<_ExtensionMenuAction>(
-            tooltip: 'More options',
-            onSelected: _handleMenuAction,
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _ExtensionMenuAction.installZip,
-                child: Text('Install from ZIP'),
-              ),
-              PopupMenuItem(
-                value: _ExtensionMenuAction.rescan,
-                child: Text('Rescan extension directory'),
-              ),
-            ],
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Extensions')),
       body: SignalBuilder(
         builder: (context) {
           final isLoading = controller.isLoading.value;
@@ -154,18 +137,24 @@ class _ExtensionPageState extends State<ExtensionPage> {
           final broken = controller.brokenExtensions.value;
           final error = controller.error.value;
           final animeCount = installed
-              .where((item) => item.contentKinds.contains(rust.ContentKind.anime))
+              .where(
+                (item) => item.contentKinds.contains(rust.ContentKind.anime),
+              )
               .length;
           final mangaCount = installed
-              .where((item) => item.contentKinds.contains(rust.ContentKind.manga))
+              .where(
+                (item) => item.contentKinds.contains(rust.ContentKind.manga),
+              )
               .length;
           final filtered = installed.where((item) {
             return switch (_filter) {
               _ExtensionFilter.all => true,
-              _ExtensionFilter.anime =>
-                item.contentKinds.contains(rust.ContentKind.anime),
-              _ExtensionFilter.manga =>
-                item.contentKinds.contains(rust.ContentKind.manga),
+              _ExtensionFilter.anime => item.contentKinds.contains(
+                rust.ContentKind.anime,
+              ),
+              _ExtensionFilter.manga => item.contentKinds.contains(
+                rust.ContentKind.manga,
+              ),
             };
           }).toList();
 
@@ -276,7 +265,8 @@ class _ExtensionPageState extends State<ExtensionPage> {
                     icon: _filter == _ExtensionFilter.anime
                         ? Icons.movie_outlined
                         : Icons.menu_book_outlined,
-                    message: 'No ${_filter.name} extensions installed. Try another filter or explore the catalog.',
+                    message:
+                        'No ${_filter.name} extensions installed. Try another filter or explore the catalog.',
                   )
                 else
                   for (final extension in filtered)
@@ -367,7 +357,6 @@ class _ExtensionStat extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF181825),
         borderRadius: BorderRadius.circular(12),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,17 +365,14 @@ class _ExtensionStat extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800, height: 1),
           ),
           const SizedBox(height: 5),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: const Color(0xFFA6ADC8),
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: const Color(0xFFA6ADC8)),
           ),
         ],
       ),
