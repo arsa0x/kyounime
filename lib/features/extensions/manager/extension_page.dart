@@ -342,7 +342,7 @@ class _ExtensionPageState extends State<ExtensionPage> {
         color: selected ? const Color(0xFFCBA6F7) : null,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     );
   }
 }
@@ -366,7 +366,7 @@ class _ExtensionStat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
         color: const Color(0xFF181825),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         
       ),
       child: Column(
