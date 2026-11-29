@@ -118,7 +118,17 @@ class _AnimePageState extends State<AnimePage> {
                   const LinearProgressIndicator(minHeight: 2),
                 if (controller.isLoading.value && items.isNotEmpty)
                   const SizedBox(height: 12),
-                if (controller.featured case final featured?)
+                if (controller.isLoading.value && items.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 44),
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  )
+                else if (controller.featured case final featured?)
                   AnimeFeaturedCard(entry: featured)
                 else if (controller.error.value != null)
                   _AnimeEmptyState(
