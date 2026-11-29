@@ -1,4 +1,3 @@
-import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -23,7 +22,13 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/home',
   routes: [
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
+      navigatorContainerBuilder: (context, navigationShell, children) {
+        return _AnimatedBranchContainer(
+          currentIndex: navigationShell.currentIndex,
+          children: children,
+        );
+      },
       builder: (context, state, navigationShell) {
         return _AppNavigationShell(navigationShell: navigationShell);
       },
@@ -170,6 +175,88 @@ class _AppNavigationShell extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class _AnimatedBranchContainer extends StatefulWidget {
+  const _AnimatedBranchContainer({
+    required this.currentIndex,
+    required this.children,
+  });
+
+  final int currentIndex;
+  final List<Widget> children;
+
+  @override
+  State<_AnimatedBranchContainer> createState() =>
+      _AnimatedBranchContainerState();
+}
+
+class _AnimatedBranchContainerState extends State<_AnimatedBranchContainer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      value: 1,
+    );
+    final curve = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _fadeAnimation = curve;
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0.025, 0),
+      end: Offset.zero,
+    ).animate(curve);
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedBranchContainer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var index = 0; index < widget.children.length; index++)
+          Positioned.fill(
+            child: Offstage(
+              offstage: index != widget.currentIndex,
+              child: TickerMode(
+                enabled: index == widget.currentIndex,
+                child: index == widget.currentIndex
+                    ? FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: SlideTransition(
+                          position: _slideAnimation,
+                          child: widget.children[index],
+                        ),
+                      )
+                    : widget.children[index],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
