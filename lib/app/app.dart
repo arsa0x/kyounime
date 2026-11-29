@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:kyounime/shared/theme/app_theme.dart';
 
 import 'router.dart';
-import 'theme/app_theme.dart';
 
 class KyouNimeApp extends StatelessWidget {
   const KyouNimeApp({super.key});

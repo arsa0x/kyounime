@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
@@ -69,11 +69,26 @@ abstract final class AppTheme {
         bodyLarge: TextStyle(color: AppColors.text),
         bodyMedium: TextStyle(color: AppColors.text),
         bodySmall: TextStyle(color: AppColors.subtext0),
-        titleLarge: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
-        titleMedium: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
-        titleSmall: TextStyle(color: AppColors.text, fontWeight: FontWeight.w500),
-        headlineMedium: TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
-        labelLarge: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
+        titleLarge: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w600,
+        ),
+        titleMedium: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w600,
+        ),
+        titleSmall: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w500,
+        ),
+        headlineMedium: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w700,
+        ),
+        labelLarge: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       iconTheme: const IconThemeData(color: AppColors.subtext1),
       listTileTheme: const ListTileThemeData(
