@@ -130,7 +130,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
             ),
             slivers: [
               SliverAppBar(
-                expandedHeight: 250,
+                expandedHeight: 320,
                 pinned: true,
                 title: Text(
                   details.title,
@@ -152,145 +152,152 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                   ),
                   const SizedBox(width: 4),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  background: _BackdropImage(url: details.cover),
+                flexibleSpace: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isExpanded = constraints.maxHeight > kToolbarHeight + 40;
+                    return FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _BackdropImage(url: details.cover),
+                          if (isExpanded)
+                            Positioned(
+                              left: 18,
+                              right: 18,
+                              bottom: 20,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  _Poster(url: details.cover),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 4),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            details.title,
+                                            maxLines: 3,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleLarge
+                                                ?.copyWith(
+                                                  fontSize: 21,
+                                                  height: 1.2,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.text,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            kindLabel,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(
+                                                  color: AppColors.lavender,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          if (details.status case final status?) ...[
+                                            const SizedBox(height: 8),
+                                            _StatusPill(status: status),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Transform.translate(
-                        offset: const Offset(0, -34),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                      if (extension != null) ...[
+                        _SourcePill(name: extension.name),
+                        const SizedBox(height: 16),
+                      ],
+                      if (details.genres.isNotEmpty) ...[
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 7,
                           children: [
-                            _Poster(url: details.cover),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      details.title,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(
-                                            fontSize: 21,
-                                            height: 1.2,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      kindLabel,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelMedium
-                                          ?.copyWith(
-                                            color: AppColors.lavender,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                    if (details.status case final status?) ...[
-                                      const SizedBox(height: 8),
-                                      _StatusPill(status: status),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
+                            for (final genre in details.genres)
+                              _GenreChip(label: genre),
                           ],
                         ),
+                        const SizedBox(height: 20),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: details.episodes.isEmpty
+                                  ? null
+                                  : _openFirstEntry,
+                              icon: Icon(
+                                isManga
+                                    ? Icons.menu_book_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                              label: Text(isManga ? 'Read now' : 'Watch now'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.mauve,
+                                foregroundColor: AppColors.crust,
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          IconButton(
+                            tooltip: 'Share content link',
+                            onPressed: details.url == null
+                                ? null
+                                : () async {
+                                    await Clipboard.setData(
+                                      ClipboardData(text: details.url!),
+                                    );
+                                    if (context.mounted) {
+                                      _showMessage('Link copied.');
+                                    }
+                                  },
+                            icon: const Icon(Icons.ios_share_rounded),
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: AppColors.surface0,
+                              foregroundColor: AppColors.text,
+                            ),
+                          ),
+                        ],
                       ),
-                      Transform.translate(
-                        offset: const Offset(0, -22),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (extension != null) ...[
-                              _SourcePill(name: extension.name),
-                              const SizedBox(height: 14),
-                            ],
-                            if (details.genres.isNotEmpty) ...[
-                              Wrap(
-                                spacing: 7,
-                                runSpacing: 7,
-                                children: [
-                                  for (final genre in details.genres)
-                                    _GenreChip(label: genre),
-                                ],
-                              ),
-                              const SizedBox(height: 18),
-                            ],
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed: details.episodes.isEmpty
-                                        ? null
-                                        : _openFirstEntry,
-                                    icon: Icon(
-                                      isManga
-                                          ? Icons.menu_book_rounded
-                                          : Icons.play_arrow_rounded,
-                                    ),
-                                    label: Text(
-                                      isManga ? 'Read now' : 'Watch now',
-                                    ),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.mauve,
-                                      foregroundColor: AppColors.crust,
-                                      minimumSize: const Size.fromHeight(48),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                IconButton.outlined(
-                                  tooltip: 'Share content link',
-                                  onPressed: details.url == null
-                                      ? null
-                                      : () async {
-                                          await Clipboard.setData(
-                                            ClipboardData(text: details.url!),
-                                          );
-                                          if (context.mounted)
-                                            _showMessage('Link copied.');
-                                        },
-                                  icon: const Icon(Icons.ios_share_rounded),
-                                  style: IconButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
-                                    side: const BorderSide(
-                                      color: AppColors.surface1,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 22),
-                            _OverviewSection(
-                              description: details.description,
-                              status: details.status,
-                              genres: details.genres,
-                              sourceName: extension?.name,
-                              sourceUrl: details.url,
-                              entryCount: details.episodes.length,
-                              isManga: isManga,
-                            ),
-                            const SizedBox(height: 26),
-                            _EpisodeSection(
-                              controller: controller,
-                              episodes: details.episodes,
-                              isManga: isManga,
-                              onSelect: _openEpisode,
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 26),
+                      _OverviewSection(
+                        description: details.description,
+                        status: details.status,
+                        genres: details.genres,
+                        sourceName: extension?.name,
+                        sourceUrl: details.url,
+                        entryCount: details.episodes.length,
+                        isManga: isManga,
+                      ),
+                      const SizedBox(height: 28),
+                      _EpisodeSection(
+                        controller: controller,
+                        episodes: details.episodes,
+                        isManga: isManga,
+                        onSelect: _openEpisode,
                       ),
                     ],
                   ),
@@ -349,7 +356,6 @@ class _Poster extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.surface0,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.surface1),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: 0.28),
