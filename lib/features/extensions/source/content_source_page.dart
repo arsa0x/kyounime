@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
-
 import 'package:kyounime/shared/theme/app_colors.dart';
+import 'package:kyounime/shared/widgets/anime_content_tile.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
@@ -200,82 +199,12 @@ class _ContentList extends StatelessWidget {
                 );
               }
               final item = items[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => context.pushNamed(
-                      'content-details',
-                      pathParameters: {
-                        'extensionId': controller.extensionId,
-                        'contentId': item.id,
-                      },
-                      queryParameters: {'kind': contentKind.name},
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: 64,
-                              height: 84,
-                              child: item.cover == null
-                                  ? const ColoredBox(
-                                      color: AppColors.surface0,
-                                      child: Icon(
-                                        Icons.image_outlined,
-                                        color: AppColors.overlay1,
-                                      ),
-                                    )
-                                  : Image.network(
-                                      item.cover!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          const ColoredBox(
-                                            color: AppColors.surface0,
-                                            child: Icon(
-                                              Icons.broken_image_outlined,
-                                              color: AppColors.overlay1,
-                                            ),
-                                          ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  item.id,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: AppColors.subtext0),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            color: AppColors.overlay1,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              return AnimeContentTile(
+                key: ValueKey('${controller.extensionId}:${item.id}'),
+                content: item,
+                extensionId: controller.extensionId,
+                extensionName: controller.extension.value?.name ?? 'Source',
+                contentKind: contentKind,
               );
             },
           ),
