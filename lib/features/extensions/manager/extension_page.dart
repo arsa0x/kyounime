@@ -117,8 +117,10 @@ class _ExtensionPageState extends State<ExtensionPage> {
     switch (action) {
       case _ExtensionMenuAction.installZip:
         unawaited(_installExtension());
+        break;
       case _ExtensionMenuAction.rescan:
         unawaited(_rescanExtensions());
+        break;
     }
   }
 
