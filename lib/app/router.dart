@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
-
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:kyounime/features/bookmarks/bookmark_page.dart';
 import 'package:kyounime/features/extensions/catalog/extension_catalog_page.dart';
 import 'package:kyounime/features/extensions/manager/extension_page.dart';
@@ -149,25 +149,18 @@ class _AppNavigationShell extends StatelessWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: const [
+        destinations: [
+          NavigationDestination(icon: Icon(LucideIcons.home), label: 'Home'),
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.extension_outlined),
-            selectedIcon: Icon(Icons.extension_rounded),
+            icon: Icon(LucideIcons.blocks),
             label: 'Extensions',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_border_rounded),
-            selectedIcon: Icon(Icons.bookmark_rounded),
+            icon: Icon(LucideIcons.bookmark),
             label: 'Bookmarks',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
+            icon: Icon(LucideIcons.settings),
             label: 'Settings',
           ),
         ],
