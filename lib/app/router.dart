@@ -1,12 +1,11 @@
-import 'package:kyounime/features/explore/explore_page.dart';
+import 'package:kyounime/features/anime/anime_page.dart';
+import 'package:kyounime/features/manga/manga_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:kyounime/features/bookmarks/bookmark_page.dart';
 import 'package:kyounime/features/extensions/catalog/extension_catalog_page.dart';
 import 'package:kyounime/features/extensions/manager/extension_page.dart';
-import 'package:kyounime/features/home/home_page.dart';
 import 'package:kyounime/features/extensions/source/content_source_page.dart';
 import 'package:kyounime/features/extensions/details/content_details_page.dart';
 import 'package:kyounime/features/player/player_page.dart';
@@ -14,15 +13,15 @@ import 'package:kyounime/features/extensions/editor/extension_editor_page.dart';
 import 'package:kyounime/features/settings/settings_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
-final _homeNavigatorKey = GlobalKey<NavigatorState>();
-final _exploreNavigatorKey = GlobalKey<NavigatorState>();
+final _animeNavigatorKey = GlobalKey<NavigatorState>();
+final _mangaNavigatorKey = GlobalKey<NavigatorState>();
 final _extensionNavigatorKey = GlobalKey<NavigatorState>();
 final _bookmarkNavigatorKey = GlobalKey<NavigatorState>();
 final _settingsNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
-  initialLocation: '/home',
+  initialLocation: '/extensions',
   routes: [
     StatefulShellRoute(
       navigatorContainerBuilder: (context, navigationShell, children) {
@@ -36,24 +35,24 @@ final appRouter = GoRouter(
       },
       branches: [
         StatefulShellBranch(
-          navigatorKey: _homeNavigatorKey,
+          navigatorKey: _animeNavigatorKey,
           routes: [
             GoRoute(
-              path: '/home',
-              name: 'home',
+              path: '/anime',
+              name: 'anime',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: HomePage()),
+                  const NoTransitionPage(child: AnimePage()),
             ),
           ],
         ),
         StatefulShellBranch(
-          navigatorKey: _exploreNavigatorKey,
+          navigatorKey: _mangaNavigatorKey,
           routes: [
             GoRoute(
-              path: '/explore',
-              name: 'explore',
+              path: '/manga',
+              name: 'manga',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: ExplorePage()),
+                  const NoTransitionPage(child: MangaPage()),
             ),
           ],
         ),
@@ -170,21 +169,30 @@ class _AppNavigationShell extends StatelessWidget {
           );
         },
         destinations: const [
-          NavigationDestination(icon: Icon(LucideIcons.home), label: 'Home'),
+          // NavigationDestination(icon: Icon(LucideIcons.home), label: 'Home'),
           NavigationDestination(
-            icon: Icon(LucideIcons.compass),
-            label: 'Explore',
+            icon: Icon(Icons.video_library_outlined),
+            selectedIcon: Icon(Icons.video_library),
+            label: 'Anime',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.blocks),
+            icon: Icon(Icons.library_books_outlined),
+            selectedIcon: Icon(Icons.library_books),
+            label: 'Manga',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.extension_outlined),
+            selectedIcon: Icon(Icons.extension),
             label: 'Extensions',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.bookmark),
+            icon: Icon(Icons.bookmark_outline),
+            selectedIcon: Icon(Icons.bookmark),
             label: 'Bookmarks',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.settings),
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
             label: 'Settings',
           ),
         ],
