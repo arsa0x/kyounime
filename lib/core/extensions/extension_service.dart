@@ -188,7 +188,7 @@ class ExtensionService {
       if (assetPath is! String ||
           assetPath.isEmpty ||
           assetPath.startsWith('/') ||
-          assetPath.contains(r'\\') ||
+          assetPath.contains('\\\\') ||
           assetPath.contains(':') ||
           assetPath.contains(String.fromCharCode(0))) {
         return null;
