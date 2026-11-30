@@ -11,13 +11,13 @@ use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use url::{Host, Url};
 
-/// Headers that control connection management or message framing. They belong
-/// to the HTTP client, not to an extension. Host is the sole exception: some
-/// origins require an explicit value, which is validated against the URL.
+/// Headers that control the connection or message framing. They belong to
+/// the HTTP client, not to an extension.
 const FORBIDDEN_HEADERS: &[&str] = &[
     "connection",
     "content-length",
     "expect",
+    "host",
     "keep-alive",
     "proxy-authorization",
     "proxy-connection",
@@ -111,11 +111,20 @@ fn normalize_host(pattern: &str) -> Result<String, HeaderError> {
     if host.contains('*') || host.starts_with('.') || host.ends_with('.') {
         return Err(invalid());
     }
-    let parsed = Host::parse(host).map_err(|_| invalid())?;
-    // Rejects spellings that `Url` would rewrite and therefore never match.
-    if parsed.to_string() != host {
+    // Parse through Url rather than Host::parse alone: the latter accepts
+    // malformed authorities such as "example.com:" as host strings.
+    let parsed_url = Url::parse(&format!("https://{host}/")).map_err(|_| invalid())?;
+    if parsed_url.host_str() != Some(host)
+        || parsed_url.port().is_some()
+        || parsed_url.username() != ""
+        || parsed_url.password().is_some()
+        || parsed_url.path() != "/"
+        || parsed_url.query().is_some()
+        || parsed_url.fragment().is_some()
+    {
         return Err(invalid());
     }
+    let parsed = parsed_url.host().ok_or_else(invalid)?;
     // A wildcard needs a domain with a dot, so "*.com" is rejected. This does
     // not know about public suffixes such as "co.id".
     if wildcard && !(matches!(parsed, Host::Domain(_)) && host.contains('.')) {
@@ -186,7 +195,6 @@ impl ImageHeaders {
     ) -> Result<BTreeMap<String, String>, HeaderError> {
         let mut headers = self.for_url(url);
         headers.extend(normalize_headers(overrides)?);
-        validate_host_header(url, &headers)?;
         Ok(headers)
     }
 
@@ -208,41 +216,6 @@ impl ImageHeaders {
     }
 }
 
-/// A manifest may override Host for compatibility with virtual-hosted image
-/// servers, but it must still identify the host addressed by the image URL.
-fn validate_host_header(
-    url: &Url,
-    headers: &BTreeMap<String, String>,
-) -> Result<(), HeaderError> {
-    let Some(value) = headers.get("host") else {
-        return Ok(());
-    };
-
-    if value.contains('@') {
-        return Err(HeaderError::HostHeaderMismatch);
-    }
-
-    let authority = value
-        .parse::<http::uri::Authority>()
-        .map_err(|_| HeaderError::HostHeaderMismatch)?;
-
-    let expected_host = url.host_str().ok_or(HeaderError::InvalidImageUrl)?;
-    let expected_port = url.port_or_known_default();
-    let actual_port = authority.port_u16().or_else(|| match url.scheme() {
-        "http" => Some(80),
-        "https" => Some(443),
-        _ => None,
-    });
-
-    if !authority.host().eq_ignore_ascii_case(expected_host)
-        || actual_port != expected_port
-    {
-        return Err(HeaderError::HostHeaderMismatch);
-    }
-
-    Ok(())
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HeaderError {
     InvalidImageUrl,
@@ -253,7 +226,6 @@ pub enum HeaderError {
     /// Holds the header name only; the value may be a secret.
     InvalidHeaderValue(String),
     DuplicateHeader(String),
-    HostHeaderMismatch,
 }
 
 impl fmt::Display for HeaderError {
@@ -266,9 +238,6 @@ impl fmt::Display for HeaderError {
             Self::InvalidHeaderName(name) => write!(f, "invalid header name {name:?}"),
             Self::InvalidHeaderValue(name) => write!(f, "invalid value for header {name:?}"),
             Self::DuplicateHeader(name) => write!(f, "header {name:?} is set more than once"),
-            Self::HostHeaderMismatch => {
-                write!(f, "Host header must match the image URL authority")
-            }
         }
     }
 }
@@ -352,6 +321,8 @@ mod tests {
             assert!(parse(&json).is_err(), "{host}");
         }
         for headers in [
+            r#"{"Host":"img.example.com"}"#,
+            r#"{"host":"not a host/@"}"#,
             r#"{"bad name":"x"}"#,
             r#"{"referer":"a\r\nx: y"}"#,
             r#"{"Referer":"a","referer":"b"}"#,
@@ -360,32 +331,6 @@ mod tests {
             assert!(parse(&json).is_err(), "{headers}");
         }
         assert!(parse(r#"[{"hosts":[],"headers":{}}]"#).is_err());
-    }
-
-    #[test]
-    fn allows_matching_host_header() {
-        let headers = parse(
-            r#"[{"hosts":["img.example.com"],
-                 "headers":{"Host":"img.example.com","Referer":"https://example.com/"}}]"#,
-        )
-        .unwrap();
-        let resolved = headers
-            .resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new())
-            .unwrap();
-        assert_eq!(resolved.get("host").map(String::as_str), Some("img.example.com"));
-    }
-
-    #[test]
-    fn rejects_host_header_that_does_not_match_url() {
-        let headers = parse(
-            r#"[{"hosts":["img.example.com"],
-                 "headers":{"Host":"other.example.com"}}]"#,
-        )
-        .unwrap();
-        assert_eq!(
-            headers.resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new()),
-            Err(HeaderError::HostHeaderMismatch),
-        );
     }
 
     #[test]
@@ -398,6 +343,4 @@ mod tests {
         let manifest: Manifest = serde_json::from_str("{}").unwrap();
         assert!(manifest.image_headers.is_empty());
     }
-
-
 }
