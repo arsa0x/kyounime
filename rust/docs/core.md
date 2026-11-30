@@ -8,7 +8,8 @@ The Rust crate `rust_lib_kyounime` contains the extension engine
 src/
 ├── api                 what flutter_rust_bridge exposes to Dart
 │   ├── extensions.rs   functions
-│   ├── mod.rs  
+│   ├── media.rs        media resolution API
+│   ├── mod.rs
 │   └── types.rs        plain structs/enums that become Dart classes
 ├── bin
 │   └── main.rs         the CLI
@@ -67,6 +68,19 @@ Each call has a deadline. The interpreter polls an interrupt handler, so
 **retired** (a stuck script cannot be resumed safely) and a fresh one is
 started on the next call. The caller waits a small grace period beyond the
 deadline before giving up on an unresponsive worker.
+
+### Image loading
+
+Cover and chapter images are fetched by Flutter, not by Rust. The extension
+manifest may declare `image_headers` rules for image hosts. Those rules remain
+inside the Rust manifest registry and are not copied into `ExtensionInfo`.
+
+Before loading an extension-owned image, Flutter calls
+`resolveImageHeaders(extensionId, imageUrl)`. Rust validates the URL, matches
+the manifest rules against its host, and returns only the resulting
+`Map<String, String>`. Flutter then passes those headers to its image loader;
+image bytes never cross FRB. Per-item headers returned by a `MediaSource` remain
+separate metadata and can be combined by the caller when loading chapter pages.
 
 ### Network policy
 
