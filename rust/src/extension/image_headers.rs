@@ -191,6 +191,19 @@ impl ImageHeaders {
         headers.extend(normalize_headers(overrides)?);
         Ok(headers)
     }
+
+    /// Resolve headers for an image URL, rejecting non-http(s) URLs.
+    pub fn resolve_url(
+        &self,
+        image_url: &str,
+        overrides: &BTreeMap<String, String>,
+    ) -> Result<BTreeMap<String, String>, HeaderError> {
+        let url = Url::parse(image_url).map_err(|_| HeaderError::InvalidImageUrl)?;
+        if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
+            return Err(HeaderError::InvalidImageUrl);
+        }
+        self.resolve(&url, overrides)
+    }
 }
 
 #[derive(Debug)]
@@ -373,6 +386,23 @@ mod tests {
             .unwrap();
         assert_eq!(result.len(), 1);
         assert_eq!(result["referer"], "https://other.test/");
+    }
+
+    #[test]
+    fn resolves_url_and_rejects_invalid_schemes() {
+        let rules = rules();
+        let headers = rules
+            .resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new())
+            .unwrap();
+        assert_eq!(headers.get("referer").map(String::as_str), Some("https://example.com/"));
+
+        for invalid in ["not a url", "file:///tmp/cover.jpg", "ftp://example.com/cover.jpg"] {
+            assert_eq!(
+                rules.resolve_url(invalid, &BTreeMap::new()),
+                Err(HeaderError::InvalidImageUrl),
+                "{invalid}"
+            );
+        }
     }
 
     #[test]
