@@ -1,3 +1,4 @@
+import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -6,12 +7,14 @@ class ContentFeaturedCard extends StatelessWidget {
   const ContentFeaturedCard({
     required this.content,
     required this.sourceName,
+    required this.extensionId,
     required this.contentKind,
     super.key,
   });
 
   final rust.ContentSummary content;
   final String sourceName;
+  final String extensionId;
   final rust.ContentKind contentKind;
 
   @override
@@ -29,8 +32,9 @@ class ContentFeaturedCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (cover != null)
-              Image.network(
-                cover,
+              ExtensionImage(
+                extensionId: extensionId,
+                url: cover,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _CoverFallback(icon: fallbackIcon),
               )
