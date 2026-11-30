@@ -180,16 +180,10 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       orderedHeaders.addAll(remainingHeaders);
 
       for (final entry in orderedHeaders) {
-        // HttpClient supplies its own Dart User-Agent by default. Replace it
-        // rather than appending the manifest value, otherwise both values are
-        // sent and some servers/WAFs reject the request.
-        if (entry.key.toLowerCase() == 'user-agent') {
-          request.headers.set(entry.key, entry.value);
-        } else {
-          // Keep NetworkImage's add() behavior for the remaining manifest
-          // headers, including explicit Host overrides.
-          request.headers.add(entry.key, entry.value);
-        }
+        // Replace existing/default values instead of appending duplicates.
+        // This keeps HttpClient's request headers deterministic while still
+        // allowing an extension to provide an explicit Host header.
+        request.headers.set(entry.key, entry.value);
       }
 
       if (kDebugMode) {
