@@ -134,7 +134,9 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
       if (kDebugMode) {
         debugPrint('Image request origin: ${current.origin}');
-        debugPrint('Resolved image header names: ${requestHeaders.keys.toList()}');
+        debugPrint(
+          'Resolved image header names: ${requestHeaders.keys.toList()}',
+        );
       }
 
       leftInitialOrigin =
@@ -209,7 +211,6 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
               'content-type',
               'content-length',
               'content-encoding',
-              'location',
               'via',
               'cf-ray',
               'cf-mitigated',
