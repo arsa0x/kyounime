@@ -102,7 +102,7 @@ pub fn resolve_image_headers(
         &std::collections::BTreeMap::new(),
     )
     .map_err(|error| {
-        let kind = match error {
+        let kind = match &error {
             crate::extension::image_headers::HeaderError::InvalidImageUrl => {
                 ErrorKind::UnsupportedMedia
             }
