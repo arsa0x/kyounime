@@ -65,6 +65,7 @@ class _MangaPageState extends State<MangaPage> {
                   ContentFeaturedCard(
                     content: featured.content,
                     sourceName: featured.extension.name,
+                    extensionId: featured.extension.id,
                     contentKind: rust.ContentKind.manga,
                   )
                 else if (controller.error.value != null)

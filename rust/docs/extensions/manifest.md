@@ -12,7 +12,13 @@ ignored. The file may be at most 64 KiB.
   "content_types": ["anime"],
   "entry": "index.js",
   "capabilities": ["ongoing", "search", "details", "media"],
-  "allowed_origins": ["https://otakudesu.blog"]
+  "allowed_origins": ["https://otakudesu.blog"],
+  "image_headers": [
+    {
+      "hosts": ["*.otakudesu.blog"],
+      "headers": { "Referer": "https://otakudesu.blog/" }
+    }
+  ]
 }
 ```
 
@@ -26,6 +32,7 @@ ignored. The file may be at most 64 KiB.
 | `entry`           | no       | Main script, default `index.js`. Relative path, no `..`, must end in `.js` or `.mjs`.                           |
 | `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                   |
 | `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.    |
+| `image_headers`   | no       | Image request headers grouped by exact host or `*.domain` subdomain wildcard. Default: no custom headers. |
 
 ## Capabilities
 
@@ -33,7 +40,7 @@ ignored. The file may be at most 64 KiB.
 | ---------- | --------- | ---------------------------------- | ---------------------- |
 | `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
 | `trending` | `trending`| `{ page }`                         | `Page<ContentSummary>`   |
-| `search`   | `search`  | `{ query, page }`                  | `Page<ContentSummary>`   |
+| `search`   | `search` | `{ query, page }`                  | `Page<ContentSummary>`   |
 | `details`  | `details` | `{ id }`                           | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
 
@@ -49,6 +56,38 @@ exactly what you implement. Full types: [API reference](api-reference.md).
   `http://example.com`; list each one you use.
 - Images and videos are loaded by the app, not by the extension, so cover
   and stream hosts do not need to be listed.
+
+## Image headers
+
+`image_headers` is optional and separate from `allowed_origins`. It lets an
+extension declare headers that the app should send when loading images from
+specific hosts. For example, an image CDN may require a `Referer` header even
+though the extension does not download the image itself.
+
+- `hosts` must contain at least one exact host (for example
+  `img.example.com`) or subdomain wildcard (for example `*.example.com`).
+- A wildcard matches subdomains only; it does not match the base domain.
+- Host patterns must be bare hosts: schemes, ports, paths and malformed
+  wildcard patterns are rejected. Internationalized domain names must use
+  punycode.
+- Header names and values are validated when the manifest is loaded. Duplicate
+  names (including names that differ only by case) and connection/framing
+  headers such as `Host` and `Content-Length` are rejected.
+- When multiple rules match, later rules override earlier values.
+- The rules stay in the Rust manifest registry and are not copied into
+  `ExtensionInfo`. Flutter calls the synchronous
+  `resolveImageHeaders(extensionId, imageUrl)` API and receives only the
+  manifest headers matching that URL.
+- Rust validates the image URL and resolves the matching headers. Flutter
+  performs the HTTP request, redirect handling, caching and image decoding;
+  image bytes do not pass through FRB.
+
+For chapter/page images, an individual `MediaSource` may also provide
+per-image `headers`. The Flutter image-loading layer applies those headers as
+overrides on top of the manifest headers. These per-image headers are retained
+only while the request remains on the original origin; they are dropped after
+a redirect to a different origin. Manifest rules are resolved again for each
+redirect destination.
 
 ## Multiple files
 

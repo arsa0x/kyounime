@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -45,8 +46,9 @@ class ContentTile extends StatelessWidget {
                   height: 120,
                   child: cover == null
                       ? _CoverFallback(icon: fallbackIcon)
-                      : Image.network(
-                          cover,
+                      : ExtensionImage(
+                          extensionId: extensionId,
+                          url: cover,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) =>
                               _CoverFallback(icon: fallbackIcon),

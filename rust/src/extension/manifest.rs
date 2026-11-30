@@ -22,7 +22,10 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::extension::error::{Error, Result};
+use crate::extension::{
+    error::{Error, Result},
+    image_headers::ImageHeaders,
+};
 
 /// The only manifest/script contract version this host understands.
 pub const SUPPORTED_API_VERSION: u32 = 1;
@@ -94,6 +97,9 @@ pub struct Manifest {
     /// empty list the script has no network access at all.
     #[serde(default)]
     pub allowed_origins: Vec<String>,
+
+    #[serde(default, skip_serializing_if = "ImageHeaders::is_empty")]
+    pub image_headers: ImageHeaders,
 }
 
 fn default_entry() -> String {

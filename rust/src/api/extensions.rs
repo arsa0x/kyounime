@@ -83,6 +83,40 @@ pub fn get_extension(id: String) -> Result<Option<ExtensionInfo>, ExtensionError
     Ok(state::manager()?.get(&id).map(Into::into))
 }
 
+/// Resolve manifest-declared headers for an image URL.
+///
+/// The manifest rules stay in Rust; Dart receives only the headers that match
+/// this particular URL and remains responsible for downloading the image.
+#[frb(sync)]
+pub fn resolve_image_headers(
+    extension_id: String,
+    image_url: String,
+) -> Result<std::collections::HashMap<String, String>, ExtensionError> {
+    let manifest = state::manager()?
+        .get(&extension_id)
+        .ok_or_else(|| ExtensionError::from(Error::NotFound(extension_id.clone())))?;
+
+    let headers = manifest.image_headers.resolve_url(
+        &image_url,
+        &std::collections::BTreeMap::new(),
+    )
+    .map_err(|error| {
+        let kind = match &error {
+            crate::extension::image_headers::HeaderError::InvalidImageUrl => {
+                ErrorKind::UnsupportedMedia
+            }
+            _ => ErrorKind::InvalidManifest,
+        };
+        ExtensionError {
+            kind,
+            message: error.to_string(),
+            extension_id: Some(extension_id.clone()),
+        }
+    })?;
+
+    Ok(headers.into_iter().collect())
+}
+
 /// Folders that could not be loaded by the last scan, and why.
 #[frb(sync)]
 pub fn broken_extensions() -> Result<Vec<BrokenExtensionInfo>, ExtensionError> {

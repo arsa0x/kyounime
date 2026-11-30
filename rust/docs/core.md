@@ -7,24 +7,26 @@ The Rust crate `rust_lib_kyounime` contains the extension engine
 ```
 src/
 ├── api                 what flutter_rust_bridge exposes to Dart
-│   ├── extensions.rs   functions
-│   ├── mod.rs  
-│   └── types.rs        plain structs/enums that become Dart classes
+│   ├── extensions.rs   functions
+│   ├── media.rs        media resolution API
+│   ├── mod.rs
+│   └── types.rs        plain structs/enums that become Dart classes
 ├── bin
-│   └── main.rs         the CLI
+│   └── main.rs         the CLI
 ├── extension           the engine; knows nothing about Flutter
-│   ├── api             what scripts can call: http.rs, html.rs, selector.rs
-│   │   ├── html.rs
-│   │   ├── http.rs
-│   │   ├── mod.rs
-│   │   └── selector.rs 
-│   ├── error.rs        Source (files in memory) and Extension (one running script)
-│   ├── manager.rs      registry, lazy runtimes, install, search_all
-│   ├── manifest.rs     manifest parsing and validation
-│   ├── models.rs       result types and their validation
-│   ├── mod.rs          Source (files in memory) and Extension (one running script)
-│   ├── package.rs      safe zip reading
-│   └── runtime.rs      QuickJS setup, limits, origin policy
+│   ├── api             what scripts can call: http.rs, html.rs, selector.rs
+│   │   ├── html.rs
+│   │   ├── http.rs
+│   │   ├── mod.rs
+│   │   └── selector.rs
+│   ├── error.rs        extension and source errors
+│   ├── image_headers.rs manifest image-header rules, validation and resolution
+│   ├── manager.rs      registry, lazy runtimes, install, search_all
+│   ├── manifest.rs     manifest parsing and validation
+│   ├── models.rs       result types and their validation
+│   ├── mod.rs          extension engine module
+│   ├── package.rs      safe zip reading
+│   └── runtime.rs      QuickJS setup, limits, origin policy
 ├── frb_generated.rs    generated, do not edit
 ├── lib.rs
 └── utils               the utilities
@@ -67,6 +69,31 @@ Each call has a deadline. The interpreter polls an interrupt handler, so
 **retired** (a stuck script cannot be resumed safely) and a fresh one is
 started on the next call. The caller waits a small grace period beyond the
 deadline before giving up on an unresponsive worker.
+
+### Image loading
+
+Cover and chapter/page images are fetched and decoded by Flutter, not Rust.
+The extension manifest may declare `image_headers` rules for image hosts.
+Those rules remain inside the Rust manifest registry and are not copied into
+`ExtensionInfo`.
+
+Before loading an extension-owned image, Flutter calls the synchronous
+`resolveImageHeaders(extensionId, imageUrl)` API. Rust validates the URL,
+matches the manifest rules against its host and returns only the resulting
+`Map<String, String>`. This resolver does not download images and does not
+return image bytes; image data never crosses FRB.
+
+Flutter's `ExtensionImageProvider` performs the HTTP request and image
+decoding. It handles redirects manually (up to 5), limits downloaded image
+data to 20 MiB and applies a 30-second request timeout. HTTPS-to-HTTP redirects
+are rejected. For every redirect destination, Flutter asks Rust to resolve
+the manifest headers again.
+
+For manga chapter/page images, `MediaSource.headers` are supplied to the
+Flutter image provider as per-image headers. They override matching manifest
+headers while the request remains on its original origin. Once a redirect
+leaves that origin, per-image headers are no longer sent; manifest rules are
+still resolved for the new destination.
 
 ### Network policy
 
@@ -173,6 +200,7 @@ camelCase. "Sync" functions return immediately; the rest return `Future`.
 | Setup           | `initExtensions(rootDir)`, `initExtensionsWith(config)` — call once at startup; safe to repeat (hot restart)             |
 | Registry (sync) | `listExtensions()`, `listExtensionsSupporting(...)`, `getExtension(id)`, `brokenExtensions()`                            |
 | Install         | `installExtension(package: Uint8List)`, `installExtensionFromFile(path)`, `uninstallExtension(id)`, `rescanExtensions()` |
+| Image headers (sync) | `resolveImageHeaders(extensionId, imageUrl)` → `Map<String, String>` — matching manifest headers for that URL |
 | Use             | `fetchOngoing`, `fetchTrending`, `searchExtension`, `fetchDetails` (includes episodes), `fetchSources`                      |
 | Catalog         | `defaultCatalogUrl()` (sync), `fetchCatalog(catalogUrl?)` → `CatalogListing`, `installCatalogExtension(catalogUrl?, id)` → `InstallResult`   |
 | Search all      | `searchAllExtensions(query, page, mediaKind, concurrency, timeoutSecs)` → `Stream<SourceSearchResult>`                   |
@@ -203,8 +231,12 @@ either `page` or `error`.
 
 ### Things to know
 
-- Cover images and streams are loaded by Dart, not Rust. Pass
-  `MediaSource.headers` (such as `referer`) to the player/image loader.
+- Cover images and chapter/page images are loaded by Flutter, not Rust.
+  Manifest-declared headers are resolved by Rust for each image URL;
+  `MediaSource.headers` are optional per-image overrides for chapter/page
+  requests and are removed after a cross-origin redirect.
+- Video playback is handled by the app's player; pass `MediaSource.headers`
+  to the player when the stream requires request headers.
 - Rust state survives Flutter hot restart; `init` is idempotent, but changed
   Rust code needs a full rebuild. If you see _"Content hash on Dart side is
   different from Rust side"_, delete `rust/target` and rebuild.

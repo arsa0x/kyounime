@@ -352,7 +352,7 @@ class ExtensionError implements FrbException {
           extensionId == other.extensionId;
 }
 
-/// An installed extension, as described by its manifest.
+/// Public metadata for an installed extension. Internal manifest rules stay in Rust.
 class ExtensionInfo {
   final String id;
   final String name;

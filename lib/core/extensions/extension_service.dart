@@ -140,6 +140,23 @@ class ExtensionService {
     return _guardSync(() => rust.getExtension(id: id));
   }
 
+  /// Resolves manifest-declared headers for a specific image URL.
+  ///
+  /// The image request itself stays in Flutter so Image.network and Flutter's
+  /// image cache continue to work normally.
+  Map<String, String> resolveImageHeaders({
+    required String extensionId,
+    required String imageUrl,
+  }) {
+    _requireInitialized();
+    return _guardSync(
+      () => rust.resolveImageHeaders(
+        extensionId: extensionId,
+        imageUrl: imageUrl,
+      ),
+    );
+  }
+
   List<types.BrokenExtensionInfo> brokenExtensions() {
     _requireInitialized();
     return _guardSync(rust.brokenExtensions);

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1709959729;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1858414317;
 
 // Section: executor
 
@@ -669,6 +669,38 @@ fn wire__crate__api__extensions__rescan_extensions_impl(
                     .await,
                 )
             }
+        },
+    )
+}
+fn wire__crate__api__extensions__resolve_image_headers_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "resolve_image_headers",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_extension_id = <String>::sse_decode(&mut deserializer);
+            let api_image_url = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::types::ExtensionError>((move || {
+                let output_ok =
+                    crate::api::extensions::resolve_image_headers(api_extension_id, api_image_url)?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1539,17 +1571,17 @@ fn pde_ffi_dispatcher_primary_impl(
         18 => {
             wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
         }
-        19 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__extensions__search_all_extensions_impl(
+        20 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__extensions__search_all_extensions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => {
+        23 => {
             wire__crate__api__extensions__search_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        23 => wire__crate__api__extensions__uninstall_extension_impl(
+        24 => wire__crate__api__extensions__uninstall_extension_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1577,10 +1609,11 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        20 => {
+        19 => wire__crate__api__extensions__resolve_image_headers_impl(ptr, rust_vec_len, data_len),
+        21 => {
             wire__crate__api__extensions__running_extension_count_impl(ptr, rust_vec_len, data_len)
         }
-        24 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

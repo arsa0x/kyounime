@@ -27,7 +27,7 @@ pub enum CapabilityKind {
     Media,
 }
 
-/// An installed extension, as described by its manifest.
+/// Public metadata for an installed extension. Internal manifest rules stay in Rust.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExtensionInfo {
     pub id: String,

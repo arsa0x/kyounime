@@ -40,6 +40,18 @@ List<ExtensionInfo> listExtensionsSupporting({
 ExtensionInfo? getExtension({required String id}) =>
     RustLib.instance.api.crateApiExtensionsGetExtension(id: id);
 
+/// Resolve manifest-declared headers for an image URL.
+///
+/// The manifest rules stay in Rust; Dart receives only the headers that match
+/// this particular URL and remains responsible for downloading the image.
+Map<String, String> resolveImageHeaders({
+  required String extensionId,
+  required String imageUrl,
+}) => RustLib.instance.api.crateApiExtensionsResolveImageHeaders(
+  extensionId: extensionId,
+  imageUrl: imageUrl,
+);
+
 /// Folders that could not be loaded by the last scan, and why.
 List<BrokenExtensionInfo> brokenExtensions() =>
     RustLib.instance.api.crateApiExtensionsBrokenExtensions();
