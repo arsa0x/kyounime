@@ -858,6 +858,15 @@ class _MediaSection extends StatelessWidget {
                     url: sources[index].url,
                     headers: sources[index].headers,
                     fit: BoxFit.contain,
+                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      if (wasSynchronouslyLoaded || frame != null) return child;
+                      return Container(
+                        height: 220,
+                        color: AppColors.mantle,
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      );
+                    },
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
                       return Container(
