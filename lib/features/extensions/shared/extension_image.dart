@@ -87,27 +87,38 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
     ExtensionImageProvider key,
     ImageDecoderCallback decode,
   ) {
+    final chunkEvents = StreamController<ImageChunkEvent>();
+
     return MultiFrameImageStreamCompleter(
-      codec: _loadAsync(key, decode),
+      codec: _loadAsync(key, decode, chunkEvents),
+      chunkEvents: chunkEvents.stream,
       scale: key.scale,
-      debugLabel: key.url,
+      debugLabel: 'ExtensionImage(${key.extensionId})',
     );
   }
 
   Future<ui.Codec> _loadAsync(
     ExtensionImageProvider key,
     ImageDecoderCallback decode,
+    StreamController<ImageChunkEvent> chunkEvents,
   ) async {
-    final bytes = await _download(key);
-    if (bytes.isEmpty) {
-      throw const HttpException('The image response was empty.');
-    }
+    try {
+      final bytes = await _download(key, chunkEvents);
+      if (bytes.isEmpty) {
+        throw const HttpException('The image response was empty.');
+      }
 
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    return decode(buffer);
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      return decode(buffer);
+    } finally {
+      await chunkEvents.close();
+    }
   }
 
-  Future<Uint8List> _download(ExtensionImageProvider key) async {
+  Future<Uint8List> _download(
+    ExtensionImageProvider key,
+    StreamController<ImageChunkEvent> chunkEvents,
+  ) async {
     var current = Uri.parse(key.url);
 
     if (!_isHttpUrl(current)) {
@@ -164,10 +175,9 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       }
 
       if (kDebugMode) {
-        debugPrint(
-          'Outgoing image request header names: '
-          '${request.headers.names.toList()}',
-        );
+        final names = <String>[];
+        request.headers.forEach((name, _) => names.add(name));
+        debugPrint('Outgoing image request header names: $names');
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -223,32 +233,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
           debugPrint('Image response headers: $diagnosticHeaders');
         }
 
-        if (kDebugMode) {
-          try {
-            final bodyPrefix = BytesBuilder(copy: false);
-            await for (final chunk in response.timeout(_requestTimeout)) {
-              final remaining = 512 - bodyPrefix.length;
-              if (remaining <= 0) break;
-              bodyPrefix.add(chunk.take(remaining).toList());
-              if (bodyPrefix.length >= 512) break;
-            }
-            if (bodyPrefix.length > 0) {
-              debugPrint(
-                'Image error response body: '
-                '${String.fromCharCodes(bodyPrefix.takeBytes())}',
-              );
-            }
-          } catch (error) {
-            debugPrint('Unable to read image error response body: $error');
-          }
-        } else {
-          // Do not let draining a failed response replace the original HTTP
-          // status with a stream or timeout exception.
-          try {
-            await response.drain<void>().timeout(_requestTimeout);
-          } catch (_) {
-            // The HTTP status remains the useful failure for the caller.
-          }
+        // Drain the response without logging its body: challenge pages and
+        // upstream error bodies may contain request-specific information.
+        try {
+          await response.drain<void>().timeout(_requestTimeout);
+        } catch (_) {
+          // Preserve the original HTTP status for the caller.
         }
         throw HttpException('Image request failed with HTTP $status.');
       }
@@ -265,6 +255,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
           throw const HttpException('The image exceeded the size limit.');
         }
         builder.add(chunk);
+        chunkEvents.add(
+          ImageChunkEvent(
+            cumulativeBytesLoaded: builder.length,
+            expectedTotalBytes: null,
+          ),
+        );
       }
       return builder.takeBytes();
     }
