@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show ImageChunkEvent;
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,8 @@ class ExtensionImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit,
+    this.frameBuilder,
+    this.loadingBuilder,
     this.errorBuilder,
     super.key,
   });
@@ -33,6 +36,8 @@ class ExtensionImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit? fit;
+  final ImageFrameBuilder? frameBuilder;
+  final ImageLoadingBuilder? loadingBuilder;
   final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
 
   @override
@@ -46,6 +51,8 @@ class ExtensionImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      frameBuilder: frameBuilder,
+      loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
     );
   }
@@ -84,27 +91,38 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
     ExtensionImageProvider key,
     ImageDecoderCallback decode,
   ) {
+    final chunkEvents = StreamController<ImageChunkEvent>();
+
     return MultiFrameImageStreamCompleter(
-      codec: _loadAsync(key, decode),
+      codec: _loadAsync(key, decode, chunkEvents),
+      chunkEvents: chunkEvents.stream,
       scale: key.scale,
-      debugLabel: key.url,
+      debugLabel: 'ExtensionImage(${key.extensionId})',
     );
   }
 
   Future<ui.Codec> _loadAsync(
     ExtensionImageProvider key,
     ImageDecoderCallback decode,
+    StreamController<ImageChunkEvent> chunkEvents,
   ) async {
-    final bytes = await _download(key);
-    if (bytes.isEmpty) {
-      throw const HttpException('The image response was empty.');
-    }
+    try {
+      final bytes = await _download(key, chunkEvents);
+      if (bytes.isEmpty) {
+        throw const HttpException('The image response was empty.');
+      }
 
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    return decode(buffer);
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      return await decode(buffer);
+    } finally {
+      await chunkEvents.close();
+    }
   }
 
-  Future<Uint8List> _download(ExtensionImageProvider key) async {
+  Future<Uint8List> _download(
+    ExtensionImageProvider key,
+    StreamController<ImageChunkEvent> chunkEvents,
+  ) async {
     var current = Uri.parse(key.url);
 
     if (!_isHttpUrl(current)) {
@@ -129,8 +147,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       );
       final requestHeaders = <String, String>{...resolvedHeaders};
 
-      debugPrint('Image URL: $current');
-      debugPrint('Resolved headers: $resolvedHeaders');
+      if (kDebugMode) {
+        debugPrint('Image request origin: ${current.origin}');
+        debugPrint(
+          'Resolved image header names: ${requestHeaders.keys.toList()}',
+        );
+      }
 
       leftInitialOrigin =
           leftInitialOrigin || _origin(current) != initialOrigin;
@@ -149,8 +171,17 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
       final request = await _client.getUrl(current).timeout(_requestTimeout);
       request.followRedirects = false;
+
       for (final entry in requestHeaders.entries) {
+        // Replace HttpClient defaults such as User-Agent without appending
+        // duplicate values. Header iteration order is not an HTTP guarantee.
         request.headers.set(entry.key, entry.value);
+      }
+
+      if (kDebugMode) {
+        final names = <String>[];
+        request.headers.forEach((name, _) => names.add(name));
+        debugPrint('Outgoing image request header names: $names');
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -186,8 +217,33 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       }
 
       if (status < 200 || status >= 300) {
-        await response.drain<void>();
-        debugPrint('Image HTTP status: $status');
+        if (kDebugMode) {
+          final diagnosticHeaders = <String, String>{};
+          response.headers.forEach((name, values) {
+            if (const {
+              'server',
+              'content-type',
+              'content-length',
+              'content-encoding',
+              'via',
+              'cf-ray',
+              'cf-mitigated',
+              'x-cache',
+              'x-served-by',
+            }.contains(name.toLowerCase())) {
+              diagnosticHeaders[name] = values.join(', ');
+            }
+          });
+          debugPrint('Image response headers: $diagnosticHeaders');
+        }
+
+        // Drain the response without logging its body: challenge pages and
+        // upstream error bodies may contain request-specific information.
+        try {
+          await response.drain<void>().timeout(_requestTimeout);
+        } catch (_) {
+          // Preserve the original HTTP status for the caller.
+        }
         throw HttpException('Image request failed with HTTP $status.');
       }
 
@@ -203,6 +259,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
           throw const HttpException('The image exceeded the size limit.');
         }
         builder.add(chunk);
+        chunkEvents.add(
+          ImageChunkEvent(
+            cumulativeBytesLoaded: builder.length,
+            expectedTotalBytes: null,
+          ),
+        );
       }
       return builder.takeBytes();
     }

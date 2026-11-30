@@ -11,7 +11,7 @@ use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use url::{Host, Url};
 
-/// Headers that control the connection or the message framing. They belong to
+/// Headers that control the connection or message framing. They belong to
 /// the HTTP client, not to an extension.
 const FORBIDDEN_HEADERS: &[&str] = &[
     "connection",
@@ -111,11 +111,20 @@ fn normalize_host(pattern: &str) -> Result<String, HeaderError> {
     if host.contains('*') || host.starts_with('.') || host.ends_with('.') {
         return Err(invalid());
     }
-    let parsed = Host::parse(host).map_err(|_| invalid())?;
-    // Rejects spellings that `Url` would rewrite and therefore never match.
-    if parsed.to_string() != host {
+    // Parse through Url rather than Host::parse alone: the latter accepts
+    // malformed authorities such as "example.com:" as host strings.
+    let parsed_url = Url::parse(&format!("https://{host}/")).map_err(|_| invalid())?;
+    if parsed_url.host_str() != Some(host)
+        || parsed_url.port().is_some()
+        || parsed_url.username() != ""
+        || parsed_url.password().is_some()
+        || parsed_url.path() != "/"
+        || parsed_url.query().is_some()
+        || parsed_url.fragment().is_some()
+    {
         return Err(invalid());
     }
+    let parsed = parsed_url.host().ok_or_else(invalid)?;
     // A wildcard needs a domain with a dot, so "*.com" is rejected. This does
     // not know about public suffixes such as "co.id".
     if wildcard && !(matches!(parsed, Host::Domain(_)) && host.contains('.')) {
@@ -286,9 +295,16 @@ mod tests {
         let headers = rules
             .resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new())
             .unwrap();
-        assert_eq!(headers.get("referer").map(String::as_str), Some("https://example.com/"));
+        assert_eq!(
+            headers.get("referer").map(String::as_str),
+            Some("https://example.com/")
+        );
 
-        for invalid in ["not a url", "file:///tmp/cover.jpg", "ftp://example.com/cover.jpg"] {
+        for invalid in [
+            "not a url",
+            "file:///tmp/cover.jpg",
+            "ftp://example.com/cover.jpg",
+        ] {
             assert_eq!(
                 rules.resolve_url(invalid, &BTreeMap::new()),
                 Err(HeaderError::InvalidImageUrl),
@@ -305,6 +321,9 @@ mod tests {
             "https://a.com",
             "a.com/x",
             "a.com:80",
+            "a.com:",
+            "a.com:99999",
+            "a.com:abc",
             "a.*.com",
             "",
         ] {
@@ -312,7 +331,8 @@ mod tests {
             assert!(parse(&json).is_err(), "{host}");
         }
         for headers in [
-            r#"{"Host":"x"}"#,
+            r#"{"Host":"img.example.com"}"#,
+            r#"{"host":"not a host/@"}"#,
             r#"{"bad name":"x"}"#,
             r#"{"referer":"a\r\nx: y"}"#,
             r#"{"Referer":"a","referer":"b"}"#,
@@ -321,6 +341,16 @@ mod tests {
             assert!(parse(&json).is_err(), "{headers}");
         }
         assert!(parse(r#"[{"hosts":[],"headers":{}}]"#).is_err());
+    }
+
+    #[test]
+    fn rejects_host_header_overrides() {
+        let overrides =
+            BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
+        assert_eq!(
+            rules().resolve(&url("https://img.example.com/a"), &overrides),
+            Err(HeaderError::ForbiddenHeader("host".to_owned())),
+        );
     }
 
     #[test]
@@ -333,6 +363,4 @@ mod tests {
         let manifest: Manifest = serde_json::from_str("{}").unwrap();
         assert!(manifest.image_headers.is_empty());
     }
-
-
 }
