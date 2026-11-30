@@ -21,7 +21,7 @@ class ExtensionImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit? fit;
-  final ImageErrorWidgetBuilder? errorBuilder;
+  final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
 
   @override
   Widget build(BuildContext context) {
