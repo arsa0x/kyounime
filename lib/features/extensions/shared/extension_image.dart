@@ -113,7 +113,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       }
 
       final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      return decode(buffer);
+      return await decode(buffer);
     } finally {
       await chunkEvents.close();
     }
