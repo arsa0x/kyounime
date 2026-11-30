@@ -19,6 +19,7 @@ class ExtensionImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit,
+    this.loadingBuilder,
     this.errorBuilder,
     super.key,
   });
@@ -33,6 +34,7 @@ class ExtensionImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit? fit;
+  final ImageLoadingBuilder? loadingBuilder;
   final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
 
   @override
@@ -46,6 +48,7 @@ class ExtensionImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
     );
   }
