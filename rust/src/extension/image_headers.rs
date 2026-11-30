@@ -196,7 +196,11 @@ impl ImageHeaders {
         overrides: &BTreeMap<String, String>,
     ) -> Result<BTreeMap<String, String>, HeaderError> {
         let url = Url::parse(image_url).map_err(|_| HeaderError::InvalidImageUrl)?;
-        if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
+        if !matches!(url.scheme(), "http" | "https")
+            || url.host_str().is_none()
+            || !url.username().is_empty()
+            || url.password().is_some()
+        {
             return Err(HeaderError::InvalidImageUrl);
         }
         self.resolve(&url, overrides)
