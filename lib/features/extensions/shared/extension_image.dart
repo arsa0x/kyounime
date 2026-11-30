@@ -129,8 +129,10 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       );
       final requestHeaders = <String, String>{...resolvedHeaders};
 
-      debugPrint('Image URL: $current');
-      debugPrint('Resolved headers: $resolvedHeaders');
+      if (kDebugMode) {
+        debugPrint('Image request origin: ${current.origin}');
+        debugPrint('Resolved image header names: ${requestHeaders.keys.toList()}');
+      }
 
       leftInitialOrigin =
           leftInitialOrigin || _origin(current) != initialOrigin;
@@ -150,48 +152,17 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       final request = await _client.getUrl(current).timeout(_requestTimeout);
       request.followRedirects = false;
 
-      // NetworkImage applies its header map in insertion order using add().
-      // FRB/Rust returns a HashMap, so restore the order used by the previous
-      // Animein Image.network implementation before writing request headers.
-      const preferredHeaderOrder = [
-        'accept',
-        'accept-language',
-        'host',
-        'referer',
-        'user-agent',
-      ];
-      final orderedHeaders = <MapEntry<String, String>>[];
-      for (final name in preferredHeaderOrder) {
-        for (final entry in requestHeaders.entries) {
-          if (entry.key.toLowerCase() == name) {
-            orderedHeaders.add(entry);
-            break;
-          }
-        }
-      }
-      final remainingHeaders = requestHeaders.entries
-          .where(
-            (entry) => !preferredHeaderOrder.contains(entry.key.toLowerCase()),
-          )
-          .toList()
-        ..sort(
-          (a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()),
-        );
-      orderedHeaders.addAll(remainingHeaders);
-
-      for (final entry in orderedHeaders) {
-        // Replace existing/default values instead of appending duplicates.
-        // This keeps HttpClient's request headers deterministic while still
-        // allowing an extension to provide an explicit Host header.
+      for (final entry in requestHeaders.entries) {
+        // Replace HttpClient defaults such as User-Agent without appending
+        // duplicate values. Header iteration order is not an HTTP guarantee.
         request.headers.set(entry.key, entry.value);
       }
 
       if (kDebugMode) {
-        final outgoingHeaders = <String, String>{};
-        request.headers.forEach((name, values) {
-          outgoingHeaders[name] = values.join(', ');
-        });
-        debugPrint('Outgoing image request headers: $outgoingHeaders');
+        debugPrint(
+          'Outgoing image request header names: '
+          '${request.headers.names.toList()}',
+        );
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -238,6 +209,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
               'location',
               'via',
               'cf-ray',
+              'cf-mitigated',
               'x-cache',
               'x-served-by',
             }.contains(name.toLowerCase())) {
@@ -247,17 +219,32 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
           debugPrint('Image response headers: $diagnosticHeaders');
         }
 
-        final bodyPrefix = BytesBuilder(copy: false);
-        await for (final chunk in response.timeout(_requestTimeout)) {
-          final remaining = 512 - bodyPrefix.length;
-          if (remaining <= 0) break;
-          bodyPrefix.add(chunk.take(remaining).toList());
-          if (bodyPrefix.length >= 512) break;
-        }
-        if (kDebugMode && bodyPrefix.length > 0) {
-          debugPrint(
-            'Image error response body: ${String.fromCharCodes(bodyPrefix.takeBytes())}',
-          );
+        if (kDebugMode) {
+          try {
+            final bodyPrefix = BytesBuilder(copy: false);
+            await for (final chunk in response.timeout(_requestTimeout)) {
+              final remaining = 512 - bodyPrefix.length;
+              if (remaining <= 0) break;
+              bodyPrefix.add(chunk.take(remaining).toList());
+              if (bodyPrefix.length >= 512) break;
+            }
+            if (bodyPrefix.length > 0) {
+              debugPrint(
+                'Image error response body: '
+                '${String.fromCharCodes(bodyPrefix.takeBytes())}',
+              );
+            }
+          } catch (error) {
+            debugPrint('Unable to read image error response body: $error');
+          }
+        } else {
+          // Do not let draining a failed response replace the original HTTP
+          // status with a stream or timeout exception.
+          try {
+            await response.drain<void>().timeout(_requestTimeout);
+          } catch (_) {
+            // The HTTP status remains the useful failure for the caller.
+          }
         }
         throw HttpException('Image request failed with HTTP $status.');
       }
@@ -285,6 +272,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
     'connection',
     'content-length',
     'expect',
+    'host',
     'keep-alive',
     'proxy-authorization',
     'proxy-connection',
