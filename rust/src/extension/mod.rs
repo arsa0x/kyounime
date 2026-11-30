@@ -16,6 +16,7 @@
 pub mod api;
 pub mod catalog;
 pub mod error;
+pub mod image_headers;
 pub mod manager;
 pub mod manifest;
 pub mod models;
@@ -602,35 +603,41 @@ mod tests {
         .unwrap();
 
         assert!(matches!(
-            extension.call::<Page<ContentSummary>>(
-                Capability::Ongoing, json!({ "page": 1 }), SECOND
-            ).await,
+            extension
+                .call::<Page<ContentSummary>>(Capability::Ongoing, json!({ "page": 1 }), SECOND)
+                .await,
             Err(Error::InvalidResult(_))
         ));
         assert!(matches!(
-            extension.call::<Page<ContentSummary>>(
-                Capability::Trending, json!({ "page": 1 }), SECOND
-            ).await,
+            extension
+                .call::<Page<ContentSummary>>(Capability::Trending, json!({ "page": 1 }), SECOND)
+                .await,
             Err(Error::InvalidResult(_))
         ));
         assert!(matches!(
-            extension.call::<Page<ContentSummary>>(
-                Capability::Search, json!({ "query": "x", "page": 1 }), SECOND
-            ).await,
+            extension
+                .call::<Page<ContentSummary>>(
+                    Capability::Search,
+                    json!({ "query": "x", "page": 1 }),
+                    SECOND
+                )
+                .await,
             Err(Error::InvalidResult(_))
         ));
         assert!(matches!(
-            extension.call::<ContentDetails>(
-                Capability::Details, json!({ "id": "x" }), SECOND
-            ).await,
+            extension
+                .call::<ContentDetails>(Capability::Details, json!({ "id": "x" }), SECOND)
+                .await,
             Err(Error::InvalidResult(_))
         ));
         assert!(matches!(
-            extension.call::<Vec<MediaSource>>(
-                Capability::Media,
-                json!({ "content_id": "x", "episode_id": "y" }),
-                SECOND
-            ).await,
+            extension
+                .call::<Vec<MediaSource>>(
+                    Capability::Media,
+                    json!({ "content_id": "x", "episode_id": "y" }),
+                    SECOND
+                )
+                .await,
             Err(Error::InvalidResult(_))
         ));
     }
