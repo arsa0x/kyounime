@@ -131,7 +131,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
           final name = entry.key.toLowerCase();
           if (!_isValidHeaderName(entry.key) ||
               _forbiddenHeaders.contains(name) ||
-              entry.value.contains(RegExp(r'[\\r\\n]'))) {
+              entry.value.contains(RegExp(r'[\r\n]'))) {
             throw FormatException('Invalid image request header: ${entry.key}');
           }
           requestHeaders.removeWhere((key, _) => key.toLowerCase() == name);
