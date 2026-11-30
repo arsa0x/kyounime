@@ -10,7 +10,7 @@
 //! All networking lives here (not in Dart) so TLS, limits and verification are
 //! the same on every platform and cannot be skipped by the UI.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
 use reqwest::redirect::Policy;
@@ -137,11 +137,20 @@ struct RawEntry {
     capabilities: Vec<String>,
     #[serde(default)]
     icon: Option<String>,
+    /// Extensible presentation assets published by newer extension catalogs.
+    #[serde(default)]
+    assets: HashMap<String, RawAsset>,
     #[serde(default)]
     homepage: Option<String>,
     #[serde(default)]
     maintainers: Vec<String>,
     package: RawPackage,
+}
+
+#[derive(Deserialize)]
+struct RawAsset {
+    url: Option<String>,
+    format: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -184,7 +193,16 @@ impl RawEntry {
             api_version: self.api_version,
             content_types,
             capabilities,
-            icon: self.icon.filter(|url| https_url(url)),
+            // Prefer the packaged asset URL, while retaining support for
+            // catalogs published with the legacy top-level icon field.
+            icon: self
+                .assets
+                .get("icon")
+                .filter(|asset| matches!(asset.format.as_deref(), Some("png" | "webp")))
+                .and_then(|asset| asset.url.as_deref())
+                .filter(|url| https_url(url))
+                .map(str::to_owned)
+                .or_else(|| self.icon.filter(|url| https_url(url))),
             homepage: self.homepage.filter(|url| https_url(url)),
             maintainers: self.maintainers,
             package_url: self.package.url,
@@ -384,6 +402,45 @@ mod tests {
         assert_eq!(found.homepage.as_deref(), Some("https://otakudesu.blog"));
         assert_eq!(found.icon, None);
         assert!(found.is_compatible());
+    }
+
+    #[test]
+    fn reads_the_icon_from_the_extensible_assets_map() {
+        let parsed = Catalog::parse(&catalog(vec![entry(&[
+            ("assets", serde_json::json!({
+                "icon": {
+                    "url": "https://cdn.example/icon.webp",
+                    "format": "webp"
+                },
+                "banner": {
+                    "url": "https://cdn.example/banner.png",
+                    "format": "png"
+                }
+            }))
+        ])])).unwrap();
+
+        assert_eq!(
+            parsed.entries[0].icon.as_deref(),
+            Some("https://cdn.example/icon.webp")
+        );
+    }
+
+    #[test]
+    fn invalid_asset_icon_falls_back_to_the_legacy_icon() {
+        let parsed = Catalog::parse(&catalog(vec![entry(&[
+            ("icon", "https://legacy.example/icon.png".into()),
+            ("assets", serde_json::json!({
+                "icon": {
+                    "url": "http://insecure.example/icon.png",
+                    "format": "png"
+                }
+            }))
+        ])])).unwrap();
+
+        assert_eq!(
+            parsed.entries[0].icon.as_deref(),
+            Some("https://legacy.example/icon.png")
+        );
     }
 
     #[test]

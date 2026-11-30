@@ -1,3 +1,4 @@
+import 'package:kyounime/features/extensions/shared/extension_icon.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -32,19 +33,7 @@ class ExtensionInstalledTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.surface0,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.extension_rounded,
-                  color: AppColors.mauve,
-                  size: 25,
-                ),
-              ),
+              ExtensionIcon(extensionId: extension.id, size: 48),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

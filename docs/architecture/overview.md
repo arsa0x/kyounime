@@ -136,6 +136,25 @@ The same contract serves anime and manga. `details` returns the title together w
 
 Detailed contracts are maintained in the [manifest reference](../../rust/docs/extensions/manifest.md) and [API reference](../../rust/docs/extensions/api-reference.md).
 
+## Extension presentation assets
+
+An extension may include an optional `metadata.json` alongside its runtime
+manifest. The metadata's `assets` map declares packaged presentation files by
+kind, using paths relative to the extension package (for example,
+`"assets": { "icon": "assets/icon.png" }`). PNG and WebP are supported.
+
+The extension builder includes the metadata and declared assets in the ZIP.
+Rust's package extractor installs them with the rest of the extension directory.
+Flutter resolves installed assets from that local directory through
+`ExtensionService`; it validates relative paths and rejects traversal and
+symlinks before returning a file.
+
+The online catalog publishes remote asset URLs. Rust maps the catalog's
+`assets.icon.url` to the existing Dart-facing catalog icon field, preserving
+compatibility with the legacy top-level `icon` URL. The shared
+`ExtensionIcon` widget prefers the installed local file, falls back to the
+catalog's HTTPS URL, and finally shows a generic extension icon.
+
 ## Developer Playground
 
 The Playground is a developer/debugging surface for invoking the real extension capabilities and inspecting typed results or failures. Its execution service is kept separate from the Signals-based controller so it can be tested independently.

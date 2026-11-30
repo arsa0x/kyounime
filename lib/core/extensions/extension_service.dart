@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:kyounime/src/rust/api/catalog.dart' as rust_catalog;
@@ -27,6 +28,7 @@ class ExtensionService {
   final _mutationQueue = SerialTaskQueue();
   ExtensionServiceStatus _status = ExtensionServiceStatus.uninitialized;
   Object? _initializationError;
+  Directory? _extensionDirectory;
 
   ExtensionServiceStatus get status => _status;
 
@@ -63,6 +65,7 @@ class ExtensionService {
         '${supportDirectory.path}${Platform.pathSeparator}extensions',
       );
       await extensionDirectory.create(recursive: true);
+      _extensionDirectory = extensionDirectory;
 
       await _guard(() => rust.initExtensions(rootDir: extensionDirectory.path));
 
@@ -140,6 +143,89 @@ class ExtensionService {
   List<types.BrokenExtensionInfo> brokenExtensions() {
     _requireInitialized();
     return _guardSync(rust.brokenExtensions);
+  }
+
+  /// Resolves a packaged presentation asset for an installed extension.
+  ///
+  /// Asset paths come from metadata.json and are treated as untrusted. The
+  /// resolver rejects traversal, absolute paths, symlinks, and oversized files.
+  Future<File?> extensionAssetFile({
+    required String extensionId,
+    String kind = 'icon',
+  }) async {
+    _requireInitialized();
+
+    if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,63}$').hasMatch(extensionId) ||
+        !RegExp(r'^[a-z][a-z0-9_-]{0,31}$').hasMatch(kind)) {
+      return null;
+    }
+
+    final root = _extensionDirectory;
+    if (root == null) return null;
+
+    try {
+      final extensionDirectory = Directory(
+        '${root.path}${Platform.pathSeparator}$extensionId',
+      );
+      if (await FileSystemEntity.type(
+            extensionDirectory.path,
+            followLinks: false,
+          ) !=
+          FileSystemEntityType.directory) {
+        return null;
+      }
+
+      final metadataFile = File(
+        '${extensionDirectory.path}${Platform.pathSeparator}metadata.json',
+      );
+      if (await FileSystemEntity.type(metadataFile.path, followLinks: false) !=
+          FileSystemEntityType.file) {
+        return null;
+      }
+
+      final decoded = jsonDecode(await metadataFile.readAsString());
+      if (decoded is! Map) return null;
+      final assets = decoded['assets'];
+      if (assets is! Map) return null;
+      final assetPath = assets[kind];
+      if (assetPath is! String ||
+          assetPath.isEmpty ||
+          assetPath.startsWith('/') ||
+          assetPath.codeUnits.contains(92) ||
+          assetPath.contains(':') ||
+          assetPath.contains(String.fromCharCode(0))) {
+        return null;
+      }
+
+      final parts = assetPath.split('/');
+      if (parts.any((part) => part.isEmpty || part == '.' || part == '..')) {
+        return null;
+      }
+      final extension = parts.last.toLowerCase();
+      if (!extension.endsWith('.png') && !extension.endsWith('.webp')) {
+        return null;
+      }
+
+      var current = extensionDirectory.path;
+      for (var index = 0; index < parts.length; index++) {
+        current = '$current${Platform.pathSeparator}${parts[index]}';
+        final type = await FileSystemEntity.type(current, followLinks: false);
+        if (type == FileSystemEntityType.link) return null;
+        if (index == parts.length - 1) {
+          if (type != FileSystemEntityType.file) return null;
+        } else if (type != FileSystemEntityType.directory) {
+          return null;
+        }
+      }
+
+      final file = File(current);
+      if (await file.length() > 512 * 1024) return null;
+      return file;
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<types.InstallResult> installExtension(List<int> package) {
