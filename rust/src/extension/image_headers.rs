@@ -8,7 +8,8 @@ use std::fmt;
 
 use http::header::{HeaderName, HeaderValue};
 use reqwest::header::{HeaderMap, LOCATION};
-use serde::{Deserialize, Serialize};
+use serde::de::{self, MapAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize};
 use url::{Host, Url};
 
 const MAX_REDIRECTS: usize = 5;
@@ -36,7 +37,46 @@ pub struct ImageHeaderRule {
     /// ("*.example.com", which does not match "example.com" itself).
     /// Internationalized domains must be written in punycode.
     pub hosts: Vec<String>,
+    #[serde(deserialize_with = "deserialize_headers")]
     pub headers: std::collections::BTreeMap<String, String>,
+}
+
+/// Deserialize headers without allowing duplicate names (including names
+/// that differ only by ASCII case). A plain BTreeMap deserializer would silently
+/// keep the last duplicate before manifest validation can inspect it.
+fn deserialize_headers<'de, D>(deserializer: D) -> Result<BTreeMap<String, String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct HeadersVisitor;
+
+    impl<'de> Visitor<'de> for HeadersVisitor {
+        type Value = BTreeMap<String, String>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("an object containing unique HTTP header names and string values")
+        }
+
+        fn visit_map<M>(self, mut map: M) -> Result<Self::Value, M::Error>
+        where
+            M: MapAccess<'de>,
+        {
+            let mut headers = BTreeMap::new();
+            while let Some((name, value)) = map.next_entry::<String, String>()? {
+                let parsed =
+                    HeaderName::from_bytes(name.as_bytes()).map_err(de::Error::custom)?;
+                let normalized = parsed.as_str().to_owned();
+                if headers.insert(normalized.clone(), value).is_some() {
+                    return Err(de::Error::custom(format!(
+                        "duplicate HTTP header name {normalized:?}"
+                    )));
+                }
+            }
+            Ok(headers)
+        }
+    }
+
+    deserializer.deserialize_map(HeadersVisitor)
 }
 
 /// Lowercases header names and rejects anything unsafe to send.
