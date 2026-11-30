@@ -61,15 +61,6 @@ impl From<Manifest> for ExtensionInfo {
             content_kinds: manifest.content_types.into_iter().map(Into::into).collect(),
             capabilities: manifest.capabilities.into_iter().map(Into::into).collect(),
             allowed_origins: manifest.allowed_origins,
-            image_headers: manifest
-                .image_headers
-                .0
-                .into_iter()
-                .map(|rule| ImageHeaderRuleInfo {
-                    hosts: rule.hosts,
-                    headers: rule.headers.into_iter().collect(),
-                })
-                .collect(),
         }
     }
 }
