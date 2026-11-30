@@ -264,6 +264,7 @@ pub async fn fetch_image(
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HeaderError {
+    InvalidImageUrl,
     NoHosts,
     InvalidHost(String),
     ForbiddenHeader(String),
@@ -276,6 +277,7 @@ pub enum HeaderError {
 impl fmt::Display for HeaderError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidImageUrl => write!(f, "image URL must be a valid http(s) URL"),
             Self::NoHosts => write!(f, "an image header rule has no hosts"),
             Self::InvalidHost(host) => write!(f, "invalid host pattern {host:?}"),
             Self::ForbiddenHeader(name) => write!(f, "header {name:?} is not allowed"),
