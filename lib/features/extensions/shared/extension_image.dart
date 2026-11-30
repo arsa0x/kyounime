@@ -106,8 +106,11 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
   Future<Uint8List> _download(ExtensionImageProvider key) async {
     var current = Uri.parse(key.url);
+
     if (!_isHttpUrl(current)) {
-      throw const FormatException('Only HTTP and HTTPS image URLs are supported.');
+      throw const FormatException(
+        'Only HTTP and HTTPS image URLs are supported.',
+      );
     }
 
     final initialOrigin = _origin(current);
@@ -115,7 +118,9 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
     for (var redirects = 0; redirects <= _maxRedirects; redirects++) {
       if (!_isHttpUrl(current)) {
-        throw const FormatException('The image redirect target is not HTTP or HTTPS.');
+        throw const FormatException(
+          'The image redirect target is not HTTP or HTTPS.',
+        );
       }
 
       final resolvedHeaders = ExtensionService.instance.resolveImageHeaders(
@@ -124,7 +129,11 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       );
       final requestHeaders = <String, String>{...resolvedHeaders};
 
-      leftInitialOrigin = leftInitialOrigin || _origin(current) != initialOrigin;
+      debugPrint('Image URL: $current');
+      debugPrint('Resolved headers: $resolvedHeaders');
+
+      leftInitialOrigin =
+          leftInitialOrigin || _origin(current) != initialOrigin;
       if (!leftInitialOrigin && key.headers != null) {
         for (final entry in key.headers!.entries) {
           final name = entry.key.toLowerCase();
@@ -160,12 +169,16 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
         final location = response.headers.value(HttpHeaders.locationHeader);
         await response.drain<void>();
         if (location == null || location.isEmpty) {
-          throw const HttpException('The image redirect did not include a Location header.');
+          throw const HttpException(
+            'The image redirect did not include a Location header.',
+          );
         }
 
         final next = current.resolve(location);
         if (current.scheme == 'https' && next.scheme == 'http') {
-          throw const HttpException('HTTPS to HTTP image redirects are not allowed.');
+          throw const HttpException(
+            'HTTPS to HTTP image redirects are not allowed.',
+          );
         }
 
         current = next;
@@ -174,6 +187,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
       if (status < 200 || status >= 300) {
         await response.drain<void>();
+        debugPrint('Image HTTP status: $status');
         throw HttpException('Image request failed with HTTP $status.');
       }
 
