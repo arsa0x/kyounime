@@ -167,7 +167,10 @@ class ExtensionService {
       final extensionDirectory = Directory(
         '${root.path}${Platform.pathSeparator}$extensionId',
       );
-      if (await FileSystemEntity.type(extensionDirectory.path, followLinks: false) !=
+      if (await FileSystemEntity.type(
+            extensionDirectory.path,
+            followLinks: false,
+          ) !=
           FileSystemEntityType.directory) {
         return null;
       }
