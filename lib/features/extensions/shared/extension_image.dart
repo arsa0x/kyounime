@@ -149,14 +149,48 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
       final request = await _client.getUrl(current).timeout(_requestTimeout);
       request.followRedirects = false;
-      for (final entry in requestHeaders.entries) {
-        if (entry.key.toLowerCase() == HttpHeaders.hostHeader) {
-          // Host is normally derived from the URL, but some origins require
-          // the explicit value declared by the extension manifest.
-          request.headers.host = entry.value;
-          continue;
+
+      // NetworkImage applies its header map in insertion order using add().
+      // FRB/Rust returns a HashMap, so restore the order used by the previous
+      // Animein Image.network implementation before writing request headers.
+      const preferredHeaderOrder = [
+        'accept',
+        'accept-language',
+        'host',
+        'referer',
+        'user-agent',
+      ];
+      final orderedHeaders = <MapEntry<String, String>>[];
+      for (final name in preferredHeaderOrder) {
+        for (final entry in requestHeaders.entries) {
+          if (entry.key.toLowerCase() == name) {
+            orderedHeaders.add(entry);
+            break;
+          }
         }
-        request.headers.set(entry.key, entry.value);
+      }
+      final remainingHeaders = requestHeaders.entries
+          .where(
+            (entry) => !preferredHeaderOrder.contains(entry.key.toLowerCase()),
+          )
+          .toList()
+        ..sort(
+          (a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()),
+        );
+      orderedHeaders.addAll(remainingHeaders);
+
+      for (final entry in orderedHeaders) {
+        // Use the same API as Flutter's NetworkImage implementation. This
+        // includes explicit Host overrides supplied by extension manifests.
+        request.headers.add(entry.key, entry.value);
+      }
+
+      if (kDebugMode) {
+        final outgoingHeaders = <String, String>{};
+        request.headers.forEach((name, values) {
+          outgoingHeaders[name] = values.join(', ');
+        });
+        debugPrint('Outgoing image request headers: $outgoingHeaders');
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -192,8 +226,38 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       }
 
       if (status < 200 || status >= 300) {
-        await response.drain<void>();
-        debugPrint('Image HTTP status: $status');
+        if (kDebugMode) {
+          final diagnosticHeaders = <String, String>{};
+          response.headers.forEach((name, values) {
+            if (const {
+              'server',
+              'content-type',
+              'content-length',
+              'content-encoding',
+              'location',
+              'via',
+              'cf-ray',
+              'x-cache',
+              'x-served-by',
+            }.contains(name.toLowerCase())) {
+              diagnosticHeaders[name] = values.join(', ');
+            }
+          });
+          debugPrint('Image response headers: $diagnosticHeaders');
+        }
+
+        final bodyPrefix = BytesBuilder(copy: false);
+        await for (final chunk in response.timeout(_requestTimeout)) {
+          final remaining = 512 - bodyPrefix.length;
+          if (remaining <= 0) break;
+          bodyPrefix.add(chunk.take(remaining).toList());
+          if (bodyPrefix.length >= 512) break;
+        }
+        if (kDebugMode && bodyPrefix.length > 0) {
+          debugPrint(
+            'Image error response body: ${String.fromCharCodes(bodyPrefix.takeBytes())}',
+          );
+        }
         throw HttpException('Image request failed with HTTP $status.');
       }
 
