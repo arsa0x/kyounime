@@ -127,7 +127,16 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
       leftInitialOrigin = leftInitialOrigin || _origin(current) != initialOrigin;
       if (!leftInitialOrigin && key.headers != null) {
-        requestHeaders.addAll(key.headers!);
+        for (final entry in key.headers!.entries) {
+          final name = entry.key.toLowerCase();
+          if (!_isValidHeaderName(entry.key) ||
+              _forbiddenHeaders.contains(name) ||
+              entry.value.contains(RegExp(r'[\\r\\n]'))) {
+            throw FormatException('Invalid image request header: ${entry.key}');
+          }
+          requestHeaders.removeWhere((key, _) => key.toLowerCase() == name);
+          requestHeaders[entry.key] = entry.value;
+        }
       }
 
       final request = await _client.getUrl(current).timeout(_requestTimeout);
@@ -187,6 +196,27 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
 
     throw const HttpException('The image exceeded the redirect limit.');
   }
+
+  static const Set<String> _forbiddenHeaders = {
+    'connection',
+    'content-length',
+    'expect',
+    'host',
+    'keep-alive',
+    'proxy-authorization',
+    'proxy-connection',
+    'te',
+    'trailer',
+    'transfer-encoding',
+    'upgrade',
+  };
+
+  static final RegExp _headerNamePattern = RegExp(
+    r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+  );
+
+  static bool _isValidHeaderName(String name) =>
+      _headerNamePattern.hasMatch(name);
 
   static bool _isHttpUrl(Uri uri) =>
       (uri.scheme == 'http' || uri.scheme == 'https') &&
