@@ -36,7 +36,7 @@ pub struct ImageHeaderRule {
     /// ("*.example.com", which does not match "example.com" itself).
     /// Internationalized domains must be written in punycode.
     pub hosts: Vec<String>,
-    pub headers: BTreeMap<String, String>,
+    pub headers: std::collections::BTreeMap<String, String>,
 }
 
 /// Lowercases header names and rejects anything unsafe to send.
@@ -99,7 +99,7 @@ fn host_matches(pattern: &str, host: &str) -> bool {
 /// The validated `image_headers` list of one extension.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<ImageHeaderRule>", into = "Vec<ImageHeaderRule>")]
-pub struct ImageHeaders(Vec<ImageHeaderRule>);
+pub struct ImageHeaders(pub Vec<ImageHeaderRule>);
 
 impl TryFrom<Vec<ImageHeaderRule>> for ImageHeaders {
     type Error = HeaderError;

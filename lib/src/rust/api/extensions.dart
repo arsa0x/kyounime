@@ -4,127 +4,75 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `call_error`
 
-/// Start the extension system with default settings. Safe to call again (for
+            // These functions are ignored because they are not marked as `pub`: `call_error`
+
+
+            /// Start the extension system with default settings. Safe to call again (for
 /// example after a hot restart); later calls are ignored.
 ///
 /// `root_dir` is where extensions live, one folder each. Pass an app-private
 /// directory.
-Future<void> initExtensions({required String rootDir}) =>
-    RustLib.instance.api.crateApiExtensionsInitExtensions(rootDir: rootDir);
+Future<void>  initExtensions({required String rootDir }) => RustLib.instance.api.crateApiExtensionsInitExtensions(rootDir: rootDir);
 
 /// Like `init_extensions`, with custom limits.
-Future<void> initExtensionsWith({required ExtensionsConfig config}) =>
-    RustLib.instance.api.crateApiExtensionsInitExtensionsWith(config: config);
+Future<void>  initExtensionsWith({required ExtensionsConfig config }) => RustLib.instance.api.crateApiExtensionsInitExtensionsWith(config: config);
 
 /// Installed extensions, sorted by name. Cheap: it only reads manifests.
-List<ExtensionInfo> listExtensions() =>
-    RustLib.instance.api.crateApiExtensionsListExtensions();
+List<ExtensionInfo>  listExtensions() => RustLib.instance.api.crateApiExtensionsListExtensions();
 
 /// Installed extensions that can do `capability`, optionally only anime or
 /// only manga sources.
-List<ExtensionInfo> listExtensionsSupporting({
-  required CapabilityKind capability,
-  required List<ContentKind> contentKinds,
-}) => RustLib.instance.api.crateApiExtensionsListExtensionsSupporting(
-  capability: capability,
-  contentKinds: contentKinds,
-);
+List<ExtensionInfo>  listExtensionsSupporting({required CapabilityKind capability , required List<ContentKind> contentKinds }) => RustLib.instance.api.crateApiExtensionsListExtensionsSupporting(capability: capability, contentKinds: contentKinds);
 
-ExtensionInfo? getExtension({required String id}) =>
-    RustLib.instance.api.crateApiExtensionsGetExtension(id: id);
+ExtensionInfo?  getExtension({required String id }) => RustLib.instance.api.crateApiExtensionsGetExtension(id: id);
 
 /// Folders that could not be loaded by the last scan, and why.
-List<BrokenExtensionInfo> brokenExtensions() =>
-    RustLib.instance.api.crateApiExtensionsBrokenExtensions();
+List<BrokenExtensionInfo>  brokenExtensions() => RustLib.instance.api.crateApiExtensionsBrokenExtensions();
 
 /// Install or update an extension from the bytes of a zip file.
 ///
 /// The package is checked and test-loaded before it replaces anything, so a
 /// broken update leaves the installed version working.
-Future<InstallResult> installExtension({required List<int> package}) =>
-    RustLib.instance.api.crateApiExtensionsInstallExtension(package: package);
+Future<InstallResult>  installExtension({required List<int> package }) => RustLib.instance.api.crateApiExtensionsInstallExtension(package: package);
 
 /// Like `install_extension`, reading the zip from a file path (for example
 /// one returned by a file picker) without copying it through Dart.
-Future<InstallResult> installExtensionFromFile({required String path}) =>
-    RustLib.instance.api.crateApiExtensionsInstallExtensionFromFile(path: path);
+Future<InstallResult>  installExtensionFromFile({required String path }) => RustLib.instance.api.crateApiExtensionsInstallExtensionFromFile(path: path);
 
-Future<void> uninstallExtension({required String id}) =>
-    RustLib.instance.api.crateApiExtensionsUninstallExtension(id: id);
+Future<void>  uninstallExtension({required String id }) => RustLib.instance.api.crateApiExtensionsUninstallExtension(id: id);
 
 /// Re-read the extensions folder, for extensions copied in by hand while
 /// developing. Also reloads edited scripts.
-Future<void> rescanExtensions() =>
-    RustLib.instance.api.crateApiExtensionsRescanExtensions();
+Future<void>  rescanExtensions() => RustLib.instance.api.crateApiExtensionsRescanExtensions();
 
 /// Free the memory of extensions unused for longer than the idle timeout.
 /// Returns how many were freed. Call it from a timer or when the app goes to
 /// the background; running extensions restart on demand.
-int evictIdleExtensions() =>
-    RustLib.instance.api.crateApiExtensionsEvictIdleExtensions();
+int  evictIdleExtensions() => RustLib.instance.api.crateApiExtensionsEvictIdleExtensions();
 
 /// Free every running extension (for example on a low memory warning).
-void unloadAllExtensions() =>
-    RustLib.instance.api.crateApiExtensionsUnloadAllExtensions();
+void  unloadAllExtensions() => RustLib.instance.api.crateApiExtensionsUnloadAllExtensions();
 
 /// How many extensions are in memory right now. Mostly for diagnostics.
-int runningExtensionCount() =>
-    RustLib.instance.api.crateApiExtensionsRunningExtensionCount();
+int  runningExtensionCount() => RustLib.instance.api.crateApiExtensionsRunningExtensionCount();
 
 /// Titles currently airing / recently updated. Pages start at 1.
-Future<ContentPage> fetchOngoing({
-  required String extensionId,
-  required int page,
-}) => RustLib.instance.api.crateApiExtensionsFetchOngoing(
-  extensionId: extensionId,
-  page: page,
-);
+Future<ContentPage>  fetchOngoing({required String extensionId , required int page }) => RustLib.instance.api.crateApiExtensionsFetchOngoing(extensionId: extensionId, page: page);
 
-Future<ContentPage> fetchTrending({
-  required String extensionId,
-  required int page,
-}) => RustLib.instance.api.crateApiExtensionsFetchTrending(
-  extensionId: extensionId,
-  page: page,
-);
+Future<ContentPage>  fetchTrending({required String extensionId , required int page }) => RustLib.instance.api.crateApiExtensionsFetchTrending(extensionId: extensionId, page: page);
 
-Future<ContentPage> searchExtension({
-  required String extensionId,
-  required String query,
-  required int page,
-}) => RustLib.instance.api.crateApiExtensionsSearchExtension(
-  extensionId: extensionId,
-  query: query,
-  page: page,
-);
+Future<ContentPage>  searchExtension({required String extensionId , required String query , required int page }) => RustLib.instance.api.crateApiExtensionsSearchExtension(extensionId: extensionId, query: query, page: page);
 
 /// `content_id` is the `id` of a `ContentSummary`.
-Future<ContentDetails> fetchDetails({
-  required String extensionId,
-  required String contentId,
-}) => RustLib.instance.api.crateApiExtensionsFetchDetails(
-  extensionId: extensionId,
-  contentId: contentId,
-);
+Future<ContentDetails>  fetchDetails({required String extensionId , required String contentId }) => RustLib.instance.api.crateApiExtensionsFetchDetails(extensionId: extensionId, contentId: contentId);
 
 /// Resolve the `media` capability: streams (anime) or page images (manga)
 /// for one episode or chapter. Apply each item's `headers` when loading it.
-Future<List<MediaSource>> fetchSources({
-  required String extensionId,
-  required String contentId,
-  required String episodeId,
-}) => RustLib.instance.api.crateApiExtensionsFetchSources(
-  extensionId: extensionId,
-  contentId: contentId,
-  episodeId: episodeId,
-);
+Future<List<MediaSource>>  fetchSources({required String extensionId , required String contentId , required String episodeId }) => RustLib.instance.api.crateApiExtensionsFetchSources(extensionId: extensionId, contentId: contentId, episodeId: episodeId);
 
 /// Search every installed source that can search and return each source's
 /// answer as soon as it arrives, so the UI fills in progressively. A failing
@@ -136,16 +84,7 @@ Future<List<MediaSource>> fetchSources({
 ///
 /// `concurrency` (default 4) is how many websites are queried at once, and
 /// `timeout_secs` (default 15) the deadline for each source.
-Stream<SourceSearchResult> searchAllExtensions({
-  required String query,
-  required int page,
-  required List<ContentKind> contentKinds,
-  int? concurrency,
-  int? timeoutSecs,
-}) => RustLib.instance.api.crateApiExtensionsSearchAllExtensions(
-  query: query,
-  page: page,
-  contentKinds: contentKinds,
-  concurrency: concurrency,
-  timeoutSecs: timeoutSecs,
-);
+Stream<SourceSearchResult>  searchAllExtensions({required String query , required int page , required List<ContentKind> contentKinds , int? concurrency , int? timeoutSecs }) => RustLib.instance.api.crateApiExtensionsSearchAllExtensions(query: query, page: page, contentKinds: contentKinds, concurrency: concurrency, timeoutSecs: timeoutSecs);
+
+            
+            

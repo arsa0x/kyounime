@@ -4,31 +4,27 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import 'types.dart';
 
-/// The official catalog's address, for apps that let users pick another one.
-String defaultCatalogUrl() =>
-    RustLib.instance.api.crateApiCatalogDefaultCatalogUrl();
+
+            
+
+            /// The official catalog's address, for apps that let users pick another one.
+String  defaultCatalogUrl() => RustLib.instance.api.crateApiCatalogDefaultCatalogUrl();
 
 /// Download the catalog and merge in what is installed.
 ///
 /// `catalog_url` defaults to the official catalog and must be https. Needs a
 /// network connection; failures have kind `Network` or `InvalidCatalog`.
-Future<CatalogListing> fetchCatalog({String? catalogUrl}) =>
-    RustLib.instance.api.crateApiCatalogFetchCatalog(catalogUrl: catalogUrl);
+Future<CatalogListing>  fetchCatalog({String? catalogUrl }) => RustLib.instance.api.crateApiCatalogFetchCatalog(catalogUrl: catalogUrl);
 
 /// Install `id` from the catalog, or update it to the catalog's version.
 ///
 /// Fails with `Network`, `ChecksumMismatch`, `Incompatible`, `InvalidCatalog`
 /// (including "not in the catalog") or any install error such as
 /// `InvalidPackage`. A failed install leaves the current version untouched.
-Future<InstallResult> installCatalogExtension({
-  String? catalogUrl,
-  required String id,
-}) => RustLib.instance.api.crateApiCatalogInstallCatalogExtension(
-  catalogUrl: catalogUrl,
-  id: id,
-);
+Future<InstallResult>  installCatalogExtension({String? catalogUrl , required String id }) => RustLib.instance.api.crateApiCatalogInstallCatalogExtension(catalogUrl: catalogUrl, id: id);
+
+            
+            

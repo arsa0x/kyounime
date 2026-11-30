@@ -4,12 +4,13 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import 'types.dart';
 
-/// Resolve `source` into a playable stream.
+
+            
+
+            /// Resolve `source` into a playable stream.
 ///
 /// Call it when the user picks a source, right before playback, and pass the
 /// returned `headers` to the player: the URL is often signed and short lived.
@@ -17,5 +18,7 @@ import 'types.dart';
 /// (no resolver for this provider, or not an http(s) URL) or `MediaResolve`
 /// (network error, or no stream found in the page). One failing source never
 /// affects the others: resolve them independently.
-Future<ResolvedMedia> resolveMedia({required MediaSource source}) =>
-    RustLib.instance.api.crateApiMediaResolveMedia(source: source);
+Future<ResolvedMedia>  resolveMedia({required MediaSource source }) => RustLib.instance.api.crateApiMediaResolveMedia(source: source);
+
+            
+            

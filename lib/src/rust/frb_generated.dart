@@ -5,2466 +5,1833 @@
 
 import 'api/catalog.dart';
 import 'api/extensions.dart';
+import 'api/image_headers.dart';
 import 'api/media.dart';
 import 'api/types.dart';
-
 import 'dart:async';
 import 'dart:convert';
-
+import 'extension/image_headers.dart';
 import 'frb_generated.dart';
-import 'frb_generated.io.dart'
-    if (dart.library.js_interop) 'frb_generated.web.dart';
-
+import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'lib.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-/// Main entrypoint of the Rust API
-class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
-  @internal
-  static final instance = RustLib._();
 
-  RustLib._();
+                /// Main entrypoint of the Rust API
+                class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
+                  @internal
+                  static final instance = RustLib._();
 
-  /// Initialize flutter_rust_bridge
-  static Future<void> init({
-    RustLibApi? api,
-    BaseHandler? handler,
-    ExternalLibrary? externalLibrary,
-    bool forceSameCodegenVersion = true,
-  }) async {
-    await instance.initImpl(
-      api: api,
-      handler: handler,
-      externalLibrary: externalLibrary,
-      forceSameCodegenVersion: forceSameCodegenVersion,
-    );
-  }
+                  RustLib._();
 
-  /// Initialize flutter_rust_bridge in mock mode.
-  /// No libraries for FFI are loaded.
-  static void initMock({required RustLibApi api}) {
-    instance.initMockImpl(api: api);
-  }
+                  /// Initialize flutter_rust_bridge
+                  static Future<void> init({
+                    RustLibApi? api,
+                    BaseHandler? handler,
+                    ExternalLibrary? externalLibrary,
+                    bool forceSameCodegenVersion = true,
+                  }) async {
+                    await instance.initImpl(
+                      api: api,
+                      handler: handler,
+                      externalLibrary: externalLibrary,
+                      forceSameCodegenVersion: forceSameCodegenVersion,
+                    );
+                  }
 
-  /// Dispose flutter_rust_bridge
-  ///
-  /// The call to this function is optional, since flutter_rust_bridge (and everything else)
-  /// is automatically disposed when the app stops.
-  static void dispose() => instance.disposeImpl();
+                  /// Initialize flutter_rust_bridge in mock mode.
+                  /// No libraries for FFI are loaded.
+                  static void initMock({
+                    required RustLibApi api,
+                  }) {
+                    instance.initMockImpl(
+                      api: api,
+                    );
+                  }
 
-  @override
-  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor =>
-      RustLibApiImpl.new;
+                  /// Dispose flutter_rust_bridge
+                  ///
+                  /// The call to this function is optional, since flutter_rust_bridge (and everything else)
+                  /// is automatically disposed when the app stops.
+                  static void dispose() => instance.disposeImpl();
 
-  @override
-  WireConstructor<RustLibWire> get wireConstructor =>
-      RustLibWire.fromExternalLibrary;
+                  @override
+                  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor => RustLibApiImpl.new;
 
-  @override
-  Future<void> executeRustInitializers() async {
-    await api.crateApiExtensionsInitApp();
-  }
+                  @override
+                  WireConstructor<RustLibWire> get wireConstructor => RustLibWire.fromExternalLibrary;
 
-  @override
-  ExternalLibraryLoaderConfig get defaultExternalLibraryLoaderConfig =>
-      kDefaultExternalLibraryLoaderConfig;
+                  @override
+                  Future<void> executeRustInitializers() async {
+                    await api.crateApiExtensionsInitApp();
 
-  @override
-  String get codegenVersion => '2.13.0';
+                    
+                  }
 
-  @override
-  int get rustContentHash => 1709959729;
+                  @override
+                  ExternalLibraryLoaderConfig get defaultExternalLibraryLoaderConfig => kDefaultExternalLibraryLoaderConfig;
 
-  static const kDefaultExternalLibraryLoaderConfig =
-      ExternalLibraryLoaderConfig(
-        stem: 'rust_lib_kyounime',
-        ioDirectory: 'rust/target/release/',
-        webPrefix: 'pkg/',
-        wasmBindgenName: 'wasm_bindgen',
-      );
-}
+                  @override
+                  String get codegenVersion => '2.13.0';
 
-abstract class RustLibApi extends BaseApi {
-  List<BrokenExtensionInfo> crateApiExtensionsBrokenExtensions();
+                  @override
+                  int get rustContentHash => -1789519023;
 
-  String crateApiCatalogDefaultCatalogUrl();
+                  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
+                    stem: 'rust_lib_kyounime',
+                    ioDirectory: 'rust/target/release/',
+                    webPrefix: 'pkg/',
+                    wasmBindgenName: 'wasm_bindgen',
+                  );
+                }
+                
 
-  int crateApiExtensionsEvictIdleExtensions();
+                abstract class RustLibApi extends BaseApi {
+                  List<BrokenExtensionInfo> crateApiExtensionsBrokenExtensions();
 
-  Future<CatalogListing> crateApiCatalogFetchCatalog({String? catalogUrl});
+String crateApiCatalogDefaultCatalogUrl();
 
-  Future<ContentDetails> crateApiExtensionsFetchDetails({
-    required String extensionId,
-    required String contentId,
-  });
+int crateApiExtensionsEvictIdleExtensions();
 
-  Future<ContentPage> crateApiExtensionsFetchOngoing({
-    required String extensionId,
-    required int page,
-  });
+Future<CatalogListing> crateApiCatalogFetchCatalog({String? catalogUrl });
 
-  Future<List<MediaSource>> crateApiExtensionsFetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  });
+Future<ContentDetails> crateApiExtensionsFetchDetails({required String extensionId , required String contentId });
 
-  Future<ContentPage> crateApiExtensionsFetchTrending({
-    required String extensionId,
-    required int page,
-  });
+Future<ContentPage> crateApiExtensionsFetchOngoing({required String extensionId , required int page });
 
-  ExtensionInfo? crateApiExtensionsGetExtension({required String id});
+Future<List<MediaSource>> crateApiExtensionsFetchSources({required String extensionId , required String contentId , required String episodeId });
 
-  Future<void> crateApiExtensionsInitApp();
+Future<ContentPage> crateApiExtensionsFetchTrending({required String extensionId , required int page });
 
-  Future<void> crateApiExtensionsInitExtensions({required String rootDir});
+ExtensionInfo? crateApiExtensionsGetExtension({required String id });
 
-  Future<void> crateApiExtensionsInitExtensionsWith({
-    required ExtensionsConfig config,
-  });
+Future<BTreeMapStringString> crateApiImageHeadersImageHeadersFor({required ImageHeaders rules , required String imageUrl , required BTreeMapStringString overrides });
 
-  Future<InstallResult> crateApiCatalogInstallCatalogExtension({
-    String? catalogUrl,
-    required String id,
-  });
+Future<void> crateApiExtensionsInitApp();
 
-  Future<InstallResult> crateApiExtensionsInstallExtension({
-    required List<int> package,
-  });
+Future<void> crateApiExtensionsInitExtensions({required String rootDir });
 
-  Future<InstallResult> crateApiExtensionsInstallExtensionFromFile({
-    required String path,
-  });
+Future<void> crateApiExtensionsInitExtensionsWith({required ExtensionsConfig config });
 
-  List<ExtensionInfo> crateApiExtensionsListExtensions();
+Future<InstallResult> crateApiCatalogInstallCatalogExtension({String? catalogUrl , required String id });
 
-  List<ExtensionInfo> crateApiExtensionsListExtensionsSupporting({
-    required CapabilityKind capability,
-    required List<ContentKind> contentKinds,
-  });
+Future<InstallResult> crateApiExtensionsInstallExtension({required List<int> package });
 
-  Future<void> crateApiExtensionsRescanExtensions();
+Future<InstallResult> crateApiExtensionsInstallExtensionFromFile({required String path });
 
-  Future<ResolvedMedia> crateApiMediaResolveMedia({
-    required MediaSource source,
-  });
+List<ExtensionInfo> crateApiExtensionsListExtensions();
 
-  int crateApiExtensionsRunningExtensionCount();
+List<ExtensionInfo> crateApiExtensionsListExtensionsSupporting({required CapabilityKind capability , required List<ContentKind> contentKinds });
 
-  Stream<SourceSearchResult> crateApiExtensionsSearchAllExtensions({
-    required String query,
-    required int page,
-    required List<ContentKind> contentKinds,
-    int? concurrency,
-    int? timeoutSecs,
-  });
+Future<void> crateApiExtensionsRescanExtensions();
 
-  Future<ContentPage> crateApiExtensionsSearchExtension({
-    required String extensionId,
-    required String query,
-    required int page,
-  });
+Future<ResolvedMedia> crateApiMediaResolveMedia({required MediaSource source });
 
-  Future<void> crateApiExtensionsUninstallExtension({required String id});
+int crateApiExtensionsRunningExtensionCount();
 
-  void crateApiExtensionsUnloadAllExtensions();
-}
+Stream<SourceSearchResult> crateApiExtensionsSearchAllExtensions({required String query , required int page , required List<ContentKind> contentKinds , int? concurrency , int? timeoutSecs });
 
-class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
-  RustLibApiImpl({
-    required super.handler,
-    required super.wire,
-    required super.generalizedFrbRustBinding,
-    required super.portManager,
-  });
+Future<ContentPage> crateApiExtensionsSearchExtension({required String extensionId , required String query , required int page });
 
-  @override
-  List<BrokenExtensionInfo> crateApiExtensionsBrokenExtensions() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
-        },
-        codec: SseCodec(
+Future<void> crateApiExtensionsUninstallExtension({required String id });
+
+void crateApiExtensionsUnloadAllExtensions();
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_BTreeMapStringString;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_BTreeMapStringString;
+
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_BTreeMapStringStringPtr;
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_ImageHeaderRule;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_ImageHeaderRule;
+
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ImageHeaderRulePtr;
+
+
+                }
+                
+
+                class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
+                  RustLibApiImpl({
+                    required super.handler,
+                    required super.wire,
+                    required super.generalizedFrbRustBinding,
+                    required super.portManager,
+                  });
+
+                  @override List<BrokenExtensionInfo> crateApiExtensionsBrokenExtensions()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_list_broken_extension_info,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsBrokenExtensionsConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsBrokenExtensionsConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsBrokenExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "broken_extensions", argNames: []);
 
-  @override
-  String crateApiCatalogDefaultCatalogUrl() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsBrokenExtensionsConstMeta => const TaskConstMeta(
+            debugName: "broken_extensions",
+            argNames: [],
+        );
+        
+
+@override String crateApiCatalogDefaultCatalogUrl()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_String,
           decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCatalogDefaultCatalogUrlConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiCatalogDefaultCatalogUrlConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiCatalogDefaultCatalogUrlConstMeta =>
-      const TaskConstMeta(debugName: "default_catalog_url", argNames: []);
 
-  @override
-  int crateApiExtensionsEvictIdleExtensions() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiCatalogDefaultCatalogUrlConstMeta => const TaskConstMeta(
+            debugName: "default_catalog_url",
+            argNames: [],
+        );
+        
+
+@override int crateApiExtensionsEvictIdleExtensions()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_u_32,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsEvictIdleExtensionsConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsEvictIdleExtensionsConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsEvictIdleExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "evict_idle_extensions", argNames: []);
 
-  @override
-  Future<CatalogListing> crateApiCatalogFetchCatalog({String? catalogUrl}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_opt_String(catalogUrl, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 4,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsEvictIdleExtensionsConstMeta => const TaskConstMeta(
+            debugName: "evict_idle_extensions",
+            argNames: [],
+        );
+        
+
+@override Future<CatalogListing> crateApiCatalogFetchCatalog({String? catalogUrl })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_opt_String(catalogUrl, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_catalog_listing,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiCatalogFetchCatalogConstMeta,
-        argValues: [catalogUrl],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiCatalogFetchCatalogConstMeta,
+            argValues: [catalogUrl],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiCatalogFetchCatalogConstMeta =>
-      const TaskConstMeta(debugName: "fetch_catalog", argNames: ["catalogUrl"]);
 
-  @override
-  Future<ContentDetails> crateApiExtensionsFetchDetails({
-    required String extensionId,
-    required String contentId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(extensionId, serializer);
-          sse_encode_String(contentId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 5,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiCatalogFetchCatalogConstMeta => const TaskConstMeta(
+            debugName: "fetch_catalog",
+            argNames: ["catalogUrl"],
+        );
+        
+
+@override Future<ContentDetails> crateApiExtensionsFetchDetails({required String extensionId , required String contentId })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(extensionId, serializer);
+sse_encode_String(contentId, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_content_details,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsFetchDetailsConstMeta,
-        argValues: [extensionId, contentId],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsFetchDetailsConstMeta,
+            argValues: [extensionId, contentId],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsFetchDetailsConstMeta =>
-      const TaskConstMeta(
-        debugName: "fetch_details",
-        argNames: ["extensionId", "contentId"],
-      );
 
-  @override
-  Future<ContentPage> crateApiExtensionsFetchOngoing({
-    required String extensionId,
-    required int page,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(extensionId, serializer);
-          sse_encode_u_32(page, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 6,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsFetchDetailsConstMeta => const TaskConstMeta(
+            debugName: "fetch_details",
+            argNames: ["extensionId", "contentId"],
+        );
+        
+
+@override Future<ContentPage> crateApiExtensionsFetchOngoing({required String extensionId , required int page })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(extensionId, serializer);
+sse_encode_u_32(page, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_content_page,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsFetchOngoingConstMeta,
-        argValues: [extensionId, page],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsFetchOngoingConstMeta,
+            argValues: [extensionId, page],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsFetchOngoingConstMeta =>
-      const TaskConstMeta(
-        debugName: "fetch_ongoing",
-        argNames: ["extensionId", "page"],
-      );
 
-  @override
-  Future<List<MediaSource>> crateApiExtensionsFetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(extensionId, serializer);
-          sse_encode_String(contentId, serializer);
-          sse_encode_String(episodeId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 7,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsFetchOngoingConstMeta => const TaskConstMeta(
+            debugName: "fetch_ongoing",
+            argNames: ["extensionId", "page"],
+        );
+        
+
+@override Future<List<MediaSource>> crateApiExtensionsFetchSources({required String extensionId , required String contentId , required String episodeId })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(extensionId, serializer);
+sse_encode_String(contentId, serializer);
+sse_encode_String(episodeId, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_list_media_source,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsFetchSourcesConstMeta,
-        argValues: [extensionId, contentId, episodeId],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsFetchSourcesConstMeta,
+            argValues: [extensionId, contentId, episodeId],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsFetchSourcesConstMeta =>
-      const TaskConstMeta(
-        debugName: "fetch_sources",
-        argNames: ["extensionId", "contentId", "episodeId"],
-      );
 
-  @override
-  Future<ContentPage> crateApiExtensionsFetchTrending({
-    required String extensionId,
-    required int page,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(extensionId, serializer);
-          sse_encode_u_32(page, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 8,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsFetchSourcesConstMeta => const TaskConstMeta(
+            debugName: "fetch_sources",
+            argNames: ["extensionId", "contentId", "episodeId"],
+        );
+        
+
+@override Future<ContentPage> crateApiExtensionsFetchTrending({required String extensionId , required int page })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(extensionId, serializer);
+sse_encode_u_32(page, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_content_page,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsFetchTrendingConstMeta,
-        argValues: [extensionId, page],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsFetchTrendingConstMeta,
+            argValues: [extensionId, page],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsFetchTrendingConstMeta =>
-      const TaskConstMeta(
-        debugName: "fetch_trending",
-        argNames: ["extensionId", "page"],
-      );
 
-  @override
-  ExtensionInfo? crateApiExtensionsGetExtension({required String id}) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(id, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsFetchTrendingConstMeta => const TaskConstMeta(
+            debugName: "fetch_trending",
+            argNames: ["extensionId", "page"],
+        );
+        
+
+@override ExtensionInfo? crateApiExtensionsGetExtension({required String id })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(id, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_extension_info,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsGetExtensionConstMeta,
-        argValues: [id],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsGetExtensionConstMeta,
+            argValues: [id],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsGetExtensionConstMeta =>
-      const TaskConstMeta(debugName: "get_extension", argNames: ["id"]);
 
-  @override
-  Future<void> crateApiExtensionsInitApp() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 10,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsGetExtensionConstMeta => const TaskConstMeta(
+            debugName: "get_extension",
+            argNames: ["id"],
+        );
+        
+
+@override Future<BTreeMapStringString> crateApiImageHeadersImageHeadersFor({required ImageHeaders rules , required String imageUrl , required BTreeMapStringString overrides })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_box_autoadd_image_headers(rules, serializer);
+sse_encode_String(imageUrl, serializer);
+sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(overrides, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString,
+          decodeErrorData: sse_decode_header_error,
+        )
+        ,
+            constMeta: kCrateApiImageHeadersImageHeadersForConstMeta,
+            argValues: [rules, imageUrl, overrides],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiImageHeadersImageHeadersForConstMeta => const TaskConstMeta(
+            debugName: "image_headers_for",
+            argNames: ["rules", "imageUrl", "overrides"],
+        );
+        
+
+@override Future<void> crateApiExtensionsInitApp()  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: null,
-        ),
-        constMeta: kCrateApiExtensionsInitAppConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsInitAppConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsInitAppConstMeta =>
-      const TaskConstMeta(debugName: "init_app", argNames: []);
 
-  @override
-  Future<void> crateApiExtensionsInitExtensions({required String rootDir}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(rootDir, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 11,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsInitAppConstMeta => const TaskConstMeta(
+            debugName: "init_app",
+            argNames: [],
+        );
+        
+
+@override Future<void> crateApiExtensionsInitExtensions({required String rootDir })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(rootDir, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsInitExtensionsConstMeta,
-        argValues: [rootDir],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsInitExtensionsConstMeta,
+            argValues: [rootDir],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsInitExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "init_extensions", argNames: ["rootDir"]);
 
-  @override
-  Future<void> crateApiExtensionsInitExtensionsWith({
-    required ExtensionsConfig config,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_box_autoadd_extensions_config(config, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 12,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsInitExtensionsConstMeta => const TaskConstMeta(
+            debugName: "init_extensions",
+            argNames: ["rootDir"],
+        );
+        
+
+@override Future<void> crateApiExtensionsInitExtensionsWith({required ExtensionsConfig config })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_box_autoadd_extensions_config(config, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsInitExtensionsWithConstMeta,
-        argValues: [config],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsInitExtensionsWithConstMeta,
+            argValues: [config],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsInitExtensionsWithConstMeta =>
-      const TaskConstMeta(
-        debugName: "init_extensions_with",
-        argNames: ["config"],
-      );
 
-  @override
-  Future<InstallResult> crateApiCatalogInstallCatalogExtension({
-    String? catalogUrl,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_opt_String(catalogUrl, serializer);
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 13,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsInitExtensionsWithConstMeta => const TaskConstMeta(
+            debugName: "init_extensions_with",
+            argNames: ["config"],
+        );
+        
+
+@override Future<InstallResult> crateApiCatalogInstallCatalogExtension({String? catalogUrl , required String id })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_opt_String(catalogUrl, serializer);
+sse_encode_String(id, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_install_result,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiCatalogInstallCatalogExtensionConstMeta,
-        argValues: [catalogUrl, id],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiCatalogInstallCatalogExtensionConstMeta,
+            argValues: [catalogUrl, id],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiCatalogInstallCatalogExtensionConstMeta =>
-      const TaskConstMeta(
-        debugName: "install_catalog_extension",
-        argNames: ["catalogUrl", "id"],
-      );
 
-  @override
-  Future<InstallResult> crateApiExtensionsInstallExtension({
-    required List<int> package,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_list_prim_u_8_loose(package, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 14,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiCatalogInstallCatalogExtensionConstMeta => const TaskConstMeta(
+            debugName: "install_catalog_extension",
+            argNames: ["catalogUrl", "id"],
+        );
+        
+
+@override Future<InstallResult> crateApiExtensionsInstallExtension({required List<int> package })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_list_prim_u_8_loose(package, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_install_result,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsInstallExtensionConstMeta,
-        argValues: [package],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsInstallExtensionConstMeta,
+            argValues: [package],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsInstallExtensionConstMeta =>
-      const TaskConstMeta(
-        debugName: "install_extension",
-        argNames: ["package"],
-      );
 
-  @override
-  Future<InstallResult> crateApiExtensionsInstallExtensionFromFile({
-    required String path,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(path, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 15,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsInstallExtensionConstMeta => const TaskConstMeta(
+            debugName: "install_extension",
+            argNames: ["package"],
+        );
+        
+
+@override Future<InstallResult> crateApiExtensionsInstallExtensionFromFile({required String path })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(path, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_install_result,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsInstallExtensionFromFileConstMeta,
-        argValues: [path],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsInstallExtensionFromFileConstMeta,
+            argValues: [path],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsInstallExtensionFromFileConstMeta =>
-      const TaskConstMeta(
-        debugName: "install_extension_from_file",
-        argNames: ["path"],
-      );
 
-  @override
-  List<ExtensionInfo> crateApiExtensionsListExtensions() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsInstallExtensionFromFileConstMeta => const TaskConstMeta(
+            debugName: "install_extension_from_file",
+            argNames: ["path"],
+        );
+        
+
+@override List<ExtensionInfo> crateApiExtensionsListExtensions()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_list_extension_info,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsListExtensionsConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsListExtensionsConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsListExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "list_extensions", argNames: []);
 
-  @override
-  List<ExtensionInfo> crateApiExtensionsListExtensionsSupporting({
-    required CapabilityKind capability,
-    required List<ContentKind> contentKinds,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_capability_kind(capability, serializer);
-          sse_encode_list_content_kind(contentKinds, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsListExtensionsConstMeta => const TaskConstMeta(
+            debugName: "list_extensions",
+            argNames: [],
+        );
+        
+
+@override List<ExtensionInfo> crateApiExtensionsListExtensionsSupporting({required CapabilityKind capability , required List<ContentKind> contentKinds })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_capability_kind(capability, serializer);
+sse_encode_list_content_kind(contentKinds, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_list_extension_info,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsListExtensionsSupportingConstMeta,
-        argValues: [capability, contentKinds],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsListExtensionsSupportingConstMeta,
+            argValues: [capability, contentKinds],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsListExtensionsSupportingConstMeta =>
-      const TaskConstMeta(
-        debugName: "list_extensions_supporting",
-        argNames: ["capability", "contentKinds"],
-      );
 
-  @override
-  Future<void> crateApiExtensionsRescanExtensions() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 18,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsListExtensionsSupportingConstMeta => const TaskConstMeta(
+            debugName: "list_extensions_supporting",
+            argNames: ["capability", "contentKinds"],
+        );
+        
+
+@override Future<void> crateApiExtensionsRescanExtensions()  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsRescanExtensionsConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsRescanExtensionsConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsRescanExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "rescan_extensions", argNames: []);
 
-  @override
-  Future<ResolvedMedia> crateApiMediaResolveMedia({
-    required MediaSource source,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_box_autoadd_media_source(source, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 19,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsRescanExtensionsConstMeta => const TaskConstMeta(
+            debugName: "rescan_extensions",
+            argNames: [],
+        );
+        
+
+@override Future<ResolvedMedia> crateApiMediaResolveMedia({required MediaSource source })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_box_autoadd_media_source(source, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_resolved_media,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiMediaResolveMediaConstMeta,
-        argValues: [source],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiMediaResolveMediaConstMeta,
+            argValues: [source],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiMediaResolveMediaConstMeta =>
-      const TaskConstMeta(debugName: "resolve_media", argNames: ["source"]);
 
-  @override
-  int crateApiExtensionsRunningExtensionCount() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiMediaResolveMediaConstMeta => const TaskConstMeta(
+            debugName: "resolve_media",
+            argNames: ["source"],
+        );
+        
+
+@override int crateApiExtensionsRunningExtensionCount()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_u_32,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsRunningExtensionCountConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsRunningExtensionCountConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsRunningExtensionCountConstMeta =>
-      const TaskConstMeta(debugName: "running_extension_count", argNames: []);
 
-  @override
-  Stream<SourceSearchResult> crateApiExtensionsSearchAllExtensions({
-    required String query,
-    required int page,
-    required List<ContentKind> contentKinds,
-    int? concurrency,
-    int? timeoutSecs,
-  }) {
-    final sink = RustStreamSink<SourceSearchResult>();
-    unawaited(
-      handler.executeNormal(
-        NormalTask(
-          callFfi: (port_) {
-            final serializer = SseSerializer(generalizedFrbRustBinding);
-            sse_encode_String(query, serializer);
-            sse_encode_u_32(page, serializer);
-            sse_encode_list_content_kind(contentKinds, serializer);
-            sse_encode_opt_box_autoadd_u_32(concurrency, serializer);
-            sse_encode_opt_box_autoadd_u_32(timeoutSecs, serializer);
-            sse_encode_StreamSink_source_search_result_Sse(sink, serializer);
-            pdeCallFfi(
-              generalizedFrbRustBinding,
-              serializer,
-              funcId: 21,
-              port: port_,
-            );
-          },
-          codec: SseCodec(
-            decodeSuccessData: sse_decode_unit,
-            decodeErrorData: sse_decode_extension_error,
-          ),
-          constMeta: kCrateApiExtensionsSearchAllExtensionsConstMeta,
-          argValues: [
-            query,
-            page,
-            contentKinds,
-            concurrency,
-            timeoutSecs,
-            sink,
-          ],
-          apiImpl: this,
-        ),
-      ),
-    );
-    return sink.stream;
-  }
+        TaskConstMeta get kCrateApiExtensionsRunningExtensionCountConstMeta => const TaskConstMeta(
+            debugName: "running_extension_count",
+            argNames: [],
+        );
+        
 
-  TaskConstMeta get kCrateApiExtensionsSearchAllExtensionsConstMeta =>
-      const TaskConstMeta(
-        debugName: "search_all_extensions",
-        argNames: [
-          "query",
-          "page",
-          "contentKinds",
-          "concurrency",
-          "timeoutSecs",
-          "sink",
-        ],
-      );
+@override Stream<SourceSearchResult> crateApiExtensionsSearchAllExtensions({required String query , required int page , required List<ContentKind> contentKinds , int? concurrency , int? timeoutSecs })  { 
+            final sink = RustStreamSink<SourceSearchResult>();
+            unawaited(handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(query, serializer);
+sse_encode_u_32(page, serializer);
+sse_encode_list_content_kind(contentKinds, serializer);
+sse_encode_opt_box_autoadd_u_32(concurrency, serializer);
+sse_encode_opt_box_autoadd_u_32(timeoutSecs, serializer);
+sse_encode_StreamSink_source_search_result_Sse(sink, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_extension_error,
+        )
+        ,
+            constMeta: kCrateApiExtensionsSearchAllExtensionsConstMeta,
+            argValues: [query, page, contentKinds, concurrency, timeoutSecs, sink],
+            apiImpl: this,
+        )));
+            return sink.stream;
+             }
 
-  @override
-  Future<ContentPage> crateApiExtensionsSearchExtension({
-    required String extensionId,
-    required String query,
-    required int page,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(extensionId, serializer);
-          sse_encode_String(query, serializer);
-          sse_encode_u_32(page, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 22,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+
+        TaskConstMeta get kCrateApiExtensionsSearchAllExtensionsConstMeta => const TaskConstMeta(
+            debugName: "search_all_extensions",
+            argNames: ["query", "page", "contentKinds", "concurrency", "timeoutSecs", "sink"],
+        );
+        
+
+@override Future<ContentPage> crateApiExtensionsSearchExtension({required String extensionId , required String query , required int page })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(extensionId, serializer);
+sse_encode_String(query, serializer);
+sse_encode_u_32(page, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_content_page,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsSearchExtensionConstMeta,
-        argValues: [extensionId, query, page],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsSearchExtensionConstMeta,
+            argValues: [extensionId, query, page],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsSearchExtensionConstMeta =>
-      const TaskConstMeta(
-        debugName: "search_extension",
-        argNames: ["extensionId", "query", "page"],
-      );
 
-  @override
-  Future<void> crateApiExtensionsUninstallExtension({required String id}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 23,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsSearchExtensionConstMeta => const TaskConstMeta(
+            debugName: "search_extension",
+            argNames: ["extensionId", "query", "page"],
+        );
+        
+
+@override Future<void> crateApiExtensionsUninstallExtension({required String id })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(id, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsUninstallExtensionConstMeta,
-        argValues: [id],
-        apiImpl: this,
-      ),
-    );
-  }
+        )
+        ,
+            constMeta: kCrateApiExtensionsUninstallExtensionConstMeta,
+            argValues: [id],
+            apiImpl: this,
+        )); }
 
-  TaskConstMeta get kCrateApiExtensionsUninstallExtensionConstMeta =>
-      const TaskConstMeta(debugName: "uninstall_extension", argNames: ["id"]);
 
-  @override
-  void crateApiExtensionsUnloadAllExtensions() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
-        },
-        codec: SseCodec(
+        TaskConstMeta get kCrateApiExtensionsUninstallExtensionConstMeta => const TaskConstMeta(
+            debugName: "uninstall_extension",
+            argNames: ["id"],
+        );
+        
+
+@override void crateApiExtensionsUnloadAllExtensions()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
+            
+            },
+            codec: 
+        SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_extension_error,
-        ),
-        constMeta: kCrateApiExtensionsUnloadAllExtensionsConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiExtensionsUnloadAllExtensionsConstMeta =>
-      const TaskConstMeta(debugName: "unload_all_extensions", argNames: []);
-
-  @protected
-  AnyhowException dco_decode_AnyhowException(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return AnyhowException(raw as String);
-  }
-
-  @protected
-  Map<String, String> dco_decode_Map_String_String_None(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return Map.fromEntries(
-      dco_decode_list_record_string_string(raw)
-          .map((e) => MapEntry(e.$1, e.$2)),
-    );
-  }
-
-  @protected
-  RustStreamSink<SourceSearchResult>
-  dco_decode_StreamSink_source_search_result_Sse(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    throw UnimplementedError();
-  }
-
-  @protected
-  String dco_decode_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as String;
-  }
-
-  @protected
-  bool dco_decode_bool(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as bool;
-  }
-
-  @protected
-  ContentPage dco_decode_box_autoadd_content_page(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_content_page(raw);
-  }
-
-  @protected
-  ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_extension_error(raw);
-  }
-
-  @protected
-  ExtensionInfo dco_decode_box_autoadd_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_extension_info(raw);
-  }
-
-  @protected
-  ExtensionsConfig dco_decode_box_autoadd_extensions_config(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_extensions_config(raw);
-  }
-
-  @protected
-  double dco_decode_box_autoadd_f_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as double;
-  }
-
-  @protected
-  MediaSource dco_decode_box_autoadd_media_source(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_media_source(raw);
-  }
-
-  @protected
-  int dco_decode_box_autoadd_u_32(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
-
-  @protected
-  BrokenExtensionInfo dco_decode_broken_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return BrokenExtensionInfo(
-      folder: dco_decode_String(arr[0]),
-      error: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
-  CapabilityKind dco_decode_capability_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return CapabilityKind.values[raw as int];
-  }
-
-  @protected
-  CatalogExtension dco_decode_catalog_extension(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return CatalogExtension(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      version: dco_decode_String(arr[2]),
-      description: dco_decode_String(arr[3]),
-      contentKinds: dco_decode_list_content_kind(arr[4]),
-      capabilities: dco_decode_list_capability_kind(arr[5]),
-      icon: dco_decode_opt_String(arr[6]),
-      homepage: dco_decode_opt_String(arr[7]),
-      maintainers: dco_decode_list_String(arr[8]),
-      installedVersion: dco_decode_opt_String(arr[9]),
-      updateAvailable: dco_decode_bool(arr[10]),
-      compatible: dco_decode_bool(arr[11]),
-    );
-  }
-
-  @protected
-  CatalogListing dco_decode_catalog_listing(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return CatalogListing(
-      extensions: dco_decode_list_catalog_extension(arr[0]),
-      skipped: dco_decode_u_32(arr[1]),
-    );
-  }
-
-  @protected
-  ContentDetails dco_decode_content_details(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return ContentDetails(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      cover: dco_decode_opt_String(arr[2]),
-      description: dco_decode_opt_String(arr[3]),
-      status: dco_decode_opt_String(arr[4]),
-      genres: dco_decode_list_String(arr[5]),
-      url: dco_decode_opt_String(arr[6]),
-      episodes: dco_decode_list_episode(arr[7]),
-    );
-  }
-
-  @protected
-  ContentKind dco_decode_content_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ContentKind.values[raw as int];
-  }
-
-  @protected
-  ContentPage dco_decode_content_page(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return ContentPage(
-      items: dco_decode_list_content_summary(arr[0]),
-      hasNext: dco_decode_bool(arr[1]),
-    );
-  }
-
-  @protected
-  ContentSummary dco_decode_content_summary(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return ContentSummary(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      cover: dco_decode_opt_String(arr[2]),
-      url: dco_decode_opt_String(arr[3]),
-    );
-  }
-
-  @protected
-  Episode dco_decode_episode(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return Episode(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_opt_String(arr[1]),
-      number: dco_decode_opt_box_autoadd_f_64(arr[2]),
-      date: dco_decode_opt_String(arr[3]),
-    );
-  }
-
-  @protected
-  ErrorKind dco_decode_error_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ErrorKind.values[raw as int];
-  }
-
-  @protected
-  ExtensionError dco_decode_extension_error(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return ExtensionError(
-      kind: dco_decode_error_kind(arr[0]),
-      message: dco_decode_String(arr[1]),
-      extensionId: dco_decode_opt_String(arr[2]),
-    );
-  }
-
-  @protected
-  ExtensionInfo dco_decode_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return ExtensionInfo(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      version: dco_decode_String(arr[2]),
-      contentKinds: dco_decode_list_content_kind(arr[3]),
-      capabilities: dco_decode_list_capability_kind(arr[4]),
-      allowedOrigins: dco_decode_list_String(arr[5]),
-    );
-  }
-
-  @protected
-  ExtensionsConfig dco_decode_extensions_config(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return ExtensionsConfig(
-      rootDir: dco_decode_String(arr[0]),
-      maxRunning: dco_decode_u_32(arr[1]),
-      idleTimeoutSecs: dco_decode_u_32(arr[2]),
-      callTimeoutSecs: dco_decode_u_32(arr[3]),
-    );
-  }
-
-  @protected
-  double dco_decode_f_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as double;
-  }
-
-  @protected
-  int dco_decode_i_32(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
-
-  @protected
-  InstallResult dco_decode_install_result(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return InstallResult(
-      extension_: dco_decode_extension_info(arr[0]),
-      previousVersion: dco_decode_opt_String(arr[1]),
-    );
-  }
-
-  @protected
-  List<String> dco_decode_list_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_String).toList();
-  }
-
-  @protected
-  List<BrokenExtensionInfo> dco_decode_list_broken_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>)
-        .map(dco_decode_broken_extension_info)
-        .toList();
-  }
-
-  @protected
-  List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_capability_kind).toList();
-  }
-
-  @protected
-  List<CatalogExtension> dco_decode_list_catalog_extension(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_catalog_extension).toList();
-  }
-
-  @protected
-  List<ContentKind> dco_decode_list_content_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_content_kind).toList();
-  }
-
-  @protected
-  List<ContentSummary> dco_decode_list_content_summary(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_content_summary).toList();
-  }
-
-  @protected
-  List<Episode> dco_decode_list_episode(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_episode).toList();
-  }
-
-  @protected
-  List<ExtensionInfo> dco_decode_list_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_extension_info).toList();
-  }
-
-  @protected
-  List<MediaSource> dco_decode_list_media_source(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_media_source).toList();
-  }
-
-  @protected
-  List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as List<int>;
-  }
-
-  @protected
-  Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as Uint8List;
-  }
-
-  @protected
-  List<(String, String)> dco_decode_list_record_string_string(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_record_string_string).toList();
-  }
-
-  @protected
-  MediaFormat dco_decode_media_format(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return MediaFormat.values[raw as int];
-  }
-
-  @protected
-  MediaSource dco_decode_media_source(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return MediaSource(
-      url: dco_decode_String(arr[0]),
-      label: dco_decode_opt_String(arr[1]),
-      headers: dco_decode_Map_String_String_None(arr[2]),
-    );
-  }
-
-  @protected
-  String? dco_decode_opt_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_String(raw);
-  }
-
-  @protected
-  ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_content_page(raw);
-  }
-
-  @protected
-  ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_extension_error(raw);
-  }
-
-  @protected
-  ExtensionInfo? dco_decode_opt_box_autoadd_extension_info(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_extension_info(raw);
-  }
-
-  @protected
-  double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
-  }
-
-  @protected
-  int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
-  }
-
-  @protected
-  (String, String) dco_decode_record_string_string(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2) {
-      throw Exception('Expected 2 elements, got ${arr.length}');
-    }
-    return (dco_decode_String(arr[0]), dco_decode_String(arr[1]));
-  }
-
-  @protected
-  ResolvedMedia dco_decode_resolved_media(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return ResolvedMedia(
-      url: dco_decode_String(arr[0]),
-      label: dco_decode_opt_String(arr[1]),
-      headers: dco_decode_Map_String_String_None(arr[2]),
-      format: dco_decode_media_format(arr[3]),
-    );
-  }
-
-  @protected
-  SourceSearchResult dco_decode_source_search_result(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return SourceSearchResult(
-      extensionId: dco_decode_String(arr[0]),
-      extensionName: dco_decode_String(arr[1]),
-      page: dco_decode_opt_box_autoadd_content_page(arr[2]),
-      error: dco_decode_opt_box_autoadd_extension_error(arr[3]),
-    );
-  }
-
-  @protected
-  int dco_decode_u_32(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
-
-  @protected
-  int dco_decode_u_8(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
-
-  @protected
-  void dco_decode_unit(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return;
-  }
-
-  @protected
-  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_String(deserializer);
-    return AnyhowException(inner);
-  }
-
-  @protected
-  Map<String, String> sse_decode_Map_String_String_None(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_list_record_string_string(deserializer);
-    return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
-  }
-
-  @protected
-  RustStreamSink<SourceSearchResult>
-  sse_decode_StreamSink_source_search_result_Sse(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    throw UnimplementedError('Unreachable ()');
-  }
-
-  @protected
-  String sse_decode_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_list_prim_u_8_strict(deserializer);
-    return utf8.decoder.convert(inner);
-  }
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
-  ContentPage sse_decode_box_autoadd_content_page(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_content_page(deserializer));
-  }
-
-  @protected
-  ExtensionError sse_decode_box_autoadd_extension_error(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_extension_error(deserializer));
-  }
-
-  @protected
-  ExtensionInfo sse_decode_box_autoadd_extension_info(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_extension_info(deserializer));
-  }
-
-  @protected
-  ExtensionsConfig sse_decode_box_autoadd_extensions_config(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_extensions_config(deserializer));
-  }
-
-  @protected
-  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_f_64(deserializer));
-  }
-
-  @protected
-  MediaSource sse_decode_box_autoadd_media_source(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_media_source(deserializer));
-  }
-
-  @protected
-  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_u_32(deserializer));
-  }
-
-  @protected
-  BrokenExtensionInfo sse_decode_broken_extension_info(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_folder = sse_decode_String(deserializer);
-    var var_error = sse_decode_String(deserializer);
-    return BrokenExtensionInfo(folder: var_folder, error: var_error);
-  }
-
-  @protected
-  CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return CapabilityKind.values[inner];
-  }
-
-  @protected
-  CatalogExtension sse_decode_catalog_extension(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_version = sse_decode_String(deserializer);
-    var var_description = sse_decode_String(deserializer);
-    var var_contentKinds = sse_decode_list_content_kind(deserializer);
-    var var_capabilities = sse_decode_list_capability_kind(deserializer);
-    var var_icon = sse_decode_opt_String(deserializer);
-    var var_homepage = sse_decode_opt_String(deserializer);
-    var var_maintainers = sse_decode_list_String(deserializer);
-    var var_installedVersion = sse_decode_opt_String(deserializer);
-    var var_updateAvailable = sse_decode_bool(deserializer);
-    var var_compatible = sse_decode_bool(deserializer);
-    return CatalogExtension(
-      id: var_id,
-      name: var_name,
-      version: var_version,
-      description: var_description,
-      contentKinds: var_contentKinds,
-      capabilities: var_capabilities,
-      icon: var_icon,
-      homepage: var_homepage,
-      maintainers: var_maintainers,
-      installedVersion: var_installedVersion,
-      updateAvailable: var_updateAvailable,
-      compatible: var_compatible,
-    );
-  }
-
-  @protected
-  CatalogListing sse_decode_catalog_listing(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_extensions = sse_decode_list_catalog_extension(deserializer);
-    var var_skipped = sse_decode_u_32(deserializer);
-    return CatalogListing(extensions: var_extensions, skipped: var_skipped);
-  }
-
-  @protected
-  ContentDetails sse_decode_content_details(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_cover = sse_decode_opt_String(deserializer);
-    var var_description = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_opt_String(deserializer);
-    var var_genres = sse_decode_list_String(deserializer);
-    var var_url = sse_decode_opt_String(deserializer);
-    var var_episodes = sse_decode_list_episode(deserializer);
-    return ContentDetails(
-      id: var_id,
-      title: var_title,
-      cover: var_cover,
-      description: var_description,
-      status: var_status,
-      genres: var_genres,
-      url: var_url,
-      episodes: var_episodes,
-    );
-  }
-
-  @protected
-  ContentKind sse_decode_content_kind(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return ContentKind.values[inner];
-  }
-
-  @protected
-  ContentPage sse_decode_content_page(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_items = sse_decode_list_content_summary(deserializer);
-    var var_hasNext = sse_decode_bool(deserializer);
-    return ContentPage(items: var_items, hasNext: var_hasNext);
-  }
-
-  @protected
-  ContentSummary sse_decode_content_summary(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_cover = sse_decode_opt_String(deserializer);
-    var var_url = sse_decode_opt_String(deserializer);
-    return ContentSummary(
-      id: var_id,
-      title: var_title,
-      cover: var_cover,
-      url: var_url,
-    );
-  }
-
-  @protected
-  Episode sse_decode_episode(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_opt_String(deserializer);
-    var var_number = sse_decode_opt_box_autoadd_f_64(deserializer);
-    var var_date = sse_decode_opt_String(deserializer);
-    return Episode(
-      id: var_id,
-      title: var_title,
-      number: var_number,
-      date: var_date,
-    );
-  }
-
-  @protected
-  ErrorKind sse_decode_error_kind(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return ErrorKind.values[inner];
-  }
-
-  @protected
-  ExtensionError sse_decode_extension_error(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_error_kind(deserializer);
-    var var_message = sse_decode_String(deserializer);
-    var var_extensionId = sse_decode_opt_String(deserializer);
-    return ExtensionError(
-      kind: var_kind,
-      message: var_message,
-      extensionId: var_extensionId,
-    );
-  }
-
-  @protected
-  ExtensionInfo sse_decode_extension_info(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_version = sse_decode_String(deserializer);
-    var var_contentKinds = sse_decode_list_content_kind(deserializer);
-    var var_capabilities = sse_decode_list_capability_kind(deserializer);
-    var var_allowedOrigins = sse_decode_list_String(deserializer);
-    return ExtensionInfo(
-      id: var_id,
-      name: var_name,
-      version: var_version,
-      contentKinds: var_contentKinds,
-      capabilities: var_capabilities,
-      allowedOrigins: var_allowedOrigins,
-    );
-  }
-
-  @protected
-  ExtensionsConfig sse_decode_extensions_config(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_rootDir = sse_decode_String(deserializer);
-    var var_maxRunning = sse_decode_u_32(deserializer);
-    var var_idleTimeoutSecs = sse_decode_u_32(deserializer);
-    var var_callTimeoutSecs = sse_decode_u_32(deserializer);
-    return ExtensionsConfig(
-      rootDir: var_rootDir,
-      maxRunning: var_maxRunning,
-      idleTimeoutSecs: var_idleTimeoutSecs,
-      callTimeoutSecs: var_callTimeoutSecs,
-    );
-  }
-
-  @protected
-  double sse_decode_f_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getFloat64();
-  }
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
-  }
-
-  @protected
-  InstallResult sse_decode_install_result(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_extension_ = sse_decode_extension_info(deserializer);
-    var var_previousVersion = sse_decode_opt_String(deserializer);
-    return InstallResult(
-      extension_: var_extension_,
-      previousVersion: var_previousVersion,
-    );
-  }
-
-  @protected
-  List<String> sse_decode_list_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <String>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_String(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<BrokenExtensionInfo> sse_decode_list_broken_extension_info(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <BrokenExtensionInfo>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_broken_extension_info(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<CapabilityKind> sse_decode_list_capability_kind(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <CapabilityKind>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_capability_kind(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<CatalogExtension> sse_decode_list_catalog_extension(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <CatalogExtension>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_catalog_extension(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<ContentKind> sse_decode_list_content_kind(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ContentKind>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_content_kind(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<ContentSummary> sse_decode_list_content_summary(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ContentSummary>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_content_summary(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<Episode> sse_decode_list_episode(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Episode>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_episode(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<ExtensionInfo> sse_decode_list_extension_info(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ExtensionInfo>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_extension_info(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <MediaSource>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_media_source(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint8List(len_);
-  }
-
-  @protected
-  Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint8List(len_);
-  }
-
-  @protected
-  List<(String, String)> sse_decode_list_record_string_string(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <(String, String)>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_record_string_string(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  MediaFormat sse_decode_media_format(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return MediaFormat.values[inner];
-  }
-
-  @protected
-  MediaSource sse_decode_media_source(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_url = sse_decode_String(deserializer);
-    var var_label = sse_decode_opt_String(deserializer);
-    var var_headers = sse_decode_Map_String_String_None(deserializer);
-    return MediaSource(url: var_url, label: var_label, headers: var_headers);
-  }
-
-  @protected
-  String? sse_decode_opt_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_String(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  ContentPage? sse_decode_opt_box_autoadd_content_page(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_content_page(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  ExtensionError? sse_decode_opt_box_autoadd_extension_error(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_extension_error(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  ExtensionInfo? sse_decode_opt_box_autoadd_extension_info(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_extension_info(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_f_64(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_u_32(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  (String, String) sse_decode_record_string_string(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_field0 = sse_decode_String(deserializer);
-    var var_field1 = sse_decode_String(deserializer);
-    return (var_field0, var_field1);
-  }
-
-  @protected
-  ResolvedMedia sse_decode_resolved_media(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_url = sse_decode_String(deserializer);
-    var var_label = sse_decode_opt_String(deserializer);
-    var var_headers = sse_decode_Map_String_String_None(deserializer);
-    var var_format = sse_decode_media_format(deserializer);
-    return ResolvedMedia(
-      url: var_url,
-      label: var_label,
-      headers: var_headers,
-      format: var_format,
-    );
-  }
-
-  @protected
-  SourceSearchResult sse_decode_source_search_result(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_extensionId = sse_decode_String(deserializer);
-    var var_extensionName = sse_decode_String(deserializer);
-    var var_page = sse_decode_opt_box_autoadd_content_page(deserializer);
-    var var_error = sse_decode_opt_box_autoadd_extension_error(deserializer);
-    return SourceSearchResult(
-      extensionId: var_extensionId,
-      extensionName: var_extensionName,
-      page: var_page,
-      error: var_error,
-    );
-  }
-
-  @protected
-  int sse_decode_u_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint32();
-  }
-
-  @protected
-  int sse_decode_u_8(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8();
-  }
-
-  @protected
-  void sse_decode_unit(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  void sse_encode_AnyhowException(
-    AnyhowException self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.message, serializer);
-  }
-
-  @protected
-  void sse_encode_Map_String_String_None(
-    Map<String, String> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_record_string_string(
-      self.entries.map((e) => (e.key, e.value)).toList(),
-      serializer,
-    );
-  }
-
-  @protected
-  void sse_encode_StreamSink_source_search_result_Sse(
-    RustStreamSink<SourceSearchResult> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(
-      self.setupAndSerialize(
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_source_search_result,
-          decodeErrorData: sse_decode_AnyhowException,
-        ),
-      ),
-      serializer,
-    );
-  }
-
-  @protected
-  void sse_encode_String(String self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_content_page(
-    ContentPage self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_content_page(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_extension_error(
-    ExtensionError self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_extension_error(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_extension_info(
-    ExtensionInfo self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_extension_info(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_extensions_config(
-    ExtensionsConfig self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_extensions_config(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_f_64(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_media_source(
-    MediaSource self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_media_source(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_u_32(self, serializer);
-  }
-
-  @protected
-  void sse_encode_broken_extension_info(
-    BrokenExtensionInfo self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.folder, serializer);
-    sse_encode_String(self.error, serializer);
-  }
-
-  @protected
-  void sse_encode_capability_kind(
-    CapabilityKind self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_catalog_extension(
-    CatalogExtension self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.version, serializer);
-    sse_encode_String(self.description, serializer);
-    sse_encode_list_content_kind(self.contentKinds, serializer);
-    sse_encode_list_capability_kind(self.capabilities, serializer);
-    sse_encode_opt_String(self.icon, serializer);
-    sse_encode_opt_String(self.homepage, serializer);
-    sse_encode_list_String(self.maintainers, serializer);
-    sse_encode_opt_String(self.installedVersion, serializer);
-    sse_encode_bool(self.updateAvailable, serializer);
-    sse_encode_bool(self.compatible, serializer);
-  }
-
-  @protected
-  void sse_encode_catalog_listing(
-    CatalogListing self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_catalog_extension(self.extensions, serializer);
-    sse_encode_u_32(self.skipped, serializer);
-  }
-
-  @protected
-  void sse_encode_content_details(
-    ContentDetails self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.cover, serializer);
-    sse_encode_opt_String(self.description, serializer);
-    sse_encode_opt_String(self.status, serializer);
-    sse_encode_list_String(self.genres, serializer);
-    sse_encode_opt_String(self.url, serializer);
-    sse_encode_list_episode(self.episodes, serializer);
-  }
-
-  @protected
-  void sse_encode_content_kind(ContentKind self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_content_page(ContentPage self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_content_summary(self.items, serializer);
-    sse_encode_bool(self.hasNext, serializer);
-  }
-
-  @protected
-  void sse_encode_content_summary(
-    ContentSummary self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.cover, serializer);
-    sse_encode_opt_String(self.url, serializer);
-  }
-
-  @protected
-  void sse_encode_episode(Episode self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.title, serializer);
-    sse_encode_opt_box_autoadd_f_64(self.number, serializer);
-    sse_encode_opt_String(self.date, serializer);
-  }
-
-  @protected
-  void sse_encode_error_kind(ErrorKind self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_extension_error(
-    ExtensionError self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_error_kind(self.kind, serializer);
-    sse_encode_String(self.message, serializer);
-    sse_encode_opt_String(self.extensionId, serializer);
-  }
-
-  @protected
-  void sse_encode_extension_info(ExtensionInfo self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.version, serializer);
-    sse_encode_list_content_kind(self.contentKinds, serializer);
-    sse_encode_list_capability_kind(self.capabilities, serializer);
-    sse_encode_list_String(self.allowedOrigins, serializer);
-  }
-
-  @protected
-  void sse_encode_extensions_config(
-    ExtensionsConfig self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.rootDir, serializer);
-    sse_encode_u_32(self.maxRunning, serializer);
-    sse_encode_u_32(self.idleTimeoutSecs, serializer);
-    sse_encode_u_32(self.callTimeoutSecs, serializer);
-  }
-
-  @protected
-  void sse_encode_f_64(double self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putFloat64(self);
-  }
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
-  }
-
-  @protected
-  void sse_encode_install_result(InstallResult self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_extension_info(self.extension_, serializer);
-    sse_encode_opt_String(self.previousVersion, serializer);
-  }
-
-  @protected
-  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_String(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_broken_extension_info(
-    List<BrokenExtensionInfo> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_broken_extension_info(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_capability_kind(
-    List<CapabilityKind> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_capability_kind(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_catalog_extension(
-    List<CatalogExtension> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_catalog_extension(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_content_kind(
-    List<ContentKind> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_content_kind(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_content_summary(
-    List<ContentSummary> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_content_summary(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_episode(List<Episode> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_episode(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_extension_info(
-    List<ExtensionInfo> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_extension_info(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_media_source(
-    List<MediaSource> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_media_source(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_prim_u_8_loose(
-    List<int> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint8List(
-      self is Uint8List ? self : Uint8List.fromList(self),
-    );
-  }
-
-  @protected
-  void sse_encode_list_prim_u_8_strict(
-    Uint8List self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint8List(self);
-  }
-
-  @protected
-  void sse_encode_list_record_string_string(
-    List<(String, String)> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_record_string_string(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_media_format(MediaFormat self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_media_source(MediaSource self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.url, serializer);
-    sse_encode_opt_String(self.label, serializer);
-    sse_encode_Map_String_String_None(self.headers, serializer);
-  }
-
-  @protected
-  void sse_encode_opt_String(String? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_String(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_content_page(
-    ContentPage? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_content_page(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_extension_error(
-    ExtensionError? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_extension_error(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_extension_info(
-    ExtensionInfo? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_extension_info(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_f_64(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_u_32(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_record_string_string(
-    (String, String) self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.$1, serializer);
-    sse_encode_String(self.$2, serializer);
-  }
-
-  @protected
-  void sse_encode_resolved_media(ResolvedMedia self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.url, serializer);
-    sse_encode_opt_String(self.label, serializer);
-    sse_encode_Map_String_String_None(self.headers, serializer);
-    sse_encode_media_format(self.format, serializer);
-  }
-
-  @protected
-  void sse_encode_source_search_result(
-    SourceSearchResult self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.extensionId, serializer);
-    sse_encode_String(self.extensionName, serializer);
-    sse_encode_opt_box_autoadd_content_page(self.page, serializer);
-    sse_encode_opt_box_autoadd_extension_error(self.error, serializer);
-  }
-
-  @protected
-  void sse_encode_u_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint32(self);
-  }
-
-  @protected
-  void sse_encode_u_8(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self);
-  }
-
-  @protected
-  void sse_encode_unit(void self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-}
+        )
+        ,
+            constMeta: kCrateApiExtensionsUnloadAllExtensionsConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiExtensionsUnloadAllExtensionsConstMeta => const TaskConstMeta(
+            debugName: "unload_all_extensions",
+            argNames: [],
+        );
+        
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_BTreeMapStringString => wire.rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_BTreeMapStringString => wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString;
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_ImageHeaderRule => wire.rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_ImageHeaderRule => wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule;
+
+
+
+                  @protected AnyhowException dco_decode_AnyhowException(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return AnyhowException(raw as String); }
+
+@protected BTreeMapStringString dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected ImageHeaderRule dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ImageHeaderRuleImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected BTreeMapStringString dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected Map<String, String> dco_decode_Map_String_String_None(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return Map.fromEntries(dco_decode_list_record_string_string(raw).map((e) => MapEntry(e.$1, e.$2))); }
+
+@protected BTreeMapStringString dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected ImageHeaderRule dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ImageHeaderRuleImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected RustStreamSink<SourceSearchResult> dco_decode_StreamSink_source_search_result_Sse(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+throw UnimplementedError(); }
+
+@protected String dco_decode_String(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as String; }
+
+@protected bool dco_decode_bool(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as bool; }
+
+@protected ContentPage dco_decode_box_autoadd_content_page(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_content_page(raw); }
+
+@protected ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_extension_error(raw); }
+
+@protected ExtensionInfo dco_decode_box_autoadd_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_extension_info(raw); }
+
+@protected ExtensionsConfig dco_decode_box_autoadd_extensions_config(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_extensions_config(raw); }
+
+@protected double dco_decode_box_autoadd_f_64(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as double; }
+
+@protected ImageHeaders dco_decode_box_autoadd_image_headers(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_image_headers(raw); }
+
+@protected MediaSource dco_decode_box_autoadd_media_source(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_media_source(raw); }
+
+@protected int dco_decode_box_autoadd_u_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected BrokenExtensionInfo dco_decode_broken_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+                return BrokenExtensionInfo(folder: dco_decode_String(arr[0]),
+error: dco_decode_String(arr[1]),); }
+
+@protected CapabilityKind dco_decode_capability_kind(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return CapabilityKind.values[raw as int]; }
+
+@protected CatalogExtension dco_decode_catalog_extension(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 12) throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+                return CatalogExtension(id: dco_decode_String(arr[0]),
+name: dco_decode_String(arr[1]),
+version: dco_decode_String(arr[2]),
+description: dco_decode_String(arr[3]),
+contentKinds: dco_decode_list_content_kind(arr[4]),
+capabilities: dco_decode_list_capability_kind(arr[5]),
+icon: dco_decode_opt_String(arr[6]),
+homepage: dco_decode_opt_String(arr[7]),
+maintainers: dco_decode_list_String(arr[8]),
+installedVersion: dco_decode_opt_String(arr[9]),
+updateAvailable: dco_decode_bool(arr[10]),
+compatible: dco_decode_bool(arr[11]),); }
+
+@protected CatalogListing dco_decode_catalog_listing(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+                return CatalogListing(extensions: dco_decode_list_catalog_extension(arr[0]),
+skipped: dco_decode_u_32(arr[1]),); }
+
+@protected ContentDetails dco_decode_content_details(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 8) throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+                return ContentDetails(id: dco_decode_String(arr[0]),
+title: dco_decode_String(arr[1]),
+cover: dco_decode_opt_String(arr[2]),
+description: dco_decode_opt_String(arr[3]),
+status: dco_decode_opt_String(arr[4]),
+genres: dco_decode_list_String(arr[5]),
+url: dco_decode_opt_String(arr[6]),
+episodes: dco_decode_list_episode(arr[7]),); }
+
+@protected ContentKind dco_decode_content_kind(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ContentKind.values[raw as int]; }
+
+@protected ContentPage dco_decode_content_page(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+                return ContentPage(items: dco_decode_list_content_summary(arr[0]),
+hasNext: dco_decode_bool(arr[1]),); }
+
+@protected ContentSummary dco_decode_content_summary(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return ContentSummary(id: dco_decode_String(arr[0]),
+title: dco_decode_String(arr[1]),
+cover: dco_decode_opt_String(arr[2]),
+url: dco_decode_opt_String(arr[3]),); }
+
+@protected Episode dco_decode_episode(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return Episode(id: dco_decode_String(arr[0]),
+title: dco_decode_opt_String(arr[1]),
+number: dco_decode_opt_box_autoadd_f_64(arr[2]),
+date: dco_decode_opt_String(arr[3]),); }
+
+@protected ErrorKind dco_decode_error_kind(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ErrorKind.values[raw as int]; }
+
+@protected ExtensionError dco_decode_extension_error(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+                return ExtensionError(kind: dco_decode_error_kind(arr[0]),
+message: dco_decode_String(arr[1]),
+extensionId: dco_decode_opt_String(arr[2]),); }
+
+@protected ExtensionInfo dco_decode_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+                return ExtensionInfo(id: dco_decode_String(arr[0]),
+name: dco_decode_String(arr[1]),
+version: dco_decode_String(arr[2]),
+contentKinds: dco_decode_list_content_kind(arr[3]),
+capabilities: dco_decode_list_capability_kind(arr[4]),
+allowedOrigins: dco_decode_list_String(arr[5]),
+imageHeaders: dco_decode_list_image_header_rule_info(arr[6]),); }
+
+@protected ExtensionsConfig dco_decode_extensions_config(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return ExtensionsConfig(rootDir: dco_decode_String(arr[0]),
+maxRunning: dco_decode_u_32(arr[1]),
+idleTimeoutSecs: dco_decode_u_32(arr[2]),
+callTimeoutSecs: dco_decode_u_32(arr[3]),); }
+
+@protected double dco_decode_f_64(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as double; }
+
+@protected HeaderError dco_decode_header_error(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+switch (raw[0]) {
+                case 0: return HeaderError_NoHosts();
+case 1: return HeaderError_InvalidHost(dco_decode_String(raw[1]),);
+case 2: return HeaderError_ForbiddenHeader(dco_decode_String(raw[1]),);
+case 3: return HeaderError_InvalidHeaderName(dco_decode_String(raw[1]),);
+case 4: return HeaderError_InvalidHeaderValue(dco_decode_String(raw[1]),);
+case 5: return HeaderError_DuplicateHeader(dco_decode_String(raw[1]),);
+                default: throw Exception("unreachable");
+            } }
+
+@protected int dco_decode_i_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected ImageHeaderRuleInfo dco_decode_image_header_rule_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+                return ImageHeaderRuleInfo(hosts: dco_decode_list_String(arr[0]),
+headers: dco_decode_Map_String_String_None(arr[1]),); }
+
+@protected ImageHeaders dco_decode_image_headers(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 1) throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+                return ImageHeaders(field0: dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(arr[0]),); }
+
+@protected InstallResult dco_decode_install_result(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+                return InstallResult(extension_: dco_decode_extension_info(arr[0]),
+previousVersion: dco_decode_opt_String(arr[1]),); }
+
+@protected List<ImageHeaderRule> dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule).toList(); }
+
+@protected List<String> dco_decode_list_String(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_String).toList(); }
+
+@protected List<BrokenExtensionInfo> dco_decode_list_broken_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_broken_extension_info).toList(); }
+
+@protected List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_capability_kind).toList(); }
+
+@protected List<CatalogExtension> dco_decode_list_catalog_extension(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_catalog_extension).toList(); }
+
+@protected List<ContentKind> dco_decode_list_content_kind(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_content_kind).toList(); }
+
+@protected List<ContentSummary> dco_decode_list_content_summary(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_content_summary).toList(); }
+
+@protected List<Episode> dco_decode_list_episode(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_episode).toList(); }
+
+@protected List<ExtensionInfo> dco_decode_list_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_extension_info).toList(); }
+
+@protected List<ImageHeaderRuleInfo> dco_decode_list_image_header_rule_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_image_header_rule_info).toList(); }
+
+@protected List<MediaSource> dco_decode_list_media_source(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_media_source).toList(); }
+
+@protected List<int> dco_decode_list_prim_u_8_loose(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as List<int>; }
+
+@protected Uint8List dco_decode_list_prim_u_8_strict(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as Uint8List; }
+
+@protected List<(String,String)> dco_decode_list_record_string_string(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return (raw as List<dynamic>).map(dco_decode_record_string_string).toList(); }
+
+@protected MediaFormat dco_decode_media_format(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return MediaFormat.values[raw as int]; }
+
+@protected MediaSource dco_decode_media_source(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+                return MediaSource(url: dco_decode_String(arr[0]),
+label: dco_decode_opt_String(arr[1]),
+headers: dco_decode_Map_String_String_None(arr[2]),); }
+
+@protected String? dco_decode_opt_String(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_String(raw); }
+
+@protected ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_box_autoadd_content_page(raw); }
+
+@protected ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_box_autoadd_extension_error(raw); }
+
+@protected ExtensionInfo? dco_decode_opt_box_autoadd_extension_info(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_box_autoadd_extension_info(raw); }
+
+@protected double? dco_decode_opt_box_autoadd_f_64(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_box_autoadd_f_64(raw); }
+
+@protected int? dco_decode_opt_box_autoadd_u_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw == null ? null : dco_decode_box_autoadd_u_32(raw); }
+
+@protected (String,String) dco_decode_record_string_string(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+            if (arr.length != 2) {
+                throw Exception('Expected 2 elements, got ${arr.length}');
+            }
+            return (dco_decode_String(arr[0]),dco_decode_String(arr[1]),); }
+
+@protected ResolvedMedia dco_decode_resolved_media(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return ResolvedMedia(url: dco_decode_String(arr[0]),
+label: dco_decode_opt_String(arr[1]),
+headers: dco_decode_Map_String_String_None(arr[2]),
+format: dco_decode_media_format(arr[3]),); }
+
+@protected SourceSearchResult dco_decode_source_search_result(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return SourceSearchResult(extensionId: dco_decode_String(arr[0]),
+extensionName: dco_decode_String(arr[1]),
+page: dco_decode_opt_box_autoadd_content_page(arr[2]),
+error: dco_decode_opt_box_autoadd_extension_error(arr[3]),); }
+
+@protected int dco_decode_u_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected int dco_decode_u_8(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected void dco_decode_unit(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return; }
+
+@protected BigInt dco_decode_usize(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dcoDecodeU64(raw); }
+
+@protected AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_String(deserializer);
+        return AnyhowException(inner); }
+
+@protected BTreeMapStringString sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected ImageHeaderRule sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ImageHeaderRuleImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected BTreeMapStringString sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected Map<String, String> sse_decode_Map_String_String_None(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_list_record_string_string(deserializer);
+        return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2))); }
+
+@protected BTreeMapStringString sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return BTreeMapStringStringImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected ImageHeaderRule sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ImageHeaderRuleImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected RustStreamSink<SourceSearchResult> sse_decode_StreamSink_source_search_result_Sse(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+throw UnimplementedError('Unreachable ()'); }
+
+@protected String sse_decode_String(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_list_prim_u_8_strict(deserializer);
+        return utf8.decoder.convert(inner); }
+
+@protected bool sse_decode_bool(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getUint8() != 0; }
+
+@protected ContentPage sse_decode_box_autoadd_content_page(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_content_page(deserializer)); }
+
+@protected ExtensionError sse_decode_box_autoadd_extension_error(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_extension_error(deserializer)); }
+
+@protected ExtensionInfo sse_decode_box_autoadd_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_extension_info(deserializer)); }
+
+@protected ExtensionsConfig sse_decode_box_autoadd_extensions_config(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_extensions_config(deserializer)); }
+
+@protected double sse_decode_box_autoadd_f_64(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_f_64(deserializer)); }
+
+@protected ImageHeaders sse_decode_box_autoadd_image_headers(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_image_headers(deserializer)); }
+
+@protected MediaSource sse_decode_box_autoadd_media_source(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_media_source(deserializer)); }
+
+@protected int sse_decode_box_autoadd_u_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_u_32(deserializer)); }
+
+@protected BrokenExtensionInfo sse_decode_broken_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_folder = sse_decode_String(deserializer);
+var var_error = sse_decode_String(deserializer);
+return BrokenExtensionInfo(folder: var_folder, error: var_error); }
+
+@protected CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_i_32(deserializer);
+        return CapabilityKind.values[inner]; }
+
+@protected CatalogExtension sse_decode_catalog_extension(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_id = sse_decode_String(deserializer);
+var var_name = sse_decode_String(deserializer);
+var var_version = sse_decode_String(deserializer);
+var var_description = sse_decode_String(deserializer);
+var var_contentKinds = sse_decode_list_content_kind(deserializer);
+var var_capabilities = sse_decode_list_capability_kind(deserializer);
+var var_icon = sse_decode_opt_String(deserializer);
+var var_homepage = sse_decode_opt_String(deserializer);
+var var_maintainers = sse_decode_list_String(deserializer);
+var var_installedVersion = sse_decode_opt_String(deserializer);
+var var_updateAvailable = sse_decode_bool(deserializer);
+var var_compatible = sse_decode_bool(deserializer);
+return CatalogExtension(id: var_id, name: var_name, version: var_version, description: var_description, contentKinds: var_contentKinds, capabilities: var_capabilities, icon: var_icon, homepage: var_homepage, maintainers: var_maintainers, installedVersion: var_installedVersion, updateAvailable: var_updateAvailable, compatible: var_compatible); }
+
+@protected CatalogListing sse_decode_catalog_listing(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_extensions = sse_decode_list_catalog_extension(deserializer);
+var var_skipped = sse_decode_u_32(deserializer);
+return CatalogListing(extensions: var_extensions, skipped: var_skipped); }
+
+@protected ContentDetails sse_decode_content_details(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_id = sse_decode_String(deserializer);
+var var_title = sse_decode_String(deserializer);
+var var_cover = sse_decode_opt_String(deserializer);
+var var_description = sse_decode_opt_String(deserializer);
+var var_status = sse_decode_opt_String(deserializer);
+var var_genres = sse_decode_list_String(deserializer);
+var var_url = sse_decode_opt_String(deserializer);
+var var_episodes = sse_decode_list_episode(deserializer);
+return ContentDetails(id: var_id, title: var_title, cover: var_cover, description: var_description, status: var_status, genres: var_genres, url: var_url, episodes: var_episodes); }
+
+@protected ContentKind sse_decode_content_kind(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_i_32(deserializer);
+        return ContentKind.values[inner]; }
+
+@protected ContentPage sse_decode_content_page(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_items = sse_decode_list_content_summary(deserializer);
+var var_hasNext = sse_decode_bool(deserializer);
+return ContentPage(items: var_items, hasNext: var_hasNext); }
+
+@protected ContentSummary sse_decode_content_summary(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_id = sse_decode_String(deserializer);
+var var_title = sse_decode_String(deserializer);
+var var_cover = sse_decode_opt_String(deserializer);
+var var_url = sse_decode_opt_String(deserializer);
+return ContentSummary(id: var_id, title: var_title, cover: var_cover, url: var_url); }
+
+@protected Episode sse_decode_episode(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_id = sse_decode_String(deserializer);
+var var_title = sse_decode_opt_String(deserializer);
+var var_number = sse_decode_opt_box_autoadd_f_64(deserializer);
+var var_date = sse_decode_opt_String(deserializer);
+return Episode(id: var_id, title: var_title, number: var_number, date: var_date); }
+
+@protected ErrorKind sse_decode_error_kind(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_i_32(deserializer);
+        return ErrorKind.values[inner]; }
+
+@protected ExtensionError sse_decode_extension_error(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_kind = sse_decode_error_kind(deserializer);
+var var_message = sse_decode_String(deserializer);
+var var_extensionId = sse_decode_opt_String(deserializer);
+return ExtensionError(kind: var_kind, message: var_message, extensionId: var_extensionId); }
+
+@protected ExtensionInfo sse_decode_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_id = sse_decode_String(deserializer);
+var var_name = sse_decode_String(deserializer);
+var var_version = sse_decode_String(deserializer);
+var var_contentKinds = sse_decode_list_content_kind(deserializer);
+var var_capabilities = sse_decode_list_capability_kind(deserializer);
+var var_allowedOrigins = sse_decode_list_String(deserializer);
+var var_imageHeaders = sse_decode_list_image_header_rule_info(deserializer);
+return ExtensionInfo(id: var_id, name: var_name, version: var_version, contentKinds: var_contentKinds, capabilities: var_capabilities, allowedOrigins: var_allowedOrigins, imageHeaders: var_imageHeaders); }
+
+@protected ExtensionsConfig sse_decode_extensions_config(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_rootDir = sse_decode_String(deserializer);
+var var_maxRunning = sse_decode_u_32(deserializer);
+var var_idleTimeoutSecs = sse_decode_u_32(deserializer);
+var var_callTimeoutSecs = sse_decode_u_32(deserializer);
+return ExtensionsConfig(rootDir: var_rootDir, maxRunning: var_maxRunning, idleTimeoutSecs: var_idleTimeoutSecs, callTimeoutSecs: var_callTimeoutSecs); }
+
+@protected double sse_decode_f_64(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getFloat64(); }
+
+@protected HeaderError sse_decode_header_error(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            var tag_ = sse_decode_i_32(deserializer);
+            switch (tag_) { case 0: return HeaderError_NoHosts();case 1: var var_field0 = sse_decode_String(deserializer);
+return HeaderError_InvalidHost(var_field0);case 2: var var_field0 = sse_decode_String(deserializer);
+return HeaderError_ForbiddenHeader(var_field0);case 3: var var_field0 = sse_decode_String(deserializer);
+return HeaderError_InvalidHeaderName(var_field0);case 4: var var_field0 = sse_decode_String(deserializer);
+return HeaderError_InvalidHeaderValue(var_field0);case 5: var var_field0 = sse_decode_String(deserializer);
+return HeaderError_DuplicateHeader(var_field0); default: throw UnimplementedError(''); }
+             }
+
+@protected int sse_decode_i_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getInt32(); }
+
+@protected ImageHeaderRuleInfo sse_decode_image_header_rule_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_hosts = sse_decode_list_String(deserializer);
+var var_headers = sse_decode_Map_String_String_None(deserializer);
+return ImageHeaderRuleInfo(hosts: var_hosts, headers: var_headers); }
+
+@protected ImageHeaders sse_decode_image_headers(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_field0 = sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(deserializer);
+return ImageHeaders(field0: var_field0); }
+
+@protected InstallResult sse_decode_install_result(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_extension_ = sse_decode_extension_info(deserializer);
+var var_previousVersion = sse_decode_opt_String(deserializer);
+return InstallResult(extension_: var_extension_, previousVersion: var_previousVersion); }
+
+@protected List<ImageHeaderRule> sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <ImageHeaderRule>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(deserializer)); }
+        return ans_;
+         }
+
+@protected List<String> sse_decode_list_String(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <String>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_String(deserializer)); }
+        return ans_;
+         }
+
+@protected List<BrokenExtensionInfo> sse_decode_list_broken_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <BrokenExtensionInfo>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_broken_extension_info(deserializer)); }
+        return ans_;
+         }
+
+@protected List<CapabilityKind> sse_decode_list_capability_kind(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <CapabilityKind>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_capability_kind(deserializer)); }
+        return ans_;
+         }
+
+@protected List<CatalogExtension> sse_decode_list_catalog_extension(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <CatalogExtension>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_catalog_extension(deserializer)); }
+        return ans_;
+         }
+
+@protected List<ContentKind> sse_decode_list_content_kind(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <ContentKind>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_content_kind(deserializer)); }
+        return ans_;
+         }
+
+@protected List<ContentSummary> sse_decode_list_content_summary(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <ContentSummary>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_content_summary(deserializer)); }
+        return ans_;
+         }
+
+@protected List<Episode> sse_decode_list_episode(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <Episode>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_episode(deserializer)); }
+        return ans_;
+         }
+
+@protected List<ExtensionInfo> sse_decode_list_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <ExtensionInfo>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_extension_info(deserializer)); }
+        return ans_;
+         }
+
+@protected List<ImageHeaderRuleInfo> sse_decode_list_image_header_rule_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <ImageHeaderRuleInfo>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_image_header_rule_info(deserializer)); }
+        return ans_;
+         }
+
+@protected List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <MediaSource>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_media_source(deserializer)); }
+        return ans_;
+         }
+
+@protected List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var len_ = sse_decode_i_32(deserializer);
+                return deserializer.buffer.getUint8List(len_); }
+
+@protected Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var len_ = sse_decode_i_32(deserializer);
+                return deserializer.buffer.getUint8List(len_); }
+
+@protected List<(String,String)> sse_decode_list_record_string_string(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+        var len_ = sse_decode_i_32(deserializer);
+        var ans_ = <(String,String)>[];
+        for (var idx_ = 0; idx_ < len_; ++idx_) { ans_.add(sse_decode_record_string_string(deserializer)); }
+        return ans_;
+         }
+
+@protected MediaFormat sse_decode_media_format(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_i_32(deserializer);
+        return MediaFormat.values[inner]; }
+
+@protected MediaSource sse_decode_media_source(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_url = sse_decode_String(deserializer);
+var var_label = sse_decode_opt_String(deserializer);
+var var_headers = sse_decode_Map_String_String_None(deserializer);
+return MediaSource(url: var_url, label: var_label, headers: var_headers); }
+
+@protected String? sse_decode_opt_String(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_String(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected ContentPage? sse_decode_opt_box_autoadd_content_page(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_box_autoadd_content_page(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected ExtensionError? sse_decode_opt_box_autoadd_extension_error(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_box_autoadd_extension_error(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected ExtensionInfo? sse_decode_opt_box_autoadd_extension_info(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_box_autoadd_extension_info(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_box_autoadd_f_64(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            if (sse_decode_bool(deserializer)) {
+                return (sse_decode_box_autoadd_u_32(deserializer));
+            } else {
+                return null;
+            }
+             }
+
+@protected (String,String) sse_decode_record_string_string(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_field0 = sse_decode_String(deserializer);
+var var_field1 = sse_decode_String(deserializer);
+return (var_field0, var_field1); }
+
+@protected ResolvedMedia sse_decode_resolved_media(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_url = sse_decode_String(deserializer);
+var var_label = sse_decode_opt_String(deserializer);
+var var_headers = sse_decode_Map_String_String_None(deserializer);
+var var_format = sse_decode_media_format(deserializer);
+return ResolvedMedia(url: var_url, label: var_label, headers: var_headers, format: var_format); }
+
+@protected SourceSearchResult sse_decode_source_search_result(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_extensionId = sse_decode_String(deserializer);
+var var_extensionName = sse_decode_String(deserializer);
+var var_page = sse_decode_opt_box_autoadd_content_page(deserializer);
+var var_error = sse_decode_opt_box_autoadd_extension_error(deserializer);
+return SourceSearchResult(extensionId: var_extensionId, extensionName: var_extensionName, page: var_page, error: var_error); }
+
+@protected int sse_decode_u_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getUint32(); }
+
+@protected int sse_decode_u_8(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getUint8(); }
+
+@protected void sse_decode_unit(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+ }
+
+@protected BigInt sse_decode_usize(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getBigUint64(); }
+
+@protected void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.message, serializer); }
+
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as BTreeMapStringStringImpl).frbInternalSseEncode(move: true), serializer); }
+
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(ImageHeaderRule self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ImageHeaderRuleImpl).frbInternalSseEncode(move: true), serializer); }
+
+@protected void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as BTreeMapStringStringImpl).frbInternalSseEncode(move: false), serializer); }
+
+@protected void sse_encode_Map_String_String_None(Map<String, String> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_record_string_string(self.entries.map((e) => (e.key, e.value)).toList(), serializer); }
+
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as BTreeMapStringStringImpl).frbInternalSseEncode(move: null), serializer); }
+
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(ImageHeaderRule self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ImageHeaderRuleImpl).frbInternalSseEncode(move: null), serializer); }
+
+@protected void sse_encode_StreamSink_source_search_result_Sse(RustStreamSink<SourceSearchResult> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.setupAndSerialize(codec: SseCodec(
+            decodeSuccessData: sse_decode_source_search_result,
+            decodeErrorData: sse_decode_AnyhowException,
+        )), serializer); }
+
+@protected void sse_encode_String(String self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer); }
+
+@protected void sse_encode_bool(bool self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putUint8(self ? 1 : 0); }
+
+@protected void sse_encode_box_autoadd_content_page(ContentPage self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_content_page(self, serializer); }
+
+@protected void sse_encode_box_autoadd_extension_error(ExtensionError self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_extension_error(self, serializer); }
+
+@protected void sse_encode_box_autoadd_extension_info(ExtensionInfo self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_extension_info(self, serializer); }
+
+@protected void sse_encode_box_autoadd_extensions_config(ExtensionsConfig self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_extensions_config(self, serializer); }
+
+@protected void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_f_64(self, serializer); }
+
+@protected void sse_encode_box_autoadd_image_headers(ImageHeaders self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_image_headers(self, serializer); }
+
+@protected void sse_encode_box_autoadd_media_source(MediaSource self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_media_source(self, serializer); }
+
+@protected void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_u_32(self, serializer); }
+
+@protected void sse_encode_broken_extension_info(BrokenExtensionInfo self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.folder, serializer);
+sse_encode_String(self.error, serializer);
+ }
+
+@protected void sse_encode_capability_kind(CapabilityKind self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.index, serializer); }
+
+@protected void sse_encode_catalog_extension(CatalogExtension self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.id, serializer);
+sse_encode_String(self.name, serializer);
+sse_encode_String(self.version, serializer);
+sse_encode_String(self.description, serializer);
+sse_encode_list_content_kind(self.contentKinds, serializer);
+sse_encode_list_capability_kind(self.capabilities, serializer);
+sse_encode_opt_String(self.icon, serializer);
+sse_encode_opt_String(self.homepage, serializer);
+sse_encode_list_String(self.maintainers, serializer);
+sse_encode_opt_String(self.installedVersion, serializer);
+sse_encode_bool(self.updateAvailable, serializer);
+sse_encode_bool(self.compatible, serializer);
+ }
+
+@protected void sse_encode_catalog_listing(CatalogListing self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_catalog_extension(self.extensions, serializer);
+sse_encode_u_32(self.skipped, serializer);
+ }
+
+@protected void sse_encode_content_details(ContentDetails self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.id, serializer);
+sse_encode_String(self.title, serializer);
+sse_encode_opt_String(self.cover, serializer);
+sse_encode_opt_String(self.description, serializer);
+sse_encode_opt_String(self.status, serializer);
+sse_encode_list_String(self.genres, serializer);
+sse_encode_opt_String(self.url, serializer);
+sse_encode_list_episode(self.episodes, serializer);
+ }
+
+@protected void sse_encode_content_kind(ContentKind self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.index, serializer); }
+
+@protected void sse_encode_content_page(ContentPage self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_content_summary(self.items, serializer);
+sse_encode_bool(self.hasNext, serializer);
+ }
+
+@protected void sse_encode_content_summary(ContentSummary self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.id, serializer);
+sse_encode_String(self.title, serializer);
+sse_encode_opt_String(self.cover, serializer);
+sse_encode_opt_String(self.url, serializer);
+ }
+
+@protected void sse_encode_episode(Episode self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.id, serializer);
+sse_encode_opt_String(self.title, serializer);
+sse_encode_opt_box_autoadd_f_64(self.number, serializer);
+sse_encode_opt_String(self.date, serializer);
+ }
+
+@protected void sse_encode_error_kind(ErrorKind self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.index, serializer); }
+
+@protected void sse_encode_extension_error(ExtensionError self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_error_kind(self.kind, serializer);
+sse_encode_String(self.message, serializer);
+sse_encode_opt_String(self.extensionId, serializer);
+ }
+
+@protected void sse_encode_extension_info(ExtensionInfo self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.id, serializer);
+sse_encode_String(self.name, serializer);
+sse_encode_String(self.version, serializer);
+sse_encode_list_content_kind(self.contentKinds, serializer);
+sse_encode_list_capability_kind(self.capabilities, serializer);
+sse_encode_list_String(self.allowedOrigins, serializer);
+sse_encode_list_image_header_rule_info(self.imageHeaders, serializer);
+ }
+
+@protected void sse_encode_extensions_config(ExtensionsConfig self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.rootDir, serializer);
+sse_encode_u_32(self.maxRunning, serializer);
+sse_encode_u_32(self.idleTimeoutSecs, serializer);
+sse_encode_u_32(self.callTimeoutSecs, serializer);
+ }
+
+@protected void sse_encode_f_64(double self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putFloat64(self); }
+
+@protected void sse_encode_header_error(HeaderError self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+switch (self) { case HeaderError_NoHosts(): sse_encode_i_32(0, serializer); case HeaderError_InvalidHost(field0: final field0): sse_encode_i_32(1, serializer); sse_encode_String(field0, serializer);
+case HeaderError_ForbiddenHeader(field0: final field0): sse_encode_i_32(2, serializer); sse_encode_String(field0, serializer);
+case HeaderError_InvalidHeaderName(field0: final field0): sse_encode_i_32(3, serializer); sse_encode_String(field0, serializer);
+case HeaderError_InvalidHeaderValue(field0: final field0): sse_encode_i_32(4, serializer); sse_encode_String(field0, serializer);
+case HeaderError_DuplicateHeader(field0: final field0): sse_encode_i_32(5, serializer); sse_encode_String(field0, serializer);
+  } }
+
+@protected void sse_encode_i_32(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putInt32(self); }
+
+@protected void sse_encode_image_header_rule_info(ImageHeaderRuleInfo self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_String(self.hosts, serializer);
+sse_encode_Map_String_String_None(self.headers, serializer);
+ }
+
+@protected void sse_encode_image_headers(ImageHeaders self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(self.field0, serializer);
+ }
+
+@protected void sse_encode_install_result(InstallResult self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_extension_info(self.extension_, serializer);
+sse_encode_opt_String(self.previousVersion, serializer);
+ }
+
+@protected void sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(List<ImageHeaderRule> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(item, serializer); } }
+
+@protected void sse_encode_list_String(List<String> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_String(item, serializer); } }
+
+@protected void sse_encode_list_broken_extension_info(List<BrokenExtensionInfo> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_broken_extension_info(item, serializer); } }
+
+@protected void sse_encode_list_capability_kind(List<CapabilityKind> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_capability_kind(item, serializer); } }
+
+@protected void sse_encode_list_catalog_extension(List<CatalogExtension> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_catalog_extension(item, serializer); } }
+
+@protected void sse_encode_list_content_kind(List<ContentKind> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_content_kind(item, serializer); } }
+
+@protected void sse_encode_list_content_summary(List<ContentSummary> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_content_summary(item, serializer); } }
+
+@protected void sse_encode_list_episode(List<Episode> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_episode(item, serializer); } }
+
+@protected void sse_encode_list_extension_info(List<ExtensionInfo> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_extension_info(item, serializer); } }
+
+@protected void sse_encode_list_image_header_rule_info(List<ImageHeaderRuleInfo> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_image_header_rule_info(item, serializer); } }
+
+@protected void sse_encode_list_media_source(List<MediaSource> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_media_source(item, serializer); } }
+
+@protected void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+                    serializer.buffer.putUint8List(self is Uint8List ? self : Uint8List.fromList(self)); }
+
+@protected void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+                    serializer.buffer.putUint8List(self); }
+
+@protected void sse_encode_list_record_string_string(List<(String,String)> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+        for (final item in self) { sse_encode_record_string_string(item, serializer); } }
+
+@protected void sse_encode_media_format(MediaFormat self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.index, serializer); }
+
+@protected void sse_encode_media_source(MediaSource self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.url, serializer);
+sse_encode_opt_String(self.label, serializer);
+sse_encode_Map_String_String_None(self.headers, serializer);
+ }
+
+@protected void sse_encode_opt_String(String? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_String(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_opt_box_autoadd_content_page(ContentPage? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_box_autoadd_content_page(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_opt_box_autoadd_extension_error(ExtensionError? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_box_autoadd_extension_error(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_opt_box_autoadd_extension_info(ExtensionInfo? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_box_autoadd_extension_info(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_box_autoadd_f_64(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+                sse_encode_bool(self != null, serializer);
+                if (self != null) {
+                    sse_encode_box_autoadd_u_32(self, serializer);
+                }
+                 }
+
+@protected void sse_encode_record_string_string((String,String) self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.$1, serializer);
+sse_encode_String(self.$2, serializer);
+ }
+
+@protected void sse_encode_resolved_media(ResolvedMedia self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.url, serializer);
+sse_encode_opt_String(self.label, serializer);
+sse_encode_Map_String_String_None(self.headers, serializer);
+sse_encode_media_format(self.format, serializer);
+ }
+
+@protected void sse_encode_source_search_result(SourceSearchResult self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.extensionId, serializer);
+sse_encode_String(self.extensionName, serializer);
+sse_encode_opt_box_autoadd_content_page(self.page, serializer);
+sse_encode_opt_box_autoadd_extension_error(self.error, serializer);
+ }
+
+@protected void sse_encode_u_32(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putUint32(self); }
+
+@protected void sse_encode_u_8(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putUint8(self); }
+
+@protected void sse_encode_unit(void self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+ }
+
+@protected void sse_encode_usize(BigInt self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putBigUint64(self); }
+                }
+                
+
+            @sealed class BTreeMapStringStringImpl extends RustOpaque implements BTreeMapStringString {
+                // Not to be used by end users
+                BTreeMapStringStringImpl.frbInternalDcoDecode(List<dynamic> wire):
+                    super.frbInternalDcoDecode(wire, _kStaticData);
+
+                // Not to be used by end users
+                BTreeMapStringStringImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative):
+                    super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+                static final _kStaticData = RustArcStaticData(
+                    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_BTreeMapStringString,
+                    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_BTreeMapStringString,
+                    rustArcDecrementStrongCountPtr: RustLib.instance.api.rust_arc_decrement_strong_count_BTreeMapStringStringPtr,
+                );
+
+                
+            }
+            @sealed class ImageHeaderRuleImpl extends RustOpaque implements ImageHeaderRule {
+                // Not to be used by end users
+                ImageHeaderRuleImpl.frbInternalDcoDecode(List<dynamic> wire):
+                    super.frbInternalDcoDecode(wire, _kStaticData);
+
+                // Not to be used by end users
+                ImageHeaderRuleImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative):
+                    super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+                static final _kStaticData = RustArcStaticData(
+                    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_ImageHeaderRule,
+                    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_ImageHeaderRule,
+                    rustArcDecrementStrongCountPtr: RustLib.instance.api.rust_arc_decrement_strong_count_ImageHeaderRulePtr,
+                );
+
+                
+            }

@@ -4,547 +4,519 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
-/// A folder in the extensions directory that could not be loaded, with the
+            // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+
+
+            
+
+            /// A folder in the extensions directory that could not be loaded, with the
 /// reason, so the UI can offer to delete or report it.
-class BrokenExtensionInfo {
-  final String folder;
-  final String error;
+class BrokenExtensionInfo  {
+                final String folder;
+final String error;
 
-  const BrokenExtensionInfo({required this.folder, required this.error});
+                const BrokenExtensionInfo({required this.folder ,required this.error ,});
 
-  @override
-  int get hashCode => folder.hashCode ^ error.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BrokenExtensionInfo &&
-          runtimeType == other.runtimeType &&
-          folder == other.folder &&
-          error == other.error;
-}
+
+
+
+        @override
+        int get hashCode => folder.hashCode^error.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is BrokenExtensionInfo &&
+                runtimeType == other.runtimeType
+                && folder == other.folder&& error == other.error;
+
+            }
 
 /// Something an extension can do. Check `ExtensionInfo.capabilities` before
 /// showing the matching UI (a source without `Trending` has no trending tab).
 enum CapabilityKind {
-  /// Currently airing anime / recently updated manga.
-  ongoing,
-  trending,
-  search,
-
-  /// One title with its metadata and its episodes (anime) or chapters (manga).
-  details,
-
-  /// Playable streams (anime) or page images (manga) of one episode or chapter.
-  media,
-}
+                    /// Currently airing anime / recently updated manga.
+ongoing,
+trending,
+search,
+/// One title with its metadata and its episodes (anime) or chapters (manga).
+details,
+/// Playable streams (anime) or page images (manga) of one episode or chapter.
+media,
+                    ;
+                    
+                }
 
 /// An extension offered by the online catalog.
-class CatalogExtension {
-  final String id;
-  final String name;
+class CatalogExtension  {
+                final String id;
+final String name;
+/// The version the catalog offers.
+final String version;
+final String description;
+final List<ContentKind> contentKinds;
+final List<CapabilityKind> capabilities;
+final String? icon;
+final String? homepage;
+final List<String> maintainers;
+/// The installed version, if this extension is installed.
+final String? installedVersion;
+/// Installed, and the catalog offers a newer version.
+final bool updateAvailable;
+/// `false` when the extension needs a newer app; installing it fails.
+final bool compatible;
 
-  /// The version the catalog offers.
-  final String version;
-  final String description;
-  final List<ContentKind> contentKinds;
-  final List<CapabilityKind> capabilities;
-  final String? icon;
-  final String? homepage;
-  final List<String> maintainers;
+                const CatalogExtension({required this.id ,required this.name ,required this.version ,required this.description ,required this.contentKinds ,required this.capabilities ,this.icon ,this.homepage ,required this.maintainers ,this.installedVersion ,required this.updateAvailable ,required this.compatible ,});
 
-  /// The installed version, if this extension is installed.
-  final String? installedVersion;
 
-  /// Installed, and the catalog offers a newer version.
-  final bool updateAvailable;
 
-  /// `false` when the extension needs a newer app; installing it fails.
-  final bool compatible;
 
-  const CatalogExtension({
-    required this.id,
-    required this.name,
-    required this.version,
-    required this.description,
-    required this.contentKinds,
-    required this.capabilities,
-    this.icon,
-    this.homepage,
-    required this.maintainers,
-    this.installedVersion,
-    required this.updateAvailable,
-    required this.compatible,
-  });
 
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      version.hashCode ^
-      description.hashCode ^
-      contentKinds.hashCode ^
-      capabilities.hashCode ^
-      icon.hashCode ^
-      homepage.hashCode ^
-      maintainers.hashCode ^
-      installedVersion.hashCode ^
-      updateAvailable.hashCode ^
-      compatible.hashCode;
+        @override
+        int get hashCode => id.hashCode^name.hashCode^version.hashCode^description.hashCode^contentKinds.hashCode^capabilities.hashCode^icon.hashCode^homepage.hashCode^maintainers.hashCode^installedVersion.hashCode^updateAvailable.hashCode^compatible.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CatalogExtension &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          version == other.version &&
-          description == other.description &&
-          contentKinds == other.contentKinds &&
-          capabilities == other.capabilities &&
-          icon == other.icon &&
-          homepage == other.homepage &&
-          maintainers == other.maintainers &&
-          installedVersion == other.installedVersion &&
-          updateAvailable == other.updateAvailable &&
-          compatible == other.compatible;
-}
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is CatalogExtension &&
+                runtimeType == other.runtimeType
+                && id == other.id&& name == other.name&& version == other.version&& description == other.description&& contentKinds == other.contentKinds&& capabilities == other.capabilities&& icon == other.icon&& homepage == other.homepage&& maintainers == other.maintainers&& installedVersion == other.installedVersion&& updateAvailable == other.updateAvailable&& compatible == other.compatible;
+
+            }
 
 /// The online catalog, with install state merged in.
-class CatalogListing {
-  /// Sorted by name.
-  final List<CatalogExtension> extensions;
+class CatalogListing  {
+                /// Sorted by name.
+final List<CatalogExtension> extensions;
+/// Entries ignored because they were malformed or too new to understand.
+final int skipped;
 
-  /// Entries ignored because they were malformed or too new to understand.
-  final int skipped;
+                const CatalogListing({required this.extensions ,required this.skipped ,});
 
-  const CatalogListing({required this.extensions, required this.skipped});
 
-  @override
-  int get hashCode => extensions.hashCode ^ skipped.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CatalogListing &&
-          runtimeType == other.runtimeType &&
-          extensions == other.extensions &&
-          skipped == other.skipped;
-}
 
-class ContentDetails {
-  final String id;
-  final String title;
-  final String? cover;
-  final String? description;
 
-  /// Free text such as "Ongoing" or "Completed"; sites do not agree.
-  final String? status;
-  final List<String> genres;
-  final String? url;
+        @override
+        int get hashCode => extensions.hashCode^skipped.hashCode;
 
-  /// Episodes (anime) or chapters (manga), in display order.
-  final List<Episode> episodes;
 
-  const ContentDetails({
-    required this.id,
-    required this.title,
-    this.cover,
-    this.description,
-    this.status,
-    required this.genres,
-    this.url,
-    required this.episodes,
-  });
 
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      title.hashCode ^
-      cover.hashCode ^
-      description.hashCode ^
-      status.hashCode ^
-      genres.hashCode ^
-      url.hashCode ^
-      episodes.hashCode;
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is CatalogListing &&
+                runtimeType == other.runtimeType
+                && extensions == other.extensions&& skipped == other.skipped;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ContentDetails &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          cover == other.cover &&
-          description == other.description &&
-          status == other.status &&
-          genres == other.genres &&
-          url == other.url &&
-          episodes == other.episodes;
-}
+            }
+
+class ContentDetails  {
+                final String id;
+final String title;
+final String? cover;
+final String? description;
+/// Free text such as "Ongoing" or "Completed"; sites do not agree.
+final String? status;
+final List<String> genres;
+final String? url;
+/// Episodes (anime) or chapters (manga), in display order.
+final List<Episode> episodes;
+
+                const ContentDetails({required this.id ,required this.title ,this.cover ,this.description ,this.status ,required this.genres ,this.url ,required this.episodes ,});
+
+
+
+
+
+        @override
+        int get hashCode => id.hashCode^title.hashCode^cover.hashCode^description.hashCode^status.hashCode^genres.hashCode^url.hashCode^episodes.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ContentDetails &&
+                runtimeType == other.runtimeType
+                && id == other.id&& title == other.title&& cover == other.cover&& description == other.description&& status == other.status&& genres == other.genres&& url == other.url&& episodes == other.episodes;
+
+            }
 
 /// Whether a source provides anime or manga.
-enum ContentKind { anime, manga }
+enum ContentKind {
+                    anime,
+manga,
+                    ;
+                    
+                }
 
 /// One page of a listing. Page numbers start at 1.
-class ContentPage {
-  final List<ContentSummary> items;
-  final bool hasNext;
+class ContentPage  {
+                final List<ContentSummary> items;
+final bool hasNext;
 
-  const ContentPage({required this.items, required this.hasNext});
+                const ContentPage({required this.items ,required this.hasNext ,});
 
-  @override
-  int get hashCode => items.hashCode ^ hasNext.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ContentPage &&
-          runtimeType == other.runtimeType &&
-          items == other.items &&
-          hasNext == other.hasNext;
-}
+
+
+
+        @override
+        int get hashCode => items.hashCode^hasNext.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ContentPage &&
+                runtimeType == other.runtimeType
+                && items == other.items&& hasNext == other.hasNext;
+
+            }
 
 /// A title in a listing (ongoing, trending, search results).
-class ContentSummary {
-  final String id;
-  final String title;
-  final String? cover;
+class ContentSummary  {
+                final String id;
+final String title;
+final String? cover;
+/// The page on the original website.
+final String? url;
 
-  /// The page on the original website.
-  final String? url;
+                const ContentSummary({required this.id ,required this.title ,this.cover ,this.url ,});
 
-  const ContentSummary({
-    required this.id,
-    required this.title,
-    this.cover,
-    this.url,
-  });
 
-  @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ cover.hashCode ^ url.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ContentSummary &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          cover == other.cover &&
-          url == other.url;
-}
+
+
+        @override
+        int get hashCode => id.hashCode^title.hashCode^cover.hashCode^url.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ContentSummary &&
+                runtimeType == other.runtimeType
+                && id == other.id&& title == other.title&& cover == other.cover&& url == other.url;
+
+            }
 
 /// An anime episode or a manga chapter.
-class Episode {
-  final String id;
-  final String? title;
+class Episode  {
+                final String id;
+final String? title;
+/// Useful for sorting; may be fractional (10.5).
+final double? number;
+/// As shown by the site.
+final String? date;
 
-  /// Useful for sorting; may be fractional (10.5).
-  final double? number;
+                const Episode({required this.id ,this.title ,this.number ,this.date ,});
 
-  /// As shown by the site.
-  final String? date;
 
-  const Episode({required this.id, this.title, this.number, this.date});
 
-  @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ number.hashCode ^ date.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Episode &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          number == other.number &&
-          date == other.date;
-}
+
+        @override
+        int get hashCode => id.hashCode^title.hashCode^number.hashCode^date.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is Episode &&
+                runtimeType == other.runtimeType
+                && id == other.id&& title == other.title&& number == other.number&& date == other.date;
+
+            }
 
 enum ErrorKind {
-  /// `init_extensions` was not called yet.
-  notInitialized,
-
-  /// No installed extension has this id.
-  notFound,
-
-  /// The extension does not declare the requested capability.
-  unsupported,
-
-  /// The zip is invalid, unsafe or too large.
-  invalidPackage,
-  invalidManifest,
-
-  /// Reading or writing files failed.
-  io,
-
-  /// The extension's script threw, rejected, or hit a resource limit. The
-  /// usual cause is the website changing; the message has the script's error.
-  script,
-
-  /// The extension did not answer in time.
-  timeout,
-
-  /// The extension answered, but with data of the wrong shape.
-  invalidResult,
-
-  /// The manifest promises a capability the script does not provide.
-  missingExport,
-
-  /// The extension's runtime stopped while the call was waiting; retrying
-  /// starts a fresh one.
-  workerStopped,
-
-  /// A download failed (no connection, TLS, bad HTTP status, too large).
-  network,
-
-  /// The catalog is unreadable or has an unsupported format.
-  invalidCatalog,
-
-  /// The downloaded package does not match the catalog's checksum.
-  checksumMismatch,
-
-  /// The extension needs an extension API version this app does not support.
-  incompatible,
-
-  /// No resolver exists for this media provider (or the URL is not http/https).
-  unsupportedMedia,
-
-  /// Resolving failed: the provider page could not be fetched or held no stream.
-  mediaResolve,
-}
+                    /// `init_extensions` was not called yet.
+notInitialized,
+/// No installed extension has this id.
+notFound,
+/// The extension does not declare the requested capability.
+unsupported,
+/// The zip is invalid, unsafe or too large.
+invalidPackage,
+invalidManifest,
+/// Reading or writing files failed.
+io,
+/// The extension's script threw, rejected, or hit a resource limit. The
+/// usual cause is the website changing; the message has the script's error.
+script,
+/// The extension did not answer in time.
+timeout,
+/// The extension answered, but with data of the wrong shape.
+invalidResult,
+/// The manifest promises a capability the script does not provide.
+missingExport,
+/// The extension's runtime stopped while the call was waiting; retrying
+/// starts a fresh one.
+workerStopped,
+/// A download failed (no connection, TLS, bad HTTP status, too large).
+network,
+/// The catalog is unreadable or has an unsupported format.
+invalidCatalog,
+/// The downloaded package does not match the catalog's checksum.
+checksumMismatch,
+/// The extension needs an extension API version this app does not support.
+incompatible,
+/// No resolver exists for this media provider (or the URL is not http/https).
+unsupportedMedia,
+/// Resolving failed: the provider page could not be fetched or held no stream.
+mediaResolve,
+                    ;
+                    
+                }
 
 /// Why a call failed. Branch on `kind`; show `message` to the user or log it.
 class ExtensionError implements FrbException {
-  final ErrorKind kind;
+                final ErrorKind kind;
+/// Human readable and already complete (it includes the details).
+final String message;
+/// The extension involved, when the error is about one.
+final String? extensionId;
 
-  /// Human readable and already complete (it includes the details).
-  final String message;
+                const ExtensionError({required this.kind ,required this.message ,this.extensionId ,});
 
-  /// The extension involved, when the error is about one.
-  final String? extensionId;
 
-  const ExtensionError({
-    required this.kind,
-    required this.message,
-    this.extensionId,
-  });
 
-  @override
-  int get hashCode => kind.hashCode ^ message.hashCode ^ extensionId.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExtensionError &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          message == other.message &&
-          extensionId == other.extensionId;
-}
+
+        @override
+        int get hashCode => kind.hashCode^message.hashCode^extensionId.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ExtensionError &&
+                runtimeType == other.runtimeType
+                && kind == other.kind&& message == other.message&& extensionId == other.extensionId;
+
+            }
 
 /// An installed extension, as described by its manifest.
-class ExtensionInfo {
-  final String id;
-  final String name;
-  final String version;
-  final List<ContentKind> contentKinds;
-  final List<CapabilityKind> capabilities;
+class ExtensionInfo  {
+                final String id;
+final String name;
+final String version;
+final List<ContentKind> contentKinds;
+final List<CapabilityKind> capabilities;
+/// Websites the extension may talk to.
+final List<String> allowedOrigins;
+final List<ImageHeaderRuleInfo> imageHeaders;
 
-  /// Websites the extension may talk to.
-  final List<String> allowedOrigins;
+                const ExtensionInfo({required this.id ,required this.name ,required this.version ,required this.contentKinds ,required this.capabilities ,required this.allowedOrigins ,required this.imageHeaders ,});
 
-  const ExtensionInfo({
-    required this.id,
-    required this.name,
-    required this.version,
-    required this.contentKinds,
-    required this.capabilities,
-    required this.allowedOrigins,
-  });
 
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      version.hashCode ^
-      contentKinds.hashCode ^
-      capabilities.hashCode ^
-      allowedOrigins.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExtensionInfo &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          version == other.version &&
-          contentKinds == other.contentKinds &&
-          capabilities == other.capabilities &&
-          allowedOrigins == other.allowedOrigins;
-}
+
+
+        @override
+        int get hashCode => id.hashCode^name.hashCode^version.hashCode^contentKinds.hashCode^capabilities.hashCode^allowedOrigins.hashCode^imageHeaders.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ExtensionInfo &&
+                runtimeType == other.runtimeType
+                && id == other.id&& name == other.name&& version == other.version&& contentKinds == other.contentKinds&& capabilities == other.capabilities&& allowedOrigins == other.allowedOrigins&& imageHeaders == other.imageHeaders;
+
+            }
 
 /// Tuning for the extension manager. See `init_extensions_with`.
-class ExtensionsConfig {
-  /// Folder that holds one sub-folder per extension. Use an app-private
-  /// directory (for example from `path_provider`).
-  final String rootDir;
+class ExtensionsConfig  {
+                /// Folder that holds one sub-folder per extension. Use an app-private
+/// directory (for example from `path_provider`).
+final String rootDir;
+/// Most extension runtimes kept in memory at once (default 4).
+final int maxRunning;
+/// Seconds before an unused runtime is eligible for eviction (default 300).
+final int idleTimeoutSecs;
+/// Deadline for a single call into an extension, in seconds (default 30).
+final int callTimeoutSecs;
 
-  /// Most extension runtimes kept in memory at once (default 4).
-  final int maxRunning;
+                const ExtensionsConfig({required this.rootDir ,required this.maxRunning ,required this.idleTimeoutSecs ,required this.callTimeoutSecs ,});
 
-  /// Seconds before an unused runtime is eligible for eviction (default 300).
-  final int idleTimeoutSecs;
 
-  /// Deadline for a single call into an extension, in seconds (default 30).
-  final int callTimeoutSecs;
 
-  const ExtensionsConfig({
-    required this.rootDir,
-    required this.maxRunning,
-    required this.idleTimeoutSecs,
-    required this.callTimeoutSecs,
-  });
 
-  @override
-  int get hashCode =>
-      rootDir.hashCode ^
-      maxRunning.hashCode ^
-      idleTimeoutSecs.hashCode ^
-      callTimeoutSecs.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExtensionsConfig &&
-          runtimeType == other.runtimeType &&
-          rootDir == other.rootDir &&
-          maxRunning == other.maxRunning &&
-          idleTimeoutSecs == other.idleTimeoutSecs &&
-          callTimeoutSecs == other.callTimeoutSecs;
-}
+        @override
+        int get hashCode => rootDir.hashCode^maxRunning.hashCode^idleTimeoutSecs.hashCode^callTimeoutSecs.hashCode;
 
-class InstallResult {
-  final ExtensionInfo extension_;
 
-  /// Set when this replaced an installed version ("updated 1.0.0 to 1.1.0").
-  final String? previousVersion;
 
-  const InstallResult({required this.extension_, this.previousVersion});
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ExtensionsConfig &&
+                runtimeType == other.runtimeType
+                && rootDir == other.rootDir&& maxRunning == other.maxRunning&& idleTimeoutSecs == other.idleTimeoutSecs&& callTimeoutSecs == other.callTimeoutSecs;
 
-  @override
-  int get hashCode => extension_.hashCode ^ previousVersion.hashCode;
+            }
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InstallResult &&
-          runtimeType == other.runtimeType &&
-          extension_ == other.extension_ &&
-          previousVersion == other.previousVersion;
-}
+/// Defines custom HTTP request headers applied to matching image hosts.
+class ImageHeaderRuleInfo  {
+                final List<String> hosts;
+final Map<String, String> headers;
+
+                const ImageHeaderRuleInfo({required this.hosts ,required this.headers ,});
+
+
+
+
+
+        @override
+        int get hashCode => hosts.hashCode^headers.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ImageHeaderRuleInfo &&
+                runtimeType == other.runtimeType
+                && hosts == other.hosts&& headers == other.headers;
+
+            }
+
+class InstallResult  {
+                final ExtensionInfo extension_;
+/// Set when this replaced an installed version ("updated 1.0.0 to 1.1.0").
+final String? previousVersion;
+
+                const InstallResult({required this.extension_ ,this.previousVersion ,});
+
+
+
+
+
+        @override
+        int get hashCode => extension_.hashCode^previousVersion.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is InstallResult &&
+                runtimeType == other.runtimeType
+                && extension_ == other.extension_&& previousVersion == other.previousVersion;
+
+            }
 
 /// The container or streaming protocol of a resolved stream.
-enum MediaFormat { hls, dash, mp4, webm, unknown }
+enum MediaFormat {
+                    hls,
+dash,
+mp4,
+webm,
+unknown,
+                    ;
+                    
+                }
 
 /// A playable stream (anime) or a page image (manga).
-class MediaSource {
-  final String url;
+class MediaSource  {
+                final String url;
+/// For example "720p" or "Server 2".
+final String? label;
+/// Headers the player or image loader must send, such as `referer`.
+final Map<String, String> headers;
 
-  /// For example "720p" or "Server 2".
-  final String? label;
+                const MediaSource({required this.url ,this.label ,required this.headers ,});
 
-  /// Headers the player or image loader must send, such as `referer`.
-  final Map<String, String> headers;
 
-  const MediaSource({required this.url, this.label, required this.headers});
 
-  @override
-  int get hashCode => url.hashCode ^ label.hashCode ^ headers.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MediaSource &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          label == other.label &&
-          headers == other.headers;
-}
+
+        @override
+        int get hashCode => url.hashCode^label.hashCode^headers.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is MediaSource &&
+                runtimeType == other.runtimeType
+                && url == other.url&& label == other.label&& headers == other.headers;
+
+            }
 
 /// A stream the player can open directly.
 ///
 /// Resolved URLs are often signed and expire: resolve right before playing and
 /// never store the result.
-class ResolvedMedia {
-  final String url;
-  final String? label;
+class ResolvedMedia  {
+                final String url;
+final String? label;
+/// Headers the player must send (`referer`, `origin`, `user-agent`).
+final Map<String, String> headers;
+final MediaFormat format;
 
-  /// Headers the player must send (`referer`, `origin`, `user-agent`).
-  final Map<String, String> headers;
-  final MediaFormat format;
+                const ResolvedMedia({required this.url ,this.label ,required this.headers ,required this.format ,});
 
-  const ResolvedMedia({
-    required this.url,
-    this.label,
-    required this.headers,
-    required this.format,
-  });
 
-  @override
-  int get hashCode =>
-      url.hashCode ^ label.hashCode ^ headers.hashCode ^ format.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ResolvedMedia &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          label == other.label &&
-          headers == other.headers &&
-          format == other.format;
-}
+
+
+        @override
+        int get hashCode => url.hashCode^label.hashCode^headers.hashCode^format.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is ResolvedMedia &&
+                runtimeType == other.runtimeType
+                && url == other.url&& label == other.label&& headers == other.headers&& format == other.format;
+
+            }
 
 /// One source's answer in `search_all_extensions`. Exactly one of `page` and
 /// `error` is set.
-class SourceSearchResult {
-  final String extensionId;
-  final String extensionName;
-  final ContentPage? page;
-  final ExtensionError? error;
+class SourceSearchResult  {
+                final String extensionId;
+final String extensionName;
+final ContentPage? page;
+final ExtensionError? error;
 
-  const SourceSearchResult({
-    required this.extensionId,
-    required this.extensionName,
-    this.page,
-    this.error,
-  });
+                const SourceSearchResult({required this.extensionId ,required this.extensionName ,this.page ,this.error ,});
 
-  @override
-  int get hashCode =>
-      extensionId.hashCode ^
-      extensionName.hashCode ^
-      page.hashCode ^
-      error.hashCode;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SourceSearchResult &&
-          runtimeType == other.runtimeType &&
-          extensionId == other.extensionId &&
-          extensionName == other.extensionName &&
-          page == other.page &&
-          error == other.error;
-}
+
+
+
+        @override
+        int get hashCode => extensionId.hashCode^extensionName.hashCode^page.hashCode^error.hashCode;
+
+
+
+        @override
+        bool operator ==(Object other) =>
+            identical(this, other) ||
+            other is SourceSearchResult &&
+                runtimeType == other.runtimeType
+                && extensionId == other.extensionId&& extensionName == other.extensionName&& page == other.page&& error == other.error;
+
+            }
+            

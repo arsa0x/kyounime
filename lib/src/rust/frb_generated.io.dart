@@ -5,647 +5,493 @@
 
 import 'api/catalog.dart';
 import 'api/extensions.dart';
+import 'api/image_headers.dart';
 import 'api/media.dart';
 import 'api/types.dart';
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
-
+import 'extension/image_headers.dart';
 import 'frb_generated.dart';
-
+import 'lib.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
-abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
-  RustLibApiImplPlatform({
-    required super.handler,
-    required super.wire,
-    required super.generalizedFrbRustBinding,
-    required super.portManager,
-  });
 
-  @protected
-  AnyhowException dco_decode_AnyhowException(dynamic raw);
 
-  @protected
-  Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
 
-  @protected
-  RustStreamSink<SourceSearchResult>
-  dco_decode_StreamSink_source_search_result_Sse(dynamic raw);
+                abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
+                  RustLibApiImplPlatform({
+                    required super.handler,
+                    required super.wire,
+                    required super.generalizedFrbRustBinding,
+                    required super.portManager,
+                  });
 
-  @protected
-  String dco_decode_String(dynamic raw);
+                  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_BTreeMapStringStringPtr => wire._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringStringPtr;
 
-  @protected
-  bool dco_decode_bool(dynamic raw);
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ImageHeaderRulePtr => wire._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRulePtr;
 
-  @protected
-  ContentPage dco_decode_box_autoadd_content_page(dynamic raw);
 
-  @protected
-  ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw);
 
-  @protected
-  ExtensionInfo dco_decode_box_autoadd_extension_info(dynamic raw);
+                  @protected AnyhowException dco_decode_AnyhowException(dynamic raw);
 
-  @protected
-  ExtensionsConfig dco_decode_box_autoadd_extensions_config(dynamic raw);
+@protected BTreeMapStringString dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw);
 
-  @protected
-  double dco_decode_box_autoadd_f_64(dynamic raw);
+@protected ImageHeaderRule dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw);
 
-  @protected
-  MediaSource dco_decode_box_autoadd_media_source(dynamic raw);
+@protected BTreeMapStringString dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw);
 
-  @protected
-  int dco_decode_box_autoadd_u_32(dynamic raw);
+@protected Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
 
-  @protected
-  BrokenExtensionInfo dco_decode_broken_extension_info(dynamic raw);
+@protected BTreeMapStringString dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(dynamic raw);
 
-  @protected
-  CapabilityKind dco_decode_capability_kind(dynamic raw);
+@protected ImageHeaderRule dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw);
 
-  @protected
-  CatalogExtension dco_decode_catalog_extension(dynamic raw);
+@protected RustStreamSink<SourceSearchResult> dco_decode_StreamSink_source_search_result_Sse(dynamic raw);
 
-  @protected
-  CatalogListing dco_decode_catalog_listing(dynamic raw);
+@protected String dco_decode_String(dynamic raw);
 
-  @protected
-  ContentDetails dco_decode_content_details(dynamic raw);
+@protected bool dco_decode_bool(dynamic raw);
 
-  @protected
-  ContentKind dco_decode_content_kind(dynamic raw);
+@protected ContentPage dco_decode_box_autoadd_content_page(dynamic raw);
 
-  @protected
-  ContentPage dco_decode_content_page(dynamic raw);
+@protected ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw);
 
-  @protected
-  ContentSummary dco_decode_content_summary(dynamic raw);
+@protected ExtensionInfo dco_decode_box_autoadd_extension_info(dynamic raw);
 
-  @protected
-  Episode dco_decode_episode(dynamic raw);
+@protected ExtensionsConfig dco_decode_box_autoadd_extensions_config(dynamic raw);
 
-  @protected
-  ErrorKind dco_decode_error_kind(dynamic raw);
+@protected double dco_decode_box_autoadd_f_64(dynamic raw);
 
-  @protected
-  ExtensionError dco_decode_extension_error(dynamic raw);
+@protected ImageHeaders dco_decode_box_autoadd_image_headers(dynamic raw);
 
-  @protected
-  ExtensionInfo dco_decode_extension_info(dynamic raw);
+@protected MediaSource dco_decode_box_autoadd_media_source(dynamic raw);
 
-  @protected
-  ExtensionsConfig dco_decode_extensions_config(dynamic raw);
+@protected int dco_decode_box_autoadd_u_32(dynamic raw);
 
-  @protected
-  double dco_decode_f_64(dynamic raw);
+@protected BrokenExtensionInfo dco_decode_broken_extension_info(dynamic raw);
 
-  @protected
-  int dco_decode_i_32(dynamic raw);
+@protected CapabilityKind dco_decode_capability_kind(dynamic raw);
 
-  @protected
-  InstallResult dco_decode_install_result(dynamic raw);
+@protected CatalogExtension dco_decode_catalog_extension(dynamic raw);
 
-  @protected
-  List<String> dco_decode_list_String(dynamic raw);
+@protected CatalogListing dco_decode_catalog_listing(dynamic raw);
 
-  @protected
-  List<BrokenExtensionInfo> dco_decode_list_broken_extension_info(dynamic raw);
+@protected ContentDetails dco_decode_content_details(dynamic raw);
 
-  @protected
-  List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw);
+@protected ContentKind dco_decode_content_kind(dynamic raw);
 
-  @protected
-  List<CatalogExtension> dco_decode_list_catalog_extension(dynamic raw);
+@protected ContentPage dco_decode_content_page(dynamic raw);
 
-  @protected
-  List<ContentKind> dco_decode_list_content_kind(dynamic raw);
+@protected ContentSummary dco_decode_content_summary(dynamic raw);
 
-  @protected
-  List<ContentSummary> dco_decode_list_content_summary(dynamic raw);
+@protected Episode dco_decode_episode(dynamic raw);
 
-  @protected
-  List<Episode> dco_decode_list_episode(dynamic raw);
+@protected ErrorKind dco_decode_error_kind(dynamic raw);
 
-  @protected
-  List<ExtensionInfo> dco_decode_list_extension_info(dynamic raw);
+@protected ExtensionError dco_decode_extension_error(dynamic raw);
 
-  @protected
-  List<MediaSource> dco_decode_list_media_source(dynamic raw);
+@protected ExtensionInfo dco_decode_extension_info(dynamic raw);
 
-  @protected
-  List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
+@protected ExtensionsConfig dco_decode_extensions_config(dynamic raw);
 
-  @protected
-  Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+@protected double dco_decode_f_64(dynamic raw);
 
-  @protected
-  List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
+@protected HeaderError dco_decode_header_error(dynamic raw);
 
-  @protected
-  MediaFormat dco_decode_media_format(dynamic raw);
+@protected int dco_decode_i_32(dynamic raw);
 
-  @protected
-  MediaSource dco_decode_media_source(dynamic raw);
+@protected ImageHeaderRuleInfo dco_decode_image_header_rule_info(dynamic raw);
 
-  @protected
-  String? dco_decode_opt_String(dynamic raw);
+@protected ImageHeaders dco_decode_image_headers(dynamic raw);
 
-  @protected
-  ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw);
+@protected InstallResult dco_decode_install_result(dynamic raw);
 
-  @protected
-  ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw);
+@protected List<ImageHeaderRule> dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(dynamic raw);
 
-  @protected
-  ExtensionInfo? dco_decode_opt_box_autoadd_extension_info(dynamic raw);
+@protected List<String> dco_decode_list_String(dynamic raw);
 
-  @protected
-  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+@protected List<BrokenExtensionInfo> dco_decode_list_broken_extension_info(dynamic raw);
 
-  @protected
-  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+@protected List<CapabilityKind> dco_decode_list_capability_kind(dynamic raw);
 
-  @protected
-  (String, String) dco_decode_record_string_string(dynamic raw);
+@protected List<CatalogExtension> dco_decode_list_catalog_extension(dynamic raw);
 
-  @protected
-  ResolvedMedia dco_decode_resolved_media(dynamic raw);
+@protected List<ContentKind> dco_decode_list_content_kind(dynamic raw);
 
-  @protected
-  SourceSearchResult dco_decode_source_search_result(dynamic raw);
+@protected List<ContentSummary> dco_decode_list_content_summary(dynamic raw);
 
-  @protected
-  int dco_decode_u_32(dynamic raw);
+@protected List<Episode> dco_decode_list_episode(dynamic raw);
 
-  @protected
-  int dco_decode_u_8(dynamic raw);
+@protected List<ExtensionInfo> dco_decode_list_extension_info(dynamic raw);
 
-  @protected
-  void dco_decode_unit(dynamic raw);
+@protected List<ImageHeaderRuleInfo> dco_decode_list_image_header_rule_info(dynamic raw);
 
-  @protected
-  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+@protected List<MediaSource> dco_decode_list_media_source(dynamic raw);
 
-  @protected
-  Map<String, String> sse_decode_Map_String_String_None(
-    SseDeserializer deserializer,
-  );
+@protected List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
-  @protected
-  RustStreamSink<SourceSearchResult>
-  sse_decode_StreamSink_source_search_result_Sse(SseDeserializer deserializer);
+@protected Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
-  @protected
-  String sse_decode_String(SseDeserializer deserializer);
+@protected List<(String,String)> dco_decode_list_record_string_string(dynamic raw);
 
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+@protected MediaFormat dco_decode_media_format(dynamic raw);
 
-  @protected
-  ContentPage sse_decode_box_autoadd_content_page(SseDeserializer deserializer);
+@protected MediaSource dco_decode_media_source(dynamic raw);
 
-  @protected
-  ExtensionError sse_decode_box_autoadd_extension_error(
-    SseDeserializer deserializer,
-  );
+@protected String? dco_decode_opt_String(dynamic raw);
 
-  @protected
-  ExtensionInfo sse_decode_box_autoadd_extension_info(
-    SseDeserializer deserializer,
-  );
+@protected ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw);
 
-  @protected
-  ExtensionsConfig sse_decode_box_autoadd_extensions_config(
-    SseDeserializer deserializer,
-  );
+@protected ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw);
 
-  @protected
-  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+@protected ExtensionInfo? dco_decode_opt_box_autoadd_extension_info(dynamic raw);
 
-  @protected
-  MediaSource sse_decode_box_autoadd_media_source(SseDeserializer deserializer);
+@protected double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
-  @protected
-  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+@protected int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
-  @protected
-  BrokenExtensionInfo sse_decode_broken_extension_info(
-    SseDeserializer deserializer,
-  );
+@protected (String,String) dco_decode_record_string_string(dynamic raw);
 
-  @protected
-  CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer);
+@protected ResolvedMedia dco_decode_resolved_media(dynamic raw);
 
-  @protected
-  CatalogExtension sse_decode_catalog_extension(SseDeserializer deserializer);
+@protected SourceSearchResult dco_decode_source_search_result(dynamic raw);
 
-  @protected
-  CatalogListing sse_decode_catalog_listing(SseDeserializer deserializer);
+@protected int dco_decode_u_32(dynamic raw);
 
-  @protected
-  ContentDetails sse_decode_content_details(SseDeserializer deserializer);
+@protected int dco_decode_u_8(dynamic raw);
 
-  @protected
-  ContentKind sse_decode_content_kind(SseDeserializer deserializer);
+@protected void dco_decode_unit(dynamic raw);
 
-  @protected
-  ContentPage sse_decode_content_page(SseDeserializer deserializer);
+@protected BigInt dco_decode_usize(dynamic raw);
 
-  @protected
-  ContentSummary sse_decode_content_summary(SseDeserializer deserializer);
+@protected AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
-  @protected
-  Episode sse_decode_episode(SseDeserializer deserializer);
+@protected BTreeMapStringString sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer);
 
-  @protected
-  ErrorKind sse_decode_error_kind(SseDeserializer deserializer);
+@protected ImageHeaderRule sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer);
 
-  @protected
-  ExtensionError sse_decode_extension_error(SseDeserializer deserializer);
+@protected BTreeMapStringString sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer);
 
-  @protected
-  ExtensionInfo sse_decode_extension_info(SseDeserializer deserializer);
+@protected Map<String, String> sse_decode_Map_String_String_None(SseDeserializer deserializer);
 
-  @protected
-  ExtensionsConfig sse_decode_extensions_config(SseDeserializer deserializer);
+@protected BTreeMapStringString sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(SseDeserializer deserializer);
 
-  @protected
-  double sse_decode_f_64(SseDeserializer deserializer);
+@protected ImageHeaderRule sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer);
 
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
+@protected RustStreamSink<SourceSearchResult> sse_decode_StreamSink_source_search_result_Sse(SseDeserializer deserializer);
 
-  @protected
-  InstallResult sse_decode_install_result(SseDeserializer deserializer);
+@protected String sse_decode_String(SseDeserializer deserializer);
 
-  @protected
-  List<String> sse_decode_list_String(SseDeserializer deserializer);
+@protected bool sse_decode_bool(SseDeserializer deserializer);
 
-  @protected
-  List<BrokenExtensionInfo> sse_decode_list_broken_extension_info(
-    SseDeserializer deserializer,
-  );
+@protected ContentPage sse_decode_box_autoadd_content_page(SseDeserializer deserializer);
 
-  @protected
-  List<CapabilityKind> sse_decode_list_capability_kind(
-    SseDeserializer deserializer,
-  );
+@protected ExtensionError sse_decode_box_autoadd_extension_error(SseDeserializer deserializer);
 
-  @protected
-  List<CatalogExtension> sse_decode_list_catalog_extension(
-    SseDeserializer deserializer,
-  );
+@protected ExtensionInfo sse_decode_box_autoadd_extension_info(SseDeserializer deserializer);
 
-  @protected
-  List<ContentKind> sse_decode_list_content_kind(SseDeserializer deserializer);
+@protected ExtensionsConfig sse_decode_box_autoadd_extensions_config(SseDeserializer deserializer);
 
-  @protected
-  List<ContentSummary> sse_decode_list_content_summary(
-    SseDeserializer deserializer,
-  );
+@protected double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
-  @protected
-  List<Episode> sse_decode_list_episode(SseDeserializer deserializer);
+@protected ImageHeaders sse_decode_box_autoadd_image_headers(SseDeserializer deserializer);
 
-  @protected
-  List<ExtensionInfo> sse_decode_list_extension_info(
-    SseDeserializer deserializer,
-  );
+@protected MediaSource sse_decode_box_autoadd_media_source(SseDeserializer deserializer);
 
-  @protected
-  List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer);
+@protected int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
-  @protected
-  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
+@protected BrokenExtensionInfo sse_decode_broken_extension_info(SseDeserializer deserializer);
 
-  @protected
-  Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+@protected CapabilityKind sse_decode_capability_kind(SseDeserializer deserializer);
 
-  @protected
-  List<(String, String)> sse_decode_list_record_string_string(
-    SseDeserializer deserializer,
-  );
+@protected CatalogExtension sse_decode_catalog_extension(SseDeserializer deserializer);
 
-  @protected
-  MediaFormat sse_decode_media_format(SseDeserializer deserializer);
+@protected CatalogListing sse_decode_catalog_listing(SseDeserializer deserializer);
 
-  @protected
-  MediaSource sse_decode_media_source(SseDeserializer deserializer);
+@protected ContentDetails sse_decode_content_details(SseDeserializer deserializer);
 
-  @protected
-  String? sse_decode_opt_String(SseDeserializer deserializer);
+@protected ContentKind sse_decode_content_kind(SseDeserializer deserializer);
 
-  @protected
-  ContentPage? sse_decode_opt_box_autoadd_content_page(
-    SseDeserializer deserializer,
-  );
+@protected ContentPage sse_decode_content_page(SseDeserializer deserializer);
 
-  @protected
-  ExtensionError? sse_decode_opt_box_autoadd_extension_error(
-    SseDeserializer deserializer,
-  );
+@protected ContentSummary sse_decode_content_summary(SseDeserializer deserializer);
 
-  @protected
-  ExtensionInfo? sse_decode_opt_box_autoadd_extension_info(
-    SseDeserializer deserializer,
-  );
+@protected Episode sse_decode_episode(SseDeserializer deserializer);
 
-  @protected
-  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+@protected ErrorKind sse_decode_error_kind(SseDeserializer deserializer);
 
-  @protected
-  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+@protected ExtensionError sse_decode_extension_error(SseDeserializer deserializer);
 
-  @protected
-  (String, String) sse_decode_record_string_string(
-    SseDeserializer deserializer,
-  );
+@protected ExtensionInfo sse_decode_extension_info(SseDeserializer deserializer);
 
-  @protected
-  ResolvedMedia sse_decode_resolved_media(SseDeserializer deserializer);
+@protected ExtensionsConfig sse_decode_extensions_config(SseDeserializer deserializer);
 
-  @protected
-  SourceSearchResult sse_decode_source_search_result(
-    SseDeserializer deserializer,
-  );
+@protected double sse_decode_f_64(SseDeserializer deserializer);
 
-  @protected
-  int sse_decode_u_32(SseDeserializer deserializer);
+@protected HeaderError sse_decode_header_error(SseDeserializer deserializer);
 
-  @protected
-  int sse_decode_u_8(SseDeserializer deserializer);
+@protected int sse_decode_i_32(SseDeserializer deserializer);
 
-  @protected
-  void sse_decode_unit(SseDeserializer deserializer);
+@protected ImageHeaderRuleInfo sse_decode_image_header_rule_info(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_AnyhowException(
-    AnyhowException self,
-    SseSerializer serializer,
-  );
+@protected ImageHeaders sse_decode_image_headers(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_Map_String_String_None(
-    Map<String, String> self,
-    SseSerializer serializer,
-  );
+@protected InstallResult sse_decode_install_result(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_StreamSink_source_search_result_Sse(
-    RustStreamSink<SourceSearchResult> self,
-    SseSerializer serializer,
-  );
+@protected List<ImageHeaderRule> sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_String(String self, SseSerializer serializer);
+@protected List<String> sse_decode_list_String(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
+@protected List<BrokenExtensionInfo> sse_decode_list_broken_extension_info(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_content_page(
-    ContentPage self,
-    SseSerializer serializer,
-  );
+@protected List<CapabilityKind> sse_decode_list_capability_kind(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_extension_error(
-    ExtensionError self,
-    SseSerializer serializer,
-  );
+@protected List<CatalogExtension> sse_decode_list_catalog_extension(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_extension_info(
-    ExtensionInfo self,
-    SseSerializer serializer,
-  );
+@protected List<ContentKind> sse_decode_list_content_kind(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_extensions_config(
-    ExtensionsConfig self,
-    SseSerializer serializer,
-  );
+@protected List<ContentSummary> sse_decode_list_content_summary(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+@protected List<Episode> sse_decode_list_episode(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_media_source(
-    MediaSource self,
-    SseSerializer serializer,
-  );
+@protected List<ExtensionInfo> sse_decode_list_extension_info(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+@protected List<ImageHeaderRuleInfo> sse_decode_list_image_header_rule_info(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_broken_extension_info(
-    BrokenExtensionInfo self,
-    SseSerializer serializer,
-  );
+@protected List<MediaSource> sse_decode_list_media_source(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_capability_kind(
-    CapabilityKind self,
-    SseSerializer serializer,
-  );
+@protected List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_catalog_extension(
-    CatalogExtension self,
-    SseSerializer serializer,
-  );
+@protected Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_catalog_listing(
-    CatalogListing self,
-    SseSerializer serializer,
-  );
+@protected List<(String,String)> sse_decode_list_record_string_string(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_content_details(
-    ContentDetails self,
-    SseSerializer serializer,
-  );
+@protected MediaFormat sse_decode_media_format(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_content_kind(ContentKind self, SseSerializer serializer);
+@protected MediaSource sse_decode_media_source(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_content_page(ContentPage self, SseSerializer serializer);
+@protected String? sse_decode_opt_String(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_content_summary(
-    ContentSummary self,
-    SseSerializer serializer,
-  );
+@protected ContentPage? sse_decode_opt_box_autoadd_content_page(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_episode(Episode self, SseSerializer serializer);
+@protected ExtensionError? sse_decode_opt_box_autoadd_extension_error(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_error_kind(ErrorKind self, SseSerializer serializer);
+@protected ExtensionInfo? sse_decode_opt_box_autoadd_extension_info(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_extension_error(
-    ExtensionError self,
-    SseSerializer serializer,
-  );
+@protected double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_extension_info(ExtensionInfo self, SseSerializer serializer);
+@protected int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_extensions_config(
-    ExtensionsConfig self,
-    SseSerializer serializer,
-  );
+@protected (String,String) sse_decode_record_string_string(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_f_64(double self, SseSerializer serializer);
+@protected ResolvedMedia sse_decode_resolved_media(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
+@protected SourceSearchResult sse_decode_source_search_result(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_install_result(InstallResult self, SseSerializer serializer);
+@protected int sse_decode_u_32(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+@protected int sse_decode_u_8(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_list_broken_extension_info(
-    List<BrokenExtensionInfo> self,
-    SseSerializer serializer,
-  );
+@protected void sse_decode_unit(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_list_capability_kind(
-    List<CapabilityKind> self,
-    SseSerializer serializer,
-  );
+@protected BigInt sse_decode_usize(SseDeserializer deserializer);
 
-  @protected
-  void sse_encode_list_catalog_extension(
-    List<CatalogExtension> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_content_kind(
-    List<ContentKind> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_content_summary(
-    List<ContentSummary> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(ImageHeaderRule self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_episode(List<Episode> self, SseSerializer serializer);
+@protected void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_extension_info(
-    List<ExtensionInfo> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_Map_String_String_None(Map<String, String> self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_media_source(
-    List<MediaSource> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(BTreeMapStringString self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(ImageHeaderRule self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_prim_u_8_strict(
-    Uint8List self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_StreamSink_source_search_result_Sse(RustStreamSink<SourceSearchResult> self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_list_record_string_string(
-    List<(String, String)> self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_String(String self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_media_format(MediaFormat self, SseSerializer serializer);
+@protected void sse_encode_bool(bool self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_media_source(MediaSource self, SseSerializer serializer);
+@protected void sse_encode_box_autoadd_content_page(ContentPage self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_String(String? self, SseSerializer serializer);
+@protected void sse_encode_box_autoadd_extension_error(ExtensionError self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_box_autoadd_content_page(
-    ContentPage? self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_box_autoadd_extension_info(ExtensionInfo self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_box_autoadd_extension_error(
-    ExtensionError? self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_box_autoadd_extensions_config(ExtensionsConfig self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_box_autoadd_extension_info(
-    ExtensionInfo? self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+@protected void sse_encode_box_autoadd_image_headers(ImageHeaders self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+@protected void sse_encode_box_autoadd_media_source(MediaSource self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_record_string_string(
-    (String, String) self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_resolved_media(ResolvedMedia self, SseSerializer serializer);
+@protected void sse_encode_broken_extension_info(BrokenExtensionInfo self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_source_search_result(
-    SourceSearchResult self,
-    SseSerializer serializer,
-  );
+@protected void sse_encode_capability_kind(CapabilityKind self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_u_32(int self, SseSerializer serializer);
+@protected void sse_encode_catalog_extension(CatalogExtension self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_u_8(int self, SseSerializer serializer);
+@protected void sse_encode_catalog_listing(CatalogListing self, SseSerializer serializer);
 
-  @protected
-  void sse_encode_unit(void self, SseSerializer serializer);
-}
+@protected void sse_encode_content_details(ContentDetails self, SseSerializer serializer);
+
+@protected void sse_encode_content_kind(ContentKind self, SseSerializer serializer);
+
+@protected void sse_encode_content_page(ContentPage self, SseSerializer serializer);
+
+@protected void sse_encode_content_summary(ContentSummary self, SseSerializer serializer);
+
+@protected void sse_encode_episode(Episode self, SseSerializer serializer);
+
+@protected void sse_encode_error_kind(ErrorKind self, SseSerializer serializer);
+
+@protected void sse_encode_extension_error(ExtensionError self, SseSerializer serializer);
+
+@protected void sse_encode_extension_info(ExtensionInfo self, SseSerializer serializer);
+
+@protected void sse_encode_extensions_config(ExtensionsConfig self, SseSerializer serializer);
+
+@protected void sse_encode_f_64(double self, SseSerializer serializer);
+
+@protected void sse_encode_header_error(HeaderError self, SseSerializer serializer);
+
+@protected void sse_encode_i_32(int self, SseSerializer serializer);
+
+@protected void sse_encode_image_header_rule_info(ImageHeaderRuleInfo self, SseSerializer serializer);
+
+@protected void sse_encode_image_headers(ImageHeaders self, SseSerializer serializer);
+
+@protected void sse_encode_install_result(InstallResult self, SseSerializer serializer);
+
+@protected void sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(List<ImageHeaderRule> self, SseSerializer serializer);
+
+@protected void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+@protected void sse_encode_list_broken_extension_info(List<BrokenExtensionInfo> self, SseSerializer serializer);
+
+@protected void sse_encode_list_capability_kind(List<CapabilityKind> self, SseSerializer serializer);
+
+@protected void sse_encode_list_catalog_extension(List<CatalogExtension> self, SseSerializer serializer);
+
+@protected void sse_encode_list_content_kind(List<ContentKind> self, SseSerializer serializer);
+
+@protected void sse_encode_list_content_summary(List<ContentSummary> self, SseSerializer serializer);
+
+@protected void sse_encode_list_episode(List<Episode> self, SseSerializer serializer);
+
+@protected void sse_encode_list_extension_info(List<ExtensionInfo> self, SseSerializer serializer);
+
+@protected void sse_encode_list_image_header_rule_info(List<ImageHeaderRuleInfo> self, SseSerializer serializer);
+
+@protected void sse_encode_list_media_source(List<MediaSource> self, SseSerializer serializer);
+
+@protected void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
+
+@protected void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
+
+@protected void sse_encode_list_record_string_string(List<(String,String)> self, SseSerializer serializer);
+
+@protected void sse_encode_media_format(MediaFormat self, SseSerializer serializer);
+
+@protected void sse_encode_media_source(MediaSource self, SseSerializer serializer);
+
+@protected void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+@protected void sse_encode_opt_box_autoadd_content_page(ContentPage? self, SseSerializer serializer);
+
+@protected void sse_encode_opt_box_autoadd_extension_error(ExtensionError? self, SseSerializer serializer);
+
+@protected void sse_encode_opt_box_autoadd_extension_info(ExtensionInfo? self, SseSerializer serializer);
+
+@protected void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+@protected void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+@protected void sse_encode_record_string_string((String,String) self, SseSerializer serializer);
+
+@protected void sse_encode_resolved_media(ResolvedMedia self, SseSerializer serializer);
+
+@protected void sse_encode_source_search_result(SourceSearchResult self, SseSerializer serializer);
+
+@protected void sse_encode_u_32(int self, SseSerializer serializer);
+
+@protected void sse_encode_u_8(int self, SseSerializer serializer);
+
+@protected void sse_encode_unit(void self, SseSerializer serializer);
+
+@protected void sse_encode_usize(BigInt self, SseSerializer serializer);
+                }
+                
+
 
 // Section: wire_class
 
-class RustLibWire implements BaseWire {
-  factory RustLibWire.fromExternalLibrary(ExternalLibrary lib) =>
-      RustLibWire(lib.ffiDynamicLibrary);
 
-  /// Holds the symbol lookup function.
-  final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
-  _lookup;
+        class RustLibWire implements BaseWire {
 
-  /// The symbols are looked up in [dynamicLibrary].
-  RustLibWire(ffi.DynamicLibrary dynamicLibrary)
-    : _lookup = dynamicLibrary.lookup;
-}
+            factory RustLibWire.fromExternalLibrary(ExternalLibrary lib) =>
+              RustLibWire(lib.ffiDynamicLibrary);
+        
+            /// Holds the symbol lookup function.
+            final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
+                _lookup;
+  
+            /// The symbols are looked up in [dynamicLibrary].
+            RustLibWire(ffi.DynamicLibrary dynamicLibrary)
+                : _lookup = dynamicLibrary.lookup;
+
+            
+            void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(
+              ffi.Pointer<ffi.Void> ptr,
+            ) {
+              return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(
+                ptr,
+              );
+            }
+
+            late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringStringPtr = _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>('frbgen_kyounime_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString');
+            late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString = _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringStringPtr.asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+            
+            void rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(
+              ffi.Pointer<ffi.Void> ptr,
+            ) {
+              return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString(
+                ptr,
+              );
+            }
+
+            late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringStringPtr = _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>('frbgen_kyounime_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString');
+            late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringString = _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBTreeMapStringStringPtr.asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+            
+            void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(
+              ffi.Pointer<ffi.Void> ptr,
+            ) {
+              return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(
+                ptr,
+              );
+            }
+
+            late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRulePtr = _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>('frbgen_kyounime_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule');
+            late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule = _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRulePtr.asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+            
+            void rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(
+              ffi.Pointer<ffi.Void> ptr,
+            ) {
+              return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule(
+                ptr,
+              );
+            }
+
+            late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRulePtr = _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>('frbgen_kyounime_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule');
+            late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRule = _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImageHeaderRulePtr.asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+            
+        }
+        

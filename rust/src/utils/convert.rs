@@ -61,6 +61,15 @@ impl From<Manifest> for ExtensionInfo {
             content_kinds: manifest.content_types.into_iter().map(Into::into).collect(),
             capabilities: manifest.capabilities.into_iter().map(Into::into).collect(),
             allowed_origins: manifest.allowed_origins,
+            image_headers: manifest
+                .image_headers
+                .0
+                .into_iter()
+                .map(|rule| ImageHeaderRuleInfo {
+                    hosts: rule.hosts,
+                    headers: rule.headers.into_iter().collect(),
+                })
+                .collect(),
         }
     }
 }
@@ -283,7 +292,6 @@ impl From<SourceSearch> for SourceSearchResult {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -386,7 +394,11 @@ mod tests {
                 ErrorKind::Unsupported,
                 Some("site"),
             ),
-            (Error::Package("bad zip".into()), ErrorKind::InvalidPackage, Some("site")),
+            (
+                Error::Package("bad zip".into()),
+                ErrorKind::InvalidPackage,
+                Some("site"),
+            ),
             (
                 Error::Manifest("bad manifest".into()),
                 ErrorKind::InvalidManifest,
@@ -398,11 +410,27 @@ mod tests {
                 ErrorKind::MissingExport,
                 Some("site"),
             ),
-            (Error::Script("script failed".into()), ErrorKind::Script, Some("site")),
+            (
+                Error::Script("script failed".into()),
+                ErrorKind::Script,
+                Some("site"),
+            ),
             (Error::Timeout, ErrorKind::Timeout, Some("site")),
-            (Error::Network("offline".into()), ErrorKind::Network, Some("site")),
-            (Error::Catalog("bad".into()), ErrorKind::InvalidCatalog, Some("site")),
-            (Error::ChecksumMismatch, ErrorKind::ChecksumMismatch, Some("site")),
+            (
+                Error::Network("offline".into()),
+                ErrorKind::Network,
+                Some("site"),
+            ),
+            (
+                Error::Catalog("bad".into()),
+                ErrorKind::InvalidCatalog,
+                Some("site"),
+            ),
+            (
+                Error::ChecksumMismatch,
+                ErrorKind::ChecksumMismatch,
+                Some("site"),
+            ),
             (
                 Error::InvalidResult("wrong shape".into()),
                 ErrorKind::InvalidResult,
@@ -421,8 +449,8 @@ mod tests {
 
     #[test]
     fn known_extension_ids_are_not_overwritten_when_attaching_context() {
-        let error = ExtensionError::from(Error::NotFound("missing".into()))
-            .for_extension("fallback");
+        let error =
+            ExtensionError::from(Error::NotFound("missing".into())).for_extension("fallback");
         assert_eq!(error.extension_id.as_deref(), Some("missing"));
     }
 }
