@@ -141,7 +141,7 @@ Detailed contracts are maintained in the [manifest reference](../../rust/docs/ex
 An extension may include an optional `metadata.json` alongside its runtime
 manifest. The metadata's `assets` map declares packaged presentation files by
 kind, using paths relative to the extension package (for example,
-`assets.icon: "assets/icon.png"`). PNG and WebP are supported.
+`"assets": { "icon": "assets/icon.png" }`). PNG and WebP are supported.
 
 The extension builder includes the metadata and declared assets in the ZIP.
 Rust's package extractor installs them with the rest of the extension directory.
