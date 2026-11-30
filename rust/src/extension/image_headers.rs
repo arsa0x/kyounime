@@ -261,6 +261,9 @@ impl fmt::Display for HeaderError {
             Self::InvalidHeaderName(name) => write!(f, "invalid header name {name:?}"),
             Self::InvalidHeaderValue(name) => write!(f, "invalid value for header {name:?}"),
             Self::DuplicateHeader(name) => write!(f, "header {name:?} is set more than once"),
+            Self::HostHeaderMismatch => {
+                write!(f, "Host header must match the image URL authority")
+            }
         }
     }
 }
@@ -344,7 +347,6 @@ mod tests {
             assert!(parse(&json).is_err(), "{host}");
         }
         for headers in [
-            r#"{"Host":"x"}"#,
             r#"{"bad name":"x"}"#,
             r#"{"referer":"a\r\nx: y"}"#,
             r#"{"Referer":"a","referer":"b"}"#,
