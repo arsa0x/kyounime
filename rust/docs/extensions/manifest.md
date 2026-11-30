@@ -40,7 +40,7 @@ ignored. The file may be at most 64 KiB.
 | ---------- | --------- | ---------------------------------- | ---------------------- |
 | `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
 | `trending` | `trending`| `{ page }`                         | `Page<ContentSummary>`   |
-| `search`   | `search`  | `{ query, page }`                  | `Page<ContentSummary>`   |
+| `search`   | `search` | `{ query, page }`                  | `Page<ContentSummary>`   |
 | `details`  | `details` | `{ id }`                           | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
 
@@ -59,26 +59,35 @@ exactly what you implement. Full types: [API reference](api-reference.md).
 
 ## Image headers
 
-`image_headers` is optional and is separate from `allowed_origins`. It lets an
+`image_headers` is optional and separate from `allowed_origins`. It lets an
 extension declare headers that the app should send when loading images from
-specific hosts. For example, a CDN may require a `Referer` header even though
-the extension itself does not download the image.
+specific hosts. For example, an image CDN may require a `Referer` header even
+though the extension does not download the image itself.
 
 - `hosts` must contain at least one exact host (for example
   `img.example.com`) or subdomain wildcard (for example `*.example.com`).
 - A wildcard matches subdomains only; it does not match the base domain.
-- Header names and values are validated when the manifest is loaded. Connection
-  and framing headers such as `Host` and `Content-Length` are rejected.
+- Host patterns must be bare hosts: schemes, ports, paths and malformed
+  wildcard patterns are rejected. Internationalized domain names must use
+  punycode.
+- Header names and values are validated when the manifest is loaded. Duplicate
+  names (including names that differ only by case) and connection/framing
+  headers such as `Host` and `Content-Length` are rejected.
 - When multiple rules match, later rules override earlier values.
-- The rules are kept in the Rust manifest registry. `ExtensionInfo` does not
-  expose the raw rules. Flutter calls `resolveImageHeaders(extensionId, imageUrl)`
-  and receives only the headers matching that URL.
-- Flutter performs the image request and decoding. Rust only validates the
-  manifest rules and resolves the headers; image bytes do not pass through FRB.
+- The rules stay in the Rust manifest registry and are not copied into
+  `ExtensionInfo`. Flutter calls the synchronous
+  `resolveImageHeaders(extensionId, imageUrl)` API and receives only the
+  manifest headers matching that URL.
+- Rust validates the image URL and resolves the matching headers. Flutter
+  performs the HTTP request, redirect handling, caching and image decoding;
+  image bytes do not pass through FRB.
 
-The app applies these headers to extension-owned cover images. Headers returned
-by an individual `MediaSource` remain per-item request metadata and should be
-combined by the image-loading layer when loading chapter pages.
+For chapter/page images, an individual `MediaSource` may also provide
+per-image `headers`. The Flutter image-loading layer applies those headers as
+overrides on top of the manifest headers. These per-image headers are retained
+only while the request remains on the original origin; they are dropped after
+a redirect to a different origin. Manifest rules are resolved again for each
+redirect destination.
 
 ## Multiple files
 
