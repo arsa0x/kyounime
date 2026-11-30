@@ -1,3 +1,4 @@
+import 'package:kyounime/features/extensions/shared/extension_icon.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +40,11 @@ class ExtensionCatalogTile extends StatelessWidget {
 
     return Card(
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.extension_outlined)),
+        leading: ExtensionIcon(
+          extensionId: entry.id,
+          remoteUrl: entry.icon,
+          size: 48,
+        ),
         title: Text(entry.name),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
