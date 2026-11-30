@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:kyounime/features/player/player_page.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -132,6 +133,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _DetailsHero(
+                  extensionId: widget.extensionId,
                   cover: details.cover,
                   title: details.title,
                   kindLabel: kindLabel,
@@ -287,12 +289,14 @@ class _RoundActionButton extends StatelessWidget {
 
 class _DetailsHero extends StatelessWidget {
   const _DetailsHero({
+    required this.extensionId,
     required this.cover,
     required this.title,
     required this.kindLabel,
     required this.status,
   });
 
+  final String extensionId;
   final String? cover;
   final String title;
   final String kindLabel;
@@ -304,7 +308,7 @@ class _DetailsHero extends StatelessWidget {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        _BackdropImage(url: cover),
+        _BackdropImage(extensionId: extensionId, url: cover),
         Positioned(
           top: 0,
           left: 0,
@@ -329,7 +333,7 @@ class _DetailsHero extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _Poster(url: cover),
+              _Poster(extensionId: extensionId, url: cover),
               const SizedBox(width: 16),
               Expanded(
                 child: Padding(
@@ -375,7 +379,8 @@ class _DetailsHero extends StatelessWidget {
 }
 
 class _BackdropImage extends StatelessWidget {
-  const _BackdropImage({required this.url});
+  const _BackdropImage({required this.extensionId, required this.url});
+  final String extensionId;
   final String? url;
 
   @override
@@ -383,8 +388,9 @@ class _BackdropImage extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       if (url != null)
-        Image.network(
-          url!,
+        ExtensionImage(
+          extensionId: extensionId,
+          url: url!,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
         )
@@ -409,7 +415,8 @@ class _BackdropImage extends StatelessWidget {
 }
 
 class _Poster extends StatelessWidget {
-  const _Poster({required this.url});
+  const _Poster({required this.extensionId, required this.url});
+  final String extensionId;
   final String? url;
 
   @override
@@ -430,8 +437,9 @@ class _Poster extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: url == null
         ? const Icon(Icons.image_outlined, size: 36, color: AppColors.overlay1)
-        : Image.network(
-            url!,
+        : ExtensionImage(
+            extensionId: extensionId,
+            url: url!,
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
           ),
