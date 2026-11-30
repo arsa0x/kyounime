@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:kyounime/core/extensions/extension_service.dart';
+import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Displays an extension's packaged icon, with a remote catalog fallback and
