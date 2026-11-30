@@ -37,14 +37,6 @@ pub struct ExtensionInfo {
     pub capabilities: Vec<CapabilityKind>,
     /// Websites the extension may talk to.
     pub allowed_origins: Vec<String>,
-    pub image_headers: Vec<ImageHeaderRuleInfo>,
-}
-
-/// Defines custom HTTP request headers applied to matching image hosts.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ImageHeaderRuleInfo {
-    pub hosts: Vec<String>,
-    pub headers: HashMap<String, String>,
 }
 
 /// A folder in the extensions directory that could not be loaded, with the
