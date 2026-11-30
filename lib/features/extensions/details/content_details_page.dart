@@ -840,8 +840,9 @@ class _MediaSection extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    sources[index].url,
+                  child: ExtensionImage(
+                    extensionId: extensionId,
+                    url: sources[index].url,
                     headers: sources[index].headers,
                     fit: BoxFit.contain,
                     loadingBuilder: (context, child, progress) {
