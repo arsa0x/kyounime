@@ -11,8 +11,9 @@ use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use url::{Host, Url};
 
-/// Headers that control the connection or the message framing. They belong to
-/// the HTTP client, not to an extension.
+/// Headers that control connection management or message framing. They belong
+/// to the HTTP client, not to an extension. Host is the sole exception: some
+/// origins require an explicit value, which is validated against the URL.
 const FORBIDDEN_HEADERS: &[&str] = &[
     "connection",
     "content-length",
@@ -216,6 +217,10 @@ fn validate_host_header(
     let Some(value) = headers.get("host") else {
         return Ok(());
     };
+
+    if value.contains('@') {
+        return Err(HeaderError::HostHeaderMismatch);
+    }
 
     let authority = value
         .parse::<http::uri::Authority>()
