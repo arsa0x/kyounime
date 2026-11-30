@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show ImageChunkEvent;
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,7 @@ class ExtensionImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit,
+    this.frameBuilder,
     this.loadingBuilder,
     this.errorBuilder,
     super.key,
@@ -34,6 +36,7 @@ class ExtensionImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit? fit;
+  final ImageFrameBuilder? frameBuilder;
   final ImageLoadingBuilder? loadingBuilder;
   final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
 
@@ -48,6 +51,7 @@ class ExtensionImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      frameBuilder: frameBuilder,
       loadingBuilder: loadingBuilder,
       errorBuilder: errorBuilder,
     );
