@@ -71,7 +71,7 @@ class _ExtensionIconState extends State<ExtensionIcon> {
       width: widget.size,
       height: widget.size,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _fallback(context),
+      errorBuilder: (context, error, stackTrace) => _fallback(context),
     );
   }
 
@@ -92,7 +92,7 @@ class _ExtensionIconState extends State<ExtensionIcon> {
               width: widget.size,
               height: widget.size,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _networkFallback(context),
+              errorBuilder: (context, error, stackTrace) => _networkFallback(context),
             );
           },
         ),
