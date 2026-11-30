@@ -314,6 +314,9 @@ mod tests {
             "https://a.com",
             "a.com/x",
             "a.com:80",
+            "a.com:",
+            "a.com:99999",
+            "a.com:abc",
             "a.*.com",
             "",
         ] {
@@ -331,6 +334,15 @@ mod tests {
             assert!(parse(&json).is_err(), "{headers}");
         }
         assert!(parse(r#"[{"hosts":[],"headers":{}}]"#).is_err());
+    }
+
+    #[test]
+    fn rejects_host_header_overrides() {
+        let overrides = BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
+        assert_eq!(
+            rules().resolve(&url("https://img.example.com/a"), &overrides),
+            Err(HeaderError::ForbiddenHeader("host".to_owned())),
+        );
     }
 
     #[test]
