@@ -189,7 +189,9 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
   }
 
   static bool _isHttpUrl(Uri uri) =>
-      (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty;
+      (uri.scheme == 'http' || uri.scheme == 'https') &&
+      uri.host.isNotEmpty &&
+      uri.userInfo.isEmpty;
 
   static String _origin(Uri uri) {
     final port = uri.hasPort
@@ -213,7 +215,7 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
     extensionId,
     url,
     scale,
-    Object.hashAll(
+    Object.hashAllUnordered(
       (headers ?? const <String, String>{}).entries.map(
         (entry) => Object.hash(entry.key, entry.value),
       ),
