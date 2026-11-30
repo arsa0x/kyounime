@@ -6,12 +6,15 @@
 import '../extension/image_headers.dart';
 import '../frb_generated.dart';
 import '../lib.dart';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-
-            
-
-            Future<BTreeMapStringString>  imageHeadersFor({required ImageHeaders rules , required String imageUrl , required BTreeMapStringString overrides }) => RustLib.instance.api.crateApiImageHeadersImageHeadersFor(rules: rules, imageUrl: imageUrl, overrides: overrides);
-
-            
-            
+Future<BTreeMapStringString> imageHeadersFor({
+  required ImageHeaders rules,
+  required String imageUrl,
+  required BTreeMapStringString overrides,
+}) => RustLib.instance.api.crateApiImageHeadersImageHeadersFor(
+  rules: rules,
+  imageUrl: imageUrl,
+  overrides: overrides,
+);

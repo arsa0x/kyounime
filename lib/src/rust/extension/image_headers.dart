@@ -4,61 +4,46 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'image_headers.freezed.dart';
 
-            
-
-            
-
-            
-                // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ImageHeaderRule>>
-                abstract class ImageHeaderRule implements RustOpaqueInterface {
-                    
-
-                    
-                }
-                
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ImageHeaderRule>>
+abstract class ImageHeaderRule implements RustOpaqueInterface {}
 
 @freezed
-                sealed class HeaderError with _$HeaderError implements FrbException {
-                    const HeaderError._();
+sealed class HeaderError with _$HeaderError implements FrbException {
+  const HeaderError._();
 
-                     const factory HeaderError.noHosts() = HeaderError_NoHosts;
- const factory HeaderError.invalidHost(  String field0,) = HeaderError_InvalidHost;
- const factory HeaderError.forbiddenHeader(  String field0,) = HeaderError_ForbiddenHeader;
- const factory HeaderError.invalidHeaderName(  String field0,) = HeaderError_InvalidHeaderName;
- /// Holds the header name only; the value may be a secret.
-const factory HeaderError.invalidHeaderValue(  String field0,) = HeaderError_InvalidHeaderValue;
- const factory HeaderError.duplicateHeader(  String field0,) = HeaderError_DuplicateHeader;
+  const factory HeaderError.noHosts() = HeaderError_NoHosts;
+  const factory HeaderError.invalidHost(String field0) =
+      HeaderError_InvalidHost;
+  const factory HeaderError.forbiddenHeader(String field0) =
+      HeaderError_ForbiddenHeader;
+  const factory HeaderError.invalidHeaderName(String field0) =
+      HeaderError_InvalidHeaderName;
 
-                    
-
-                    
-                }
+  /// Holds the header name only; the value may be a secret.
+  const factory HeaderError.invalidHeaderValue(String field0) =
+      HeaderError_InvalidHeaderValue;
+  const factory HeaderError.duplicateHeader(String field0) =
+      HeaderError_DuplicateHeader;
+}
 
 /// The validated `image_headers` list of one extension.
-class ImageHeaders  {
-                final List<ImageHeaderRule> field0;
+class ImageHeaders {
+  final List<ImageHeaderRule> field0;
 
-                const ImageHeaders({required this.field0 ,});
+  const ImageHeaders({required this.field0});
 
+  @override
+  int get hashCode => field0.hashCode;
 
-
-
-
-        @override
-        int get hashCode => field0.hashCode;
-
-
-
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is ImageHeaders &&
-                runtimeType == other.runtimeType
-                && field0 == other.field0;
-
-            }
-            
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ImageHeaders &&
+          runtimeType == other.runtimeType &&
+          field0 == other.field0;
+}
