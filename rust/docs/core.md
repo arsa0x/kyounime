@@ -79,8 +79,9 @@ Before loading an extension-owned image, Flutter calls
 `resolveImageHeaders(extensionId, imageUrl)`. Rust validates the URL, matches
 the manifest rules against its host, and returns only the resulting
 `Map<String, String>`. Flutter then passes those headers to its image loader;
-image bytes never cross FRB. Per-item headers returned by a `MediaSource` remain
-separate metadata and can be combined by the caller when loading chapter pages.
+image bytes never cross FRB. Flutter follows image redirects manually and asks
+Rust to resolve the rules again for each destination; per-item `MediaSource`
+headers are dropped after leaving the original origin.
 
 ### Network policy
 
