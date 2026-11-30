@@ -156,7 +156,6 @@ class ExtensionService {
     _requireInitialized();
 
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,63}
-  Future<types.InstallResult> installExtension(List<int> package) {
     _requireInitialized();
     return _enqueueMutation(
       () => _guard(() => rust.installExtension(package: package)),
@@ -316,7 +315,6 @@ class ExtensionService {
 }
 ).hasMatch(extensionId) ||
         !RegExp(r'^[a-z][a-z0-9_-]{0,31}
-  Future<types.InstallResult> installExtension(List<int> package) {
     _requireInitialized();
     return _enqueueMutation(
       () => _guard(() => rust.installExtension(package: package)),
@@ -485,10 +483,7 @@ class ExtensionService {
       final extensionDirectory = Directory(
         '${root.path}${Platform.pathSeparator}$extensionId',
       );
-      if (await FileSystemEntity.type(
-            extensionDirectory.path,
-            followLinks: false,
-          ) !=
+      if (await FileSystemEntity.type(extensionDirectory.path, followLinks: false) !=
           FileSystemEntityType.directory) {
         return null;
       }
@@ -496,10 +491,7 @@ class ExtensionService {
       final metadataFile = File(
         '${extensionDirectory.path}${Platform.pathSeparator}metadata.json',
       );
-      if (await FileSystemEntity.type(
-            metadataFile.path,
-            followLinks: false,
-          ) !=
+      if (await FileSystemEntity.type(metadataFile.path, followLinks: false) !=
           FileSystemEntityType.file) {
         return null;
       }
@@ -514,7 +506,7 @@ class ExtensionService {
           assetPath.startsWith('/') ||
           assetPath.contains(r'\\') ||
           assetPath.contains(':') ||
-          assetPath.contains('\u0000')) {
+          assetPath.contains(String.fromCharCode(0))) {
         return null;
       }
 
