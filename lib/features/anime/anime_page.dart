@@ -76,6 +76,7 @@ class _AnimePageState extends State<AnimePage> {
                   ContentFeaturedCard(
                     content: featured.content,
                     sourceName: featured.extension.name,
+                    extensionId: featured.extension.id,
                     contentKind: rust.ContentKind.anime,
                   )
                 else if (controller.error.value != null)
