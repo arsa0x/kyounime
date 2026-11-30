@@ -17,7 +17,6 @@ const FORBIDDEN_HEADERS: &[&str] = &[
     "connection",
     "content-length",
     "expect",
-    "host",
     "keep-alive",
     "proxy-authorization",
     "proxy-connection",
@@ -186,6 +185,7 @@ impl ImageHeaders {
     ) -> Result<BTreeMap<String, String>, HeaderError> {
         let mut headers = self.for_url(url);
         headers.extend(normalize_headers(overrides)?);
+        validate_host_header(url, &headers)?;
         Ok(headers)
     }
 
@@ -207,6 +207,37 @@ impl ImageHeaders {
     }
 }
 
+/// A manifest may override Host for compatibility with virtual-hosted image
+/// servers, but it must still identify the host addressed by the image URL.
+fn validate_host_header(
+    url: &Url,
+    headers: &BTreeMap<String, String>,
+) -> Result<(), HeaderError> {
+    let Some(value) = headers.get("host") else {
+        return Ok(());
+    };
+
+    let authority = value
+        .parse::<http::uri::Authority>()
+        .map_err(|_| HeaderError::HostHeaderMismatch)?;
+
+    let expected_host = url.host_str().ok_or(HeaderError::InvalidImageUrl)?;
+    let expected_port = url.port_or_known_default();
+    let actual_port = authority.port_u16().or_else(|| match url.scheme() {
+        "http" => Some(80),
+        "https" => Some(443),
+        _ => None,
+    });
+
+    if !authority.host().eq_ignore_ascii_case(expected_host)
+        || actual_port != expected_port
+    {
+        return Err(HeaderError::HostHeaderMismatch);
+    }
+
+    Ok(())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HeaderError {
     InvalidImageUrl,
@@ -217,6 +248,7 @@ pub enum HeaderError {
     /// Holds the header name only; the value may be a secret.
     InvalidHeaderValue(String),
     DuplicateHeader(String),
+    HostHeaderMismatch,
 }
 
 impl fmt::Display for HeaderError {
@@ -321,6 +353,32 @@ mod tests {
             assert!(parse(&json).is_err(), "{headers}");
         }
         assert!(parse(r#"[{"hosts":[],"headers":{}}]"#).is_err());
+    }
+
+    #[test]
+    fn allows_matching_host_header() {
+        let headers = parse(
+            r#"[{"hosts":["img.example.com"],
+                 "headers":{"Host":"img.example.com","Referer":"https://example.com/"}}]"#,
+        )
+        .unwrap();
+        let resolved = headers
+            .resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new())
+            .unwrap();
+        assert_eq!(resolved.get("host").map(String::as_str), Some("img.example.com"));
+    }
+
+    #[test]
+    fn rejects_host_header_that_does_not_match_url() {
+        let headers = parse(
+            r#"[{"hosts":["img.example.com"],
+                 "headers":{"Host":"other.example.com"}}]"#,
+        )
+        .unwrap();
+        assert_eq!(
+            headers.resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new()),
+            Err(HeaderError::HostHeaderMismatch),
+        );
     }
 
     #[test]
