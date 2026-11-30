@@ -8,7 +8,6 @@ use std::fmt;
 
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue, LOCATION};
 use serde::{Deserialize, Serialize};
-use typeshare::typeshare;
 use url::{Host, Url};
 
 const MAX_REDIRECTS: usize = 5;
@@ -30,14 +29,12 @@ const FORBIDDEN_HEADERS: &[&str] = &[
 ];
 
 /// Headers to send when loading an image from one of `hosts`.
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ImageHeaderRule {
     /// Exact hosts ("img.example.com") or subdomain wildcards
     /// ("*.example.com", which does not match "example.com" itself).
     /// Internationalized domains must be written in punycode.
     pub hosts: Vec<String>,
-    #[typeshare(serialized_as = "HashMap<String, String>")]
     pub headers: BTreeMap<String, String>,
 }
 
