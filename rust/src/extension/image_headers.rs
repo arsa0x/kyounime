@@ -6,7 +6,8 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue, LOCATION};
+use http::header::{HeaderName, HeaderValue};
+use reqwest::header::{HeaderMap, LOCATION};
 use serde::{Deserialize, Serialize};
 use url::{Host, Url};
 

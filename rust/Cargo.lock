@@ -1944,6 +1944,7 @@ dependencies = [
  "astral-html",
  "clap",
  "flutter_rust_bridge",
+ "http",
  "rcgen",
  "regex",
  "reqwest",
