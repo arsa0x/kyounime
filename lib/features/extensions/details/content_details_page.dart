@@ -209,6 +209,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                       ),
                       const SizedBox(height: 20),
                       _EpisodeSection(
+                        extensionId: widget.extensionId,
                         controller: controller,
                         episodes: details.episodes,
                         isManga: isManga,
@@ -642,12 +643,14 @@ class _InfoRow extends StatelessWidget {
 
 class _EpisodeSection extends StatelessWidget {
   const _EpisodeSection({
+    required this.extensionId,
     required this.controller,
     required this.episodes,
     required this.isManga,
     required this.onSelect,
   });
 
+  final String extensionId;
   final ContentDetailsController controller;
   final List<rust.Episode> episodes;
   final bool isManga;
@@ -692,7 +695,11 @@ class _EpisodeSection extends StatelessWidget {
           }
           return Padding(
             padding: const EdgeInsets.only(top: 20),
-            child: _MediaSection(controller: controller, isManga: isManga),
+            child: _MediaSection(
+              extensionId: extensionId,
+              controller: controller,
+              isManga: isManga,
+            ),
           );
         },
       ),
@@ -791,7 +798,13 @@ class _EpisodeTile extends StatelessWidget {
 }
 
 class _MediaSection extends StatelessWidget {
-  const _MediaSection({required this.controller, required this.isManga});
+  const _MediaSection({
+    required this.extensionId,
+    required this.controller,
+    required this.isManga,
+  });
+
+  final String extensionId;
   final ContentDetailsController controller;
   final bool isManga;
 
