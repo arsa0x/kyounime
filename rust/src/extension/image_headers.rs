@@ -295,9 +295,16 @@ mod tests {
         let headers = rules
             .resolve_url("https://img.example.com/cover.jpg", &BTreeMap::new())
             .unwrap();
-        assert_eq!(headers.get("referer").map(String::as_str), Some("https://example.com/"));
+        assert_eq!(
+            headers.get("referer").map(String::as_str),
+            Some("https://example.com/")
+        );
 
-        for invalid in ["not a url", "file:///tmp/cover.jpg", "ftp://example.com/cover.jpg"] {
+        for invalid in [
+            "not a url",
+            "file:///tmp/cover.jpg",
+            "ftp://example.com/cover.jpg",
+        ] {
             assert_eq!(
                 rules.resolve_url(invalid, &BTreeMap::new()),
                 Err(HeaderError::InvalidImageUrl),
@@ -338,7 +345,8 @@ mod tests {
 
     #[test]
     fn rejects_host_header_overrides() {
-        let overrides = BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
+        let overrides =
+            BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
         assert_eq!(
             rules().resolve(&url("https://img.example.com/a"), &overrides),
             Err(HeaderError::ForbiddenHeader("host".to_owned())),
