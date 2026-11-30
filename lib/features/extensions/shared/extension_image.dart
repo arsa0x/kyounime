@@ -150,6 +150,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       final request = await _client.getUrl(current).timeout(_requestTimeout);
       request.followRedirects = false;
       for (final entry in requestHeaders.entries) {
+        if (entry.key.toLowerCase() == HttpHeaders.hostHeader) {
+          // Host is normally derived from the URL, but some origins require
+          // the explicit value declared by the extension manifest.
+          request.headers.host = entry.value;
+          continue;
+        }
         request.headers.set(entry.key, entry.value);
       }
 
@@ -214,7 +220,6 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
     'connection',
     'content-length',
     'expect',
-    'host',
     'keep-alive',
     'proxy-authorization',
     'proxy-connection',
