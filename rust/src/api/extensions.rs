@@ -96,8 +96,7 @@ pub fn resolve_image_headers(
         .get(&extension_id)
         .ok_or_else(|| ExtensionError::from(Error::NotFound(extension_id.clone())))?;
 
-    let headers = super::image_headers::image_headers_for(
-        &manifest.image_headers,
+    let headers = manifest.image_headers.resolve_url(
         &image_url,
         &std::collections::BTreeMap::new(),
     )
