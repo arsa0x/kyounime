@@ -1,21 +1,24 @@
 import 'dart:async';
 
+import 'package:kyounime/features/extensions/shared/content_entry_controller.dart';
+import 'package:kyounime/shared/theme/app_colors.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
+import 'package:signals/signals_flutter.dart';
 import 'package:video_player/video_player.dart';
 
-/// Data passed from an episode's media source to the player route.
-///
-/// Kept in [GoRouterState.extra] so request headers do not end up in URLs.
 class PlayerRouteArguments {
   const PlayerRouteArguments({
-    required this.sourceUrl,
-    required this.headers,
+    required this.extensionId,
+    required this.contentId,
+    required this.episodeId,
     required this.contentTitle,
     required this.episodeTitle,
   });
 
-  final String sourceUrl;
-  final Map<String, String> headers;
+  final String extensionId;
+  final String contentId;
+  final String episodeId;
   final String contentTitle;
   final String episodeTitle;
 }
@@ -30,60 +33,121 @@ class PlayerPage extends StatefulWidget {
 }
 
 class _PlayerPageState extends State<PlayerPage> {
-  late final VideoPlayerController _controller;
-  Object? _initializationError;
+  late final ContentEntryController _entryController;
+  VideoPlayerController? _videoController;
+  Object? _playbackError;
+  int _selectedSourceIndex = 0;
+  int _playRequestVersion = 0;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.arguments.sourceUrl),
-      httpHeaders: widget.arguments.headers,
+    final args = widget.arguments;
+    _entryController = ContentEntryController(
+      extensionId: args.extensionId,
+      contentId: args.contentId,
+      episodeId: args.episodeId,
     );
     unawaited(_initialize());
   }
 
   Future<void> _initialize() async {
-    try {
-      await _controller.initialize();
-      if (!mounted) return;
-      await _controller.play();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _initializationError = error);
+    _entryController.cancelPendingRequest();
+    await _disposeVideoController();
+    if (!mounted) return;
+
+    setState(() {
+      _playbackError = null;
+      _selectedSourceIndex = 0;
+    });
+
+    await _entryController.initialize();
+    if (!mounted || _entryController.sources.value.isEmpty) return;
+    await _playSource(_entryController.sources.value.first, 0);
+  }
+
+  Future<void> _playSource(rust.MediaSource source, int index) async {
+    final requestVersion = ++_playRequestVersion;
+    setState(() {
+      _selectedSourceIndex = index;
+      _playbackError = null;
+    });
+
+    final resolved = await _entryController.resolveSource(source);
+    if (!mounted || requestVersion != _playRequestVersion) return;
+    if (resolved == null) {
+      setState(() {
+        _playbackError =
+            _entryController.resolveError.value ??
+            StateError('Unable to resolve this stream.');
+      });
+      return;
     }
+
+    VideoPlayerController? nextController;
+    try {
+      nextController = VideoPlayerController.networkUrl(
+        Uri.parse(resolved.url),
+        httpHeaders: resolved.headers,
+      );
+      await nextController.initialize();
+      if (!mounted || requestVersion != _playRequestVersion) {
+        await nextController.dispose();
+        return;
+      }
+
+      final previous = _videoController;
+      setState(() => _videoController = nextController);
+      if (previous != null) await previous.dispose();
+      await nextController.play();
+    } catch (cause) {
+      if (nextController != null && !identical(nextController, _videoController)) {
+        await nextController.dispose();
+      }
+      if (!mounted || requestVersion != _playRequestVersion) return;
+      setState(() => _playbackError = cause);
+    }
+  }
+
+  Future<void> _disposeVideoController() async {
+    final current = _videoController;
+    _videoController = null;
+    if (current != null) await current.dispose();
   }
 
   @override
   void dispose() {
-    unawaited(_controller.dispose());
+    _playRequestVersion++;
+    _entryController.cancelPendingRequest();
+    final current = _videoController;
+    if (current != null) unawaited(current.dispose());
     super.dispose();
   }
 
   Future<void> _seekBy(Duration offset) async {
-    final value = _controller.value;
-    if (!value.isInitialized) return;
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
 
+    final value = controller.value;
     final target = value.position + offset;
     final bounded = target < Duration.zero
         ? Duration.zero
         : target > value.duration
         ? value.duration
         : target;
-    await _controller.seekTo(bounded);
+    await controller.seekTo(bounded);
   }
 
   Future<void> _togglePlayback() async {
-    final value = _controller.value;
-    if (!value.isInitialized) return;
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
 
-    if (value.isCompleted) {
-      await _controller.seekTo(Duration.zero);
-    }
+    final value = controller.value;
+    if (value.isCompleted) await controller.seekTo(Duration.zero);
     if (value.isPlaying) {
-      await _controller.pause();
+      await controller.pause();
     } else {
-      await _controller.play();
+      await controller.play();
     }
   }
 
@@ -92,26 +156,21 @@ class _PlayerPageState extends State<PlayerPage> {
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
-    if (hours > 0) {
-      return '$hours:${twoDigits(minutes)}:${twoDigits(seconds)}';
-    }
+    if (hours > 0) return '$hours:${twoDigits(minutes)}:${twoDigits(seconds)}';
     return '${twoDigits(minutes)}:${twoDigits(seconds)}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final args = widget.arguments;
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(args.contentTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(
-              widget.arguments.contentTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              widget.arguments.episodeTitle,
+              args.episodeTitle,
               style: Theme.of(context).textTheme.labelSmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -119,125 +178,169 @@ class _PlayerPageState extends State<PlayerPage> {
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          ColoredBox(
-            color: Colors.black,
-            child: AspectRatio(aspectRatio: 16 / 9, child: _buildVideo()),
-          ),
-          if (_initializationError != null)
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  const Icon(Icons.error_outline, size: 36),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Unable to play this media source.',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _initializationError.toString(),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+      body: SignalBuilder(
+        builder: (context) {
+          final sources = _entryController.sources.value;
+          final isLoadingSources = _entryController.isLoading.value;
+          final sourceError = _entryController.error.value;
+
+          if (isLoadingSources && sources.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (sourceError != null && sources.isEmpty) {
+            return _FailureView(
+              message: sourceError.toString(),
+              onRetry: _initialize,
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.only(bottom: 28),
+            children: [
+              ColoredBox(
+                color: Colors.black,
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: _buildVideo(),
+                ),
               ),
-            )
-          else
-            ValueListenableBuilder<VideoPlayerValue>(
-              valueListenable: _controller,
-              builder: (context, value, _) {
-                if (value.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(
-                      value.errorDescription ?? 'Playback failed.',
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-                if (!value.isInitialized) {
-                  return const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                final durationMs = value.duration.inMilliseconds;
-                final positionMs = value.position.inMilliseconds
-                    .clamp(0, durationMs)
-                    .toDouble();
-                final hasDuration = durationMs > 0;
-
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              if (_playbackError != null)
+                Padding(
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     children: [
-                      Slider(
-                        value: hasDuration ? positionMs : 0,
-                        max: hasDuration ? durationMs.toDouble() : 1,
-                        onChanged: hasDuration
-                            ? (position) => _controller.seekTo(
-                                Duration(milliseconds: position.round()),
+                      Text(
+                        _playbackError.toString(),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 10),
+                      FilledButton.tonal(
+                        onPressed: _selectedSourceIndex < sources.length
+                            ? () => _playSource(
+                                sources[_selectedSourceIndex],
+                                _selectedSourceIndex,
                               )
-                            : null,
+                            : _initialize,
+                        child: const Text('Retry'),
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(_formatDuration(value.position)),
-                          Text(_formatDuration(value.duration)),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          IconButton(
-                            tooltip: 'Back 10 seconds',
-                            onPressed: () =>
-                                _seekBy(const Duration(seconds: -10)),
-                            icon: const Icon(Icons.replay_10),
-                            iconSize: 32,
-                          ),
-                          const SizedBox(width: 20),
-                          IconButton.filled(
-                            tooltip: value.isPlaying ? 'Pause' : 'Play',
-                            onPressed: _togglePlayback,
-                            icon: Icon(
-                              value.isPlaying ? Icons.pause : Icons.play_arrow,
-                            ),
-                            iconSize: 32,
-                          ),
-                          const SizedBox(width: 20),
-                          IconButton(
-                            tooltip: 'Forward 10 seconds',
-                            onPressed: () =>
-                                _seekBy(const Duration(seconds: 10)),
-                            icon: const Icon(Icons.forward_10),
-                            iconSize: 32,
-                          ),
-                        ],
-                      ),
-                      if (value.isBuffering)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 8),
-                          child: LinearProgressIndicator(),
+                    ],
+                  ),
+                ),
+              if (sources.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+                  child: Text(
+                    'Streaming servers',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var index = 0; index < sources.length; index++)
+                        _ServerButton(
+                          source: sources[index],
+                          selected: index == _selectedSourceIndex,
+                          enabled: !_entryController.isResolving.value,
+                          onTap: () => _playSource(sources[index], index),
                         ),
                     ],
                   ),
-                );
-              },
-            ),
-        ],
+                ),
+              ],
+              if (_entryController.isResolving.value)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (_videoController case final controller?)
+                ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: controller,
+                  builder: (context, value, _) {
+                    if (!value.isInitialized) return const SizedBox.shrink();
+                    final durationMs = value.duration.inMilliseconds;
+                    final positionMs = value.position.inMilliseconds
+                        .clamp(0, durationMs)
+                        .toDouble();
+                    final hasDuration = durationMs > 0;
+
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Column(
+                        children: [
+                          Slider(
+                            value: hasDuration ? positionMs : 0,
+                            max: hasDuration ? durationMs.toDouble() : 1,
+                            onChanged: hasDuration
+                                ? (position) => controller.seekTo(
+                                    Duration(milliseconds: position.round()),
+                                  )
+                                : null,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(_formatDuration(value.position)),
+                              Text(_formatDuration(value.duration)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton(
+                                tooltip: 'Back 10 seconds',
+                                onPressed: () => _seekBy(
+                                  const Duration(seconds: -10),
+                                ),
+                                icon: const Icon(Icons.replay_10),
+                                iconSize: 32,
+                              ),
+                              const SizedBox(width: 20),
+                              IconButton.filled(
+                                tooltip: value.isPlaying ? 'Pause' : 'Play',
+                                onPressed: _togglePlayback,
+                                icon: Icon(
+                                  value.isPlaying
+                                      ? Icons.pause
+                                      : Icons.play_arrow,
+                                ),
+                                iconSize: 32,
+                              ),
+                              const SizedBox(width: 20),
+                              IconButton(
+                                tooltip: 'Forward 10 seconds',
+                                onPressed: () => _seekBy(
+                                  const Duration(seconds: 10),
+                                ),
+                                icon: const Icon(Icons.forward_10),
+                                iconSize: 32,
+                              ),
+                            ],
+                          ),
+                          if (value.isBuffering)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: LinearProgressIndicator(),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildVideo() {
-    if (_initializationError != null) {
+    if (_playbackError != null) {
       return const Center(
         child: Icon(
           Icons.broken_image_outlined,
@@ -246,9 +349,13 @@ class _PlayerPageState extends State<PlayerPage> {
         ),
       );
     }
+    final controller = _videoController;
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     return ValueListenableBuilder<VideoPlayerValue>(
-      valueListenable: _controller,
+      valueListenable: controller,
       builder: (context, value, _) {
         if (value.hasError) {
           return const Center(
@@ -266,10 +373,61 @@ class _PlayerPageState extends State<PlayerPage> {
         return Center(
           child: AspectRatio(
             aspectRatio: ratio,
-            child: VideoPlayer(_controller),
+            child: VideoPlayer(controller),
           ),
         );
       },
     );
   }
+}
+
+class _ServerButton extends StatelessWidget {
+  const _ServerButton({
+    required this.source,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final rust.MediaSource source;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: enabled ? onTap : null,
+    style: TextButton.styleFrom(
+      backgroundColor: selected ? AppColors.surface0 : AppColors.mantle,
+      foregroundColor: selected ? AppColors.text : AppColors.subtext1,
+    ),
+    child: Text(source.label ?? 'Server'),
+  );
+}
+
+class _FailureView extends StatelessWidget {
+  const _FailureView({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline_rounded, size: 38),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 14),
+          FilledButton.tonal(
+            onPressed: onRetry,
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
