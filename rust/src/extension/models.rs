@@ -221,6 +221,12 @@ mod tests {
             r#"{"id":"x","title":42}"#
         ).is_err());
         assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":"x","title":"x","poster":42}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(
+            r#"{"id":"x","title":"x","banner":42}"#
+        ).is_err());
+        assert!(serde_json::from_str::<ContentSummary>(
             r#"{"id":null,"title":"x"}"#
         ).is_err());
         assert!(serde_json::from_str::<Page<ContentSummary>>(
