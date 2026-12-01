@@ -22,7 +22,7 @@ void main() {
       await controller.initialize();
 
       expect(gateway.sourceRequests, ['ep-1']);
-      expect(controller.sources.value.single.url, 'https://cdn.example/e/1');
+      expect(controller.sources.value.single.url, 'https://embed.example/e/1');
       expect(controller.error.value, isNull);
       expect(controller.isLoading.value, isFalse);
     });
