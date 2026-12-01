@@ -2147,6 +2147,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.title, serializer);
+    sse_encode_opt_String(self.poster, serializer);
+    sse_encode_opt_String(self.banner, serializer);
     sse_encode_opt_String(self.cover, serializer);
     sse_encode_opt_String(self.description, serializer);
     sse_encode_opt_String(self.status, serializer);
@@ -2176,6 +2178,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.title, serializer);
+    sse_encode_opt_String(self.poster, serializer);
+    sse_encode_opt_String(self.banner, serializer);
     sse_encode_opt_String(self.cover, serializer);
     sse_encode_opt_String(self.url, serializer);
   }

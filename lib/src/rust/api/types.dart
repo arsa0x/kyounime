@@ -141,8 +141,14 @@ class CatalogListing {
 class ContentDetails {
   final String id;
   final String title;
+
+  /// Portrait artwork used for the details poster.
   final String? poster;
+
+  /// Landscape artwork used for the details backdrop.
   final String? banner;
+
+  /// Legacy image field retained for compatibility with older callers.
   final String? cover;
   final String? description;
 
@@ -223,8 +229,14 @@ class ContentPage {
 class ContentSummary {
   final String id;
   final String title;
+
+  /// Portrait artwork used for posters and listing cards.
   final String? poster;
+
+  /// Landscape artwork used for featured backgrounds.
   final String? banner;
+
+  /// Legacy image field retained for compatibility with older callers.
   final String? cover;
 
   /// The page on the original website.
