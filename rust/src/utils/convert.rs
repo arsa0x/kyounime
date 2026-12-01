@@ -355,6 +355,21 @@ mod tests {
         assert_eq!(details.poster.as_deref(), Some("poster.jpg"));
         assert_eq!(details.banner, None);
         assert_eq!(details.description.as_deref(), Some("Description"));
+
+        let legacy_details = ContentDetails::from(models::ContentDetails {
+            id: "legacy".into(),
+            title: "Legacy".into(),
+            poster: None,
+            banner: None,
+            cover: Some("legacy-cover.jpg".into()),
+            description: None,
+            status: None,
+            genres: Vec::new(),
+            url: None,
+            episodes: Vec::new(),
+        });
+        assert_eq!(legacy_details.poster.as_deref(), Some("legacy-cover.jpg"));
+        assert_eq!(legacy_details.cover.as_deref(), Some("legacy-cover.jpg"));
         assert_eq!(details.genres, ["Action"]);
         assert_eq!(details.episodes.len(), 1);
         assert_eq!(details.episodes[0].id, "e1");
