@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -19,10 +21,24 @@ class ContentFeaturedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = content.banner ?? content.poster;
+    final banner = content.banner;
+    final poster = content.poster;
     final fallbackIcon = contentKind == rust.ContentKind.manga
         ? Icons.menu_book_outlined
         : Icons.movie_outlined;
+
+    Widget posterBackdrop() => ImageFiltered(
+      imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+      child: Transform.scale(
+        scale: 1.18,
+        child: ExtensionImage(
+          extensionId: extensionId,
+          url: poster!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _CoverFallback(icon: fallbackIcon),
+        ),
+      ),
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -31,13 +47,17 @@ class ContentFeaturedCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (imageUrl != null)
+            if (banner != null)
               ExtensionImage(
                 extensionId: extensionId,
-                url: imageUrl,
+                url: banner,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _CoverFallback(icon: fallbackIcon),
+                errorBuilder: (_, _, _) => poster == null
+                    ? _CoverFallback(icon: fallbackIcon)
+                    : posterBackdrop(),
               )
+            else if (poster != null)
+              posterBackdrop()
             else
               _CoverFallback(icon: fallbackIcon),
             const DecoratedBox(
