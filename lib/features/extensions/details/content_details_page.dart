@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/player/player_page.dart';
+import 'package:kyounime/features/reader/reader_page.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -55,45 +56,38 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
   }
 
   Future<void> _openEpisode(rust.Episode episode) async {
-    await controller.selectEpisode(episode);
-    if (!mounted || isManga) return;
-
-    if (controller.sourceError.value != null) {
-      _showMessage(
-        'Unable to load streaming sources: ${controller.sourceError.value}',
-      );
-      return;
-    }
-
-    final sources = controller.mediaSources.value;
-    if (sources.isEmpty) {
-      _showMessage('No streaming source is available for this episode.');
-      return;
-    }
-
-    // Open the first available server directly. If it cannot be resolved,
-    // the server list remains available below the episode list as a fallback.
-    final resolved = await controller.resolveSource(sources.first);
     if (!mounted) return;
-    if (resolved == null) {
-      _showMessage(
-        controller.resolveError.value?.toString() ??
-            'Unable to resolve this stream.',
-      );
-      return;
-    }
 
     final details = controller.details.value;
-    final episodeTitle =
+    final entryTitle =
         episode.title ??
-        (episode.number == null ? 'Episode' : 'Episode ${episode.number}');
-    context.pushNamed(
+        (episode.number == null
+            ? (isManga ? 'Chapter' : 'Episode')
+            : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}');
+    final contentTitle = details?.title ?? 'Unknown title';
+
+    if (isManga) {
+      await context.pushNamed(
+        'reader',
+        extra: ReaderRouteArguments(
+          extensionId: widget.extensionId,
+          contentId: widget.contentId,
+          chapterId: episode.id,
+          contentTitle: contentTitle,
+          chapterTitle: entryTitle,
+        ),
+      );
+      return;
+    }
+
+    await context.pushNamed(
       'player',
       extra: PlayerRouteArguments(
-        sourceUrl: resolved.url,
-        headers: resolved.headers,
-        contentTitle: details?.title ?? 'Now playing',
-        episodeTitle: episodeTitle,
+        extensionId: widget.extensionId,
+        contentId: widget.contentId,
+        episodeId: episode.id,
+        contentTitle: contentTitle,
+        episodeTitle: entryTitle,
       ),
     );
   }
@@ -211,8 +205,6 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                       ),
                       const SizedBox(height: 20),
                       ContentEpisodeSection(
-                        extensionId: widget.extensionId,
-                        controller: controller,
                         episodes: details.episodes,
                         isManga: isManga,
                         onSelect: _openEpisode,
