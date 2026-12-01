@@ -147,13 +147,6 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       );
       final requestHeaders = <String, String>{...resolvedHeaders};
 
-      if (kDebugMode) {
-        debugPrint('Image request origin: ${current.origin}');
-        debugPrint(
-          'Resolved image header names: ${requestHeaders.keys.toList()}',
-        );
-      }
-
       leftInitialOrigin =
           leftInitialOrigin || _origin(current) != initialOrigin;
       if (!leftInitialOrigin && key.headers != null) {
@@ -181,7 +174,6 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       if (kDebugMode) {
         final names = <String>[];
         request.headers.forEach((name, _) => names.add(name));
-        debugPrint('Outgoing image request header names: $names');
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -234,7 +226,6 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
               diagnosticHeaders[name] = values.join(', ');
             }
           });
-          debugPrint('Image response headers: $diagnosticHeaders');
         }
 
         // Drain the response without logging its body: challenge pages and
