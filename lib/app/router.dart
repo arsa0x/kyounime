@@ -10,6 +10,7 @@ import 'package:kyounime/features/extensions/manager/extension_page.dart';
 import 'package:kyounime/features/extensions/source/content_source_page.dart';
 import 'package:kyounime/features/extensions/details/content_details_page.dart';
 import 'package:kyounime/features/player/player_page.dart';
+import 'package:kyounime/features/reader/reader_page.dart';
 import 'package:kyounime/features/extensions/editor/extension_editor_page.dart';
 import 'package:kyounime/features/more/more_page.dart';
 
@@ -115,6 +116,25 @@ final appRouter = GoRouter(
           );
         }
         return PlayerPage(arguments: arguments);
+      },
+    ),
+    GoRoute(
+      path: '/reader',
+      name: 'reader',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final arguments = state.extra;
+        if (arguments is! ReaderRouteArguments) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Reader')),
+            body: const Center(
+              child: Text(
+                'Reading session is unavailable. Open a chapter again.',
+              ),
+            ),
+          );
+        }
+        return ReaderPage(arguments: arguments);
       },
     ),
     GoRoute(
