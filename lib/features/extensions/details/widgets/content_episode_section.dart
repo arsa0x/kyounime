@@ -9,6 +9,7 @@ import 'content_media_section.dart';
 
 class ContentEpisodeSection extends StatelessWidget {
   const ContentEpisodeSection({
+    super.key,
     required this.extensionId,
     required this.controller,
     required this.episodes,
@@ -162,4 +163,3 @@ class _EpisodeTile extends StatelessWidget {
     },
   );
 }
-

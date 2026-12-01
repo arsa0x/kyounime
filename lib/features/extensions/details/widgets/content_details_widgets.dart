@@ -68,6 +68,7 @@ class _RoundActionButton extends StatelessWidget {
 
 class ContentDetailsHero extends StatelessWidget {
   const ContentDetailsHero({
+    super.key,
     required this.extensionId,
     required this.poster,
     required this.banner,
@@ -281,7 +282,7 @@ class _StatusPill extends StatelessWidget {
 }
 
 class ContentGenreChip extends StatelessWidget {
-  const ContentGenreChip({required this.label});
+  const ContentGenreChip({super.key, required this.label});
   final String label;
 
   @override
@@ -304,6 +305,7 @@ class ContentGenreChip extends StatelessWidget {
 
 class ContentOverviewSection extends StatelessWidget {
   const ContentOverviewSection({
+    super.key,
     required this.description,
     required this.status,
     required this.genres,
@@ -454,7 +456,7 @@ class _InfoRow extends StatelessWidget {
 }
 
 class DetailsEmptyPanel extends StatelessWidget {
-  const DetailsEmptyPanel({required this.message});
+  const DetailsEmptyPanel({super.key, required this.message});
   final String message;
 
   @override
@@ -475,7 +477,11 @@ class DetailsEmptyPanel extends StatelessWidget {
 }
 
 class DetailsFailurePanel extends StatelessWidget {
-  const DetailsFailurePanel({required this.message, required this.onRetry});
+  const DetailsFailurePanel({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
   final String message;
   final VoidCallback onRetry;
 

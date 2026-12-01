@@ -13,6 +13,7 @@ import 'content_details_widgets.dart';
 
 class ContentMediaSection extends StatelessWidget {
   const ContentMediaSection({
+    super.key,
     required this.extensionId,
     required this.controller,
     required this.isManga,
@@ -72,15 +73,19 @@ class ContentMediaSection extends StatelessWidget {
                     url: sources[index].url,
                     headers: sources[index].headers,
                     fit: BoxFit.contain,
-                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                      if (wasSynchronouslyLoaded || frame != null) return child;
-                      return Container(
-                        height: 220,
-                        color: AppColors.mantle,
-                        alignment: Alignment.center,
-                        child: const CircularProgressIndicator(),
-                      );
-                    },
+                    frameBuilder:
+                        (context, child, frame, wasSynchronouslyLoaded) {
+                          if (wasSynchronouslyLoaded || frame != null) {
+                            return child;
+                          }
+
+                          return Container(
+                            height: 220,
+                            color: AppColors.mantle,
+                            alignment: Alignment.center,
+                            child: const CircularProgressIndicator(),
+                          );
+                        },
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
                       return Container(
@@ -133,7 +138,11 @@ class ContentMediaSection extends StatelessWidget {
 }
 
 class ContentMediaSourceTile extends StatelessWidget {
-  const ContentMediaSourceTile({required this.controller, required this.source});
+  const ContentMediaSourceTile({
+    super.key,
+    required this.controller,
+    required this.source,
+  });
   final ContentDetailsController controller;
   final rust.MediaSource source;
 
@@ -206,4 +215,3 @@ class ContentMediaSourceTile extends StatelessWidget {
     },
   );
 }
-
