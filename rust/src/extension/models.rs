@@ -44,6 +44,13 @@ pub struct ContentSummary {
     #[serde(deserialize_with = "id_from_string_or_number")]
     pub id: String,
     pub title: String,
+    /// Portrait artwork used for posters and listing cards.
+    #[serde(default)]
+    pub poster: Option<String>,
+    /// Landscape artwork used for featured backgrounds.
+    #[serde(default)]
+    pub banner: Option<String>,
+    /// Legacy image field. New extensions should use `poster`.
     #[serde(default)]
     pub cover: Option<String>,
     /// The page on the original website, if any.
@@ -60,6 +67,13 @@ pub struct ContentDetails {
     #[serde(deserialize_with = "id_from_string_or_number")]
     pub id: String,
     pub title: String,
+    /// Portrait artwork used for the details poster.
+    #[serde(default)]
+    pub poster: Option<String>,
+    /// Landscape artwork used for the details backdrop.
+    #[serde(default)]
+    pub banner: Option<String>,
+    /// Legacy image field. New extensions should use `poster`.
     #[serde(default)]
     pub cover: Option<String>,
     #[serde(default)]
@@ -120,6 +134,8 @@ mod tests {
 
         assert_eq!(page.items[0].id, "42");
         assert_eq!(page.items[1].cover.as_deref(), Some("c"));
+        assert_eq!(page.items[1].poster, None);
+        assert_eq!(page.items[1].banner, None);
         assert!(!page.has_next);
     }
 
@@ -140,12 +156,28 @@ mod tests {
         assert_eq!(details.episodes[1].title.as_deref(), Some("Two"));
         assert_eq!(details.id, "123");
         assert_eq!(details.cover, None);
+        assert_eq!(details.poster, None);
+        assert_eq!(details.banner, None);
         assert_eq!(details.genres, vec!["Action".to_string(), "Adventure".to_string()]);
         assert_eq!(details.url, None);
 
         let bare: ContentDetails =
             serde_json::from_str(r#"{"id":"x","title":"x"}"#).unwrap();
         assert!(bare.episodes.is_empty(), "episodes default to none");
+        assert_eq!(bare.poster, None);
+        assert_eq!(bare.banner, None);
+        assert_eq!(bare.cover, None);
+
+        let images: ContentDetails = serde_json::from_value(serde_json::json!({
+            "id": "images",
+            "title": "Images",
+            "poster": "poster.jpg",
+            "banner": "banner.jpg",
+            "cover": "legacy.jpg"
+        })).unwrap();
+        assert_eq!(images.poster.as_deref(), Some("poster.jpg"));
+        assert_eq!(images.banner.as_deref(), Some("banner.jpg"));
+        assert_eq!(images.cover.as_deref(), Some("legacy.jpg"));
 
         let episode: Episode = serde_json::from_value(serde_json::json!({
             "id": "chapter-10",

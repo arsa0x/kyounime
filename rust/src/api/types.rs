@@ -59,6 +59,9 @@ pub struct InstallResult {
 pub struct ContentSummary {
     pub id: String,
     pub title: String,
+    pub poster: Option<String>,
+    pub banner: Option<String>,
+    /// Legacy image field retained for compatibility with older callers.
     pub cover: Option<String>,
     /// The page on the original website.
     pub url: Option<String>,
@@ -75,6 +78,9 @@ pub struct ContentPage {
 pub struct ContentDetails {
     pub id: String,
     pub title: String,
+    pub poster: Option<String>,
+    pub banner: Option<String>,
+    /// Legacy image field retained for compatibility with older callers.
     pub cover: Option<String>,
     pub description: Option<String>,
     /// Free text such as "Ongoing" or "Completed"; sites do not agree.

@@ -108,15 +108,15 @@ async fn results_arrive_in_dart_shaped_types() {
         r#"export default {
             ongoing: ({ page }) => ({
                 items: [
-                    { id: 7, title: "Seven", cover: "c.jpg", url: "https://x/7" },
+                    { id: 7, title: "Seven", poster: "p.jpg", banner: "b.jpg", cover: "c.jpg", url: "https://x/7" },
                     { id: "b", title: "B", cover: null },
                 ],
                 has_next: page < 3,
             }),
             search: ({ query }) => ({ items: [{ id: "s", title: query }] }),
             details: ({ id }) => ({
-                id, title: "T:" + id, description: "d", status: "Ongoing",
-                genres: ["Action", "Drama"],
+                id, title: "T:" + id, poster: "detail-poster.jpg", banner: "detail-banner.jpg",
+                description: "d", status: "Ongoing", genres: ["Action", "Drama"],
                 episodes: [
                     { id: 1, title: "Ep 1", number: 1 },
                     { id: "e10.5", number: 10.5, date: "2026-01-02" },
@@ -132,19 +132,25 @@ async fn results_arrive_in_dart_shaped_types() {
     .await
     .unwrap();
 
-    let summary = |id: &str, title: &str, cover: Option<&str>, url: Option<&str>| ContentSummary {
+    let summary = |id: &str, title: &str, poster: Option<&str>, banner: Option<&str>, cover: Option<&str>, url: Option<&str>| ContentSummary {
         id: id.into(),
         title: title.into(),
+        poster: poster.map(Into::into),
+        banner: banner.map(Into::into),
         cover: cover.map(Into::into),
         url: url.map(Into::into),
     };
 
+    let first_page = fetch_ongoing("api-data".into(), 2).await.unwrap();
+    assert_eq!(first_page.items[0].poster.as_deref(), Some("p.jpg"));
+    assert_eq!(first_page.items[0].banner.as_deref(), Some("b.jpg"));
+    assert_eq!(first_page.items[0].cover.as_deref(), Some("c.jpg"));
     assert_eq!(
-        fetch_ongoing("api-data".into(), 2).await.unwrap(),
+        first_page,
         ContentPage {
             items: vec![
-                summary("7", "Seven", Some("c.jpg"), Some("https://x/7")),
-                summary("b", "B", None, None),
+                summary("7", "Seven", Some("p.jpg"), Some("b.jpg"), Some("c.jpg"), Some("https://x/7")),
+                summary("b", "B", None, None, None, None),
             ],
             has_next: true,
         }
@@ -156,16 +162,21 @@ async fn results_arrive_in_dart_shaped_types() {
             .await
             .unwrap(),
         ContentPage {
-            items: vec![summary("s", "naruto", None, None)],
+            items: vec![summary("s", "naruto", None, None, None, None)],
             has_next: false,
         }
     );
 
+    let details = fetch_details("api-data".into(), "42".into()).await.unwrap();
+    assert_eq!(details.poster.as_deref(), Some("detail-poster.jpg"));
+    assert_eq!(details.banner.as_deref(), Some("detail-banner.jpg"));
     assert_eq!(
-        fetch_details("api-data".into(), "42".into()).await.unwrap(),
+        details,
         ContentDetails {
             id: "42".into(),
             title: "T:42".into(),
+            poster: Some("detail-poster.jpg".into()),
+            banner: Some("detail-banner.jpg".into()),
             cover: None,
             description: Some("d".into()),
             status: Some("Ongoing".into()),

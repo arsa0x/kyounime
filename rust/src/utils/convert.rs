@@ -88,6 +88,8 @@ impl From<models::ContentSummary> for ContentSummary {
         Self {
             id: item.id,
             title: item.title,
+            poster: item.poster.or_else(|| item.cover.clone()),
+            banner: item.banner,
             cover: item.cover,
             url: item.url,
         }
@@ -108,6 +110,8 @@ impl From<models::ContentDetails> for ContentDetails {
         Self {
             id: details.id,
             title: details.title,
+            poster: details.poster.or_else(|| details.cover.clone()),
+            banner: details.banner,
             cover: details.cover,
             description: details.description,
             status: details.status,
@@ -315,6 +319,8 @@ mod tests {
         let summary = models::ContentSummary {
             id: "42".into(),
             title: "Example".into(),
+            poster: None,
+            banner: Some("banner.jpg".into()),
             cover: Some("cover.jpg".into()),
             url: Some("https://example.com/title".into()),
         };
@@ -325,11 +331,15 @@ mod tests {
         let dart_page = ContentPage::from(page);
         assert_eq!(dart_page.items[0].id, "42");
         assert_eq!(dart_page.items[0].cover.as_deref(), Some("cover.jpg"));
+        assert_eq!(dart_page.items[0].poster.as_deref(), Some("cover.jpg"));
+        assert_eq!(dart_page.items[0].banner.as_deref(), Some("banner.jpg"));
         assert!(dart_page.has_next);
 
         let details = ContentDetails::from(models::ContentDetails {
             id: "42".into(),
             title: "Example".into(),
+            poster: Some("poster.jpg".into()),
+            banner: None,
             cover: None,
             description: Some("Description".into()),
             status: Some("Ongoing".into()),
@@ -342,6 +352,8 @@ mod tests {
                 date: None,
             }],
         });
+        assert_eq!(details.poster.as_deref(), Some("poster.jpg"));
+        assert_eq!(details.banner, None);
         assert_eq!(details.description.as_deref(), Some("Description"));
         assert_eq!(details.genres, ["Action"]);
         assert_eq!(details.episodes.len(), 1);

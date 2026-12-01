@@ -600,8 +600,8 @@ fn show_page(name: &str, took: Duration, page: &Page<ContentSummary>, args: &Run
     for item in page.items.iter().take(args.limit) {
         println!("    • [{}] {}", item.id, clip(&item.title, 80));
 
-        if item.cover.is_none() {
-            println!("        ⚠ no cover");
+        if item.poster.as_ref().or(item.cover.as_ref()).is_none() {
+            println!("        ⚠ no poster");
         }
     }
 

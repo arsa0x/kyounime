@@ -54,7 +54,8 @@ export default {
     const items = doc.select("article.item").map((el) => ({
       id: el.selectFirst("a")?.attr("href") ?? "",
       title: el.selectFirst("h2")?.normalizedText ?? "",
-      cover: el.selectFirst("img")?.attr("src"),
+      poster: el.selectFirst("img")?.attr("src"),
+      banner: el.selectFirst(".banner img")?.attr("src"),
     }));
 
     return { items, has_next: doc.selectFirst("a.next") !== undefined };
