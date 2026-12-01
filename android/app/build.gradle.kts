@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.kyounime"
+    namespace = "com.arsa.kyounime"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = providers.provider {
         System.getenv("ANDROID_NDK_VERSION")
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.kyounime"
+        applicationId = "com.arsa.kyounime"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
