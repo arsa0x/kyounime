@@ -32,11 +32,11 @@ broken data. Unknown extra fields are ignored; optional fields may be omitted,
 passes back to `details` and `media`, so use something that lets
 you rebuild the page (a slug or path).
 
-### `Page<MediaSummary>` (ongoing, trending, search)
+### `Page<ContentSummary>` (ongoing, trending, search)
 
 | Field      | Type             | Required | Notes                                       |
 | ---------- | ---------------- | -------- | ------------------------------------------- |
-| `items`    | `MediaSummary[]` | yes      |                                             |
+| `items`    | `ContentSummary[]` | yes      |                                             |
 | `has_next` | `boolean`        | no       | Whether `page + 1` exists. Default `false`. |
 
 `ContentSummary`: `id` and `title` (required); `poster?` (portrait
