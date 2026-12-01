@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/extensions/shared/extension_image.dart';
+import 'package:kyounime/features/player/player_page.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +37,7 @@ class ContentMediaSection extends StatelessWidget {
         );
       }
       if (controller.sourceError.value != null) {
-        return _FailurePanel(
+        return DetailsFailurePanel(
           message: controller.sourceError.value.toString(),
           onRetry: () {
             final selected = controller.selectedEpisode.value;
