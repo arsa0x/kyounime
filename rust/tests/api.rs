@@ -132,7 +132,14 @@ async fn results_arrive_in_dart_shaped_types() {
     .await
     .unwrap();
 
-    let summary = |id: &str, title: &str, poster: Option<&str>, banner: Option<&str>, cover: Option<&str>, url: Option<&str>| ContentSummary {
+    let summary = |
+        id: &str,
+        title: &str,
+        poster: Option<&str>,
+        banner: Option<&str>,
+        cover: Option<&str>,
+        url: Option<&str>,
+    | ContentSummary {
         id: id.into(),
         title: title.into(),
         poster: poster.map(Into::into),
@@ -149,7 +156,14 @@ async fn results_arrive_in_dart_shaped_types() {
         first_page,
         ContentPage {
             items: vec![
-                summary("7", "Seven", Some("p.jpg"), Some("b.jpg"), Some("c.jpg"), Some("https://x/7")),
+                summary(
+                    "7",
+                    "Seven",
+                    Some("p.jpg"),
+                    Some("b.jpg"),
+                    Some("c.jpg"),
+                    Some("https://x/7"),
+                ),
                 summary("b", "B", None, None, None, None),
             ],
             has_next: true,
