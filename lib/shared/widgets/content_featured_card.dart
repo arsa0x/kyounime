@@ -19,7 +19,7 @@ class ContentFeaturedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = content.cover;
+    final imageUrl = content.banner ?? content.poster;
     final fallbackIcon = contentKind == rust.ContentKind.manga
         ? Icons.menu_book_outlined
         : Icons.movie_outlined;
@@ -31,10 +31,10 @@ class ContentFeaturedCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (cover != null)
+            if (imageUrl != null)
               ExtensionImage(
                 extensionId: extensionId,
-                url: cover,
+                url: imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _CoverFallback(icon: fallbackIcon),
               )

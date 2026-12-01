@@ -1071,17 +1071,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ContentDetails dco_decode_content_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return ContentDetails(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
-      cover: dco_decode_opt_String(arr[2]),
-      description: dco_decode_opt_String(arr[3]),
-      status: dco_decode_opt_String(arr[4]),
-      genres: dco_decode_list_String(arr[5]),
-      url: dco_decode_opt_String(arr[6]),
-      episodes: dco_decode_list_episode(arr[7]),
+      poster: dco_decode_opt_String(arr[2]),
+      banner: dco_decode_opt_String(arr[3]),
+      cover: dco_decode_opt_String(arr[4]),
+      description: dco_decode_opt_String(arr[5]),
+      status: dco_decode_opt_String(arr[6]),
+      genres: dco_decode_list_String(arr[7]),
+      url: dco_decode_opt_String(arr[8]),
+      episodes: dco_decode_list_episode(arr[9]),
     );
   }
 
@@ -1107,13 +1109,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ContentSummary dco_decode_content_summary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ContentSummary(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
-      cover: dco_decode_opt_String(arr[2]),
-      url: dco_decode_opt_String(arr[3]),
+      poster: dco_decode_opt_String(arr[2]),
+      banner: dco_decode_opt_String(arr[3]),
+      cover: dco_decode_opt_String(arr[4]),
+      url: dco_decode_opt_String(arr[5]),
     );
   }
 
@@ -1538,6 +1542,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_title = sse_decode_String(deserializer);
+    var var_poster = sse_decode_opt_String(deserializer);
+    var var_banner = sse_decode_opt_String(deserializer);
     var var_cover = sse_decode_opt_String(deserializer);
     var var_description = sse_decode_opt_String(deserializer);
     var var_status = sse_decode_opt_String(deserializer);
@@ -1547,6 +1553,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ContentDetails(
       id: var_id,
       title: var_title,
+      poster: var_poster,
+      banner: var_banner,
       cover: var_cover,
       description: var_description,
       status: var_status,
@@ -1576,11 +1584,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_title = sse_decode_String(deserializer);
+    var var_poster = sse_decode_opt_String(deserializer);
+    var var_banner = sse_decode_opt_String(deserializer);
     var var_cover = sse_decode_opt_String(deserializer);
     var var_url = sse_decode_opt_String(deserializer);
     return ContentSummary(
       id: var_id,
       title: var_title,
+      poster: var_poster,
+      banner: var_banner,
       cover: var_cover,
       url: var_url,
     );

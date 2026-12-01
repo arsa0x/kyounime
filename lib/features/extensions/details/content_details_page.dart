@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -134,7 +135,8 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
               children: [
                 _DetailsHero(
                   extensionId: widget.extensionId,
-                  cover: details.cover,
+                  poster: details.poster,
+                  banner: details.banner,
                   title: details.title,
                   kindLabel: kindLabel,
                   status: details.status,
@@ -291,14 +293,16 @@ class _RoundActionButton extends StatelessWidget {
 class _DetailsHero extends StatelessWidget {
   const _DetailsHero({
     required this.extensionId,
-    required this.cover,
+    required this.poster,
+    required this.banner,
     required this.title,
     required this.kindLabel,
     required this.status,
   });
 
   final String extensionId;
-  final String? cover;
+  final String? poster;
+  final String? banner;
   final String title;
   final String kindLabel;
   final String? status;
@@ -309,7 +313,11 @@ class _DetailsHero extends StatelessWidget {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        _BackdropImage(extensionId: extensionId, url: cover),
+        _BackdropImage(
+          extensionId: extensionId,
+          bannerUrl: banner,
+          posterUrl: poster,
+        ),
         Positioned(
           top: 0,
           left: 0,
@@ -334,7 +342,7 @@ class _DetailsHero extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _Poster(extensionId: extensionId, url: cover),
+              _Poster(extensionId: extensionId, url: poster),
               const SizedBox(width: 16),
               Expanded(
                 child: Padding(
@@ -380,23 +388,41 @@ class _DetailsHero extends StatelessWidget {
 }
 
 class _BackdropImage extends StatelessWidget {
-  const _BackdropImage({required this.extensionId, required this.url});
+  const _BackdropImage({
+    required this.extensionId,
+    required this.bannerUrl,
+    required this.posterUrl,
+  });
+
   final String extensionId;
-  final String? url;
+  final String? bannerUrl;
+  final String? posterUrl;
 
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) {
+    Widget image(String url) => ExtensionImage(
+      extensionId: extensionId,
+      url: url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
+    );
+
+    final Widget background;
+    if (bannerUrl != null) {
+      background = image(bannerUrl!);
+    } else if (posterUrl != null) {
+      background = ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Transform.scale(scale: 1.18, child: image(posterUrl!)),
+      );
+    } else {
+      background = const ColoredBox(color: AppColors.mantle);
+    }
+
+    return Stack(
     fit: StackFit.expand,
     children: [
-      if (url != null)
-        ExtensionImage(
-          extensionId: extensionId,
-          url: url!,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
-        )
-      else
-        const ColoredBox(color: AppColors.mantle),
+      background,
       DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -413,6 +439,7 @@ class _BackdropImage extends StatelessWidget {
       ),
     ],
   );
+  }
 }
 
 class _Poster extends StatelessWidget {

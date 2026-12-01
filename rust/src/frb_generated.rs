@@ -1055,6 +1055,8 @@ impl SseDecode for crate::api::types::ContentDetails {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_poster = <Option<String>>::sse_decode(deserializer);
+        let mut var_banner = <Option<String>>::sse_decode(deserializer);
         let mut var_cover = <Option<String>>::sse_decode(deserializer);
         let mut var_description = <Option<String>>::sse_decode(deserializer);
         let mut var_status = <Option<String>>::sse_decode(deserializer);
@@ -1064,6 +1066,8 @@ impl SseDecode for crate::api::types::ContentDetails {
         return crate::api::types::ContentDetails {
             id: var_id,
             title: var_title,
+            poster: var_poster,
+            banner: var_banner,
             cover: var_cover,
             description: var_description,
             status: var_status,
@@ -1103,11 +1107,15 @@ impl SseDecode for crate::api::types::ContentSummary {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_poster = <Option<String>>::sse_decode(deserializer);
+        let mut var_banner = <Option<String>>::sse_decode(deserializer);
         let mut var_cover = <Option<String>>::sse_decode(deserializer);
         let mut var_url = <Option<String>>::sse_decode(deserializer);
         return crate::api::types::ContentSummary {
             id: var_id,
             title: var_title,
+            poster: var_poster,
+            banner: var_banner,
             cover: var_cover,
             url: var_url,
         };
@@ -1723,6 +1731,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ContentDetails {
         [
             self.id.into_into_dart().into_dart(),
             self.title.into_into_dart().into_dart(),
+            self.poster.into_into_dart().into_dart(),
+            self.banner.into_into_dart().into_dart(),
             self.cover.into_into_dart().into_dart(),
             self.description.into_into_dart().into_dart(),
             self.status.into_into_dart().into_dart(),
@@ -1792,6 +1802,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ContentSummary {
         [
             self.id.into_into_dart().into_dart(),
             self.title.into_into_dart().into_dart(),
+            self.poster.into_into_dart().into_dart(),
+            self.banner.into_into_dart().into_dart(),
             self.cover.into_into_dart().into_dart(),
             self.url.into_into_dart().into_dart(),
         ]
@@ -2142,6 +2154,8 @@ impl SseEncode for crate::api::types::ContentDetails {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.poster, serializer);
+        <Option<String>>::sse_encode(self.banner, serializer);
         <Option<String>>::sse_encode(self.cover, serializer);
         <Option<String>>::sse_encode(self.description, serializer);
         <Option<String>>::sse_encode(self.status, serializer);
@@ -2180,6 +2194,8 @@ impl SseEncode for crate::api::types::ContentSummary {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.poster, serializer);
+        <Option<String>>::sse_encode(self.banner, serializer);
         <Option<String>>::sse_encode(self.cover, serializer);
         <Option<String>>::sse_encode(self.url, serializer);
     }

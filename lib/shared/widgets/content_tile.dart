@@ -20,7 +20,7 @@ class ContentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = content.cover;
+    final poster = content.poster;
     final fallbackIcon = contentKind == rust.ContentKind.manga
         ? Icons.menu_book_outlined
         : Icons.movie_outlined;
@@ -44,11 +44,11 @@ class ContentTile extends StatelessWidget {
                 child: SizedBox(
                   width: 88,
                   height: 120,
-                  child: cover == null
+                  child: poster == null
                       ? _CoverFallback(icon: fallbackIcon)
                       : ExtensionImage(
                           extensionId: extensionId,
-                          url: cover,
+                          url: poster,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) =>
                               _CoverFallback(icon: fallbackIcon),

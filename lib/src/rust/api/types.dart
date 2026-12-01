@@ -141,6 +141,8 @@ class CatalogListing {
 class ContentDetails {
   final String id;
   final String title;
+  final String? poster;
+  final String? banner;
   final String? cover;
   final String? description;
 
@@ -155,6 +157,8 @@ class ContentDetails {
   const ContentDetails({
     required this.id,
     required this.title,
+    this.poster,
+    this.banner,
     this.cover,
     this.description,
     this.status,
@@ -167,6 +171,8 @@ class ContentDetails {
   int get hashCode =>
       id.hashCode ^
       title.hashCode ^
+      poster.hashCode ^
+      banner.hashCode ^
       cover.hashCode ^
       description.hashCode ^
       status.hashCode ^
@@ -181,6 +187,8 @@ class ContentDetails {
           runtimeType == other.runtimeType &&
           id == other.id &&
           title == other.title &&
+          poster == other.poster &&
+          banner == other.banner &&
           cover == other.cover &&
           description == other.description &&
           status == other.status &&
@@ -215,6 +223,8 @@ class ContentPage {
 class ContentSummary {
   final String id;
   final String title;
+  final String? poster;
+  final String? banner;
   final String? cover;
 
   /// The page on the original website.
@@ -223,13 +233,20 @@ class ContentSummary {
   const ContentSummary({
     required this.id,
     required this.title,
+    this.poster,
+    this.banner,
     this.cover,
     this.url,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ title.hashCode ^ cover.hashCode ^ url.hashCode;
+      id.hashCode ^
+      title.hashCode ^
+      poster.hashCode ^
+      banner.hashCode ^
+      cover.hashCode ^
+      url.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -238,6 +255,8 @@ class ContentSummary {
           runtimeType == other.runtimeType &&
           id == other.id &&
           title == other.title &&
+          poster == other.poster &&
+          banner == other.banner &&
           cover == other.cover &&
           url == other.url;
 }
