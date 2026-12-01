@@ -54,8 +54,10 @@ exactly what you implement. Full types: [API reference](api-reference.md).
 - Paths, credentials, queries and fragments are not allowed in the manifest.
 - `https://example.com` does **not** allow `https://www.example.com` or
   `http://example.com`; list each one you use.
-- Images and videos are loaded by the app, not by the extension, so cover
-  and stream hosts do not need to be listed.
+- Posters, banners, chapter images and videos are loaded by the app,
+  not by the extension, so their hosts do not need to be listed in
+  `allowed_origins`. Use `image_headers` when an image host requires
+  request headers.
 
 ## Image headers
 

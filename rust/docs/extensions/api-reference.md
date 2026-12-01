@@ -32,24 +32,30 @@ broken data. Unknown extra fields are ignored; optional fields may be omitted,
 passes back to `details` and `media`, so use something that lets
 you rebuild the page (a slug or path).
 
-### `Page<MediaSummary>` (ongoing, trending, search)
+### `Page<ContentSummary>` (ongoing, trending, search)
 
 | Field      | Type             | Required | Notes                                       |
 | ---------- | ---------------- | -------- | ------------------------------------------- |
-| `items`    | `MediaSummary[]` | yes      |                                             |
+| `items`    | `ContentSummary[]` | yes      |                                             |
 | `has_next` | `boolean`        | no       | Whether `page + 1` exists. Default `false`. |
 
-`MediaSummary`: `id` (required), `title` (required), `cover?`, `url?`
-(the title's page on the website).
+`ContentSummary`: `id` and `title` (required); `poster?` (portrait
+artwork), `banner?` (landscape artwork), `cover?` (legacy alias for poster),
+and `url?` (the title's page on the website). When `poster` is omitted,
+the host falls back to `cover`. The legacy field remains available during
+migration, but new extensions should return `poster` and optionally `banner`.
 
 ### `ContentDetails` (details)
 
 One call returns the whole title: its metadata **and its episodes**, so the app
 opens a title with a single call (and you with a single page fetch).
 
-`id`, `title` (required); `cover?`, `description?`, `status?` (free text such
-as "Ongoing"), `genres?: string[]`, `url?`, and `episodes?: Episode[]`
-(default: none).
+`id` and `title` (required); `poster?` (portrait artwork), `banner?`
+(landscape artwork), `cover?` (legacy alias for poster), `description?`,
+`status?` (free text such as "Ongoing"), `genres?: string[]`, `url?`, and
+`episodes?: Episode[]` (default: none). When `poster` is omitted, the host
+uses `cover` as its fallback. If no banner is available, the app uses
+a blurred poster as the wide backdrop.
 
 `Episode`: `id` (required); `title?`, `number?` (a number, may be fractional:
 `10.5`), `date?` (shown as is). For manga these are chapters. The app shows
