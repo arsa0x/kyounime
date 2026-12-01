@@ -54,7 +54,8 @@ opens a title with a single call (and you with a single page fetch).
 (landscape artwork), `cover?` (legacy alias for poster), `description?`,
 `status?` (free text such as "Ongoing"), `genres?: string[]`, `url?`, and
 `episodes?: Episode[]` (default: none). When `poster` is omitted, the host
-uses `cover` as its fallback.
+uses `cover` as its fallback. If no banner is available, the app uses
+a blurred poster as the wide backdrop.
 
 `Episode`: `id` (required); `title?`, `number?` (a number, may be fractional:
 `10.5`), `date?` (shown as is). For manga these are chapters. The app shows
