@@ -69,10 +69,14 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _playSource(rust.MediaSource source, int index) async {
     final requestVersion = ++_playRequestVersion;
+    final previous = _videoController;
     setState(() {
       _selectedSourceIndex = index;
       _playbackError = null;
+      _videoController = null;
     });
+    if (previous != null) await previous.dispose();
+    if (!mounted || requestVersion != _playRequestVersion) return;
 
     final resolved = await _entryController.resolveSource(source);
     if (!mounted || requestVersion != _playRequestVersion) return;
