@@ -431,23 +431,23 @@ class _BackdropImage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-      background,
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.crust.withValues(alpha: 0.18),
-              AppColors.crust.withValues(alpha: 0.48),
-              AppColors.crust,
-            ],
-            stops: const [0, 0.52, 1],
+        background,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                AppColors.crust.withValues(alpha: 0.18),
+                AppColors.crust.withValues(alpha: 0.48),
+                AppColors.crust,
+              ],
+              stops: const [0, 0.52, 1],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
   }
 }
 
