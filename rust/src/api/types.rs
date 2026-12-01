@@ -59,7 +59,9 @@ pub struct InstallResult {
 pub struct ContentSummary {
     pub id: String,
     pub title: String,
+    /// Portrait artwork used for posters and listing cards.
     pub poster: Option<String>,
+    /// Landscape artwork used for featured backgrounds.
     pub banner: Option<String>,
     /// Legacy image field retained for compatibility with older callers.
     pub cover: Option<String>,
@@ -78,7 +80,9 @@ pub struct ContentPage {
 pub struct ContentDetails {
     pub id: String,
     pub title: String,
+    /// Portrait artwork used for the details poster.
     pub poster: Option<String>,
+    /// Landscape artwork used for the details backdrop.
     pub banner: Option<String>,
     /// Legacy image field retained for compatibility with older callers.
     pub cover: Option<String>,
