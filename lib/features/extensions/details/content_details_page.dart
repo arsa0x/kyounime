@@ -407,21 +407,30 @@ class _BackdropImage extends StatelessWidget {
       errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
     );
 
+    Widget blurredPoster() => ImageFiltered(
+      imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+      child: Transform.scale(scale: 1.18, child: image(posterUrl!)),
+    );
+
     final Widget background;
     if (bannerUrl != null) {
-      background = image(bannerUrl!);
-    } else if (posterUrl != null) {
-      background = ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Transform.scale(scale: 1.18, child: image(posterUrl!)),
+      background = ExtensionImage(
+        extensionId: extensionId,
+        url: bannerUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => posterUrl == null
+            ? const ColoredBox(color: AppColors.mantle)
+            : blurredPoster(),
       );
+    } else if (posterUrl != null) {
+      background = blurredPoster();
     } else {
       background = const ColoredBox(color: AppColors.mantle);
     }
 
     return Stack(
-    fit: StackFit.expand,
-    children: [
+      fit: StackFit.expand,
+      children: [
       background,
       DecoratedBox(
         decoration: BoxDecoration(
