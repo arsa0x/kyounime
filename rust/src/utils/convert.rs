@@ -308,7 +308,9 @@ mod tests {
 
         for (kind, capability) in [
             (CapabilityKind::Ongoing, Capability::Ongoing),
+            (CapabilityKind::Complete, Capability::Complete),
             (CapabilityKind::Trending, Capability::Trending),
+            (CapabilityKind::Upcoming, Capability::Upcoming),
             (CapabilityKind::Search, Capability::Search),
             (CapabilityKind::Details, Capability::Details),
             (CapabilityKind::Media, Capability::Media),
