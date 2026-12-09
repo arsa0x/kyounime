@@ -995,10 +995,12 @@ impl SseDecode for crate::api::types::CapabilityKind {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => crate::api::types::CapabilityKind::Ongoing,
-            1 => crate::api::types::CapabilityKind::Trending,
-            2 => crate::api::types::CapabilityKind::Search,
-            3 => crate::api::types::CapabilityKind::Details,
-            4 => crate::api::types::CapabilityKind::Media,
+            1 => crate::api::types::CapabilityKind::Complete,
+            2 => crate::api::types::CapabilityKind::Trending,
+            3 => crate::api::types::CapabilityKind::Search,
+            4 => crate::api::types::CapabilityKind::Upcoming,
+            5 => crate::api::types::CapabilityKind::Details,
+            6 => crate::api::types::CapabilityKind::Media,
             _ => unreachable!("Invalid variant for CapabilityKind: {}", inner),
         };
     }
@@ -1654,10 +1656,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::CapabilityKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Ongoing => 0.into_dart(),
-            Self::Trending => 1.into_dart(),
-            Self::Search => 2.into_dart(),
-            Self::Details => 3.into_dart(),
-            Self::Media => 4.into_dart(),
+            Self::Complete => 1.into_dart(),
+            Self::Trending => 2.into_dart(),
+            Self::Search => 3.into_dart(),
+            Self::Upcoming => 4.into_dart(),
+            Self::Details => 5.into_dart(),
+            Self::Media => 6.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2110,10 +2114,12 @@ impl SseEncode for crate::api::types::CapabilityKind {
         <i32>::sse_encode(
             match self {
                 crate::api::types::CapabilityKind::Ongoing => 0,
-                crate::api::types::CapabilityKind::Trending => 1,
-                crate::api::types::CapabilityKind::Search => 2,
-                crate::api::types::CapabilityKind::Details => 3,
-                crate::api::types::CapabilityKind::Media => 4,
+                crate::api::types::CapabilityKind::Complete => 1,
+                crate::api::types::CapabilityKind::Trending => 2,
+                crate::api::types::CapabilityKind::Search => 3,
+                crate::api::types::CapabilityKind::Upcoming => 4,
+                crate::api::types::CapabilityKind::Details => 5,
+                crate::api::types::CapabilityKind::Media => 6,
                 _ => {
                     unimplemented!("");
                 }
