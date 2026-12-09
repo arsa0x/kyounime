@@ -16,13 +16,13 @@ class ContentFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.mauve : AppColors.mantle,
+    color: selected ? Color(0xFFA99EF9) : AppColors.mantle,
     borderRadius: BorderRadius.circular(30),
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(30),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -51,11 +51,10 @@ class ContentSourceSelector extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const ContentSectionHeading(title: 'By Source', trailing: 'Installed'),
-      const SizedBox(height: 10),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
+          spacing: 8,
           children: [
             ContentFilterChip(
               label: 'All',
@@ -63,7 +62,6 @@ class ContentSourceSelector extends StatelessWidget {
               onTap: () => onChanged(null),
             ),
             for (final source in sources) ...[
-              const SizedBox(width: 8),
               ContentFilterChip(
                 label: source.name,
                 selected: selectedId == source.id,
