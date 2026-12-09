@@ -17,10 +17,16 @@ pub enum ContentKind {
 /// showing the matching UI (a source without `Trending` has no trending tab).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapabilityKind {
-    /// Currently airing anime / recently updated manga.
+    /// Currently airing anime or recently updated manga.
     Ongoing,
+    /// Finished anime series or completed manga titles.
+    Complete,
+    /// Popular or currently trending anime and manga.
     Trending,
+    /// Querying anime or manga titles using keywords or filters.
     Search,
+    /// Announced anime or manga scheduled for future release.
+    Upcoming,
     /// One title with its metadata and its episodes (anime) or chapters (manga).
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
