@@ -34,10 +34,10 @@ you rebuild the page (a slug or path).
 
 ### `Page<ContentSummary>` (ongoing, trending, search)
 
-| Field      | Type             | Required | Notes                                       |
-| ---------- | ---------------- | -------- | ------------------------------------------- |
+| Field      | Type               | Required | Notes                                       |
+| ---------- | ------------------ | -------- | ------------------------------------------- |
 | `items`    | `ContentSummary[]` | yes      |                                             |
-| `has_next` | `boolean`        | no       | Whether `page + 1` exists. Default `false`. |
+| `has_next` | `boolean`          | no       | Whether `page + 1` exists. Default `false`. |
 
 `ContentSummary`: `id` and `title` (required); `poster?` (portrait
 artwork), `banner?` (landscape artwork), `cover?` (legacy alias for poster),
@@ -63,7 +63,7 @@ them **in the order returned**, so choose the order users expect (usually
 oldest first).
 
 If any episode has the wrong shape (for example a missing `id`), the whole
-`details` result is rejected as *invalid result*.
+`details` result is rejected as _invalid result_.
 
 ### `MediaSource[]` (sources)
 
@@ -75,12 +75,12 @@ is one page image, in reading order.
 
 ## 2. What you receive
 
-| Capability        | Argument                                   |
-| ----------------- | ------------------------------------------ |
-| ongoing, trending | `{ page: number }`                         |
-| search            | `{ query: string, page: number }`          |
-| details           | `{ id: string }` (a `MediaSummary.id`)     |
-| sources           | `{ media_id: string, episode_id: string }` |
+| Capability                            | Argument                                   |
+| ------------------------------------- | ------------------------------------------ |
+| ongoing, complete, trending, upcoming | `{ page: number }`                         |
+| search                                | `{ query: string, page: number }`          |
+| details                               | `{ id: string }` (a `MediaSummary.id`)     |
+| sources                               | `{ media_id: string, episode_id: string }` |
 
 ---
 
