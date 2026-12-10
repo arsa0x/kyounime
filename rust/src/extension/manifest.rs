@@ -41,10 +41,16 @@ const MAX_ORIGINS: usize = 16;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Capability {
-    /// Currently airing anime / recently updated manga.
+    /// Currently airing anime or recently updated manga.
     Ongoing,
+    /// Finished anime series or completed manga titles.
+    Complete,
+    /// Popular or currently trending anime and manga.
     Trending,
+    /// Querying anime or manga titles using keywords or filters.
     Search,
+    /// Announced anime or manga scheduled for future release.
+    Upcoming,
     /// One title with its metadata and its episodes (anime) or chapters (manga).
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
@@ -56,7 +62,9 @@ impl Capability {
     pub fn export_name(self) -> &'static str {
         match self {
             Self::Ongoing => "ongoing",
+            Self::Complete => "complete",
             Self::Trending => "trending",
+            Self::Upcoming => "upcoming",
             Self::Search => "search",
             Self::Details => "details",
             Self::Media => "media",

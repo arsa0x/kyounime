@@ -26,10 +26,10 @@ use rust_lib_kyounime::extension::models::{
     ContentDetails, ContentSummary, Episode, MediaSource, Page,
 };
 use rust_lib_kyounime::extension::package::Package;
+use rust_lib_kyounime::extension::{Extension, Source};
 use rust_lib_kyounime::media::{
     MediaFormat, MediaReference, MediaResolverRegistry, MediaSourceKind, ResolvedMedia, classify,
 };
-use rust_lib_kyounime::extension::{Extension, Source};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -97,7 +97,9 @@ struct ResolveArgs {
 #[derive(Clone, Copy, ValueEnum)]
 enum Cap {
     Ongoing,
+    Complete,
     Trending,
+    Upcoming,
     Search,
     Details,
     Media,
@@ -107,7 +109,9 @@ impl From<Cap> for Capability {
     fn from(cap: Cap) -> Self {
         match cap {
             Cap::Ongoing => Capability::Ongoing,
+            Cap::Complete => Capability::Complete,
             Cap::Trending => Capability::Trending,
+            Cap::Upcoming => Capability::Upcoming,
             Cap::Search => Capability::Search,
             Cap::Details => Capability::Details,
             Cap::Media => Capability::Media,
@@ -262,8 +266,7 @@ impl TempDir {
         let nanos = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
-        let path =
-            std::env::temp_dir().join(format!("kyx-cli-{}-{nanos}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("kyx-cli-{}-{nanos}", std::process::id()));
 
         fs::create_dir_all(&path)?;
 
@@ -451,7 +454,10 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
 
         // Build the argument, or explain why this step cannot run.
         let call_args = match capability {
-            Capability::Ongoing | Capability::Trending => Ok(json!({ "page": args.page })),
+            Capability::Ongoing
+            | Capability::Complete
+            | Capability::Trending
+            | Capability::Upcoming => Ok(json!({ "page": args.page })),
             Capability::Search => args
                 .query
                 .as_ref()
@@ -485,7 +491,11 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
         };
 
         match capability {
-            Capability::Ongoing | Capability::Trending | Capability::Search => {
+            Capability::Ongoing
+            | Capability::Complete
+            | Capability::Trending
+            | Capability::Upcoming
+            | Capability::Search => {
                 let (result, took) =
                     invoke::<Page<ContentSummary>>(&extension, capability, call_args, timeout)
                         .await;
@@ -1248,7 +1258,10 @@ mod media_tests {
             headers: BTreeMap::new(),
         };
 
-        assert_eq!(provider_name(&reference("https://odvidhide.com/embed/a")), "Vidhide");
+        assert_eq!(
+            provider_name(&reference("https://odvidhide.com/embed/a")),
+            "Vidhide"
+        );
         assert_eq!(provider_name(&reference("https://x.test/v.mp4")), "Direct");
         assert_eq!(provider_name(&reference("https://x.test/embed")), "Unknown");
         assert_eq!(provider_name(&reference("nonsense")), "Unknown");

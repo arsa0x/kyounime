@@ -32,7 +32,9 @@ impl From<CapabilityKind> for Capability {
     fn from(kind: CapabilityKind) -> Self {
         match kind {
             CapabilityKind::Ongoing => Capability::Ongoing,
+            CapabilityKind::Complete => Capability::Complete,
             CapabilityKind::Trending => Capability::Trending,
+            CapabilityKind::Upcoming => Capability::Upcoming,
             CapabilityKind::Search => Capability::Search,
             CapabilityKind::Details => Capability::Details,
             CapabilityKind::Media => Capability::Media,
@@ -44,7 +46,9 @@ impl From<Capability> for CapabilityKind {
     fn from(capability: Capability) -> Self {
         match capability {
             Capability::Ongoing => CapabilityKind::Ongoing,
+            Capability::Complete => CapabilityKind::Complete,
             Capability::Trending => CapabilityKind::Trending,
+            Capability::Upcoming => CapabilityKind::Upcoming,
             Capability::Search => CapabilityKind::Search,
             Capability::Details => CapabilityKind::Details,
             Capability::Media => CapabilityKind::Media,
@@ -304,7 +308,9 @@ mod tests {
 
         for (kind, capability) in [
             (CapabilityKind::Ongoing, Capability::Ongoing),
+            (CapabilityKind::Complete, Capability::Complete),
             (CapabilityKind::Trending, Capability::Trending),
+            (CapabilityKind::Upcoming, Capability::Upcoming),
             (CapabilityKind::Search, Capability::Search),
             (CapabilityKind::Details, Capability::Details),
             (CapabilityKind::Media, Capability::Media),
