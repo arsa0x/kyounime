@@ -22,27 +22,29 @@ ignored. The file may be at most 64 KiB.
 }
 ```
 
-| Field             | Required | Rules                                                                                                           |
-| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| Field             | Required | Rules                                                                                                                                                        |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`              | yes      | 1–64 characters of `a-z 0-9 . _ -`, starting with a letter or digit, not ending in `.`. Unique and stable: it is the install folder name and the update key. |
-| `name`            | yes      | 1–100 characters, shown to users.                                                                               |
-| `version`         | yes      | 1–32 characters. Free text, shown to users; the app does not compare versions, so always change it when you release. |
-| `api_version`     | yes      | Must be `1`.                                                                                                    |
-| `content_types`   | yes      | Non-empty list containing `"anime"`, `"manga"`, or both.                                                       |
-| `entry`           | no       | Main script, default `index.js`. Relative path, no `..`, must end in `.js` or `.mjs`.                           |
-| `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                   |
-| `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.    |
-| `image_headers`   | no       | Image request headers grouped by exact host or `*.domain` subdomain wildcard. Default: no custom headers. |
+| `name`            | yes      | 1–100 characters, shown to users.                                                                                                                            |
+| `version`         | yes      | 1–32 characters. Free text, shown to users; the app does not compare versions, so always change it when you release.                                         |
+| `api_version`     | yes      | Must be `1`.                                                                                                                                                 |
+| `content_types`   | yes      | Non-empty list containing `"anime"`, `"manga"`, or both.                                                                                                     |
+| `entry`           | no       | Main script, default `index.js`. Relative path, no `..`, must end in `.js` or `.mjs`.                                                                        |
+| `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                                                                |
+| `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.                                                 |
+| `image_headers`   | no       | Image request headers grouped by exact host or `*.domain` subdomain wildcard. Default: no custom headers.                                                    |
 
 ## Capabilities
 
-| Capability | Function  | Input                              | Returns                |
-| ---------- | --------- | ---------------------------------- | ---------------------- |
-| `ongoing`  | `ongoing` | `{ page }`                         | `Page<ContentSummary>`   |
-| `trending` | `trending`| `{ page }`                         | `Page<ContentSummary>`   |
-| `search`   | `search` | `{ query, page }`                  | `Page<ContentSummary>`   |
-| `details`  | `details` | `{ id }`                           | `ContentDetails`, including its `episodes` (chapters for manga) |
-| `media`    | `media`   | `{ content_id, episode_id }`         | `MediaSource[]` (page images for manga) |
+| Capability | Function   | Input                        | Returns                                                         |
+| ---------- | ---------- | ---------------------------- | --------------------------------------------------------------- |
+| `ongoing`  | `ongoing`  | `{ page }`                   | `Page<ContentSummary>`                                          |
+| `complete` | `complete` | `{ page }`                   | `Page<ContentSummary>`                                          |
+| `trending` | `trending` | `{ page }`                   | `Page<ContentSummary>`                                          |
+| `upcoming` | `upcoming` | `{ page }`                   | `Page<ContentSummary>`                                          |
+| `search`   | `search`   | `{ query, page }`            | `Page<ContentSummary>`                                          |
+| `details`  | `details`  | `{ id }`                     | `ContentDetails`, including its `episodes` (chapters for manga) |
+| `media`    | `media`    | `{ content_id, episode_id }` | `MediaSource[]` (page images for manga)                         |
 
 The app hides UI for capabilities an extension does not declare, so declare
 exactly what you implement. Full types: [API reference](api-reference.md).
