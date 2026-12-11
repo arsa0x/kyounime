@@ -53,8 +53,10 @@ final class ExtensionServiceContentGateway implements ContentGateway {
   final ExtensionService service;
 
   @override
-  Future<List<rust.ExtensionInfo>> listExtensions() async =>
-      service.listExtensions();
+  Future<List<rust.ExtensionInfo>> listExtensions() async {
+    await service.initialize();
+    return service.listExtensions();
+  }
 
   @override
   Future<rust.ContentPage> fetchOngoing({
