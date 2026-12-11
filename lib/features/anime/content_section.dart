@@ -43,7 +43,7 @@ class ContentSection extends StatelessWidget {
 
               if (sources.isNotEmpty)
                 SizedBox(
-                  height: 44,
+                  height: 38,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: sources.length,
@@ -156,18 +156,16 @@ class _SourceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.mauve : AppColors.subtext0;
-
     return Material(
       color: selected
           ? AppColors.mauve.withValues(alpha: 0.12)
           : AppColors.mantle,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
@@ -179,8 +177,8 @@ class _SourceChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 26,
-                height: 26,
+                width: 22,
+                height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: selected ? AppColors.mauve : AppColors.surface0,
@@ -190,25 +188,25 @@ class _SourceChip extends StatelessWidget {
                   initial,
                   style: TextStyle(
                     color: selected ? AppColors.crust : AppColors.subtext1,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
                   color: selected ? AppColors.text : AppColors.subtext1,
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
               if (selected) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 const Icon(
                   Icons.check_circle,
-                  size: 15,
+                  size: 13,
                   color: AppColors.mauve,
                 ),
               ],
