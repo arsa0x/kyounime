@@ -27,8 +27,8 @@ class CompactCardSkeleton extends StatelessWidget {
 
 class CompactCard extends StatelessWidget {
   final rust.ContentSummary content;
-
-  const CompactCard(this.content, {super.key});
+  final void Function() onTap;
+  const CompactCard(this.content, {super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class CompactCard extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () {},
+      onTap: onTap,
       child: Container(
         width: 130,
         height: 190,
