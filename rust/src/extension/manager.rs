@@ -527,8 +527,18 @@ impl ExtensionManager {
             .await
     }
 
+    pub async fn complete(&self, id: &str, page: u32) -> Result<Page<ContentSummary>> {
+        self.call(id, Capability::Complete, json!({ "page": page }))
+            .await
+    }
+
     pub async fn trending(&self, id: &str, page: u32) -> Result<Page<ContentSummary>> {
         self.call(id, Capability::Trending, json!({ "page": page }))
+            .await
+    }
+
+    pub async fn upcoming(&self, id: &str, page: u32) -> Result<Page<ContentSummary>> {
+        self.call(id, Capability::Upcoming, json!({ "page": page }))
             .await
     }
 
