@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
-import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:kyounime/features/anime/section_controller.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 class ContentSection extends StatelessWidget {
   const ContentSection({super.key, required this.controller});
@@ -29,7 +29,6 @@ class ContentSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              // Section title
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -41,7 +40,6 @@ class ContentSection extends StatelessWidget {
                 ),
               ),
 
-              // Source filters
               if (sources.isNotEmpty)
                 SizedBox(
                   height: 36,
@@ -56,16 +54,14 @@ class ContentSection extends StatelessWidget {
                       return ContentFilterChip(
                         label: source.name.trim(),
                         selected: selectedSourceId == source.id,
-                        onTap: () {
-                          controller.selectSource(source.id);
-                        },
+                        onTap: () => controller.selectSource(source.id),
                       );
                     },
                   ),
                 ),
 
-              // Section content
-              if (loading && items.isEmpty)
+              // Keep the loading state visible when switching sources too.
+              if (loading)
                 SizedBox(
                   height: 186,
                   child: ListView.separated(
@@ -76,25 +72,33 @@ class ContentSection extends StatelessWidget {
                     itemBuilder: (_, _) => const CompactCardSkeleton(),
                   ),
                 )
-              else if (error != null && items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        Text(error.toString()),
-                        TextButton(
-                          onPressed: controller.refresh,
-                          child: const Text('Try again'),
-                        ),
-                      ],
-                    ),
-                  ),
+              else if (sources.isEmpty)
+                const ContentEmptyState(
+                  icon: Icons.extension_off_outlined,
+                  title: 'No supported extensions',
+                  message:
+                      'Install an anime extension that supports this section '
+                      'to see its content here.',
+                )
+              else if (error != null)
+                ContentEmptyState(
+                  icon: Icons.cloud_off_outlined,
+                  title: 'Unable to load content',
+                  message:
+                      'Something went wrong while loading $label anime. '
+                      'Check your connection and try again.',
+                  actionLabel: 'Try again',
+                  onAction: controller.refresh,
                 )
               else if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Center(child: Text('No $label anime found.')),
+                ContentEmptyState(
+                  icon: Icons.movie_filter_outlined,
+                  title: 'No content available',
+                  message:
+                      'This source does not have any $label anime to show '
+                      'right now.',
+                  actionLabel: 'Retry',
+                  onAction: controller.refresh,
                 )
               else
                 SizedBox(
