@@ -1,8 +1,11 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:signals/signals_flutter.dart';
+
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:kyounime/features/anime/section_controller.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:signals/signals_flutter.dart';
 
 class ContentSection extends StatelessWidget {
   const ContentSection({super.key, required this.controller});
@@ -30,7 +33,7 @@ class ContentSection extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  '${label[0].toUpperCase()}${label.substring(1)} Anime',
+                  '${label[0].toUpperCase()}${label.substring(1)}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
@@ -103,7 +106,19 @@ class ContentSection extends StatelessWidget {
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
                       final entry = items[index];
-                      return CompactCard(entry.content);
+                      return CompactCard(
+                        entry.content,
+                        onTap: () => context.pushNamed(
+                          'content-details',
+                          pathParameters: {
+                            'extensionId': entry.extension.id,
+                            'contentId': entry.content.id,
+                          },
+                          queryParameters: {
+                            'kind': rust.ContentKind.anime.name,
+                          },
+                        ),
+                      );
                     },
                   ),
                 ),

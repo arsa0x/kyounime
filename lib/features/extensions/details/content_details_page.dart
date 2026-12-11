@@ -220,4 +220,3 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
     );
   }
 }
-
