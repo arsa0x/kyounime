@@ -48,6 +48,8 @@ final class AnimeSectionController {
       selectedSourceId.value = null;
     }
 
+    selectedSourceId.value ??= sources.value.firstOrNull?.id;
+
     await loadContent();
   }
 
