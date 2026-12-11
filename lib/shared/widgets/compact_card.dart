@@ -1,3 +1,4 @@
+import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/adaptive_image.dart';
 import 'package:kyounime/shared/widgets/skeleton.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -9,18 +10,16 @@ class CompactCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Container(
       width: 130,
       height: 190,
       decoration: BoxDecoration(
-        border: Border.all(color: colors.outline, width: 1.2),
+        border: Border.all(color: AppColors.surface1, width: 1.2),
         borderRadius: BorderRadius.circular(10),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: skeleton(color: colors.surfaceContainerHighest),
+        child: skeleton(color: AppColors.base),
       ),
     );
   }
@@ -34,8 +33,6 @@ class CompactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
@@ -43,7 +40,7 @@ class CompactCard extends StatelessWidget {
         width: 130,
         height: 190,
         decoration: BoxDecoration(
-          border: Border.all(color: colors.outline, width: 1.2),
+          border: Border.all(color: AppColors.surface1, width: 1.2),
           borderRadius: BorderRadius.circular(10),
         ),
         child: ClipRRect(
