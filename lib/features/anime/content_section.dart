@@ -55,7 +55,7 @@ class ContentSection extends StatelessWidget {
                       final name = source.name.trim();
                       final initial = name.isEmpty
                           ? '?'
-                          : name.characters.first.toUpperCase();
+                          : name.substring(0, 1).toUpperCase();
 
                       return _SourceChip(
                         label: name,
