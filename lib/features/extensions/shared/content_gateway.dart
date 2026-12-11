@@ -10,7 +10,17 @@ abstract interface class ContentGateway {
     required int page,
   });
 
+  Future<rust.ContentPage> fetchComplete({
+    required String extensionId,
+    required int page,
+  });
+
   Future<rust.ContentPage> fetchTrending({
+    required String extensionId,
+    required int page,
+  });
+
+  Future<rust.ContentPage> fetchUpcoming({
     required String extensionId,
     required int page,
   });
@@ -53,10 +63,22 @@ final class ExtensionServiceContentGateway implements ContentGateway {
   }) => service.fetchOngoing(extensionId: extensionId, page: page);
 
   @override
+  Future<rust.ContentPage> fetchComplete({
+    required String extensionId,
+    required int page,
+  }) => service.fetchComplete(extensionId: extensionId, page: page);
+
+  @override
   Future<rust.ContentPage> fetchTrending({
     required String extensionId,
     required int page,
   }) => service.fetchTrending(extensionId: extensionId, page: page);
+
+  @override
+  Future<rust.ContentPage> fetchUpcoming({
+    required String extensionId,
+    required int page,
+  }) => service.fetchUpcoming(extensionId: extensionId, page: page);
 
   @override
   Future<rust.ContentPage> search({

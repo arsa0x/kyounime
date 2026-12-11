@@ -18,7 +18,7 @@ class CompactCardSkeleton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(10),
         child: skeleton(color: colors.surfaceContainerHighest),
       ),
     );
@@ -35,6 +35,7 @@ class CompactCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return InkWell(
+      borderRadius: BorderRadius.circular(10),
       onTap: () {},
       child: Container(
         width: 130,
@@ -44,11 +45,11 @@ class CompactCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(10),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(content.cover ?? ""),
+              Image.network(content.cover ?? "", fit: BoxFit.cover),
               Positioned(
                 left: 0,
                 right: 0,

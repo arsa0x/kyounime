@@ -54,6 +54,7 @@ class ContentSourceSelector extends StatelessWidget {
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           spacing: 8,
           children: [
             ContentFilterChip(
