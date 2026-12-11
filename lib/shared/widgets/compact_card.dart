@@ -1,3 +1,4 @@
+import 'package:kyounime/shared/widgets/adaptive_image.dart';
 import 'package:kyounime/shared/widgets/skeleton.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
@@ -28,6 +29,7 @@ class CompactCardSkeleton extends StatelessWidget {
 class CompactCard extends StatelessWidget {
   final rust.ContentSummary content;
   final void Function() onTap;
+
   const CompactCard(this.content, {super.key, required this.onTap});
 
   @override
@@ -49,7 +51,10 @@ class CompactCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(content.cover ?? "", fit: BoxFit.cover),
+              AdaptiveImage(
+                source: NetworkSource(content.cover ?? ''),
+                fit: BoxFit.cover,
+              ),
               Positioned(
                 left: 0,
                 right: 0,
