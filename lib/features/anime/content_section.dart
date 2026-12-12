@@ -117,12 +117,14 @@ class ContentSection extends StatelessWidget {
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
                       final entry = items[index];
+                      final extensionId = entry.extension.id;
                       return CompactCard(
-                        entry.content,
+                        content: entry.content,
+                        extensionId: extensionId,
                         onTap: () => context.pushNamed(
                           'content-details',
                           pathParameters: {
-                            'extensionId': entry.extension.id,
+                            'extensionId': extensionId,
                             'contentId': entry.content.id,
                           },
                           queryParameters: {
