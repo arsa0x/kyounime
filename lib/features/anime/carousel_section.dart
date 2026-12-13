@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
+import 'package:kyounime/features/extensions/shared/extension_image.dart';
 import 'package:kyounime/features/anime/section_controller.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
@@ -217,78 +217,6 @@ class _SourceChip extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CarouselCard extends StatelessWidget {
-  const _CarouselCard({
-    required this.title,
-    required this.extensionId,
-    required this.imageUrl,
-    required this.onTap,
-  });
-
-  final String title;
-  final String extensionId;
-  final String? imageUrl;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface0,
-      borderRadius: BorderRadius.circular(4),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (imageUrl != null && imageUrl!.isNotEmpty)
-              ExtensionImage(
-                extensionId: extensionId,
-                url: imageUrl!,
-                fit: BoxFit.cover,
-              )
-            else
-              const Center(
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  color: AppColors.subtext0,
-                  size: 32,
-                ),
-              ),
-
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0xCC000000)],
-                  stops: [0.35, 1],
-                ),
-              ),
-            ),
-
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
