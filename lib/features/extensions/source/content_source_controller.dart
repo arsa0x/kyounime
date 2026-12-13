@@ -39,8 +39,8 @@ final class ContentSourceController {
       extension.value?.capabilities.contains(capability) ?? false;
 
   List<rust.CapabilityKind> get listingCapabilities => [
-    if (supportsTrending) rust.CapabilityKind.trending,
     if (supportsOngoing) rust.CapabilityKind.ongoing,
+    if (supportsTrending) rust.CapabilityKind.trending,
     if (supportsComplete) rust.CapabilityKind.complete,
     if (supportsUpcoming) rust.CapabilityKind.upcoming,
   ];
