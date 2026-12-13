@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:kyounime/features/anime/anime_controller.dart';
+import 'package:kyounime/features/anime/carousel_section.dart';
 import 'package:kyounime/features/anime/content_section.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,9 +40,10 @@ class _AnimePageState extends State<AnimePage> {
           child: Column(
             spacing: 18,
             children: [
+              CarouselSection(controller: controller.trending),
               ContentSection(controller: controller.ongoing),
               ContentSection(controller: controller.complete),
-              ContentSection(controller: controller.upcoming),
+              CarouselSection(controller: controller.upcoming),
             ],
           ),
         ),
