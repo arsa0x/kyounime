@@ -1,5 +1,4 @@
 import 'package:kyounime/features/anime/anime_page.dart';
-import 'package:kyounime/features/anime/anime_search_page.dart';
 import 'package:kyounime/features/manga/manga_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -97,7 +96,7 @@ final appRouter = GoRouter(
       path: '/anime/search',
       name: 'anime-search',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const AnimeSearchPage(),
+      builder: (context, state) => Container(),
     ),
     GoRoute(
       path: '/player',
