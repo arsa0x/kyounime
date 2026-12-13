@@ -6,11 +6,15 @@ import '../shared/content_gateway.dart';
 
 /// State for browsing one installed extension as a content source.
 final class ContentSourceController {
-  ContentSourceController({required this.extensionId, ContentGateway? gateway})
-    : _gateway =
-          gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
+  ContentSourceController({
+    required this.extensionId,
+    required this.contentKind,
+    ContentGateway? gateway,
+  }) : _gateway =
+           gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
 
   final String extensionId;
+  final rust.ContentKind contentKind;
   final ContentGateway _gateway;
 
   final Signal<rust.ExtensionInfo?> extension = signal(null);
@@ -25,31 +29,43 @@ final class ContentSourceController {
 
   int _requestVersion = 0;
 
-  bool get supportsOngoing =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.ongoing) ??
-      false;
-  bool get supportsTrending =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.trending) ??
-      false;
-  bool get supportsSearch =>
-      extension.value?.capabilities.contains(rust.CapabilityKind.search) ??
-      false;
+  bool get supportsOngoing => _supports(rust.CapabilityKind.ongoing);
+  bool get supportsTrending => _supports(rust.CapabilityKind.trending);
+  bool get supportsComplete => _supports(rust.CapabilityKind.complete);
+  bool get supportsUpcoming => _supports(rust.CapabilityKind.upcoming);
+  bool get supportsSearch => _supports(rust.CapabilityKind.search);
+
+  bool _supports(rust.CapabilityKind capability) =>
+      extension.value?.capabilities.contains(capability) ?? false;
 
   List<rust.CapabilityKind> get listingCapabilities => [
-    if (supportsOngoing) rust.CapabilityKind.ongoing,
     if (supportsTrending) rust.CapabilityKind.trending,
+    if (supportsOngoing) rust.CapabilityKind.ongoing,
+    if (supportsComplete) rust.CapabilityKind.complete,
+    if (supportsUpcoming) rust.CapabilityKind.upcoming,
   ];
 
   Future<void> initialize() async {
     try {
       final extensions = await _gateway.listExtensions();
       final found = extensions.where((item) => item.id == extensionId);
+
       if (found.isEmpty) {
         throw StateError('Extension "$extensionId" is not installed.');
       }
-      extension.value = found.first;
+
+      final source = found.first;
+
+      if (!source.contentKinds.contains(contentKind)) {
+        throw StateError(
+          'Extension "$extensionId" does not support $contentKind.',
+        );
+      }
+
+      extension.value = source;
 
       final capabilities = listingCapabilities;
+
       if (capabilities.isNotEmpty) {
         await selectCapability(capabilities.first);
       } else if (supportsSearch) {
@@ -65,45 +81,60 @@ final class ContentSourceController {
   }
 
   Future<void> selectCapability(rust.CapabilityKind capability) async {
-    if (capability == rust.CapabilityKind.search && !supportsSearch) return;
-    if (capability == rust.CapabilityKind.ongoing && !supportsOngoing) return;
-    if (capability == rust.CapabilityKind.trending && !supportsTrending) return;
+    if (!_supports(capability)) return;
+
     selectedCapability.value = capability;
     query.value = '';
+
     await _loadPage(reset: true);
   }
 
   Future<void> search(String value) async {
     if (!supportsSearch) return;
+
     query.value = value.trim();
     selectedCapability.value = rust.CapabilityKind.search;
+
     if (query.value.isEmpty) {
       final capabilities = listingCapabilities;
+
       if (capabilities.isNotEmpty) {
         await selectCapability(capabilities.first);
       } else {
+        _requestVersion++;
         items.value = [];
+        page.value = 1;
         hasNext.value = false;
       }
+
       return;
     }
+
     await _loadPage(reset: true);
   }
 
   Future<void> refresh() => _loadPage(reset: true);
 
   Future<void> loadMore() async {
-    if (isLoading.value || isLoadingMore.value || !hasNext.value) return;
+    if (isLoading.value || isLoadingMore.value || !hasNext.value) {
+      return;
+    }
+
     await _loadPage(reset: false);
   }
 
   Future<void> _loadPage({required bool reset}) async {
     final capability = selectedCapability.value;
+
     if (capability == null) return;
-    if (capability == rust.CapabilityKind.search && query.value.isEmpty) return;
+
+    if (capability == rust.CapabilityKind.search && query.value.isEmpty) {
+      return;
+    }
 
     final requestVersion = ++_requestVersion;
     final requestedPage = reset ? 1 : page.value + 1;
+
     if (reset) {
       isLoading.value = true;
       isLoadingMore.value = false;
@@ -113,36 +144,50 @@ final class ContentSourceController {
     }
 
     try {
-      final result = switch (capability) {
-        rust.CapabilityKind.ongoing => await _gateway.fetchOngoing(
-          extensionId: extensionId,
-          page: requestedPage,
-        ),
-        rust.CapabilityKind.trending => await _gateway.fetchTrending(
-          extensionId: extensionId,
-          page: requestedPage,
-        ),
-        rust.CapabilityKind.search => await _gateway.search(
-          extensionId: extensionId,
-          query: query.value,
-          page: requestedPage,
-        ),
-        _ => throw StateError('Unsupported listing capability: $capability'),
-      };
+      final result = capability == rust.CapabilityKind.search
+          ? await _gateway.search(
+              extensionId: extensionId,
+              query: query.value,
+              page: requestedPage,
+            )
+          : await _gateway.fetchSection(
+              extensionId: extensionId,
+              contentKind: contentKind,
+              capability: capability,
+              page: requestedPage,
+            );
 
       if (requestVersion != _requestVersion) return;
+
       items.value = reset
           ? List.unmodifiable(result.items)
           : List.unmodifiable([...items.value, ...result.items]);
+
       page.value = requestedPage;
       hasNext.value = result.hasNext;
     } catch (cause) {
-      if (requestVersion == _requestVersion) error.value = cause;
+      if (requestVersion == _requestVersion) {
+        error.value = cause;
+      }
     } finally {
       if (requestVersion == _requestVersion) {
         isLoading.value = false;
         isLoadingMore.value = false;
       }
     }
+  }
+
+  void dispose() {
+    _requestVersion++;
+
+    extension.dispose();
+    selectedCapability.dispose();
+    items.dispose();
+    page.dispose();
+    hasNext.dispose();
+    isLoading.dispose();
+    isLoadingMore.dispose();
+    error.dispose();
+    query.dispose();
   }
 }

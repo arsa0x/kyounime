@@ -28,7 +28,10 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
   @override
   void initState() {
     super.initState();
-    controller = ContentSourceController(extensionId: widget.extensionId);
+    controller = ContentSourceController(
+      extensionId: widget.extensionId,
+      contentKind: widget.contentKind,
+    );
     unawaited(controller.initialize());
   }
 
