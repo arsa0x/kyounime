@@ -1,32 +1,33 @@
 import 'package:kyounime/core/extensions/extension_service.dart';
-import 'package:kyounime/features/anime/section_controller.dart';
 import 'package:kyounime/features/extensions/shared/content_gateway.dart';
+import 'package:kyounime/features/extensions/shared/section_controller.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
-final class AnimeController {
-  AnimeController({ContentGateway? gateway})
+final class ContentController {
+  ContentController({required this.contentKind, ContentGateway? gateway})
     : _gateway =
           gateway ?? ExtensionServiceContentGateway(ExtensionService.instance) {
-    trending = _createSection(AnimeSectionType.trending);
-    ongoing = _createSection(AnimeSectionType.ongoing);
-    complete = _createSection(AnimeSectionType.complete);
-    upcoming = _createSection(AnimeSectionType.upcoming);
+    trending = _createSection(SectionType.trending);
+    ongoing = _createSection(SectionType.ongoing);
+    complete = _createSection(SectionType.complete);
+    upcoming = _createSection(SectionType.upcoming);
   }
 
+  final rust.ContentKind contentKind;
   final ContentGateway _gateway;
 
-  late final AnimeSectionController trending;
-  late final AnimeSectionController ongoing;
-  late final AnimeSectionController complete;
-  late final AnimeSectionController upcoming;
+  late final SectionController trending;
+  late final SectionController ongoing;
+  late final SectionController complete;
+  late final SectionController upcoming;
 
   final Signal<List<rust.ExtensionInfo>> extensions = signal([]);
   final Signal<bool> isLoading = signal(false);
   final Signal<Object?> error = signal(null);
 
-  AnimeSectionController _createSection(AnimeSectionType type) {
-    return AnimeSectionController(_gateway, type: type);
+  SectionController _createSection(SectionType type) {
+    return SectionController(_gateway, type: type, contentKind: contentKind);
   }
 
   Future<void> initialize() async {

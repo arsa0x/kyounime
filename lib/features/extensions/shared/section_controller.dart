@@ -2,31 +2,36 @@ import 'package:kyounime/features/extensions/shared/content_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
-enum MangaSectionType { trending, ongoing, complete, upcoming }
+enum SectionType { trending, ongoing, complete, upcoming }
 
-extension MangaSectionTypeX on MangaSectionType {
+extension SectionTypeX on SectionType {
   rust.CapabilityKind get capability => switch (this) {
-    MangaSectionType.trending => rust.CapabilityKind.trending,
-    MangaSectionType.ongoing => rust.CapabilityKind.ongoing,
-    MangaSectionType.complete => rust.CapabilityKind.complete,
-    MangaSectionType.upcoming => rust.CapabilityKind.upcoming,
+    SectionType.trending => rust.CapabilityKind.trending,
+    SectionType.ongoing => rust.CapabilityKind.ongoing,
+    SectionType.complete => rust.CapabilityKind.complete,
+    SectionType.upcoming => rust.CapabilityKind.upcoming,
   };
 }
 
-final class MangaSectionEntry {
-  const MangaSectionEntry({required this.extension, required this.content});
+final class SectionEntry {
+  const SectionEntry({required this.extension, required this.content});
 
   final rust.ExtensionInfo extension;
   final rust.ContentSummary content;
 }
 
-final class MangaSectionController {
-  MangaSectionController(this._gateway, {required this.type});
+final class SectionController {
+  SectionController(
+    this._gateway, {
+    required this.type,
+    required this.contentKind,
+  });
 
-  final MangaSectionType type;
+  final SectionType type;
+  final rust.ContentKind contentKind;
   final ContentGateway _gateway;
 
-  final Signal<List<MangaSectionEntry>> items = signal([]);
+  final Signal<List<SectionEntry>> items = signal([]);
   final Signal<List<rust.ExtensionInfo>> sources = signal([]);
   final Signal<String?> selectedSourceId = signal(null);
   final Signal<bool> isLoading = signal(false);
@@ -38,7 +43,7 @@ final class MangaSectionController {
     sources.value = List.unmodifiable(
       extensions.where(
         (source) =>
-            source.contentKinds.contains(rust.ContentKind.manga) &&
+            source.contentKinds.contains(contentKind) &&
             source.capabilities.contains(type.capability),
       ),
     );
@@ -50,7 +55,7 @@ final class MangaSectionController {
 
     selectedSourceId.value ??= sources.value.firstOrNull?.id;
 
-    await loadContent();
+    await loadContent(allSources: true);
   }
 
   Future<void> selectSource(String? sourceId) async {
@@ -62,14 +67,15 @@ final class MangaSectionController {
 
   Future<void> refresh() => loadContent();
 
-  Future<void> loadContent() async {
+  Future<void> loadContent({bool allSources = false}) async {
     final requestId = ++_requestId;
     final selectedId = selectedSourceId.value;
 
     final candidates = sources.value
-        .where((source) {
-          return selectedId == null || source.id == selectedId;
-        })
+        .where(
+          (source) =>
+              allSources || selectedId == null || source.id == selectedId,
+        )
         .toList(growable: false);
 
     isLoading.value = true;
@@ -79,58 +85,41 @@ final class MangaSectionController {
       final results = await Future.wait(
         candidates.map((source) async {
           try {
-            final page = switch (type) {
-              MangaSectionType.trending => await _gateway.fetchTrending(
-                extensionId: source.id,
-                page: 1,
-              ),
-              MangaSectionType.ongoing => await _gateway.fetchOngoing(
-                extensionId: source.id,
-                page: 1,
-              ),
-              MangaSectionType.complete => await _gateway.fetchComplete(
-                extensionId: source.id,
-                page: 1,
-              ),
-              MangaSectionType.upcoming => await _gateway.fetchUpcoming(
-                extensionId: source.id,
-                page: 1,
-              ),
-            };
+            final page = await _gateway.fetchSection(
+              extensionId: source.id,
+              contentKind: contentKind,
+              capability: type.capability,
+              page: 1,
+            );
 
             return page.items.map(
-              (content) =>
-                  MangaSectionEntry(extension: source, content: content),
+              (content) => SectionEntry(extension: source, content: content),
             );
           } catch (_) {
-            return const <MangaSectionEntry>[];
+            return const <SectionEntry>[];
           }
         }),
       );
 
-      // Ignore responses from older requests.
       if (requestId != _requestId) return;
 
       items.value = List.unmodifiable(results.expand((result) => result));
 
       if (items.value.isEmpty && candidates.isNotEmpty) {
         error.value = StateError(
-          'No Manga could be loaded from these sources.',
+          'No content could be loaded from these sources.',
         );
       }
     } catch (cause) {
-      if (requestId == _requestId) {
-        error.value = cause;
-      }
+      if (requestId == _requestId) error.value = cause;
     } finally {
-      if (requestId == _requestId) {
-        isLoading.value = false;
-      }
+      if (requestId == _requestId) isLoading.value = false;
     }
   }
 
   void dispose() {
     _requestId++;
+
     items.dispose();
     sources.dispose();
     selectedSourceId.dispose();

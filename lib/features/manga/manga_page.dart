@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:kyounime/features/manga/manga_controller.dart';
+import 'package:kyounime/features/extensions/shared/content_controller.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:kyounime/features/manga/carousel_section.dart';
 import 'package:kyounime/features/manga/content_section.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,13 +14,13 @@ class MangaPage extends StatefulWidget {
 }
 
 class _MangaPageState extends State<MangaPage> {
-  late final MangaController controller;
+  late final ContentController controller;
 
   @override
   void initState() {
     super.initState();
 
-    controller = MangaController();
+    controller = ContentController(contentKind: rust.ContentKind.manga);
     unawaited(controller.initialize());
   }
 

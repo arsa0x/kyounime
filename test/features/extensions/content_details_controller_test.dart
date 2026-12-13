@@ -110,15 +110,11 @@ final class _FakeGateway implements ContentGateway {
       );
 
   @override
-  Future<rust.ContentPage> fetchOngoing({
+  Future<rust.ContentPage> fetchSection({
     required String extensionId,
-    required int page,
-  }) async => const rust.ContentPage(items: [], hasNext: false);
-
-  @override
-  Future<rust.ContentPage> fetchTrending({
-    required String extensionId,
-    required int page,
+    required rust.ContentKind contentKind,
+    required rust.CapabilityKind capability,
+    int page = 1,
   }) async => const rust.ContentPage(items: [], hasNext: false);
 
   @override

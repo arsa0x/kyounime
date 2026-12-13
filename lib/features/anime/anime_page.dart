@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:kyounime/features/anime/anime_controller.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:kyounime/features/anime/carousel_section.dart';
 import 'package:kyounime/features/anime/content_section.dart';
+import 'package:kyounime/features/extensions/shared/content_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AnimePage extends StatefulWidget {
@@ -13,13 +14,13 @@ class AnimePage extends StatefulWidget {
 }
 
 class _AnimePageState extends State<AnimePage> {
-  late final AnimeController controller;
+  late final ContentController controller;
 
   @override
   void initState() {
     super.initState();
 
-    controller = AnimeController();
+    controller = ContentController(contentKind: rust.ContentKind.anime);
     unawaited(controller.initialize());
   }
 

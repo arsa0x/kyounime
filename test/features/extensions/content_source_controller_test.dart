@@ -13,6 +13,7 @@ void main() {
       controller = ContentSourceController(
         extensionId: 'alpha',
         gateway: gateway,
+        contentKind: rust.ContentKind.anime,
       );
     });
 
@@ -117,22 +118,29 @@ final class _FakeGateway implements ContentGateway {
   Future<List<rust.ExtensionInfo>> listExtensions() async => installed;
 
   @override
-  Future<rust.ContentPage> fetchOngoing({
+  Future<rust.ContentPage> fetchSection({
     required String extensionId,
-    required int page,
+    required rust.ContentKind contentKind,
+    required rust.CapabilityKind capability,
+    int page = 1,
   }) async {
-    ongoingPages.add(page);
-    if (ongoingError case final error?) throw error;
-    return _page('ongoing-$page', hasNext: page == 1);
-  }
+    switch (capability) {
+      case rust.CapabilityKind.ongoing:
+        ongoingPages.add(page);
 
-  @override
-  Future<rust.ContentPage> fetchTrending({
-    required String extensionId,
-    required int page,
-  }) async {
-    trendingPages.add(page);
-    return _page('trending-$page');
+        if (ongoingError != null) {
+          throw ongoingError!;
+        }
+
+        return _page('ongoing-$page', hasNext: page == 1);
+
+      case rust.CapabilityKind.trending:
+        trendingPages.add(page);
+        return _page('trending-$page', hasNext: page == 1);
+
+      default:
+        return const rust.ContentPage(items: [], hasNext: false);
+    }
   }
 
   @override
