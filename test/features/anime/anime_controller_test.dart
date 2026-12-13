@@ -16,28 +16,30 @@ void main() {
     test('loads trending entries from all installed anime sources', () async {
       await controller.initialize();
 
-      expect(controller.items.value, hasLength(2));
+      expect(controller.trending.items.value, hasLength(2));
       expect(
-        controller.items.value.map((entry) => entry.extension.id),
+        controller.trending.items.value.map((entry) => entry.extension.id),
         ['alpha', 'beta'],
       );
       expect(gateway.trendingCalls, ['alpha', 'beta']);
     });
 
-    test('ongoing filter only queries sources with ongoing capability', () async {
-      await controller.initialize();
-      await controller.selectFilter(AnimeListingFilter.ongoing);
+    test(
+      'ongoing filter only queries sources with ongoing capability',
+      () async {
+        await controller.initialize();
 
-      expect(gateway.ongoingCalls, ['alpha']);
-      expect(controller.items.value.single.extension.id, 'alpha');
-    });
+        expect(gateway.ongoingCalls, ['alpha']);
+        expect(controller.ongoing.items.value.single.extension.id, 'alpha');
+      },
+    );
 
     test('source selection limits the listing to that source', () async {
       await controller.initialize();
-      await controller.selectSource('beta');
+      await controller.trending.selectSource('beta');
 
       expect(gateway.trendingCalls, ['alpha', 'beta', 'beta']);
-      expect(controller.items.value.single.extension.id, 'beta');
+      expect(controller.trending.items.value.single.extension.id, 'beta');
     });
 
     test('search only calls sources that declare search capability', () async {
@@ -72,8 +74,11 @@ final class _FakeGateway implements ContentGateway {
       rust.CapabilityKind.search,
     ]),
     _extension('beta', [rust.CapabilityKind.trending]),
-    _extension('manga', [rust.CapabilityKind.trending],
-        kinds: const [rust.ContentKind.manga]),
+    _extension(
+      'manga',
+      [rust.CapabilityKind.trending],
+      kinds: const [rust.ContentKind.manga],
+    ),
   ];
 
   @override

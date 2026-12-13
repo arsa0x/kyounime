@@ -99,10 +99,26 @@ Future<ContentPage> fetchOngoing({
   page: page,
 );
 
+Future<ContentPage> fetchComplete({
+  required String extensionId,
+  required int page,
+}) => RustLib.instance.api.crateApiExtensionsFetchComplete(
+  extensionId: extensionId,
+  page: page,
+);
+
 Future<ContentPage> fetchTrending({
   required String extensionId,
   required int page,
 }) => RustLib.instance.api.crateApiExtensionsFetchTrending(
+  extensionId: extensionId,
+  page: page,
+);
+
+Future<ContentPage> fetchUpcoming({
+  required String extensionId,
+  required int page,
+}) => RustLib.instance.api.crateApiExtensionsFetchUpcoming(
   extensionId: extensionId,
   page: page,
 );

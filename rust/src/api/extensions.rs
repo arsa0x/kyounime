@@ -96,23 +96,22 @@ pub fn resolve_image_headers(
         .get(&extension_id)
         .ok_or_else(|| ExtensionError::from(Error::NotFound(extension_id.clone())))?;
 
-    let headers = manifest.image_headers.resolve_url(
-        &image_url,
-        &std::collections::BTreeMap::new(),
-    )
-    .map_err(|error| {
-        let kind = match &error {
-            crate::extension::image_headers::HeaderError::InvalidImageUrl => {
-                ErrorKind::UnsupportedMedia
+    let headers = manifest
+        .image_headers
+        .resolve_url(&image_url, &std::collections::BTreeMap::new())
+        .map_err(|error| {
+            let kind = match &error {
+                crate::extension::image_headers::HeaderError::InvalidImageUrl => {
+                    ErrorKind::UnsupportedMedia
+                }
+                _ => ErrorKind::InvalidManifest,
+            };
+            ExtensionError {
+                kind,
+                message: error.to_string(),
+                extension_id: Some(extension_id.clone()),
             }
-            _ => ErrorKind::InvalidManifest,
-        };
-        ExtensionError {
-            kind,
-            message: error.to_string(),
-            extension_id: Some(extension_id.clone()),
-        }
-    })?;
+        })?;
 
     Ok(headers.into_iter().collect())
 }
@@ -194,6 +193,19 @@ pub async fn fetch_ongoing(extension_id: String, page: u32) -> Result<ContentPag
         .map_err(call_error(&extension_id))
 }
 
+pub async fn fetch_complete(
+    extension_id: String,
+    page: u32,
+) -> Result<ContentPage, ExtensionError> {
+    let manager = state::manager()?;
+
+    manager
+        .complete(&extension_id, page)
+        .await
+        .map(Into::into)
+        .map_err(call_error(&extension_id))
+}
+
 pub async fn fetch_trending(
     extension_id: String,
     page: u32,
@@ -202,6 +214,19 @@ pub async fn fetch_trending(
 
     manager
         .trending(&extension_id, page)
+        .await
+        .map(Into::into)
+        .map_err(call_error(&extension_id))
+}
+
+pub async fn fetch_upcoming(
+    extension_id: String,
+    page: u32,
+) -> Result<ContentPage, ExtensionError> {
+    let manager = state::manager()?;
+
+    manager
+        .upcoming(&extension_id, page)
         .await
         .map(Into::into)
         .map_err(call_error(&extension_id))

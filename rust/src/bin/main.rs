@@ -34,9 +34,11 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 5] = [
+const ALL_CAPABILITIES: [Capability; 7] = [
     Capability::Ongoing,
+    Capability::Complete,
     Capability::Trending,
+    Capability::Upcoming,
     Capability::Search,
     Capability::Details,
     Capability::Media,

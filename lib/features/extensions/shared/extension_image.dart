@@ -171,8 +171,12 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       }
 
       if (kDebugMode) {
-        final names = <String>[];
-        request.headers.forEach((name, _) => names.add(name));
+        debugPrint(
+          '[ExtensionImage] '
+          'extension=${key.extensionId} '
+          'host=${current.host} '
+          'manifestHeaders=${resolvedHeaders.keys.toList()}',
+        );
       }
 
       final response = await request.close().timeout(_requestTimeout);
@@ -210,21 +214,26 @@ class ExtensionImageProvider extends ImageProvider<ExtensionImageProvider> {
       if (status < 200 || status >= 300) {
         if (kDebugMode) {
           final diagnosticHeaders = <String, String>{};
+
           response.headers.forEach((name, values) {
             if (const {
               'server',
               'content-type',
-              'content-length',
-              'content-encoding',
-              'via',
               'cf-ray',
               'cf-mitigated',
+              'via',
               'x-cache',
-              'x-served-by',
+              'location',
             }.contains(name.toLowerCase())) {
               diagnosticHeaders[name] = values.join(', ');
             }
           });
+
+          debugPrint(
+            '[ExtensionImage] HTTP $status '
+            'host=${current.host} '
+            'response=$diagnosticHeaders',
+          );
         }
 
         // Drain the response without logging its body: challenge pages and

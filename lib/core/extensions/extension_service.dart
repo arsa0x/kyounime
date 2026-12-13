@@ -322,6 +322,16 @@ class ExtensionService {
     );
   }
 
+  Future<types.ContentPage> fetchComplete({
+    required String extensionId,
+    required int page,
+  }) {
+    _requireInitialized();
+    return _guard(
+      () => rust.fetchComplete(extensionId: extensionId, page: page),
+    );
+  }
+
   Future<types.ContentPage> fetchTrending({
     required String extensionId,
     required int page,
@@ -329,6 +339,16 @@ class ExtensionService {
     _requireInitialized();
     return _guard(
       () => rust.fetchTrending(extensionId: extensionId, page: page),
+    );
+  }
+
+  Future<types.ContentPage> fetchUpcoming({
+    required String extensionId,
+    required int page,
+  }) {
+    _requireInitialized();
+    return _guard(
+      () => rust.fetchUpcoming(extensionId: extensionId, page: page),
     );
   }
 
