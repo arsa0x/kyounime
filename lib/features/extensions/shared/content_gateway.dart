@@ -5,24 +5,11 @@ import 'package:kyounime/src/rust/api/types.dart' as rust;
 abstract interface class ContentGateway {
   Future<List<rust.ExtensionInfo>> listExtensions();
 
-  Future<rust.ContentPage> fetchOngoing({
+  Future<rust.ContentPage> fetchSection({
     required String extensionId,
-    required int page,
-  });
-
-  Future<rust.ContentPage> fetchComplete({
-    required String extensionId,
-    required int page,
-  });
-
-  Future<rust.ContentPage> fetchTrending({
-    required String extensionId,
-    required int page,
-  });
-
-  Future<rust.ContentPage> fetchUpcoming({
-    required String extensionId,
-    required int page,
+    required rust.ContentKind contentKind,
+    required rust.CapabilityKind capability,
+    int page = 1,
   });
 
   Future<rust.ContentPage> search({
@@ -53,34 +40,40 @@ final class ExtensionServiceContentGateway implements ContentGateway {
   final ExtensionService service;
 
   @override
+  Future<rust.ContentPage> fetchSection({
+    required String extensionId,
+    required rust.ContentKind contentKind,
+    required rust.CapabilityKind capability,
+    int page = 1,
+  }) {
+    return switch (capability) {
+      rust.CapabilityKind.trending => service.fetchTrending(
+        extensionId: extensionId,
+        page: page,
+      ),
+      rust.CapabilityKind.ongoing => service.fetchOngoing(
+        extensionId: extensionId,
+        page: page,
+      ),
+      rust.CapabilityKind.complete => service.fetchComplete(
+        extensionId: extensionId,
+        page: page,
+      ),
+      rust.CapabilityKind.upcoming => service.fetchUpcoming(
+        extensionId: extensionId,
+        page: page,
+      ),
+      _ => throw UnsupportedError(
+        'Unsupported section capability: $capability',
+      ),
+    };
+  }
+
+  @override
   Future<List<rust.ExtensionInfo>> listExtensions() async {
     await service.initialize();
     return service.listExtensions();
   }
-
-  @override
-  Future<rust.ContentPage> fetchOngoing({
-    required String extensionId,
-    required int page,
-  }) => service.fetchOngoing(extensionId: extensionId, page: page);
-
-  @override
-  Future<rust.ContentPage> fetchComplete({
-    required String extensionId,
-    required int page,
-  }) => service.fetchComplete(extensionId: extensionId, page: page);
-
-  @override
-  Future<rust.ContentPage> fetchTrending({
-    required String extensionId,
-    required int page,
-  }) => service.fetchTrending(extensionId: extensionId, page: page);
-
-  @override
-  Future<rust.ContentPage> fetchUpcoming({
-    required String extensionId,
-    required int page,
-  }) => service.fetchUpcoming(extensionId: extensionId, page: page);
 
   @override
   Future<rust.ContentPage> search({
