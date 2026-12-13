@@ -55,7 +55,7 @@ final class SectionController {
 
     selectedSourceId.value ??= sources.value.firstOrNull?.id;
 
-    await loadContent();
+    await loadContent(allSources: true);
   }
 
   Future<void> selectSource(String? sourceId) async {
@@ -67,12 +67,15 @@ final class SectionController {
 
   Future<void> refresh() => loadContent();
 
-  Future<void> loadContent() async {
+  Future<void> loadContent({bool allSources = false}) async {
     final requestId = ++_requestId;
     final selectedId = selectedSourceId.value;
 
     final candidates = sources.value
-        .where((source) => selectedId == null || source.id == selectedId)
+        .where(
+          (source) =>
+              allSources || selectedId == null || source.id == selectedId,
+        )
         .toList(growable: false);
 
     isLoading.value = true;
@@ -108,13 +111,9 @@ final class SectionController {
         );
       }
     } catch (cause) {
-      if (requestId == _requestId) {
-        error.value = cause;
-      }
+      if (requestId == _requestId) error.value = cause;
     } finally {
-      if (requestId == _requestId) {
-        isLoading.value = false;
-      }
+      if (requestId == _requestId) isLoading.value = false;
     }
   }
 
