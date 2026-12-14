@@ -23,14 +23,7 @@ abstract interface class ContentGateway {
     required String contentId,
   });
 
-  Future<List<rust.MediaSource>> fetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  });
 
-  /// Resolves a source returned by [fetchSources] into a playable stream.
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source);
 }
 
 /// Keeps generated FRB calls behind the core service boundary.
