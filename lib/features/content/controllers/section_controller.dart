@@ -14,7 +14,6 @@ extension SectionTypeX on SectionType {
   };
 }
 
-
 final class SectionController {
   SectionController(
     this._gateway, {

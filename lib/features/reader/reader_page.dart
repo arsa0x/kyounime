@@ -105,9 +105,8 @@ class _ReaderPageState extends State<ReaderPage> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                     child: Text(
                       source.label ?? 'Page ${index + 1} of ${sources.length}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.overlay1,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.overlay1),
                     ),
                   ),
                   ExtensionImage(
@@ -154,10 +153,7 @@ class _ReaderPageState extends State<ReaderPage> {
 }
 
 class _ReaderFailureView extends StatelessWidget {
-  const _ReaderFailureView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ReaderFailureView({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

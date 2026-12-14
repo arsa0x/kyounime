@@ -139,5 +139,4 @@ final class _FakeGateway implements MediaGateway {
       format: rust.MediaFormat.hls,
     );
   }
-
 }

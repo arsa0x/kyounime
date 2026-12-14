@@ -123,4 +123,3 @@ class ContentSection extends StatelessWidget {
     );
   }
 }
-

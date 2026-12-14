@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
 import 'package:kyounime/features/content/controllers/content_details_controller.dart';
+
 import 'widgets/content_details_widgets.dart';
 import 'widgets/content_episode_section.dart';
 

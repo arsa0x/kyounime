@@ -106,7 +106,8 @@ class _PlayerPageState extends State<PlayerPage> {
       if (previous != null) await previous.dispose();
       await nextController.play();
     } catch (cause) {
-      if (nextController != null && !identical(nextController, _videoController)) {
+      if (nextController != null &&
+          !identical(nextController, _videoController)) {
         await nextController.dispose();
       }
       if (!mounted || requestVersion != _playRequestVersion) return;
@@ -173,7 +174,11 @@ class _PlayerPageState extends State<PlayerPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(args.contentTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              args.contentTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             Text(
               args.episodeTitle,
               style: Theme.of(context).textTheme.labelSmall,
@@ -204,10 +209,7 @@ class _PlayerPageState extends State<PlayerPage> {
             children: [
               ColoredBox(
                 color: Colors.black,
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: _buildVideo(),
-                ),
+                child: AspectRatio(aspectRatio: 16 / 9, child: _buildVideo()),
               ),
               if (_playbackError != null)
                 Padding(
@@ -299,9 +301,8 @@ class _PlayerPageState extends State<PlayerPage> {
                             children: [
                               IconButton(
                                 tooltip: 'Back 10 seconds',
-                                onPressed: () => _seekBy(
-                                  const Duration(seconds: -10),
-                                ),
+                                onPressed: () =>
+                                    _seekBy(const Duration(seconds: -10)),
                                 icon: const Icon(Icons.replay_10),
                                 iconSize: 32,
                               ),
@@ -319,9 +320,8 @@ class _PlayerPageState extends State<PlayerPage> {
                               const SizedBox(width: 20),
                               IconButton(
                                 tooltip: 'Forward 10 seconds',
-                                onPressed: () => _seekBy(
-                                  const Duration(seconds: 10),
-                                ),
+                                onPressed: () =>
+                                    _seekBy(const Duration(seconds: 10)),
                                 icon: const Icon(Icons.forward_10),
                                 iconSize: 32,
                               ),

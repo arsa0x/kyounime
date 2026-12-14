@@ -104,11 +104,7 @@ class _EpisodeTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
                       if (episode.date != null) ...[
                         const SizedBox(height: 3),
                         Text(
