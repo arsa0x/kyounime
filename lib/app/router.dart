@@ -111,10 +111,12 @@ final appRouter = GoRouter(
             episodeId: state.pathParameters['episodeId']!,
             contentTitle: previous is PlayerRouteArguments
                 ? previous.contentTitle
-                : state.pathParameters['contentId']!,
+                : state.uri.queryParameters['contentTitle'] ??
+                      state.pathParameters['contentId']!,
             episodeTitle: previous is PlayerRouteArguments
                 ? previous.episodeTitle
-                : state.pathParameters['episodeId']!,
+                : state.uri.queryParameters['episodeTitle'] ??
+                      state.pathParameters['episodeId']!,
           ),
         );
       },
@@ -132,10 +134,12 @@ final appRouter = GoRouter(
             chapterId: state.pathParameters['chapterId']!,
             contentTitle: previous is ReaderRouteArguments
                 ? previous.contentTitle
-                : state.pathParameters['contentId']!,
+                : state.uri.queryParameters['contentTitle'] ??
+                      state.pathParameters['contentId']!,
             chapterTitle: previous is ReaderRouteArguments
                 ? previous.chapterTitle
-                : state.pathParameters['chapterId']!,
+                : state.uri.queryParameters['chapterTitle'] ??
+                      state.pathParameters['chapterId']!,
           ),
         );
       },
