@@ -154,7 +154,11 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
     }
 
     if (mounted) {
-      await ContentProgressRepository.instance.flush();
+      try {
+        await ContentProgressRepository.instance.flush();
+      } catch (_) {
+        // A progress write failure should not block returning to details.
+      }
       await _refreshLatestProgress();
     }
   }
