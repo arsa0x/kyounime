@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/content/controllers/section_controller.dart';
+import 'package:kyounime/features/content/widgets/source_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -43,29 +44,10 @@ class CarouselSection extends StatelessWidget {
               ),
 
               if (sources.isNotEmpty)
-                SizedBox(
-                  height: 38,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: sources.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    itemBuilder: (context, index) {
-                      final source = sources[index];
-                      final selected = selectedSourceId == source.id;
-                      final name = source.name.trim();
-                      final initial = name.isEmpty
-                          ? '?'
-                          : name.substring(0, 1).toUpperCase();
-
-                      return _SourceChip(
-                        label: name,
-                        initial: initial,
-                        selected: selected,
-                        onTap: () => controller.selectSource(source.id),
-                      );
-                    },
-                  ),
+                SourceSelector(
+                  sources: sources,
+                  selectedSourceId: selectedSourceId,
+                  onSelect: controller.selectSource,
                 ),
 
               // Keep the loading state visible when switching sources too.
@@ -143,82 +125,6 @@ class CarouselSection extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _SourceChip extends StatelessWidget {
-  const _SourceChip({
-    required this.label,
-    required this.initial,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String initial;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? AppColors.mauve.withValues(alpha: 0.12)
-          : AppColors.mantle,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected ? AppColors.mauve : AppColors.surface0,
-              width: selected ? 1.2 : 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.mauve : AppColors.surface0,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    color: selected ? AppColors.crust : AppColors.subtext1,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? AppColors.text : AppColors.subtext1,
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-              if (selected) ...[
-                const Icon(
-                  Icons.check_circle,
-                  size: 13,
-                  color: AppColors.mauve,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
