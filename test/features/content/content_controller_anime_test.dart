@@ -97,6 +97,19 @@ void main() {
       );
     });
 
+    test('reinitializing preserves an explicit all-sources selection', () async {
+      await controller.initialize();
+      await controller.trending.selectSource(null);
+
+      await controller.initialize();
+
+      expect(controller.trending.selectedSourceId.value, isNull);
+      expect(
+        controller.trending.items.value.map((entry) => entry.extension.id),
+        ['alpha', 'beta'],
+      );
+    });
+
     test('refresh preserves the all-sources selection', () async {
       await controller.initialize();
       await controller.trending.selectSource(null);
