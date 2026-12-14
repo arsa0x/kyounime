@@ -42,7 +42,9 @@ final class ContentProgressRepository {
 
   Future<void> _load() {
     if (_records != null) return Future<void>.value();
-    return _loading ??= _readRecords().whenComplete(() => _loading = null);
+    return _loading ??= _readRecords().whenComplete(() {
+      _loading = null;
+    });
   }
 
   Future<void> _readRecords() async {
