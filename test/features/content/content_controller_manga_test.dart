@@ -166,17 +166,6 @@ final class _FakeGateway implements ContentGateway {
     genres: const [],
     episodes: const [],
   );
-
-  @override
-  Future<List<rust.MediaSource>> fetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  }) async => [];
-
-  @override
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async =>
-      throw UnimplementedError();
 }
 
 final class _SectionCall {

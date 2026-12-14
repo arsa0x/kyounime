@@ -91,25 +91,6 @@ final class _FakeGateway implements ContentGateway {
   }
 
   @override
-  Future<List<rust.MediaSource>> fetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  }) async {
-    sourceRequests.add(episodeId);
-    return const [];
-  }
-
-  @override
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async =>
-      rust.ResolvedMedia(
-        url: 'https://cdn.example/resolved.m3u8',
-        label: source.label,
-        headers: const {},
-        format: rust.MediaFormat.hls,
-      );
-
-  @override
   Future<rust.ContentPage> fetchSection({
     required String extensionId,
     required rust.ContentKind contentKind,
