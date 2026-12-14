@@ -27,6 +27,7 @@ final class SectionController {
 
   final Signal<List<SectionEntry>> items = signal([]);
   final Signal<List<rust.ExtensionInfo>> sources = signal([]);
+  /// A null value represents the explicit "All Sources" selection.
   final Signal<String?> selectedSourceId = signal(null);
   final Signal<bool> isLoading = signal(false);
   final Signal<Object?> error = signal(null);
@@ -42,17 +43,18 @@ final class SectionController {
       ),
     );
 
-    if (selectedSourceId.value != null &&
-        !sources.value.any((source) => source.id == selectedSourceId.value)) {
-      selectedSourceId.value = null;
+    if (!sources.value.any((source) => source.id == selectedSourceId.value)) {
+      selectedSourceId.value = sources.value.firstOrNull?.id;
     }
 
-    selectedSourceId.value ??= sources.value.firstOrNull?.id;
-
-    await loadContent(allSources: true);
+    await loadContent();
   }
 
   Future<void> selectSource(String? sourceId) async {
+    if (sourceId != null &&
+        !sources.value.any((source) => source.id == sourceId)) {
+      return;
+    }
     if (selectedSourceId.value == sourceId) return;
 
     selectedSourceId.value = sourceId;
@@ -61,15 +63,12 @@ final class SectionController {
 
   Future<void> refresh() => loadContent();
 
-  Future<void> loadContent({bool allSources = false}) async {
+  Future<void> loadContent() async {
     final requestId = ++_requestId;
     final selectedId = selectedSourceId.value;
 
     final candidates = sources.value
-        .where(
-          (source) =>
-              allSources || selectedId == null || source.id == selectedId,
-        )
+        .where((source) => selectedId == null || source.id == selectedId)
         .toList(growable: false);
 
     isLoading.value = true;
