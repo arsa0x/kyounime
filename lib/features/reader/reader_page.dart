@@ -39,6 +39,7 @@ class _ReaderPageState extends State<ReaderPage>
   late ScrollController _scrollController;
   Timer? _progressDebounce;
   bool _progressReady = false;
+  double? _pendingRestoreOffset;
 
   @override
   void initState() {
@@ -73,16 +74,39 @@ class _ReaderPageState extends State<ReaderPage>
     if (!mounted) return;
 
     if (!_progressReady) {
+      final restoreOffset = progress == null || progress.isCompleted
+          ? 0.0
+          : progress.scrollOffset;
+      _pendingRestoreOffset = restoreOffset > 0 ? restoreOffset : null;
       _scrollController
         ..removeListener(_onScroll)
         ..dispose();
       _scrollController = ScrollController(
-        initialScrollOffset: progress == null || progress.isCompleted
-            ? 0
-            : progress.scrollOffset,
+        initialScrollOffset: restoreOffset,
       )..addListener(_onScroll);
     }
     setState(() => _progressReady = true);
+  }
+
+  bool _handleScrollMetrics(ScrollMetricsNotification notification) {
+    final target = _pendingRestoreOffset;
+    if (target == null || !_scrollController.hasClients) return false;
+
+    final maxExtent = notification.metrics.maxScrollExtent;
+    final nextOffset = target.clamp(0.0, maxExtent).toDouble();
+    if ((notification.metrics.pixels - nextOffset).abs() > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scrollController.hasClients) return;
+        final bounded = target
+            .clamp(0.0, _scrollController.position.maxScrollExtent)
+            .toDouble();
+        if ((_scrollController.position.pixels - bounded).abs() > 1) {
+          _scrollController.jumpTo(bounded);
+        }
+      });
+    }
+    if (maxExtent >= target) _pendingRestoreOffset = null;
+    return false;
   }
 
   void _onScroll() {
@@ -186,8 +210,10 @@ class _ReaderPageState extends State<ReaderPage>
             );
           }
 
-          return ListView.builder(
-            controller: _scrollController,
+          return NotificationListener<ScrollMetricsNotification>(
+            onNotification: _handleScrollMetrics,
+            child: ListView.builder(
+              controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
             itemCount: sources.length,
             itemBuilder: (context, index) {
@@ -238,7 +264,8 @@ class _ReaderPageState extends State<ReaderPage>
                   ),
                 ],
               );
-            },
+              },
+            ),
           );
         },
       ),
