@@ -53,7 +53,7 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _initialize() async {
     _playRequestVersion++;
-    _entryController.cancelPendingRequest();
+    _entryController.dispose();
     await _disposeVideoController();
     if (!mounted) return;
 
