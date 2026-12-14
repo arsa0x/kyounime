@@ -214,56 +214,57 @@ class _ReaderPageState extends State<ReaderPage>
             onNotification: _handleScrollMetrics,
             child: ListView.builder(
               controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-            itemCount: sources.length,
-            itemBuilder: (context, index) {
-              final source = sources[index];
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                    child: Text(
-                      source.label ?? 'Page ${index + 1} of ${sources.length}',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: AppColors.overlay1),
-                    ),
-                  ),
-                  ExtensionImage(
-                    extensionId: args.extensionId,
-                    url: source.url,
-                    headers: source.headers,
-                    width: double.infinity,
-                    fit: BoxFit.fitWidth,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const SizedBox(
-                        height: 260,
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(18),
-                      color: AppColors.mantle,
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.broken_image_outlined,
-                            color: AppColors.overlay1,
-                            size: 30,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Unable to load page ${index + 1}.',
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+              itemCount: sources.length,
+              itemBuilder: (context, index) {
+                final source = sources[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                      child: Text(
+                        source.label ??
+                            'Page ${index + 1} of ${sources.length}',
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: AppColors.overlay1),
                       ),
                     ),
-                  ),
-                ],
-              );
+                    ExtensionImage(
+                      extensionId: args.extensionId,
+                      url: source.url,
+                      headers: source.headers,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const SizedBox(
+                          height: 260,
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.all(18),
+                        color: AppColors.mantle,
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.broken_image_outlined,
+                              color: AppColors.overlay1,
+                              size: 30,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Unable to load page ${index + 1}.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
               },
             ),
           );
