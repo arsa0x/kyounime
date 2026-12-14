@@ -93,7 +93,7 @@ The service layer must not depend on Signals or go_router.
 
 - Feature state uses the `signals` package.
 - Navigation uses `go_router`.
-- The main navigation shell currently contains Home, Extensions, Bookmarks, and Settings.
+- The main navigation shell currently contains Anime, Manga, Sources, Saved, and More.
 - Content Source, Content Details, and Extension Editor are pushed routes outside the main navigation shell.
 
 Do not introduce another state-management or routing system without first discussing the architectural tradeoff.
