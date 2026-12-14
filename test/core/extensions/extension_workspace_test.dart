@@ -10,10 +10,13 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('kyounime-workspace-');
-    extensionDirectory = Directory('${root.path}${Platform.pathSeparator}sample');
+    extensionDirectory = Directory(
+      '${root.path}${Platform.pathSeparator}sample',
+    );
     await extensionDirectory.create();
-    await File('${extensionDirectory.path}${Platform.pathSeparator}manifest.json')
-        .writeAsString('''
+    await File(
+      '${extensionDirectory.path}${Platform.pathSeparator}manifest.json',
+    ).writeAsString('''
 {
   "id": "sample",
   "name": "Sample",
@@ -26,8 +29,9 @@ void main() {
 ''');
     await Directory('${extensionDirectory.path}${Platform.pathSeparator}src')
         .create();
-    await File('${extensionDirectory.path}${Platform.pathSeparator}src${Platform.pathSeparator}index.js')
-        .writeAsString('export async function ongoing() {}');
+    await File(
+      '${extensionDirectory.path}${Platform.pathSeparator}src${Platform.pathSeparator}index.js',
+    ).writeAsString('export async function ongoing() {}');
     await File('${extensionDirectory.path}${Platform.pathSeparator}README.md')
         .writeAsString('# Sample');
     await File('${extensionDirectory.path}${Platform.pathSeparator}image.png')
@@ -47,19 +51,26 @@ void main() {
       'manifest.json',
       'src/index.js',
     ]);
-    expect(files.singleWhere((file) => file.path == 'src/index.js').isEntryPoint,
-        isTrue);
+    expect(
+      files.singleWhere((file) => file.path == 'src/index.js').isEntryPoint,
+      isTrue,
+    );
   });
 
   test('reads and writes a file', () async {
     final contents = await workspace.readFile('sample', 'src/index.js');
     expect(contents, contains('ongoing'));
 
-    await workspace.writeFile('sample', 'src/index.js', 'export const ok = true;');
+    await workspace.writeFile(
+      'sample',
+      'src/index.js',
+      'export const ok = true;',
+    );
 
     expect(
-      await File('${extensionDirectory.path}${Platform.pathSeparator}src${Platform.pathSeparator}index.js')
-          .readAsString(),
+      await File(
+        '${extensionDirectory.path}${Platform.pathSeparator}src${Platform.pathSeparator}index.js',
+      ).readAsString(),
       'export const ok = true;',
     );
   });
@@ -83,7 +94,10 @@ void main() {
     final files = await workspace.listFiles('sample');
 
     expect(files.any((file) => file.path == 'manifest.json'), isTrue);
-    expect(await workspace.readFile('sample', 'manifest.json'), '{ invalid json');
+    expect(
+      await workspace.readFile('sample', 'manifest.json'),
+      '{ invalid json',
+    );
   });
 
   test('can recreate a missing manifest', () async {
@@ -106,20 +120,13 @@ void main() {
 
   test('prevents changing the extension folder identity', () async {
     await expectLater(
-      workspace.writeFile(
-        'sample',
-        'manifest.json',
-        '{"id":"different-id"}',
-      ),
+      workspace.writeFile('sample', 'manifest.json', '{"id":"different-id"}'),
       throwsStateError,
     );
   });
 
   test('rejects invalid extension ids and oversized files', () async {
-    await expectLater(
-      workspace.listFiles('../sample'),
-      throwsArgumentError,
-    );
+    await expectLater(workspace.listFiles('../sample'), throwsArgumentError);
 
     final large = 'x' * (ExtensionWorkspace.maxEditableFileBytes + 1);
     await expectLater(

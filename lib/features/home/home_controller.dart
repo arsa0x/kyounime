@@ -1,5 +1,5 @@
 import 'package:kyounime/core/extensions/extension_service.dart';
-import 'package:kyounime/features/extensions/shared/content_gateway.dart';
+import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
