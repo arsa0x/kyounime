@@ -140,31 +140,4 @@ final class _FakeGateway implements MediaGateway {
     );
   }
 
-  @override
-  Future<rust.ContentDetails> fetchDetails({
-    required String extensionId,
-    required String contentId,
-  }) async => const rust.ContentDetails(
-    id: 'frieren',
-    title: 'Frieren',
-    description: 'An elf mage.',
-    status: 'Completed',
-    genres: ['Adventure', 'Fantasy'],
-    episodes: [rust.Episode(id: 'ep-1', title: 'Episode 1', number: 1)],
-  );
-
-  @override
-  Future<rust.ContentPage> fetchSection({
-    required String extensionId,
-    required rust.ContentKind contentKind,
-    required rust.CapabilityKind capability,
-    int page = 1,
-  }) async => const rust.ContentPage(items: [], hasNext: false);
-
-  @override
-  Future<rust.ContentPage> search({
-    required String extensionId,
-    required String query,
-    required int page,
-  }) async => const rust.ContentPage(items: [], hasNext: false);
 }
