@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
@@ -177,38 +175,22 @@ class _BackdropImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget image(String url) => ExtensionImage(
-      extensionId: extensionId,
-      url: url,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.mantle),
-    );
-
-    Widget blurredPoster() => ImageFiltered(
-      imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-      child: Transform.scale(scale: 1.18, child: image(posterUrl!)),
-    );
-
-    final Widget background;
-    if (bannerUrl != null) {
-      background = ExtensionImage(
-        extensionId: extensionId,
-        url: bannerUrl!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => posterUrl == null
-            ? const ColoredBox(color: AppColors.mantle)
-            : blurredPoster(),
-      );
-    } else if (posterUrl != null) {
-      background = blurredPoster();
-    } else {
-      background = const ColoredBox(color: AppColors.mantle);
-    }
+    final imageUrl = bannerUrl ?? posterUrl;
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        background,
+        if (imageUrl != null)
+          ExtensionImage(
+            extensionId: extensionId,
+            url: imageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) =>
+                const ColoredBox(color: AppColors.mantle),
+          )
+        else
+          const ColoredBox(color: AppColors.mantle),
+
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
