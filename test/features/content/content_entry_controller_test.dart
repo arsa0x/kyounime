@@ -94,6 +94,8 @@ void main() {
       gateway.pendingSources.addAll([older, newer]);
 
       final olderRequest = controller.initialize();
+      // Let the first request pass listExtensions() and enter fetchSources().
+      await Future<void>.delayed(Duration.zero);
       final newerRequest = controller.initialize();
 
       await Future<void>.delayed(Duration.zero);
