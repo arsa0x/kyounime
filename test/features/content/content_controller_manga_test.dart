@@ -61,7 +61,7 @@ void main() {
         (call) => call.capability == rust.CapabilityKind.trending,
       );
 
-      expect(calls.map((call) => call.extensionId), ['alpha', 'beta', 'beta']);
+      expect(calls.map((call) => call.extensionId), ['alpha', 'beta']);
       expect(controller.trending.items.value.single.extension.id, 'beta');
     });
 
