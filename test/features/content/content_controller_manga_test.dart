@@ -17,21 +17,21 @@ void main() {
       );
     });
 
-    test('loads trending entries from all installed manga sources', () async {
+    test('loads trending entries from the first source by default', () async {
       await controller.initialize();
 
-      expect(controller.trending.items.value, hasLength(2));
+      expect(controller.trending.items.value, hasLength(1));
 
       expect(
         controller.trending.items.value.map((entry) => entry.extension.id),
-        ['alpha', 'beta'],
+        ['alpha'],
       );
 
       expect(
         gateway.sectionCalls
             .where((call) => call.capability == rust.CapabilityKind.trending)
             .map((call) => call.extensionId),
-        ['alpha', 'beta'],
+        ['alpha'],
       );
     });
 
