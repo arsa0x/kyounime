@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
+import 'package:kyounime/features/progress/data/content_progress.dart';
+import 'package:kyounime/features/progress/data/content_progress_repository.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
@@ -32,16 +34,18 @@ class PlayerPage extends StatefulWidget {
   State<PlayerPage> createState() => _PlayerPageState();
 }
 
-class _PlayerPageState extends State<PlayerPage> {
+class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
   late final ContentEntryController _entryController;
   VideoPlayerController? _videoController;
   Object? _playbackError;
   int _selectedSourceIndex = 0;
   int _playRequestVersion = 0;
+  int _lastSavedPositionMs = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final args = widget.arguments;
     _entryController = ContentEntryController(
       extensionId: args.extensionId,
@@ -104,6 +108,14 @@ class _PlayerPageState extends State<PlayerPage> {
       final previous = _videoController;
       setState(() => _videoController = nextController);
       if (previous != null) await previous.dispose();
+
+      await _restorePlaybackPosition(nextController);
+      if (!mounted || requestVersion != _playRequestVersion) {
+        await nextController.dispose();
+        return;
+      }
+
+      nextController.addListener(_handlePlaybackProgress);
       await nextController.play();
     } catch (cause) {
       if (nextController != null &&
@@ -115,6 +127,92 @@ class _PlayerPageState extends State<PlayerPage> {
     }
   }
 
+  Future<void> _restorePlaybackPosition(
+    VideoPlayerController controller,
+  ) async {
+    final args = widget.arguments;
+    final progress = await ContentProgressRepository.instance.getEntry(
+      extensionId: args.extensionId,
+      contentId: args.contentId,
+      entryId: args.episodeId,
+      kind: ProgressKind.watch,
+    );
+    if (!mounted || !identical(_videoController, controller)) return;
+
+    final durationMs = controller.value.duration.inMilliseconds;
+    if (progress == null ||
+        progress.isCompleted ||
+        progress.positionMs <= 0 ||
+        (durationMs > 0 && progress.positionMs >= durationMs - 3000)) {
+      _lastSavedPositionMs = 0;
+      return;
+    }
+
+    await controller.seekTo(Duration(milliseconds: progress.positionMs));
+    _lastSavedPositionMs = progress.positionMs;
+  }
+
+  void _handlePlaybackProgress() {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final value = controller.value;
+    final positionMs = value.position.inMilliseconds;
+    final shouldSave = value.isCompleted ||
+        !value.isPlaying ||
+        (positionMs - _lastSavedPositionMs).abs() >= 10000;
+    if (!shouldSave) return;
+
+    _lastSavedPositionMs = positionMs;
+    unawaited(_savePlaybackProgress());
+  }
+
+  Future<void> _savePlaybackProgress({bool force = false}) async {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final value = controller.value;
+    final positionMs = value.position.inMilliseconds;
+    final durationMs = value.duration.inMilliseconds;
+    if (!force &&
+        (positionMs - _lastSavedPositionMs).abs() < 10000 &&
+        !value.isCompleted) {
+      return;
+    }
+
+    final args = widget.arguments;
+    final completed = value.isCompleted ||
+        (durationMs > 0 && positionMs / durationMs >= 0.9);
+    await ContentProgressRepository.instance.save(
+      ContentProgress(
+        extensionId: args.extensionId,
+        contentId: args.contentId,
+        entryId: args.episodeId,
+        kind: ProgressKind.watch,
+        contentTitle: args.contentTitle,
+        entryTitle: args.episodeTitle,
+        positionMs: positionMs,
+        durationMs: durationMs,
+        isCompleted: completed,
+        updatedAt: DateTime.now(),
+      ),
+    );
+    _lastSavedPositionMs = positionMs;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(_savePlaybackProgress(force: true));
+      final controller = _videoController;
+      if (controller != null && controller.value.isPlaying) {
+        unawaited(controller.pause());
+      }
+    }
+  }
+
   Future<void> _disposeVideoController() async {
     final current = _videoController;
     _videoController = null;
@@ -123,6 +221,8 @@ class _PlayerPageState extends State<PlayerPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_savePlaybackProgress(force: true));
     _playRequestVersion++;
     _entryController.dispose();
     final current = _videoController;
