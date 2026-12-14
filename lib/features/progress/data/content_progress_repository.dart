@@ -21,6 +21,7 @@ final class ContentProgressRepository {
   final File? _providedFile;
   File? _resolvedFile;
   Map<String, ContentProgress>? _records;
+  Future<void>? _loading;
   Future<void> _writeQueue = Future<void>.value();
 
   Future<File> get _file async {
@@ -39,8 +40,12 @@ final class ContentProgressRepository {
     return file;
   }
 
-  Future<void> _load() async {
-    if (_records != null) return;
+  Future<void> _load() {
+    if (_records != null) return Future<void>.value();
+    return _loading ??= _readRecords().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _readRecords() async {
     final file = await _file;
     if (!await file.exists()) {
       _records = {};
@@ -117,11 +122,10 @@ final class ContentProgressRepository {
       _records!.values.map((record) => record.toJson()).toList(),
     );
     await temporary.writeAsString(payload, flush: true);
-    if (await file.exists()) {
-      await file.delete();
-    }
     await temporary.rename(file.path);
   }
+
+  Future<void> flush() => _writeQueue;
 
   Future<void> deleteEntry({
     required String extensionId,
