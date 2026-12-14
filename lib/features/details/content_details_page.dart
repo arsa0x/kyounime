@@ -172,133 +172,136 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SignalBuilder(
-        builder: (context) {
-          final details = controller.details.value;
+      body: SafeArea(
+        child: SignalBuilder(
+          builder: (context) {
+            final details = controller.details.value;
 
-          if (controller.isLoading.value && details == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
+            if (controller.isLoading.value && details == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (details == null) {
-            return DetailsFailurePanel(
-              message:
-                  controller.error.value?.toString() ?? 'Content not found.',
-              onRetry: _initialize,
-            );
-          }
+            if (details == null) {
+              return DetailsFailurePanel(
+                message:
+                    controller.error.value?.toString() ?? 'Content not found.',
+                onRetry: _initialize,
+              );
+            }
 
-          final extension = controller.extension.value;
-          final kindLabel = isManga ? 'Manga' : 'Anime';
-          final progress = _latestProgress;
-          final canContinue = progress != null &&
-              !progress.isCompleted &&
-              details.episodes.any((entry) => entry.id == progress.entryId);
+            final extension = controller.extension.value;
+            final kindLabel = isManga ? 'Manga' : 'Anime';
+            final progress = _latestProgress;
+            final canContinue =
+                progress != null &&
+                !progress.isCompleted &&
+                details.episodes.any((entry) => entry.id == progress.entryId);
 
-          return SingleChildScrollView(
-            key: PageStorageKey(
-              'content-${widget.extensionId}-${widget.contentId}',
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ContentDetailsHero(
-                  extensionId: widget.extensionId,
-                  poster: details.poster,
-                  banner: details.banner,
-                  title: details.title,
-                  kindLabel: kindLabel,
-                  status: details.status,
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (details.genres.isNotEmpty) ...[
-                        Wrap(
-                          spacing: 7,
-                          runSpacing: 7,
+            return SingleChildScrollView(
+              key: PageStorageKey(
+                'content-${widget.extensionId}-${widget.contentId}',
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ContentDetailsHero(
+                    extensionId: widget.extensionId,
+                    poster: details.poster,
+                    banner: details.banner,
+                    title: details.title,
+                    kindLabel: kindLabel,
+                    status: details.status,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (details.genres.isNotEmpty) ...[
+                          Wrap(
+                            spacing: 7,
+                            runSpacing: 7,
+                            children: [
+                              for (final genre in details.genres)
+                                ContentGenreChip(label: genre),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Row(
                           children: [
-                            for (final genre in details.genres)
-                              ContentGenreChip(label: genre),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: details.episodes.isEmpty
+                                    ? null
+                                    : canContinue
+                                    ? _openProgress
+                                    : _openFirstEntry,
+                                icon: Icon(
+                                  isManga
+                                      ? Icons.menu_book_rounded
+                                      : Icons.play_arrow_rounded,
+                                ),
+                                label: Text(
+                                  canContinue
+                                      ? 'Continue'
+                                      : isManga
+                                      ? 'Read now'
+                                      : 'Watch now',
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.mauve,
+                                  foregroundColor: AppColors.crust,
+                                  minimumSize: const Size.fromHeight(48),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            IconButton(
+                              tooltip: 'Share content link',
+                              onPressed: details.url == null
+                                  ? null
+                                  : () async {
+                                      await Clipboard.setData(
+                                        ClipboardData(text: details.url!),
+                                      );
+                                      if (context.mounted) {
+                                        _showMessage('Link copied.');
+                                      }
+                                    },
+                              icon: const Icon(Icons.ios_share_rounded),
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                backgroundColor: AppColors.surface0,
+                                foregroundColor: AppColors.text,
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 18),
+                        ContentOverviewSection(
+                          description: details.description,
+                          status: details.status,
+                          genres: details.genres,
+                          sourceName: extension?.name,
+                          sourceUrl: details.url,
+                          entryCount: details.episodes.length,
+                          isManga: isManga,
+                        ),
+                        const SizedBox(height: 20),
+                        ContentEpisodeSection(
+                          episodes: details.episodes,
+                          isManga: isManga,
+                          onSelect: _openEpisode,
+                        ),
                       ],
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: details.episodes.isEmpty
-                                  ? null
-                                  : canContinue
-                                  ? _openProgress
-                                  : _openFirstEntry,
-                              icon: Icon(
-                                isManga
-                                    ? Icons.menu_book_rounded
-                                    : Icons.play_arrow_rounded,
-                              ),
-                              label: Text(
-                                canContinue
-                                    ? 'Continue'
-                                    : isManga
-                                    ? 'Read now'
-                                    : 'Watch now',
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.mauve,
-                                foregroundColor: AppColors.crust,
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          IconButton(
-                            tooltip: 'Share content link',
-                            onPressed: details.url == null
-                                ? null
-                                : () async {
-                                    await Clipboard.setData(
-                                      ClipboardData(text: details.url!),
-                                    );
-                                    if (context.mounted) {
-                                      _showMessage('Link copied.');
-                                    }
-                                  },
-                            icon: const Icon(Icons.ios_share_rounded),
-                            style: IconButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                              backgroundColor: AppColors.surface0,
-                              foregroundColor: AppColors.text,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      ContentOverviewSection(
-                        description: details.description,
-                        status: details.status,
-                        genres: details.genres,
-                        sourceName: extension?.name,
-                        sourceUrl: details.url,
-                        entryCount: details.episodes.length,
-                        isManga: isManga,
-                      ),
-                      const SizedBox(height: 20),
-                      ContentEpisodeSection(
-                        episodes: details.episodes,
-                        isManga: isManga,
-                        onSelect: _openEpisode,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
