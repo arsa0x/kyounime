@@ -53,7 +53,7 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _initialize() async {
     _playRequestVersion++;
-    _entryController.dispose();
+    _entryController.cancelPendingRequest();
     await _disposeVideoController();
     if (!mounted) return;
 
@@ -124,7 +124,7 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   void dispose() {
     _playRequestVersion++;
-    _entryController.cancelPendingRequest();
+    _entryController.dispose();
     final current = _videoController;
     if (current != null) unawaited(current.dispose());
     super.dispose();
