@@ -59,12 +59,17 @@ class _ReaderPageState extends State<ReaderPage>
     if (!mounted) return;
 
     final args = widget.arguments;
-    final progress = await ContentProgressRepository.instance.getEntry(
-      extensionId: args.extensionId,
-      contentId: args.contentId,
-      entryId: args.chapterId,
-      kind: ProgressKind.read,
-    );
+    ContentProgress? progress;
+    try {
+      progress = await ContentProgressRepository.instance.getEntry(
+        extensionId: args.extensionId,
+        contentId: args.contentId,
+        entryId: args.chapterId,
+        kind: ProgressKind.read,
+      );
+    } catch (_) {
+      progress = null;
+    }
     if (!mounted) return;
 
     if (!_progressReady) {
@@ -92,9 +97,11 @@ class _ReaderPageState extends State<ReaderPage>
   Future<void> _saveReadProgress() async {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
+    if (position.pixels <= 0) return;
     final args = widget.arguments;
-    await ContentProgressRepository.instance.save(
-      ContentProgress(
+    try {
+      await ContentProgressRepository.instance.save(
+        ContentProgress(
         extensionId: args.extensionId,
         contentId: args.contentId,
         entryId: args.chapterId,
@@ -105,9 +112,12 @@ class _ReaderPageState extends State<ReaderPage>
         isCompleted: position.maxScrollExtent > 0 &&
             position.extentAfter <= 80 &&
             position.pixels > 0,
-        updatedAt: DateTime.now(),
-      ),
-    );
+          updatedAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      // Reading should continue even when local progress storage fails.
+    }
   }
 
   @override
