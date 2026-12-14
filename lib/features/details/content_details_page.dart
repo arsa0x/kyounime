@@ -153,7 +153,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
       );
     }
 
-    if (mounted) await _refreshLatestProgress();
+    if (mounted) {
+      await ContentProgressRepository.instance.flush();
+      await _refreshLatestProgress();
+    }
   }
 
   void _showMessage(String message) {
