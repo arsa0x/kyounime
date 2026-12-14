@@ -33,6 +33,7 @@ final class SectionController {
   final Signal<Object?> error = signal(null);
 
   int _requestId = 0;
+  bool _hasInitializedSelection = false;
 
   Future<void> initialize(List<rust.ExtensionInfo> extensions) async {
     sources.value = List.unmodifiable(
@@ -43,9 +44,13 @@ final class SectionController {
       ),
     );
 
-    if (!sources.value.any((source) => source.id == selectedSourceId.value)) {
+    final selectedId = selectedSourceId.value;
+    if (!_hasInitializedSelection ||
+        (selectedId != null &&
+            !sources.value.any((source) => source.id == selectedId))) {
       selectedSourceId.value = sources.value.firstOrNull?.id;
     }
+    _hasInitializedSelection = true;
 
     await loadContent();
   }
