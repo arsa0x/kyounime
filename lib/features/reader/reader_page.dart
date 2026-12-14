@@ -102,16 +102,16 @@ class _ReaderPageState extends State<ReaderPage>
     try {
       await ContentProgressRepository.instance.save(
         ContentProgress(
-        extensionId: args.extensionId,
-        contentId: args.contentId,
-        entryId: args.chapterId,
-        kind: ProgressKind.read,
-        contentTitle: args.contentTitle,
-        entryTitle: args.chapterTitle,
-        scrollOffset: position.pixels,
-        isCompleted: position.maxScrollExtent > 0 &&
-            position.extentAfter <= 80 &&
-            position.pixels > 0,
+          extensionId: args.extensionId,
+          contentId: args.contentId,
+          entryId: args.chapterId,
+          kind: ProgressKind.read,
+          contentTitle: args.contentTitle,
+          entryTitle: args.chapterTitle,
+          scrollOffset: position.pixels,
+          isCompleted: position.maxScrollExtent > 0 &&
+              position.extentAfter <= 80 &&
+              position.pixels > 0,
           updatedAt: DateTime.now(),
         ),
       );
