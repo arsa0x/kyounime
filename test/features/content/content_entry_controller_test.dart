@@ -145,6 +145,20 @@ void main() {
       expect(gateway.sourceRequests, isEmpty);
     });
 
+    test('cancel invalidates an in-flight media resolve', () async {
+      await controller.initialize();
+      final pending = Completer<rust.ResolvedMedia>();
+      gateway.resolveCompleter = pending;
+
+      final request = controller.resolveSource(controller.sources.value.single);
+      controller.cancelPendingRequest();
+      pending.complete(_resolved());
+
+      expect(await request, isNull);
+      expect(controller.isResolving.value, isFalse);
+      expect(controller.resolveError.value, isNull);
+    });
+
     test('dispose invalidates an in-flight media resolve', () async {
       await controller.initialize();
       final pending = Completer<rust.ResolvedMedia>();
