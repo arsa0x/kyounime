@@ -190,6 +190,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
 
           final extension = controller.extension.value;
           final kindLabel = isManga ? 'Manga' : 'Anime';
+          final progress = _latestProgress;
+          final canContinue = progress != null &&
+              !progress.isCompleted &&
+              details.episodes.any((entry) => entry.id == progress.entryId);
 
           return SingleChildScrollView(
             key: PageStorageKey(
@@ -228,8 +232,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                             child: FilledButton.icon(
                               onPressed: details.episodes.isEmpty
                                   ? null
-                                  : _latestProgress != null &&
-                                        !_latestProgress!.isCompleted
+                                  : canContinue
                                   ? _openProgress
                                   : _openFirstEntry,
                               icon: Icon(
@@ -238,8 +241,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                                     : Icons.play_arrow_rounded,
                               ),
                               label: Text(
-                                _latestProgress != null &&
-                                        !_latestProgress!.isCompleted
+                                canContinue
                                     ? 'Continue'
                                     : isManga
                                     ? 'Read now'
