@@ -196,15 +196,15 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     try {
       await ContentProgressRepository.instance.save(
         ContentProgress(
-        extensionId: args.extensionId,
-        contentId: args.contentId,
-        entryId: args.episodeId,
-        kind: ProgressKind.watch,
-        contentTitle: args.contentTitle,
-        entryTitle: args.episodeTitle,
-        positionMs: positionMs,
-        durationMs: durationMs,
-        isCompleted: completed,
+          extensionId: args.extensionId,
+          contentId: args.contentId,
+          entryId: args.episodeId,
+          kind: ProgressKind.watch,
+          contentTitle: args.contentTitle,
+          entryTitle: args.episodeTitle,
+          positionMs: positionMs,
+          durationMs: durationMs,
+          isCompleted: completed,
           updatedAt: DateTime.now(),
         ),
       );
