@@ -22,8 +22,6 @@ abstract interface class ContentGateway {
     required String extensionId,
     required String contentId,
   });
-
-
 }
 
 /// Keeps generated FRB calls behind the core service boundary.
@@ -84,5 +82,4 @@ final class ExtensionServiceContentGateway implements ContentGateway {
     required String extensionId,
     required String contentId,
   }) => service.fetchDetails(extensionId: extensionId, contentId: contentId);
-
 }
