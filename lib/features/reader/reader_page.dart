@@ -72,7 +72,9 @@ class _ReaderPageState extends State<ReaderPage>
         ..removeListener(_onScroll)
         ..dispose();
       _scrollController = ScrollController(
-        initialScrollOffset: progress?.scrollOffset ?? 0,
+        initialScrollOffset: progress == null || progress.isCompleted
+            ? 0
+            : progress.scrollOffset,
       )..addListener(_onScroll);
     }
     setState(() => _progressReady = true);
