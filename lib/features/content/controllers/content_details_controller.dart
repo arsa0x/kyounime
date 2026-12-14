@@ -24,11 +24,22 @@ final class ContentDetailsController {
   final Signal<bool> isLoading = signal(false);
   final Signal<Object?> error = signal(null);
 
+  int _requestVersion = 0;
+  bool _disposed = false;
+
   Future<void> initialize() async {
+    if (_disposed) return;
+
+    final requestVersion = ++_requestVersion;
     isLoading.value = true;
     error.value = null;
+    extension.value = null;
+    details.value = null;
+
     try {
       final installed = await _gateway.listExtensions();
+      if (!_isCurrent(requestVersion)) return;
+
       final matches = installed.where((item) => item.id == extensionId);
       if (matches.isEmpty) {
         throw StateError('Extension "$extensionId" is not installed.');
@@ -40,14 +51,31 @@ final class ContentDetailsController {
         throw StateError('This extension does not provide content details.');
       }
 
-      details.value = await _gateway.fetchDetails(
+      final result = await _gateway.fetchDetails(
         extensionId: extensionId,
         contentId: contentId,
       );
+      if (!_isCurrent(requestVersion)) return;
+
+      details.value = result;
     } catch (cause) {
-      error.value = cause;
+      if (_isCurrent(requestVersion)) error.value = cause;
     } finally {
-      isLoading.value = false;
+      if (_isCurrent(requestVersion)) isLoading.value = false;
     }
+  }
+
+  bool _isCurrent(int requestVersion) =>
+      !_disposed && requestVersion == _requestVersion;
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _requestVersion++;
+
+    extension.dispose();
+    details.dispose();
+    isLoading.dispose();
+    error.dispose();
   }
 }
