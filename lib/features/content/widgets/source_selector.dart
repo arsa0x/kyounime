@@ -30,7 +30,9 @@ class SourceSelector extends StatelessWidget {
           final source = sources[index];
           final selected = selectedSourceId == source.id;
           final name = source.name.trim();
-          final initial = name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
+          final initial = name.isEmpty
+              ? '?'
+              : name.substring(0, 1).toUpperCase();
 
           return _SourceChip(
             label: name,
