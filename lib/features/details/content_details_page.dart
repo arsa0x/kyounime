@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/player/player_page.dart';
+import 'package:kyounime/features/progress/data/content_progress.dart';
+import 'package:kyounime/features/progress/data/content_progress_repository.dart';
 import 'package:kyounime/features/reader/reader_page.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -32,6 +34,7 @@ class ContentDetailsPage extends StatefulWidget {
 
 class _ContentDetailsPageState extends State<ContentDetailsPage> {
   late final ContentDetailsController controller;
+  ContentProgress? _latestProgress;
   bool get isManga => widget.contentKind == rust.ContentKind.manga;
 
   @override
@@ -41,7 +44,26 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
       extensionId: widget.extensionId,
       contentId: widget.contentId,
     );
-    unawaited(controller.initialize());
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    await controller.initialize();
+    await _refreshLatestProgress();
+  }
+
+  Future<void> _refreshLatestProgress() async {
+    try {
+      final progress = await ContentProgressRepository.instance
+          .getLatestForContent(
+            extensionId: widget.extensionId,
+            contentId: widget.contentId,
+            kind: isManga ? ProgressKind.read : ProgressKind.watch,
+          );
+      if (mounted) setState(() => _latestProgress = progress);
+    } catch (_) {
+      if (mounted) setState(() => _latestProgress = null);
+    }
   }
 
   @override
@@ -63,14 +85,30 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
   }
 
   Future<void> _openEpisode(rust.Episode episode) async {
-    if (!mounted) return;
-
-    final details = controller.details.value;
     final entryTitle =
         episode.title ??
         (episode.number == null
             ? (isManga ? 'Chapter' : 'Episode')
             : '${isManga ? 'Chapter' : 'Episode'} ${episode.number}');
+    await _openEntry(entryId: episode.id, entryTitle: entryTitle);
+  }
+
+  Future<void> _openProgress() async {
+    final progress = _latestProgress;
+    if (progress == null) return;
+    await _openEntry(
+      entryId: progress.entryId,
+      entryTitle: progress.entryTitle,
+    );
+  }
+
+  Future<void> _openEntry({
+    required String entryId,
+    required String entryTitle,
+  }) async {
+    if (!mounted) return;
+
+    final details = controller.details.value;
     final contentTitle = details?.title ?? 'Unknown title';
 
     if (isManga) {
@@ -79,7 +117,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
         pathParameters: {
           'extensionId': widget.extensionId,
           'contentId': widget.contentId,
-          'chapterId': episode.id,
+          'chapterId': entryId,
         },
         queryParameters: {
           'contentTitle': contentTitle,
@@ -88,33 +126,34 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
         extra: ReaderRouteArguments(
           extensionId: widget.extensionId,
           contentId: widget.contentId,
-          chapterId: episode.id,
+          chapterId: entryId,
           contentTitle: contentTitle,
           chapterTitle: entryTitle,
         ),
       );
-      return;
+    } else {
+      await context.pushNamed(
+        'player',
+        pathParameters: {
+          'extensionId': widget.extensionId,
+          'contentId': widget.contentId,
+          'episodeId': entryId,
+        },
+        queryParameters: {
+          'contentTitle': contentTitle,
+          'episodeTitle': entryTitle,
+        },
+        extra: PlayerRouteArguments(
+          extensionId: widget.extensionId,
+          contentId: widget.contentId,
+          episodeId: entryId,
+          contentTitle: contentTitle,
+          episodeTitle: entryTitle,
+        ),
+      );
     }
 
-    await context.pushNamed(
-      'player',
-      pathParameters: {
-        'extensionId': widget.extensionId,
-        'contentId': widget.contentId,
-        'episodeId': episode.id,
-      },
-      queryParameters: {
-        'contentTitle': contentTitle,
-        'episodeTitle': entryTitle,
-      },
-      extra: PlayerRouteArguments(
-        extensionId: widget.extensionId,
-        contentId: widget.contentId,
-        episodeId: episode.id,
-        contentTitle: contentTitle,
-        episodeTitle: entryTitle,
-      ),
-    );
+    if (mounted) await _refreshLatestProgress();
   }
 
   void _showMessage(String message) {
@@ -138,7 +177,7 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
             return DetailsFailurePanel(
               message:
                   controller.error.value?.toString() ?? 'Content not found.',
-              onRetry: controller.initialize,
+              onRetry: _initialize,
             );
           }
 
@@ -182,13 +221,23 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                             child: FilledButton.icon(
                               onPressed: details.episodes.isEmpty
                                   ? null
+                                  : _latestProgress != null &&
+                                        !_latestProgress!.isCompleted
+                                  ? _openProgress
                                   : _openFirstEntry,
                               icon: Icon(
                                 isManga
                                     ? Icons.menu_book_rounded
                                     : Icons.play_arrow_rounded,
                               ),
-                              label: Text(isManga ? 'Read now' : 'Watch now'),
+                              label: Text(
+                                _latestProgress != null &&
+                                        !_latestProgress!.isCompleted
+                                    ? 'Continue'
+                                    : isManga
+                                    ? 'Read now'
+                                    : 'Watch now',
+                              ),
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.mauve,
                                 foregroundColor: AppColors.crust,
