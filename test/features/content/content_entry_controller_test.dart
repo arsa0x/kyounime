@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/features/content/data/media_gateway.dart';
@@ -17,6 +19,8 @@ void main() {
         gateway: gateway,
       );
     });
+
+    tearDown(() => controller.dispose());
 
     test('loads media sources for the requested episode', () async {
       await controller.initialize();
@@ -83,6 +87,43 @@ void main() {
       expect(controller.sources.value, isEmpty);
       expect(controller.error.value, isA<StateError>());
     });
+
+    test('cancel invalidates a pending source lookup', () async {
+      final pending = Completer<List<rust.ExtensionInfo>>();
+      gateway.extensionsCompleter = pending;
+
+      final request = controller.initialize();
+      controller.cancelPendingRequest();
+      pending.complete([_extension()]);
+      await request;
+
+      expect(gateway.sourceRequests, isEmpty);
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.sources.value, isEmpty);
+    });
+
+    test('dispose prevents a pending source lookup from continuing', () async {
+      final pending = Completer<List<rust.ExtensionInfo>>();
+      gateway.extensionsCompleter = pending;
+
+      final request = controller.initialize();
+      controller.dispose();
+      pending.complete([_extension()]);
+      await request;
+
+      expect(gateway.sourceRequests, isEmpty);
+    });
+
+    test('dispose invalidates an in-flight media resolve', () async {
+      await controller.initialize();
+      final pending = Completer<rust.ResolvedMedia>();
+      gateway.resolveCompleter = pending;
+
+      final request = controller.resolveSource(controller.sources.value.single);
+      controller.dispose();
+      pending.complete(_resolved());
+      expect(await request, isNull);
+    });
   });
 }
 
@@ -100,10 +141,19 @@ rust.ExtensionInfo _extension({
   allowedOrigins: const [],
 );
 
+rust.ResolvedMedia _resolved() => const rust.ResolvedMedia(
+  url: 'https://cdn.example/resolved.m3u8',
+  label: '1080p',
+  headers: {'referer': 'https://embed.example/'},
+  format: rust.MediaFormat.hls,
+);
+
 final class _FakeGateway implements MediaGateway {
   List<rust.ExtensionInfo> installed = [_extension()];
   Object? sourceError;
   Object? resolveError;
+  Completer<List<rust.ExtensionInfo>>? extensionsCompleter;
+  Completer<rust.ResolvedMedia>? resolveCompleter;
   List<rust.MediaSource> sources = const [
     rust.MediaSource(
       url: 'https://embed.example/e/1',
@@ -115,7 +165,11 @@ final class _FakeGateway implements MediaGateway {
   final List<String> resolveRequests = [];
 
   @override
-  Future<List<rust.ExtensionInfo>> listExtensions() async => installed;
+  Future<List<rust.ExtensionInfo>> listExtensions() async {
+    final completer = extensionsCompleter;
+    if (completer != null) return completer.future;
+    return installed;
+  }
 
   @override
   Future<List<rust.MediaSource>> fetchSources({
@@ -132,11 +186,8 @@ final class _FakeGateway implements MediaGateway {
   Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async {
     resolveRequests.add(source.url);
     if (resolveError case final error?) throw error;
-    return rust.ResolvedMedia(
-      url: 'https://cdn.example/resolved.m3u8',
-      label: source.label,
-      headers: const {'referer': 'https://embed.example/'},
-      format: rust.MediaFormat.hls,
-    );
+    final completer = resolveCompleter;
+    if (completer != null) return completer.future;
+    return _resolved();
   }
 }
