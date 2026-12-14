@@ -12,8 +12,9 @@ class SourceSelector extends StatelessWidget {
   });
 
   final List<rust.ExtensionInfo> sources;
+  /// Null represents the "All Sources" selection.
   final String? selectedSourceId;
-  final ValueChanged<String> onSelect;
+  final ValueChanged<String?> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +24,20 @@ class SourceSelector extends StatelessWidget {
       height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: sources.length,
+        itemCount: sources.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemBuilder: (context, index) {
-          final source = sources[index];
-          final selected = selectedSourceId == source.id;
+          if (index == 0) {
+            return _SourceChip(
+              label: 'All Sources',
+              initial: '*',
+              selected: selectedSourceId == null,
+              onTap: () => onSelect(null),
+            );
+          }
+
+          final source = sources[index - 1];
           final name = source.name.trim();
           final initial = name.isEmpty
               ? '?'
@@ -37,7 +46,7 @@ class SourceSelector extends StatelessWidget {
           return _SourceChip(
             label: name,
             initial: initial,
-            selected: selected,
+            selected: selectedSourceId == source.id,
             onTap: () => onSelect(source.id),
           );
         },
