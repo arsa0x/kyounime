@@ -81,6 +81,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
           'contentId': widget.contentId,
           'chapterId': episode.id,
         },
+        queryParameters: {
+          'contentTitle': contentTitle,
+          'chapterTitle': entryTitle,
+        },
         extra: ReaderRouteArguments(
           extensionId: widget.extensionId,
           contentId: widget.contentId,
@@ -98,6 +102,10 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
         'extensionId': widget.extensionId,
         'contentId': widget.contentId,
         'episodeId': episode.id,
+      },
+      queryParameters: {
+        'contentTitle': contentTitle,
+        'episodeTitle': entryTitle,
       },
       extra: PlayerRouteArguments(
         extensionId: widget.extensionId,
