@@ -166,7 +166,8 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         (positionMs - _lastSavedPositionMs).abs() >= 10000;
     if (!shouldSave) return;
 
-    unawaited(_savePlaybackProgress());
+    _lastSavedPositionMs = positionMs;
+    unawaited(_savePlaybackProgress(force: true));
   }
 
   Future<void> _savePlaybackProgress({bool force = false}) async {
