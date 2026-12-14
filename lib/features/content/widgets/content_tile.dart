@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/extensions/shared/extension_image.dart';
+import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';

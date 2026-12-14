@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/extensions/shared/section_controller.dart';
+import 'package:kyounime/features/content/controllers/section_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
-import 'package:kyounime/features/extensions/shared/extension_image.dart';
+import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';

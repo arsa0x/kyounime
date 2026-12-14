@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kyounime/features/extensions/shared/content_entry_controller.dart';
-import 'package:kyounime/features/extensions/shared/content_gateway.dart';
+import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
+import 'package:kyounime/features/content/data/media_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 void main() {
@@ -100,7 +100,7 @@ rust.ExtensionInfo _extension({
   allowedOrigins: const [],
 );
 
-final class _FakeGateway implements ContentGateway {
+final class _FakeGateway implements MediaGateway {
   List<rust.ExtensionInfo> installed = [_extension()];
   Object? sourceError;
   Object? resolveError;

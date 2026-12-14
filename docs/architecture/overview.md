@@ -50,13 +50,13 @@ The extension CLI uses the same Rust extension engine. It is useful for validati
 | `lib/main.dart` | Initializes Flutter and the application extension service before starting the app. |
 | `lib/app/` | Root application widget, theme configuration, and go_router routes. |
 | `lib/core/extensions/` | Application-level extension service, error mapping, serialized mutations, workspace/editor and Playground service contracts. |
-| `lib/features/home/` | Home source catalog and its Signals controller. |
-| `lib/features/extensions/manager/` | Installed extension management and local ZIP installation. |
-| `lib/features/extensions/catalog/` | Online extension catalog and installation workflow. |
-| `lib/features/extensions/source/` | Browsing content provided by an installed extension. |
-| `lib/features/extensions/details/` | Content details, episodes/chapters, and media selection. |
-| `lib/features/extensions/editor/` | Editing installed extension files. |
-| `lib/features/extensions/shared/` | Gateways shared by extension subfeatures. |
+| `lib/features/anime/`, `lib/features/manga/` | Anime and manga entry pages. Shared content state lives in Content. |
+| `lib/features/content/` | Content controllers, content/media gateways, models, and discovery widgets. |
+| `lib/features/details/` | Content details, episodes and chapters. |
+| `lib/features/sources/manager/` | Installed extension management and local ZIP installation. |
+| `lib/features/sources/catalog/` | Online extension catalog and installation workflow. |
+| `lib/features/sources/browse/` | Browsing content provided by an installed extension. |
+| `lib/features/sources/editor/` | Editing installed extension files. |
 | `lib/features/player/` | In-app media playback. |
 | `lib/features/playground/` | Developer Playground controller and UI entry point. |
 | `lib/features/bookmarks/`, `lib/features/settings/` | Bookmark and settings features. |
@@ -78,7 +78,7 @@ The service is a process-wide singleton. Its initialization is single-flight: co
 
 `ExtensionService` is the Dart boundary around generated Rust functions. It handles initialization, converts structured Rust extension errors into `ExtensionFailure`, and serializes registry mutations such as install, uninstall, and rescan.
 
-Feature code should depend on a feature-facing gateway rather than directly invoking generated FRB functions. For example, `ContentGateway` exposes extension listing and content operations to Home, Content Source, and Content Details controllers.
+Feature code should depend on a feature-facing gateway rather than directly invoking generated FRB functions. For example, `ContentGateway` exposes content discovery and details operations, while `MediaGateway` owns episode/chapter source discovery and media resolution.
 
 Keep these responsibilities separate:
 

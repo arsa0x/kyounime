@@ -2,7 +2,7 @@ import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
-import 'content_gateway.dart';
+import 'package:kyounime/features/content/data/media_gateway.dart';
 
 /// Owns the media request for one episode or chapter.
 ///
@@ -13,14 +13,14 @@ final class ContentEntryController {
     required this.extensionId,
     required this.contentId,
     required this.episodeId,
-    ContentGateway? gateway,
+    MediaGateway? gateway,
   }) : _gateway =
-           gateway ?? ExtensionServiceContentGateway(ExtensionService.instance);
+           gateway ?? ExtensionServiceMediaGateway(ExtensionService.instance);
 
   final String extensionId;
   final String contentId;
   final String episodeId;
-  final ContentGateway _gateway;
+  final MediaGateway _gateway;
 
   final Signal<List<rust.MediaSource>> sources = signal([]);
   final Signal<bool> isLoading = signal(false);

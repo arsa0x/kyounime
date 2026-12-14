@@ -2,7 +2,7 @@ import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
-import '../shared/content_gateway.dart';
+import 'package:kyounime/features/content/data/content_gateway.dart';
 
 /// State for browsing one installed extension as a content source.
 final class ContentSourceController {

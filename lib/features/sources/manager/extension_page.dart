@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/extensions/manager/extension_explore_card.dart';
-import 'package:kyounime/features/extensions/manager/extension_installed_tile.dart';
-import 'package:kyounime/features/extensions/manager/extension_message_panel.dart';
+import 'package:kyounime/features/sources/manager/extension_explore_card.dart';
+import 'package:kyounime/features/sources/manager/extension_installed_tile.dart';
+import 'package:kyounime/features/sources/manager/extension_message_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals_flutter.dart';

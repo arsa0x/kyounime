@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kyounime/features/extensions/shared/content_gateway.dart';
-import 'package:kyounime/features/extensions/source/content_source_controller.dart';
+import 'package:kyounime/features/content/data/content_gateway.dart';
+import 'package:kyounime/features/sources/browse/content_source_controller.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 void main() {

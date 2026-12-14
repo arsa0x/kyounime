@@ -1,4 +1,5 @@
-import 'package:kyounime/features/extensions/shared/content_gateway.dart';
+import 'package:kyounime/features/content/data/content_gateway.dart';
+import 'package:kyounime/features/content/models/section_entry.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
@@ -13,12 +14,6 @@ extension SectionTypeX on SectionType {
   };
 }
 
-final class SectionEntry {
-  const SectionEntry({required this.extension, required this.content});
-
-  final rust.ExtensionInfo extension;
-  final rust.ContentSummary content;
-}
 
 final class SectionController {
   SectionController(

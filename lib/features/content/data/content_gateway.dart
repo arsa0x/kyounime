@@ -92,18 +92,4 @@ final class ExtensionServiceContentGateway implements ContentGateway {
     required String contentId,
   }) => service.fetchDetails(extensionId: extensionId, contentId: contentId);
 
-  @override
-  Future<List<rust.MediaSource>> fetchSources({
-    required String extensionId,
-    required String contentId,
-    required String episodeId,
-  }) => service.fetchSources(
-    extensionId: extensionId,
-    contentId: contentId,
-    episodeId: episodeId,
-  );
-
-  @override
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) =>
-      service.resolveMedia(source);
 }

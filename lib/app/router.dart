@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:kyounime/features/bookmarks/bookmark_page.dart';
-import 'package:kyounime/features/extensions/catalog/extension_catalog_page.dart';
-import 'package:kyounime/features/extensions/manager/extension_page.dart';
-import 'package:kyounime/features/extensions/source/content_source_page.dart';
-import 'package:kyounime/features/extensions/details/content_details_page.dart';
+import 'package:kyounime/features/sources/catalog/extension_catalog_page.dart';
+import 'package:kyounime/features/sources/manager/extension_page.dart';
+import 'package:kyounime/features/sources/browse/content_source_page.dart';
+import 'package:kyounime/features/details/content_details_page.dart';
 import 'package:kyounime/features/player/player_page.dart';
 import 'package:kyounime/features/reader/reader_page.dart';
-import 'package:kyounime/features/extensions/editor/extension_editor_page.dart';
+import 'package:kyounime/features/sources/editor/extension_editor_page.dart';
 import 'package:kyounime/features/more/more_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();

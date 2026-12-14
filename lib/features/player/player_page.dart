@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:kyounime/features/extensions/shared/content_entry_controller.dart';
+import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
