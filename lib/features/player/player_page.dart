@@ -134,12 +134,17 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     VideoPlayerController controller,
   ) async {
     final args = widget.arguments;
-    final progress = await ContentProgressRepository.instance.getEntry(
-      extensionId: args.extensionId,
-      contentId: args.contentId,
-      entryId: args.episodeId,
-      kind: ProgressKind.watch,
-    );
+    ContentProgress? progress;
+    try {
+      progress = await ContentProgressRepository.instance.getEntry(
+        extensionId: args.extensionId,
+        contentId: args.contentId,
+        entryId: args.episodeId,
+        kind: ProgressKind.watch,
+      );
+    } catch (_) {
+      return;
+    }
     if (!mounted || !identical(_videoController, controller)) return;
 
     final durationMs = controller.value.duration.inMilliseconds;
@@ -161,6 +166,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
 
     final value = controller.value;
     final positionMs = value.position.inMilliseconds;
+    if (positionMs <= 0 && !value.isCompleted) return;
     final shouldSave = value.isCompleted ||
         !value.isPlaying ||
         (positionMs - _lastSavedPositionMs).abs() >= 10000;
@@ -177,6 +183,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     final value = controller.value;
     final positionMs = value.position.inMilliseconds;
     final durationMs = value.duration.inMilliseconds;
+    if (positionMs <= 0 && !value.isCompleted) return;
     if (!force &&
         (positionMs - _lastSavedPositionMs).abs() < 10000 &&
         !value.isCompleted) {
@@ -186,8 +193,9 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     final args = widget.arguments;
     final completed = value.isCompleted ||
         (durationMs > 0 && positionMs / durationMs >= 0.9);
-    await ContentProgressRepository.instance.save(
-      ContentProgress(
+    try {
+      await ContentProgressRepository.instance.save(
+        ContentProgress(
         extensionId: args.extensionId,
         contentId: args.contentId,
         entryId: args.episodeId,
@@ -197,10 +205,13 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         positionMs: positionMs,
         durationMs: durationMs,
         isCompleted: completed,
-        updatedAt: DateTime.now(),
-      ),
-    );
-    _lastSavedPositionMs = positionMs;
+          updatedAt: DateTime.now(),
+        ),
+      );
+      _lastSavedPositionMs = positionMs;
+    } catch (_) {
+      // Playback should continue even when local progress storage fails.
+    }
   }
 
   @override
