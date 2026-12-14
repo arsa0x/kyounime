@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
+import 'package:kyounime/features/progress/data/content_progress.dart';
+import 'package:kyounime/features/progress/data/content_progress_repository.dart';
 import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,23 +33,99 @@ class ReaderPage extends StatefulWidget {
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
-class _ReaderPageState extends State<ReaderPage> {
+class _ReaderPageState extends State<ReaderPage>
+    with WidgetsBindingObserver {
   late final ContentEntryController _entryController;
+  late ScrollController _scrollController;
+  Timer? _progressDebounce;
+  bool _progressReady = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scrollController = ScrollController()..addListener(_onScroll);
     final args = widget.arguments;
     _entryController = ContentEntryController(
       extensionId: args.extensionId,
       contentId: args.contentId,
       episodeId: args.chapterId,
     );
-    unawaited(_entryController.initialize());
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    await _entryController.initialize();
+    if (!mounted) return;
+
+    final args = widget.arguments;
+    final progress = await ContentProgressRepository.instance.getEntry(
+      extensionId: args.extensionId,
+      contentId: args.contentId,
+      entryId: args.chapterId,
+      kind: ProgressKind.read,
+    );
+    if (!mounted) return;
+
+    if (!_progressReady) {
+      _scrollController
+        ..removeListener(_onScroll)
+        ..dispose();
+      _scrollController = ScrollController(
+        initialScrollOffset: progress?.scrollOffset ?? 0,
+      )..addListener(_onScroll);
+    }
+    setState(() => _progressReady = true);
+  }
+
+  void _onScroll() {
+    if (!_progressReady || !_scrollController.hasClients) return;
+    _progressDebounce?.cancel();
+    _progressDebounce = Timer(
+      const Duration(seconds: 1),
+      () => unawaited(_saveReadProgress()),
+    );
+  }
+
+  Future<void> _saveReadProgress() async {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    final args = widget.arguments;
+    await ContentProgressRepository.instance.save(
+      ContentProgress(
+        extensionId: args.extensionId,
+        contentId: args.contentId,
+        entryId: args.chapterId,
+        kind: ProgressKind.read,
+        contentTitle: args.contentTitle,
+        entryTitle: args.chapterTitle,
+        scrollOffset: position.pixels,
+        isCompleted: position.maxScrollExtent > 0 &&
+            position.extentAfter <= 80 &&
+            position.pixels > 0,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _progressDebounce?.cancel();
+      unawaited(_saveReadProgress());
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _progressDebounce?.cancel();
+    unawaited(_saveReadProgress());
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
     _entryController.dispose();
     super.dispose();
   }
@@ -77,23 +155,27 @@ class _ReaderPageState extends State<ReaderPage> {
       body: SignalBuilder(
         builder: (context) {
           final sources = _entryController.sources.value;
+          if (!_progressReady) {
+            return const Center(child: CircularProgressIndicator());
+          }
           if (_entryController.isLoading.value && sources.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
           if (_entryController.error.value != null && sources.isEmpty) {
             return _ReaderFailureView(
               message: _entryController.error.value.toString(),
-              onRetry: _entryController.initialize,
+              onRetry: _initialize,
             );
           }
           if (sources.isEmpty) {
             return _ReaderFailureView(
               message: 'No chapter pages were returned by this source.',
-              onRetry: _entryController.initialize,
+              onRetry: _initialize,
             );
           }
 
           return ListView.builder(
+            controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
             itemCount: sources.length,
             itemBuilder: (context, index) {
