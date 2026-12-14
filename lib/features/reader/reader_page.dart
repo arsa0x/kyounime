@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
+import 'package:kyounime/features/progress/data/content_progress.dart';
+import 'package:kyounime/features/progress/data/content_progress_repository.dart';
 import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,23 +33,135 @@ class ReaderPage extends StatefulWidget {
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
-class _ReaderPageState extends State<ReaderPage> {
+class _ReaderPageState extends State<ReaderPage>
+    with WidgetsBindingObserver {
   late final ContentEntryController _entryController;
+  late ScrollController _scrollController;
+  Timer? _progressDebounce;
+  bool _progressReady = false;
+  double? _pendingRestoreOffset;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scrollController = ScrollController()..addListener(_onScroll);
     final args = widget.arguments;
     _entryController = ContentEntryController(
       extensionId: args.extensionId,
       contentId: args.contentId,
       episodeId: args.chapterId,
     );
-    unawaited(_entryController.initialize());
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    await _entryController.initialize();
+    if (!mounted) return;
+
+    final args = widget.arguments;
+    ContentProgress? progress;
+    try {
+      progress = await ContentProgressRepository.instance.getEntry(
+        extensionId: args.extensionId,
+        contentId: args.contentId,
+        entryId: args.chapterId,
+        kind: ProgressKind.read,
+      );
+    } catch (_) {
+      progress = null;
+    }
+    if (!mounted) return;
+
+    if (!_progressReady) {
+      final restoreOffset = progress == null || progress.isCompleted
+          ? 0.0
+          : progress.scrollOffset;
+      _pendingRestoreOffset = restoreOffset > 0 ? restoreOffset : null;
+      _scrollController
+        ..removeListener(_onScroll)
+        ..dispose();
+      _scrollController = ScrollController(
+        initialScrollOffset: restoreOffset,
+      )..addListener(_onScroll);
+    }
+    setState(() => _progressReady = true);
+  }
+
+  bool _handleScrollMetrics(ScrollMetricsNotification notification) {
+    final target = _pendingRestoreOffset;
+    if (target == null || !_scrollController.hasClients) return false;
+
+    final maxExtent = notification.metrics.maxScrollExtent;
+    final nextOffset = target.clamp(0.0, maxExtent).toDouble();
+    if ((notification.metrics.pixels - nextOffset).abs() > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scrollController.hasClients) return;
+        final bounded = target
+            .clamp(0.0, _scrollController.position.maxScrollExtent)
+            .toDouble();
+        if ((_scrollController.position.pixels - bounded).abs() > 1) {
+          _scrollController.jumpTo(bounded);
+        }
+      });
+    }
+    if (maxExtent >= target) _pendingRestoreOffset = null;
+    return false;
+  }
+
+  void _onScroll() {
+    if (!_progressReady || !_scrollController.hasClients) return;
+    _progressDebounce?.cancel();
+    _progressDebounce = Timer(
+      const Duration(seconds: 1),
+      () => unawaited(_saveReadProgress()),
+    );
+  }
+
+  Future<void> _saveReadProgress() async {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels <= 0) return;
+    final args = widget.arguments;
+    try {
+      await ContentProgressRepository.instance.save(
+        ContentProgress(
+          extensionId: args.extensionId,
+          contentId: args.contentId,
+          entryId: args.chapterId,
+          kind: ProgressKind.read,
+          contentTitle: args.contentTitle,
+          entryTitle: args.chapterTitle,
+          scrollOffset: position.pixels,
+          isCompleted: position.maxScrollExtent > 0 &&
+              position.extentAfter <= 80 &&
+              position.pixels > 0,
+          updatedAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      // Reading should continue even when local progress storage fails.
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _progressDebounce?.cancel();
+      unawaited(_saveReadProgress());
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _progressDebounce?.cancel();
+    unawaited(_saveReadProgress());
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
     _entryController.dispose();
     super.dispose();
   }
@@ -77,74 +191,82 @@ class _ReaderPageState extends State<ReaderPage> {
       body: SignalBuilder(
         builder: (context) {
           final sources = _entryController.sources.value;
+          if (!_progressReady) {
+            return const Center(child: CircularProgressIndicator());
+          }
           if (_entryController.isLoading.value && sources.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
           if (_entryController.error.value != null && sources.isEmpty) {
             return _ReaderFailureView(
               message: _entryController.error.value.toString(),
-              onRetry: _entryController.initialize,
+              onRetry: _initialize,
             );
           }
           if (sources.isEmpty) {
             return _ReaderFailureView(
               message: 'No chapter pages were returned by this source.',
-              onRetry: _entryController.initialize,
+              onRetry: _initialize,
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-            itemCount: sources.length,
-            itemBuilder: (context, index) {
-              final source = sources[index];
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                    child: Text(
-                      source.label ?? 'Page ${index + 1} of ${sources.length}',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: AppColors.overlay1),
-                    ),
-                  ),
-                  ExtensionImage(
-                    extensionId: args.extensionId,
-                    url: source.url,
-                    headers: source.headers,
-                    width: double.infinity,
-                    fit: BoxFit.fitWidth,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const SizedBox(
-                        height: 260,
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(18),
-                      color: AppColors.mantle,
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.broken_image_outlined,
-                            color: AppColors.overlay1,
-                            size: 30,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Unable to load page ${index + 1}.',
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+          return NotificationListener<ScrollMetricsNotification>(
+            onNotification: _handleScrollMetrics,
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+              itemCount: sources.length,
+              itemBuilder: (context, index) {
+                final source = sources[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                      child: Text(
+                        source.label ??
+                            'Page ${index + 1} of ${sources.length}',
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: AppColors.overlay1),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                    ExtensionImage(
+                      extensionId: args.extensionId,
+                      url: source.url,
+                      headers: source.headers,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const SizedBox(
+                          height: 260,
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.all(18),
+                        color: AppColors.mantle,
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.broken_image_outlined,
+                              color: AppColors.overlay1,
+                              size: 30,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Unable to load page ${index + 1}.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           );
         },
       ),
