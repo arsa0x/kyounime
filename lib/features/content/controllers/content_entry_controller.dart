@@ -30,8 +30,11 @@ final class ContentEntryController {
   final Signal<Object?> resolveError = signal(null);
 
   int _requestVersion = 0;
+  bool _disposed = false;
 
   Future<void> initialize() async {
+    if (_disposed) return;
+
     final requestVersion = ++_requestVersion;
     isLoading.value = true;
     error.value = null;
@@ -41,7 +44,7 @@ final class ContentEntryController {
 
     try {
       final extensions = await _gateway.listExtensions();
-      if (requestVersion != _requestVersion) return;
+      if (!_isCurrent(requestVersion)) return;
 
       final matches = extensions.where((item) => item.id == extensionId);
       if (matches.isEmpty) {
@@ -56,20 +59,21 @@ final class ContentEntryController {
         contentId: contentId,
         episodeId: episodeId,
       );
-      if (requestVersion != _requestVersion) return;
+      if (!_isCurrent(requestVersion)) return;
+
       sources.value = List.unmodifiable(result);
       if (result.isEmpty) {
         throw StateError('No media sources were returned for this entry.');
       }
     } catch (cause) {
-      if (requestVersion == _requestVersion) error.value = cause;
+      if (_isCurrent(requestVersion)) error.value = cause;
     } finally {
-      if (requestVersion == _requestVersion) isLoading.value = false;
+      if (_isCurrent(requestVersion)) isLoading.value = false;
     }
   }
 
   Future<rust.ResolvedMedia?> resolveSource(rust.MediaSource source) async {
-    if (isResolving.value) return null;
+    if (_disposed || isResolving.value) return null;
 
     final requestVersion = ++_requestVersion;
     selectedSource.value = source;
@@ -78,19 +82,37 @@ final class ContentEntryController {
 
     try {
       final resolved = await _gateway.resolveMedia(source);
-      if (requestVersion != _requestVersion) return null;
+      if (!_isCurrent(requestVersion)) return null;
       return resolved;
     } catch (cause) {
-      if (requestVersion == _requestVersion) resolveError.value = cause;
+      if (_isCurrent(requestVersion)) resolveError.value = cause;
       return null;
     } finally {
-      if (requestVersion == _requestVersion) isResolving.value = false;
+      if (_isCurrent(requestVersion)) isResolving.value = false;
     }
   }
 
+  /// Invalidates any in-flight load or resolve without disposing this controller.
   void cancelPendingRequest() {
+    if (_disposed) return;
     _requestVersion++;
     isLoading.value = false;
     isResolving.value = false;
+  }
+
+  bool _isCurrent(int requestVersion) =>
+      !_disposed && requestVersion == _requestVersion;
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _requestVersion++;
+
+    sources.dispose();
+    isLoading.dispose();
+    error.dispose();
+    selectedSource.dispose();
+    isResolving.dispose();
+    resolveError.dispose();
   }
 }

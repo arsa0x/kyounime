@@ -44,6 +44,12 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
     unawaited(controller.initialize());
   }
 
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   Future<void> _openFirstEntry() async {
     final entries =
         controller.details.value?.episodes ?? const <rust.Episode>[];

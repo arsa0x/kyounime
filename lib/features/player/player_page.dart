@@ -124,7 +124,7 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   void dispose() {
     _playRequestVersion++;
-    _entryController.cancelPendingRequest();
+    _entryController.dispose();
     final current = _videoController;
     if (current != null) unawaited(current.dispose());
     super.dispose();

@@ -48,7 +48,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
   @override
   void dispose() {
-    _entryController.cancelPendingRequest();
+    _entryController.dispose();
     super.dispose();
   }
 
