@@ -99,41 +99,45 @@ final appRouter = GoRouter(
       builder: (context, state) => Container(),
     ),
     GoRoute(
-      path: '/player',
+      path: '/player/:extensionId/:contentId/:episodeId',
       name: 'player',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) {
-        final arguments = state.extra;
-        if (arguments is! PlayerRouteArguments) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Player')),
-            body: const Center(
-              child: Text(
-                'Playback session is unavailable. Open an episode again.',
-              ),
-            ),
-          );
-        }
-        return PlayerPage(arguments: arguments);
+        final previous = state.extra;
+        return PlayerPage(
+          arguments: PlayerRouteArguments(
+            extensionId: state.pathParameters['extensionId']!,
+            contentId: state.pathParameters['contentId']!,
+            episodeId: state.pathParameters['episodeId']!,
+            contentTitle: previous is PlayerRouteArguments
+                ? previous.contentTitle
+                : state.pathParameters['contentId']!,
+            episodeTitle: previous is PlayerRouteArguments
+                ? previous.episodeTitle
+                : state.pathParameters['episodeId']!,
+          ),
+        );
       },
     ),
     GoRoute(
-      path: '/reader',
+      path: '/reader/:extensionId/:contentId/:chapterId',
       name: 'reader',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) {
-        final arguments = state.extra;
-        if (arguments is! ReaderRouteArguments) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Reader')),
-            body: const Center(
-              child: Text(
-                'Reading session is unavailable. Open a chapter again.',
-              ),
-            ),
-          );
-        }
-        return ReaderPage(arguments: arguments);
+        final previous = state.extra;
+        return ReaderPage(
+          arguments: ReaderRouteArguments(
+            extensionId: state.pathParameters['extensionId']!,
+            contentId: state.pathParameters['contentId']!,
+            chapterId: state.pathParameters['chapterId']!,
+            contentTitle: previous is ReaderRouteArguments
+                ? previous.contentTitle
+                : state.pathParameters['contentId']!,
+            chapterTitle: previous is ReaderRouteArguments
+                ? previous.chapterTitle
+                : state.pathParameters['chapterId']!,
+          ),
+        );
       },
     ),
     GoRoute(
