@@ -58,6 +58,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
   Future<void> _initialize() async {
     _playRequestVersion++;
     _entryController.cancelPendingRequest();
+    await _savePlaybackProgress(force: true);
     await _disposeVideoController();
     if (!mounted) return;
 
@@ -73,6 +74,8 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
 
   Future<void> _playSource(rust.MediaSource source, int index) async {
     final requestVersion = ++_playRequestVersion;
+    await _savePlaybackProgress(force: true);
+    if (!mounted || requestVersion != _playRequestVersion) return;
     final previous = _videoController;
     setState(() {
       _selectedSourceIndex = index;
@@ -163,7 +166,6 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         (positionMs - _lastSavedPositionMs).abs() >= 10000;
     if (!shouldSave) return;
 
-    _lastSavedPositionMs = positionMs;
     unawaited(_savePlaybackProgress());
   }
 
