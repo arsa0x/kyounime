@@ -88,6 +88,37 @@ void main() {
       expect(controller.error.value, isA<StateError>());
     });
 
+    test('ignores an older source lookup that completes last', () async {
+      final older = Completer<List<rust.MediaSource>>();
+      final newer = Completer<List<rust.MediaSource>>();
+      gateway.pendingSources.addAll([older, newer]);
+
+      final olderRequest = controller.initialize();
+      final newerRequest = controller.initialize();
+
+      await Future<void>.delayed(Duration.zero);
+      newer.complete([
+        const rust.MediaSource(
+          url: 'https://embed.example/new',
+          label: 'New',
+          headers: {},
+        ),
+      ]);
+      await newerRequest;
+      older.complete([
+        const rust.MediaSource(
+          url: 'https://embed.example/old',
+          label: 'Old',
+          headers: {},
+        ),
+      ]);
+      await olderRequest;
+
+      expect(controller.sources.value.single.url, 'https://embed.example/new');
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.error.value, isNull);
+    });
+
     test('cancel invalidates a pending source lookup', () async {
       final pending = Completer<List<rust.ExtensionInfo>>();
       gateway.extensionsCompleter = pending;
@@ -153,6 +184,7 @@ final class _FakeGateway implements MediaGateway {
   Object? sourceError;
   Object? resolveError;
   Completer<List<rust.ExtensionInfo>>? extensionsCompleter;
+  final List<Completer<List<rust.MediaSource>>> pendingSources = [];
   Completer<rust.ResolvedMedia>? resolveCompleter;
   List<rust.MediaSource> sources = const [
     rust.MediaSource(
@@ -179,6 +211,7 @@ final class _FakeGateway implements MediaGateway {
   }) async {
     sourceRequests.add(episodeId);
     if (sourceError case final error?) throw error;
+    if (pendingSources.isNotEmpty) return pendingSources.removeAt(0).future;
     return sources;
   }
 
