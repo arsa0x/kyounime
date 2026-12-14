@@ -60,6 +60,8 @@ void main() {
       gateway.pendingDetails.addAll([older, newer]);
 
       final olderRequest = controller.initialize();
+      // Let the first request pass listExtensions() and enter fetchDetails().
+      await Future<void>.delayed(Duration.zero);
       final newerRequest = controller.initialize();
 
       await Future<void>.delayed(Duration.zero);
