@@ -17,21 +17,21 @@ void main() {
       );
     });
 
-    test('loads trending entries from all installed anime sources', () async {
+    test('loads trending entries from the first source by default', () async {
       await controller.initialize();
 
-      expect(controller.trending.items.value, hasLength(2));
+      expect(controller.trending.items.value, hasLength(1));
 
       expect(
         controller.trending.items.value.map((entry) => entry.extension.id),
-        ['alpha', 'beta'],
+        ['alpha'],
       );
 
       expect(
         gateway.sectionCalls
             .where((call) => call.capability == rust.CapabilityKind.trending)
             .map((call) => call.extensionId),
-        ['alpha', 'beta'],
+        ['alpha'],
       );
     });
 
@@ -61,8 +61,53 @@ void main() {
         (call) => call.capability == rust.CapabilityKind.trending,
       );
 
-      expect(calls.map((call) => call.extensionId), ['alpha', 'beta', 'beta']);
+      expect(calls.map((call) => call.extensionId), ['alpha', 'beta']);
       expect(controller.trending.items.value.single.extension.id, 'beta');
+    });
+
+
+    test('selecting all sources loads every supported source', () async {
+      await controller.initialize();
+
+      await controller.trending.selectSource(null);
+
+      expect(controller.trending.selectedSourceId.value, isNull);
+      expect(
+        controller.trending.items.value.map((entry) => entry.extension.id),
+        ['alpha', 'beta'],
+      );
+    });
+
+    test('refresh preserves the active source selection', () async {
+      await controller.initialize();
+      await controller.trending.selectSource('beta');
+
+      await controller.trending.refresh();
+
+      expect(controller.trending.selectedSourceId.value, 'beta');
+      expect(
+        controller.trending.items.value.map((entry) => entry.extension.id),
+        ['beta'],
+      );
+      expect(
+        gateway.sectionCalls
+            .where((call) => call.capability == rust.CapabilityKind.trending)
+            .map((call) => call.extensionId),
+        ['alpha', 'beta', 'beta'],
+      );
+    });
+
+    test('refresh preserves the all-sources selection', () async {
+      await controller.initialize();
+      await controller.trending.selectSource(null);
+
+      await controller.trending.refresh();
+
+      expect(controller.trending.selectedSourceId.value, isNull);
+      expect(
+        controller.trending.items.value.map((entry) => entry.extension.id),
+        ['alpha', 'beta'],
+      );
     });
 
     //     test('search only calls sources that declare search capability', () async {
