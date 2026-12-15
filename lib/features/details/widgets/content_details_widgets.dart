@@ -112,16 +112,10 @@ class ContentDetailsHero extends StatelessWidget {
           right: 0,
           child: _DetailsAppBar(
             onBack: () => context.pop(),
-            onBookmark: () {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('Bookmark saving is not available yet.'),
-                  ),
-                );
-            },
-          ),
+            onBookmark: onBookmark,
+            isBookmarked: isBookmarked,
+            isBookmarkLoading: isBookmarkLoading,
+          
         ),
         Positioned(
           left: 18,
