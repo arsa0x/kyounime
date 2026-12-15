@@ -41,6 +41,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
   int _selectedSourceIndex = 0;
   int _playRequestVersion = 0;
   int _lastSavedPositionMs = 0;
+  bool _wasPlaying = false;
 
   @override
   void initState() {
@@ -167,9 +168,11 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     final value = controller.value;
     final positionMs = value.position.inMilliseconds;
     if (positionMs <= 0 && !value.isCompleted) return;
+    final wasPlaying = _wasPlaying;
+    _wasPlaying = value.isPlaying;
     final shouldSave =
-        value.isCompleted ||
-        !value.isPlaying ||
+        (value.isCompleted && positionMs != _lastSavedPositionMs) ||
+        (wasPlaying && !value.isPlaying) ||
         (positionMs - _lastSavedPositionMs).abs() >= 10000;
     if (!shouldSave) return;
 
@@ -206,7 +209,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
           positionMs: positionMs,
           durationMs: durationMs,
           isCompleted: completed,
-          updatedAt: DateTime.now(),
+          updatedAt: DateTime.now().toUtc(),
         ),
       );
       _lastSavedPositionMs = positionMs;
