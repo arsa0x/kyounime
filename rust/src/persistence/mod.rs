@@ -127,3 +127,79 @@ impl Persistence {
         Ok(())
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use tempfile::tempdir;
+
+    use super::Persistence;
+
+    #[test]
+    fn fresh_database_applies_initial_migration() {
+        let directory = tempdir().expect("temporary directory should be created");
+        let path = directory.path().join("kyounime.db");
+        let database = Persistence::open(&path).expect("database should initialize");
+
+        database
+            .set_preference("startup", "ready")
+            .expect("initial schema should be available");
+
+        assert_eq!(
+            database
+                .get_preference("startup")
+                .expect("preference should be readable"),
+            Some("ready".to_owned())
+        );
+
+        let versions = database
+            .db
+            .query("SELECT version FROM schema_migrations", ())
+            .expect("migration history should be queryable");
+        assert_eq!(versions.len(), 1);
+        assert_eq!(
+            versions[0]
+                .as_ref()
+                .expect("migration row should be valid")
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            1
+        );
+    }
+
+    #[test]
+    fn reopening_database_preserves_values_and_does_not_reapply_migration() {
+        let directory = tempdir().expect("temporary directory should be created");
+        let path = directory.path().join("kyounime.db");
+
+        {
+            let database = Persistence::open(&path).expect("database should initialize");
+            database
+                .set_preference("source.anime.trending", "otakudesu")
+                .expect("source preference should be stored");
+        }
+
+        let reopened = Persistence::open(&path).expect("existing database should reopen");
+
+        assert_eq!(
+            reopened
+                .get_preference("source.anime.trending")
+                .expect("stored preference should be readable"),
+            Some("otakudesu".to_owned())
+        );
+
+        let versions = reopened
+            .db
+            .query("SELECT version FROM schema_migrations", ())
+            .expect("migration history should be queryable");
+        assert_eq!(versions.len(), 1);
+        assert_eq!(
+            versions[0]
+                .as_ref()
+                .expect("migration row should be valid")
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            1
+        );
+    }
+}
