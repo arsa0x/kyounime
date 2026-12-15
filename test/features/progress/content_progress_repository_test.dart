@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyounime/features/progress/data/content_progress.dart';
 import 'package:kyounime/features/progress/data/content_progress_repository.dart';
@@ -56,23 +53,12 @@ final class MemoryProgressStore implements ContentProgressStore {
 }
 
 void main() {
-  late Directory directory;
-  late File legacyFile;
   late MemoryProgressStore store;
   late ContentProgressRepository repository;
 
-  setUp(() async {
-    directory = await Directory.systemTemp.createTemp('kyounime-progress-');
-    legacyFile = File('${directory.path}/progress/content_progress.json');
+  setUp(() {
     store = MemoryProgressStore();
-    repository = ContentProgressRepository(
-      store: store,
-      directoryProvider: () async => directory,
-    );
-  });
-
-  tearDown(() async {
-    await directory.delete(recursive: true);
+    repository = ContentProgressRepository(store: store);
   });
 
   ContentProgress record({
@@ -192,57 +178,5 @@ void main() {
       ),
       isNotNull,
     );
-  });
-
-  test(
-    'imports legacy JSON and renames it only after successful import',
-    () async {
-      await legacyFile.parent.create(recursive: true);
-      await legacyFile.writeAsString(jsonEncode([record().toJson()]));
-
-      final restored = await repository.getEntry(
-        extensionId: 'source-a',
-        contentId: 'anime-a',
-        entryId: 'episode-1',
-        kind: ProgressKind.watch,
-      );
-
-      expect(restored?.positionMs, 12000);
-      expect(await legacyFile.exists(), isFalse);
-      expect(await File('${legacyFile.path}.migrated').exists(), isTrue);
-    },
-  );
-
-  test('does not overwrite newer database progress with legacy data', () async {
-    await legacyFile.parent.create(recursive: true);
-    await legacyFile.writeAsString(jsonEncode([record().toJson()]));
-    await store.save(
-      record(positionMs: 50000, updatedAt: DateTime.utc(2026, 12, 16)),
-    );
-
-    final restored = await repository.getEntry(
-      extensionId: 'source-a',
-      contentId: 'anime-a',
-      entryId: 'episode-1',
-      kind: ProgressKind.watch,
-    );
-
-    expect(restored?.positionMs, 50000);
-  });
-
-  test('keeps legacy file when import fails', () async {
-    await legacyFile.parent.create(recursive: true);
-    await legacyFile.writeAsString('{invalid');
-
-    await expectLater(
-      repository.getEntry(
-        extensionId: 'source-a',
-        contentId: 'anime-a',
-        entryId: 'episode-1',
-        kind: ProgressKind.watch,
-      ),
-      throwsFormatException,
-    );
-    expect(await legacyFile.exists(), isTrue);
   });
 }
