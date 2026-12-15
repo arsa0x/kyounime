@@ -1,13 +1,20 @@
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
+import 'package:kyounime/features/content/data/source_selection_store.dart';
 import 'package:kyounime/features/content/controllers/section_controller.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
 
 final class ContentController {
-  ContentController({required this.contentKind, ContentGateway? gateway})
-    : _gateway =
-          gateway ?? ExtensionServiceContentGateway(ExtensionService.instance) {
+  ContentController({
+    required this.contentKind,
+    ContentGateway? gateway,
+    SourceSelectionStore? selectionStore,
+  }) : _gateway =
+           gateway ?? ExtensionServiceContentGateway(ExtensionService.instance),
+       _selectionStore =
+           selectionStore ??
+           ExtensionServiceSourceSelectionStore(ExtensionService.instance) {
     trending = _createSection(SectionType.trending);
     ongoing = _createSection(SectionType.ongoing);
     complete = _createSection(SectionType.complete);
@@ -16,6 +23,7 @@ final class ContentController {
 
   final rust.ContentKind contentKind;
   final ContentGateway _gateway;
+  final SourceSelectionStore _selectionStore;
 
   late final SectionController trending;
   late final SectionController ongoing;
@@ -27,7 +35,12 @@ final class ContentController {
   final Signal<Object?> error = signal(null);
 
   SectionController _createSection(SectionType type) {
-    return SectionController(_gateway, type: type, contentKind: contentKind);
+    return SectionController(
+      _gateway,
+      type: type,
+      contentKind: contentKind,
+      selectionStore: _selectionStore,
+    );
   }
 
   Future<void> initialize() async {
