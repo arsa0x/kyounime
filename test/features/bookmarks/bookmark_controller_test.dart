@@ -41,7 +41,10 @@ void main() {
     );
 
     expect(controller.bookmarks.value, hasLength(1));
-    expect(controller.bookmarks.value.single.contentKind, rust_types.ContentKind.manga);
+    expect(
+      controller.bookmarks.value.single.contentKind,
+      rust_types.ContentKind.manga,
+    );
 
     await controller.remove(controller.bookmarks.value.single);
 

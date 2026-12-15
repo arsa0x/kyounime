@@ -22,13 +22,19 @@ void main() {
       url: 'https://example.com/frieren',
     );
 
-    expect(await repository.contains(
-      contentKind: rust_types.ContentKind.anime,
-      extensionId: 'source-a',
-      contentId: 'frieren',
-    ), isTrue);
+    expect(
+      await repository.contains(
+        contentKind: rust_types.ContentKind.anime,
+        extensionId: 'source-a',
+        contentId: 'frieren',
+      ),
+      isTrue,
+    );
     expect((await repository.list()).single.title, 'Frieren');
-    expect((await repository.list()).single.poster, 'https://example.com/poster.jpg');
+    expect(
+      (await repository.list()).single.poster,
+      'https://example.com/poster.jpg',
+    );
   });
 
   test('keeps identical content ids from different sources separate', () async {
