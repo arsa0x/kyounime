@@ -115,7 +115,7 @@ class ContentDetailsHero extends StatelessWidget {
             onBookmark: onBookmark,
             isBookmarked: isBookmarked,
             isBookmarkLoading: isBookmarkLoading,
-          
+          ),
         ),
         Positioned(
           left: 18,
