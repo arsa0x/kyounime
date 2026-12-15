@@ -69,7 +69,6 @@ void main() {
       expect(controller.trending.items.value.single.extension.id, 'beta');
     });
 
-
     test('selecting all sources loads every supported source', () async {
       await controller.initialize();
 
@@ -105,18 +104,21 @@ void main() {
       );
     });
 
-    test('reinitializing preserves an explicit all-sources selection', () async {
-      await controller.initialize();
-      await controller.trending.selectSource(null);
+    test(
+      'reinitializing preserves an explicit all-sources selection',
+      () async {
+        await controller.initialize();
+        await controller.trending.selectSource(null);
 
-      await controller.initialize();
+        await controller.initialize();
 
-      expect(controller.trending.selectedSourceId.value, isNull);
-      expect(
-        controller.trending.items.value.map((entry) => entry.extension.id),
-        ['alpha', 'beta'],
-      );
-    });
+        expect(controller.trending.selectedSourceId.value, isNull);
+        expect(
+          controller.trending.items.value.map((entry) => entry.extension.id),
+          ['alpha', 'beta'],
+        );
+      },
+    );
 
     test('refresh preserves the all-sources selection', () async {
       await controller.initialize();
@@ -140,7 +142,6 @@ void main() {
     //       expect(controller.items.value.single.content.title, 'frieren');
     //     });
 
-
     test('restores a source selection from preferences', () async {
       selectionStore.values['content.source_selection.v1.anime.trending'] =
           'beta';
@@ -151,27 +152,29 @@ void main() {
       expect(controller.trending.items.value.single.extension.id, 'beta');
     });
 
-    test('preserves an unavailable source preference for later recovery', () async {
-      selectionStore.values['content.source_selection.v1.anime.trending'] =
-          'missing';
+    test(
+      'preserves an unavailable source preference for later recovery',
+      () async {
+        selectionStore.values['content.source_selection.v1.anime.trending'] =
+            'missing';
 
-      await controller.initialize();
+        await controller.initialize();
 
-      expect(controller.trending.selectedSourceId.value, 'alpha');
-      expect(
-        selectionStore.values['content.source_selection.v1.anime.trending'],
-        'missing',
-      );
+        expect(controller.trending.selectedSourceId.value, 'alpha');
+        expect(
+          selectionStore.values['content.source_selection.v1.anime.trending'],
+          'missing',
+        );
 
-      gateway.installed.add(
-        _extension('missing', [rust.CapabilityKind.trending]),
-      );
-      await controller.initialize();
+        gateway.installed.add(
+          _extension('missing', [rust.CapabilityKind.trending]),
+        );
+        await controller.initialize();
 
-      expect(controller.trending.selectedSourceId.value, 'missing');
-      expect(controller.trending.items.value.single.extension.id, 'missing');
-    });
-
+        expect(controller.trending.selectedSourceId.value, 'missing');
+        expect(controller.trending.items.value.single.extension.id, 'missing');
+      },
+    );
 
     test('stores preferences independently for each section', () async {
       await controller.initialize();

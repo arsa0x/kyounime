@@ -12,6 +12,7 @@ class SourceSelector extends StatelessWidget {
   });
 
   final List<rust.ExtensionInfo> sources;
+
   /// Null represents the "All Sources" selection.
   final String? selectedSourceId;
   final ValueChanged<String?> onSelect;

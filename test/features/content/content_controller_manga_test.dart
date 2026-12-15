@@ -78,7 +78,6 @@ void main() {
     //       expect(controller.items.value.single.content.title, 'frieren');
     //     });
 
-
     test('stores manga selection independently from anime sections', () async {
       await controller.initialize();
       await controller.trending.selectSource('beta');

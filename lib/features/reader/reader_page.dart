@@ -33,8 +33,7 @@ class ReaderPage extends StatefulWidget {
   State<ReaderPage> createState() => _ReaderPageState();
 }
 
-class _ReaderPageState extends State<ReaderPage>
-    with WidgetsBindingObserver {
+class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   late final ContentEntryController _entryController;
   late ScrollController _scrollController;
   Timer? _progressDebounce;
@@ -81,9 +80,8 @@ class _ReaderPageState extends State<ReaderPage>
       _scrollController
         ..removeListener(_onScroll)
         ..dispose();
-      _scrollController = ScrollController(
-        initialScrollOffset: restoreOffset,
-      )..addListener(_onScroll);
+      _scrollController = ScrollController(initialScrollOffset: restoreOffset)
+        ..addListener(_onScroll);
     }
     setState(() => _progressReady = true);
   }
@@ -133,7 +131,8 @@ class _ReaderPageState extends State<ReaderPage>
           contentTitle: args.contentTitle,
           entryTitle: args.chapterTitle,
           scrollOffset: position.pixels,
-          isCompleted: position.maxScrollExtent > 0 &&
+          isCompleted:
+              position.maxScrollExtent > 0 &&
               position.extentAfter <= 80 &&
               position.pixels > 0,
           updatedAt: DateTime.now(),

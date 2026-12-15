@@ -32,6 +32,7 @@ final class SectionController {
 
   final Signal<List<SectionEntry>> items = signal([]);
   final Signal<List<rust.ExtensionInfo>> sources = signal([]);
+
   /// A null value represents the explicit "All Sources" selection.
   final Signal<String?> selectedSourceId = signal(null);
   final Signal<bool> isLoading = signal(false);
