@@ -100,7 +100,7 @@ impl Persistence {
         )?;
 
         let mut applied = BTreeSet::new();
-        for row in self.db.query("SELECT version FROM schema_migrations", ())? {
+        for row in self.db.query("SELECT version FROM schema_migrations ORDER BY version", ())? {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
@@ -142,7 +142,7 @@ mod tests {
         database.set_preference("startup", "ready").expect("initial schema should be available");
         assert_eq!(database.get_preference("startup").expect("preference should be readable"), Some("ready".to_owned()));
 
-        let mut versions = database.db.query("SELECT version FROM schema_migrations", ()).expect("migration history should be queryable");
+        let mut versions = database.db.query("SELECT version FROM schema_migrations ORDER BY version", ()).expect("migration history should be queryable");
         let first_row = versions.next().expect("migration history should contain a row").expect("migration row should be valid");
         assert_eq!(first_row.get::<i64>(0).expect("migration version should be an integer"), 1);
         let second_row = versions.next().expect("bookmark migration should be recorded").expect("migration row should be valid");
@@ -162,7 +162,7 @@ mod tests {
         let reopened = Persistence::open(&path).expect("existing database should reopen");
         assert_eq!(reopened.get_preference("source.anime.trending").expect("stored preference should be readable"), Some("otakudesu".to_owned()));
 
-        let mut versions = reopened.db.query("SELECT version FROM schema_migrations", ()).expect("migration history should be queryable");
+        let mut versions = reopened.db.query("SELECT version FROM schema_migrations ORDER BY version", ()).expect("migration history should be queryable");
         let first_row = versions.next().expect("migration history should contain a row").expect("migration row should be valid");
         assert_eq!(first_row.get::<i64>(0).expect("migration version should be an integer"), 1);
         let second_row = versions.next().expect("bookmark migration should be recorded").expect("migration row should be valid");
@@ -187,7 +187,7 @@ mod tests {
         let upgraded = Persistence::open(&path).expect("legacy database should be upgraded");
         assert_eq!(upgraded.get_preference("source.anime.trending").expect("legacy preference should remain readable"), Some("otakudesu".to_owned()));
 
-        let mut versions = upgraded.db.query("SELECT version FROM schema_migrations ORDER BY version", ()).expect("migration history should be queryable");
+        let mut versions = upgraded.db.query("SELECT version FROM schema_migrations ORDER BY version ORDER BY version", ()).expect("migration history should be queryable");
         let legacy_version = versions.next().expect("legacy migration version should remain").expect("legacy migration row should be valid");
         assert_eq!(legacy_version.get::<i64>(0).expect("legacy version should be an integer"), 0);
         let initial_version = versions.next().expect("initial migration version should be recorded").expect("initial migration row should be valid");
