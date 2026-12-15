@@ -36,7 +36,7 @@ export interface Extension {
   trending?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   upcoming?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   search?(args: SearchArgs): Awaitable<Page<ExtensionContentSummary>>;
-  /** List genres/categories available for this source. */
+  /** List genres/categories available for this source and content kind. */
   genres?(args: GenreArgs): Awaitable<Genre[]>;
   /** List titles belonging to a source-defined genre. */
   genre_search?(args: GenreSearchArgs): Awaitable<Page<ExtensionContentSummary>>;
