@@ -128,7 +128,6 @@ impl Persistence {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use tempfile::tempdir;
@@ -152,19 +151,21 @@ mod tests {
             Some("ready".to_owned())
         );
 
-        let versions = database
+        let mut versions = database
             .db
             .query("SELECT version FROM schema_migrations", ())
             .expect("migration history should be queryable");
-        assert_eq!(versions.len(), 1);
+        let first_row = versions
+            .next()
+            .expect("migration history should contain a row")
+            .expect("migration row should be valid");
         assert_eq!(
-            versions[0]
-                .as_ref()
-                .expect("migration row should be valid")
+            first_row
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             1
         );
+        assert!(versions.next().is_none());
     }
 
     #[test]
@@ -188,18 +189,20 @@ mod tests {
             Some("otakudesu".to_owned())
         );
 
-        let versions = reopened
+        let mut versions = reopened
             .db
             .query("SELECT version FROM schema_migrations", ())
             .expect("migration history should be queryable");
-        assert_eq!(versions.len(), 1);
+        let first_row = versions
+            .next()
+            .expect("migration history should contain a row")
+            .expect("migration row should be valid");
         assert_eq!(
-            versions[0]
-                .as_ref()
-                .expect("migration row should be valid")
+            first_row
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             1
         );
+        assert!(versions.next().is_none());
     }
 }
