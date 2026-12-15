@@ -106,7 +106,7 @@ impl Persistence {
 
         let mut applied = BTreeSet::new();
 
-        for row in self.db.query("SELECT version FROM schema_migrations", ())? {
+        for row in self.db.query("SELECT version FROM schema_migrations ORDER BY version", ())? {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
@@ -183,16 +183,6 @@ mod tests {
                 .expect("migration version should be an integer"),
             2
         );
-        let second_row = versions
-            .next()
-            .expect("bookmark migration should be recorded")
-            .expect("migration row should be valid");
-        assert_eq!(
-            second_row
-                .get::<i64>(0)
-                .expect("migration version should be an integer"),
-            2
-        );
         assert!(versions.next().is_none());
     }
 
@@ -230,6 +220,16 @@ mod tests {
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             1
+        );
+        let second_row = versions
+            .next()
+            .expect("bookmark migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            second_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            2
         );
         assert!(versions.next().is_none());
     }
