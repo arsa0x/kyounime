@@ -271,7 +271,12 @@ pub async fn search_by_genre(
     let manager = state::manager()?;
 
     manager
-        .genre_search(&extension_id, &genre_id, content_kind.into(), page)
+        .genre_search(
+            &extension_id,
+            &genre_id,
+            content_kind.into(),
+            page,
+        )
         .await
         .map(Into::into)
         .map_err(call_error(&extension_id))
