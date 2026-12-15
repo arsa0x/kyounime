@@ -6,6 +6,7 @@
 import 'api/catalog.dart';
 import 'api/extensions.dart';
 import 'api/media.dart';
+import 'api/persistence.dart';
 import 'api/types.dart';
 
 import 'dart:async';
