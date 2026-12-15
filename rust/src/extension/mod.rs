@@ -613,9 +613,15 @@ mod tests {
         let page: Page<ContentSummary> = extension
             .call(
                 Capability::GenreSearch,
-                json!({ "genre_id": "action", "content_kind": "anime", "page": 2 }),
+                json!({
+                    "genre_id": "action",
+                    "content_kind": "anime",
+                    "page": 2,
+                }),
                 SECOND,
-            ).await.unwrap();
+            )
+            .await
+            .unwrap();
         assert_eq!(page.items[0].id, "anime-action-2");
         assert!(!page.has_next);
     }
