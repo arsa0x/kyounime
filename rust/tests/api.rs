@@ -99,6 +99,51 @@ async fn installing_describes_the_extension() {
 }
 
 #[tokio::test]
+async fn genre_capabilities_are_optional_and_exposed_to_dart() {
+    init(300);
+
+    install_extension(package(
+        "api-genres",
+        r#"["genres","genre_search"]"#,
+        r#"export default {
+            genres: () => [
+                { id: 7, name: "Action" },
+                { id: "slice-of-life", name: "Slice of Life" }
+            ],
+            genre_search: ({ genre_id, page }) => ({
+                items: [{ id: genre_id + "-" + page, title: "Result" }],
+                has_next: page < 2
+            })
+        };"#,
+    )).await.unwrap();
+
+    let extension = get_extension("api-genres".into()).unwrap().unwrap();
+    assert!(extension.capabilities.contains(&CapabilityKind::Genres));
+    assert!(extension.capabilities.contains(&CapabilityKind::GenreSearch));
+
+    let genres = fetch_genres("api-genres".into()).await.unwrap();
+    assert_eq!(genres, vec![
+        Genre { id: "7".into(), name: "Action".into() },
+        Genre { id: "slice-of-life".into(), name: "Slice of Life".into() },
+    ]);
+
+    let page = search_by_genre("api-genres".into(), "7".into(), 2).await.unwrap();
+    assert_eq!(page.items[0].id, "7-2");
+    assert!(!page.has_next);
+
+    install_extension(package(
+        "api-no-genres",
+        r#"["search"]"#,
+        "export default { search() { return { items: [] }; } };",
+    )).await.unwrap();
+    let (kind, error) = kind(fetch_genres("api-no-genres".into()).await);
+    assert_eq!(kind, ErrorKind::Unsupported);
+    assert_eq!(error.extension_id.as_deref(), Some("api-no-genres"));
+    let (kind, _) = kind(search_by_genre("api-no-genres".into(), "7".into(), 1).await);
+    assert_eq!(kind, ErrorKind::Unsupported);
+}
+
+#[tokio::test]
 async fn results_arrive_in_dart_shaped_types() {
     init(300);
 
