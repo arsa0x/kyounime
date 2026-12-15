@@ -593,7 +593,11 @@ impl ExtensionManager {
         self.call(
             id,
             Capability::GenreSearch,
-            json!({ "genre_id": genre_id, "content_kind": content_type, "page": page }),
+            json!({
+                "genre_id": genre_id,
+                "content_kind": content_type,
+                "page": page,
+            }),
         )
         .await
     }
