@@ -80,8 +80,8 @@ impl MediaFormat {
 }
 
 pub(crate) fn parse_http_url(value: &str) -> Result<Url, MediaResolveError> {
-    let url = Url::parse(value)
-        .map_err(|error| MediaResolveError::InvalidUrl(error.to_string()))?;
+    let url =
+        Url::parse(value).map_err(|error| MediaResolveError::InvalidUrl(error.to_string()))?;
 
     if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
         return Err(MediaResolveError::InvalidUrl(
@@ -161,7 +161,10 @@ mod tests {
             MediaSourceKind::Embed(MediaProvider::Mega)
         );
         assert_eq!(
-            classify(&reference("https://desustream.net/dstream/odcdn/?id=example")).unwrap(),
+            classify(&reference(
+                "https://desustream.net/dstream/odcdn/?id=example"
+            ))
+            .unwrap(),
             MediaSourceKind::Embed(MediaProvider::Odcdn)
         );
     }
@@ -194,10 +197,7 @@ mod tests {
         let source = MediaSource {
             url: "https://odvidhide.com/embed/id".into(),
             label: Some("Vidhide 360p".into()),
-            headers: BTreeMap::from([(
-                "referer".into(),
-                "https://example.com/episode".into(),
-            )]),
+            headers: BTreeMap::from([("referer".into(), "https://example.com/episode".into())]),
         };
 
         let reference = MediaReference::from(source);
