@@ -130,6 +130,90 @@ void main() {
     );
   });
 
+  test('restores manga reading offset and completion state per chapter', () async {
+    await repository.save(
+      record(
+        entryId: 'chapter-4',
+        kind: ProgressKind.read,
+        scrollOffset: 1460.75,
+        isCompleted: true,
+      ),
+    );
+
+    final restored = await repository.getEntry(
+      extensionId: 'source-a',
+      contentId: 'anime-a',
+      entryId: 'chapter-4',
+      kind: ProgressKind.read,
+    );
+
+    expect(restored?.scrollOffset, 1460.75);
+    expect(restored?.isCompleted, isTrue);
+  });
+
+  test('keeps a deliberate return-to-top reading position', () async {
+    await repository.save(
+      record(
+        entryId: 'chapter-2',
+        kind: ProgressKind.read,
+        scrollOffset: 900,
+      ),
+    );
+    await repository.save(
+      record(
+        entryId: 'chapter-2',
+        kind: ProgressKind.read,
+        scrollOffset: 0,
+        updatedAt: DateTime.utc(2026, 12, 15),
+      ),
+    );
+
+    final restored = await repository.getEntry(
+      extensionId: 'source-a',
+      contentId: 'anime-a',
+      entryId: 'chapter-2',
+      kind: ProgressKind.read,
+    );
+
+    expect(restored?.scrollOffset, 0);
+  });
+
+  test('returns latest manga chapter without mixing watch progress', () async {
+    await repository.save(
+      record(
+        entryId: 'chapter-1',
+        kind: ProgressKind.read,
+        scrollOffset: 500,
+        updatedAt: DateTime.utc(2026, 12, 14),
+      ),
+    );
+    await repository.save(
+      record(
+        entryId: 'chapter-2',
+        kind: ProgressKind.read,
+        scrollOffset: 1200,
+        updatedAt: DateTime.utc(2026, 12, 15),
+      ),
+    );
+    await repository.save(
+      record(
+        entryId: 'episode-9',
+        kind: ProgressKind.watch,
+        positionMs: 180000,
+        updatedAt: DateTime.utc(2026, 12, 16),
+      ),
+    );
+
+    final latestRead = await repository.getLatestForContent(
+      extensionId: 'source-a',
+      contentId: 'anime-a',
+      kind: ProgressKind.read,
+    );
+
+    expect(latestRead?.entryId, 'chapter-2');
+    expect(latestRead?.scrollOffset, 1200);
+  });
+
   test('returns the most recently updated entry for a content', () async {
     await repository.save(record());
     await repository.save(
