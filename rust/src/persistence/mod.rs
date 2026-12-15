@@ -189,6 +189,16 @@ mod tests {
                 .expect("migration version should be an integer"),
             2
         );
+        let third_row = versions
+            .next()
+            .expect("content progress migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            third_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            3
+        );
         assert!(versions.next().is_none());
     }
 
@@ -330,6 +340,17 @@ mod tests {
                 .get::<i64>(0)
                 .expect("bookmark migration version should be an integer"),
             2
+        );
+
+        let progress_version = versions
+            .next()
+            .expect("content progress migration version should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            progress_version
+                .get::<i64>(0)
+                .expect("content progress migration version should be an integer"),
+            3
         );
         assert!(versions.next().is_none());
     }
