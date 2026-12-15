@@ -146,6 +146,31 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
     assert_eq!(error.extension_id.as_deref(), Some("api-no-genres"));
     let (kind, _) = kind(search_by_genre("api-no-genres".into(), "7".into(), ContentKind::Anime, 1).await);
     assert_eq!(kind, ErrorKind::Unsupported);
+
+    install_extension(package(
+        "api-genre-errors",
+        r#"[ "genres", "genre_search" ]"#,
+        r#"export default {
+            genres: () => { throw new Error("genre endpoint changed"); },
+            genre_search: () => ({ items: "not an array" })
+        };"#,
+    )).await.unwrap();
+
+    let (kind, error) = kind(
+        fetch_genres("api-genre-errors".into(), ContentKind::Anime).await,
+    );
+    assert_eq!(kind, ErrorKind::Script);
+    assert!(error.message.contains("genre endpoint changed"));
+
+    let (kind, _) = kind(
+        search_by_genre(
+            "api-genre-errors".into(),
+            "action".into(),
+            ContentKind::Anime,
+            1,
+        ).await,
+    );
+    assert_eq!(kind, ErrorKind::InvalidResult);
 }
 
 #[tokio::test]
