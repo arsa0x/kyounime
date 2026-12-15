@@ -594,7 +594,6 @@ mod tests {
             r#"export default {
                 genres: ({ content_kind }) => [
                     { id: content_kind === "anime" ? 12 : 13, name: "Action" },
-                    { id: 12, name: "Action" },
                     { id: "slice-of-life", name: "Slice of Life" }
                 ],
                 genre_search: ({ genre_id, content_kind, page }) => ({
