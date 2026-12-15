@@ -588,6 +588,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn optional_genre_capabilities_validate_and_return_typed_data() {
+        let extension = start(
+            r#"["genres", "genre_search"]"#,
+            r#"export default {
+                genres: () => [
+                    { id: 12, name: "Action" },
+                    { id: "slice-of-life", name: "Slice of Life" }
+                ],
+                genre_search: ({ genre_id, page }) => ({
+                    items: [{ id: genre_id + "-" + page, title: "Genre result" }],
+                    has_next: page < 2
+                })
+            };"#,
+        ).await.unwrap();
+
+        let genres: Vec<crate::extension::models::Genre> = extension
+            .call(Capability::Genres, json!({}), SECOND)
+            .await.unwrap();
+        assert_eq!(genres[0].id, "12");
+        assert_eq!(genres[0].name, "Action");
+        assert_eq!(genres[1].id, "slice-of-life");
+
+        let page: Page<ContentSummary> = extension
+            .call(
+                Capability::GenreSearch,
+                json!({ "genre_id": "action", "page": 2 }),
+                SECOND,
+            ).await.unwrap();
+        assert_eq!(page.items[0].id, "action-2");
+        assert!(!page.has_next);
+    }
+
+    #[tokio::test]
     async fn each_capability_rejects_an_invalid_result_shape() {
         let extension = start(
             r#"["ongoing", "trending", "search", "details", "media"]"#,
