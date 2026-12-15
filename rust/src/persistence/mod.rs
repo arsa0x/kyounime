@@ -5,6 +5,7 @@ use stoolap::Database;
 use thiserror::Error;
 use url::Url;
 
+pub mod bookmarks;
 pub mod preferences;
 
 static INSTANCE: OnceLock<Persistence> = OnceLock::new();
@@ -12,6 +13,11 @@ const INITIAL_MIGRATION: Migration = Migration {
     version: 1,
     name: "initial",
     sql: include_str!("migrations/0001_initial.sql"),
+};
+const BOOKMARKS_MIGRATION: Migration = Migration {
+    version: 2,
+    name: "bookmarks",
+    sql: include_str!("migrations/0002_bookmarks.sql"),
 };
 
 pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceError> {
@@ -100,12 +106,12 @@ impl Persistence {
 
         let mut applied = BTreeSet::new();
 
-        for row in self.db.query("SELECT version FROM schema_migrations", ())? {
+        for row in self.db.query("SELECT version FROM schema_migrations ORDER BY version", ())? {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
 
-        let migrations = [INITIAL_MIGRATION];
+        let migrations = [INITIAL_MIGRATION, BOOKMARKS_MIGRATION];
 
         for migration in migrations {
             if applied.contains(&migration.version) {
@@ -155,7 +161,7 @@ mod tests {
 
         let mut versions = database
             .db
-            .query("SELECT version FROM schema_migrations", ())
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())
             .expect("migration history should be queryable");
         let first_row = versions
             .next()
@@ -166,6 +172,16 @@ mod tests {
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             1
+        );
+        let second_row = versions
+            .next()
+            .expect("bookmark migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            second_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            2
         );
         assert!(versions.next().is_none());
     }
@@ -193,7 +209,7 @@ mod tests {
 
         let mut versions = reopened
             .db
-            .query("SELECT version FROM schema_migrations", ())
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())
             .expect("migration history should be queryable");
         let first_row = versions
             .next()
@@ -204,6 +220,16 @@ mod tests {
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             1
+        );
+        let second_row = versions
+            .next()
+            .expect("bookmark migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            second_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            2
         );
         assert!(versions.next().is_none());
     }
@@ -287,6 +313,17 @@ mod tests {
                 .get::<i64>(0)
                 .expect("initial version should be an integer"),
             1
+        );
+
+        let bookmarks_version = versions
+            .next()
+            .expect("bookmark migration version should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            bookmarks_version
+                .get::<i64>(0)
+                .expect("bookmark migration version should be an integer"),
+            2
         );
         assert!(versions.next().is_none());
     }

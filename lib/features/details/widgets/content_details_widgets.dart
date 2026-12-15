@@ -4,10 +4,17 @@ import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _DetailsAppBar extends StatelessWidget {
-  const _DetailsAppBar({required this.onBack, required this.onBookmark});
+  const _DetailsAppBar({
+    required this.onBack,
+    required this.onBookmark,
+    required this.isBookmarked,
+    required this.isBookmarkLoading,
+  });
 
   final VoidCallback onBack;
   final VoidCallback onBookmark;
+  final bool isBookmarked;
+  final bool isBookmarkLoading;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -23,9 +30,12 @@ class _DetailsAppBar extends StatelessWidget {
             onPressed: onBack,
           ),
           _RoundActionButton(
-            icon: Icons.bookmark_add_outlined,
-            tooltip: 'Save to bookmarks',
-            onPressed: onBookmark,
+            icon: isBookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_add_outlined,
+            tooltip: isBookmarked ? 'Remove from library' : 'Save to library',
+            onPressed: isBookmarkLoading ? null : onBookmark,
+            loading: isBookmarkLoading,
           ),
         ],
       ),
@@ -38,15 +48,18 @@ class _RoundActionButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.loading = false,
   });
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onPressed != null,
     label: tooltip,
     child: SizedBox.square(
       dimension: 32,
@@ -57,7 +70,14 @@ class _RoundActionButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: Center(child: Icon(icon, color: AppColors.text, size: 21)),
+          child: Center(
+            child: loading
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(icon, color: AppColors.text, size: 21),
+          ),
         ),
       ),
     ),
@@ -73,6 +93,9 @@ class ContentDetailsHero extends StatelessWidget {
     required this.title,
     required this.kindLabel,
     required this.status,
+    required this.isBookmarked,
+    required this.isBookmarkLoading,
+    required this.onBookmark,
   });
 
   final String extensionId;
@@ -81,6 +104,9 @@ class ContentDetailsHero extends StatelessWidget {
   final String title;
   final String kindLabel;
   final String? status;
+  final bool isBookmarked;
+  final bool isBookmarkLoading;
+  final VoidCallback onBookmark;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -99,15 +125,9 @@ class ContentDetailsHero extends StatelessWidget {
           right: 0,
           child: _DetailsAppBar(
             onBack: () => context.pop(),
-            onBookmark: () {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text('Bookmark saving is not available yet.'),
-                  ),
-                );
-            },
+            onBookmark: onBookmark,
+            isBookmarked: isBookmarked,
+            isBookmarkLoading: isBookmarkLoading,
           ),
         ),
         Positioned(

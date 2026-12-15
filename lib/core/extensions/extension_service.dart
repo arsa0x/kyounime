@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:kyounime/src/rust/api/catalog.dart' as rust_catalog;
 import 'package:kyounime/src/rust/api/persistence.dart' as rust_persistence;
+import 'package:kyounime/src/rust/persistence/bookmarks.dart' as rust_bookmark;
 import 'package:kyounime/src/rust/api/extensions.dart' as rust;
 import 'package:kyounime/src/rust/api/media.dart' as rust_media;
 import 'package:kyounime/src/rust/api/types.dart' as types;
@@ -123,6 +124,60 @@ class ExtensionService {
     } on types.ExtensionError catch (error) {
       throw ExtensionFailure.fromRust(error);
     }
+  }
+
+  /// Saves a title to the local library.
+  Future<void> addBookmark({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+    required String title,
+    String? poster,
+    String? url,
+  }) {
+    _requireInitialized();
+    return rust_persistence.addBookmark(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+      title: title,
+      poster: poster,
+      url: url,
+    );
+  }
+
+  /// Returns saved titles, newest first.
+  Future<List<rust_bookmark.Bookmark>> listBookmarks() {
+    _requireInitialized();
+    return rust_persistence.listBookmarks();
+  }
+
+  /// Checks whether a title is already saved.
+  Future<bool> isBookmarked({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+  }) {
+    _requireInitialized();
+    return rust_persistence.isBookmarked(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+    );
+  }
+
+  /// Removes a title from the local library.
+  Future<void> removeBookmark({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+  }) {
+    _requireInitialized();
+    return rust_persistence.removeBookmark(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+    );
   }
 
   /// Reads a persisted application preference.
