@@ -4,10 +4,17 @@ import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _DetailsAppBar extends StatelessWidget {
-  const _DetailsAppBar({required this.onBack, required this.onBookmark});
+  const _DetailsAppBar({
+    required this.onBack,
+    required this.onBookmark,
+    required this.isBookmarked,
+    required this.isBookmarkLoading,
+  });
 
   final VoidCallback onBack;
   final VoidCallback onBookmark;
+  final bool isBookmarked;
+  final bool isBookmarkLoading;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -23,9 +30,9 @@ class _DetailsAppBar extends StatelessWidget {
             onPressed: onBack,
           ),
           _RoundActionButton(
-            icon: Icons.bookmark_add_outlined,
-            tooltip: 'Save to bookmarks',
-            onPressed: onBookmark,
+            icon: isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+            tooltip: isBookmarked ? 'Remove from library' : 'Save to library',
+            onPressed: isBookmarkLoading ? () {} : onBookmark,
           ),
         ],
       ),
@@ -73,6 +80,9 @@ class ContentDetailsHero extends StatelessWidget {
     required this.title,
     required this.kindLabel,
     required this.status,
+    required this.isBookmarked,
+    required this.isBookmarkLoading,
+    required this.onBookmark,
   });
 
   final String extensionId;
@@ -81,6 +91,9 @@ class ContentDetailsHero extends StatelessWidget {
   final String title;
   final String kindLabel;
   final String? status;
+  final bool isBookmarked;
+  final bool isBookmarkLoading;
+  final VoidCallback onBookmark;
 
   @override
   Widget build(BuildContext context) => SizedBox(
