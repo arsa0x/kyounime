@@ -1,14 +1,32 @@
+use std::sync::OnceLock;
 use std::{collections::BTreeSet, fs, path::Path};
 
 use stoolap::Database;
 use thiserror::Error;
 use url::Url;
 
+static INSTANCE: OnceLock<Persistence> = OnceLock::new();
 const INITIAL_MIGRATION: Migration = Migration {
     version: 1,
     name: "initial",
     sql: include_str!("migrations/0001_initial.sql"),
 };
+
+pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceError> {
+    if INSTANCE.get().is_some() {
+        return Ok(());
+    }
+
+    let persistence = Persistence::open(database_path)?;
+
+    let _ = INSTANCE.set(persistence);
+
+    Ok(())
+}
+
+pub fn instance() -> Option<&'static Persistence> {
+    INSTANCE.get()
+}
 
 struct Migration {
     version: i64,
@@ -36,7 +54,9 @@ impl Persistence {
     pub fn open(database_path: impl AsRef<Path>) -> Result<Self, PersistenceError> {
         let database_path = database_path.as_ref();
 
-        if let Some(parent) = database_path.parent() {
+        if let Some(parent) = database_path.parent()
+            && !parent.as_os_str().is_empty()
+        {
             fs::create_dir_all(parent)?;
         }
 
