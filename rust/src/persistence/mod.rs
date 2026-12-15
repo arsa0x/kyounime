@@ -161,7 +161,7 @@ mod tests {
 
         let mut versions = database
             .db
-            .query("SELECT version FROM schema_migrations", ())
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())
             .expect("migration history should be queryable");
         let first_row = versions
             .next()
@@ -209,7 +209,7 @@ mod tests {
 
         let mut versions = reopened
             .db
-            .query("SELECT version FROM schema_migrations", ())
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())
             .expect("migration history should be queryable");
         let first_row = versions
             .next()
