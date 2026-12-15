@@ -2,18 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kyounime/features/content/controllers/content_controller.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
+import 'package:kyounime/features/content/data/source_selection_store.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
 void main() {
   group('MangaController', () {
     late _FakeGateway gateway;
     late ContentController controller;
+    late _FakeSelectionStore selectionStore;
 
     setUp(() {
       gateway = _FakeGateway();
+      selectionStore = _FakeSelectionStore();
       controller = ContentController(
         contentKind: rust.ContentKind.manga,
         gateway: gateway,
+        selectionStore: selectionStore,
       );
     });
 
@@ -73,6 +77,23 @@ void main() {
     //       expect(controller.searchQuery.value, 'frieren');
     //       expect(controller.items.value.single.content.title, 'frieren');
     //     });
+
+
+    test('stores manga selection independently from anime sections', () async {
+      await controller.initialize();
+      await controller.trending.selectSource('beta');
+
+      expect(
+        selectionStore.values['content.source_selection.v1.manga.trending'],
+        'beta',
+      );
+      expect(
+        selectionStore.values.containsKey(
+          'content.source_selection.v1.anime.trending',
+        ),
+        isFalse,
+      );
+    });
 
     test('filters out extensions that do not provide manga', () async {
       await controller.initialize();
@@ -199,3 +220,15 @@ rust.ContentPage _page(String title) => rust.ContentPage(
   items: [rust.ContentSummary(id: title, title: title)],
   hasNext: false,
 );
+
+final class _FakeSelectionStore implements SourceSelectionStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+}
