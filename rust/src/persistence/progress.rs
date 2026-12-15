@@ -166,8 +166,8 @@ mod tests {
 
     fn open_database() -> (tempfile::TempDir, Persistence) {
         let directory = tempdir().expect("temporary directory should be created");
-        let database = Persistence::open(directory.path().join("progress.db"))
-            .expect("database should open");
+        let database =
+            Persistence::open(directory.path().join("progress.db")).expect("database should open");
         (directory, database)
     }
 
@@ -191,7 +191,9 @@ mod tests {
     fn saves_and_restores_progress() {
         let (_directory, database) = open_database();
         let progress = record("episode-1", 12_000, "2026-12-15T10:00:00Z");
-        database.save_progress(&progress).expect("progress should save");
+        database
+            .save_progress(&progress)
+            .expect("progress should save");
 
         let restored = database
             .get_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-1")
@@ -234,10 +236,12 @@ mod tests {
             .expect("latest progress should exist");
         assert_eq!(latest.entry_id, "episode-2");
         assert_eq!(latest.position_ms, 20_000);
-        assert!(database
-            .get_latest_progress(ProgressKind::Read, "source-a", "anime-a")
-            .expect("reading progress should load")
-            .is_none());
+        assert!(
+            database
+                .get_latest_progress(ProgressKind::Read, "source-a", "anime-a")
+                .expect("reading progress should load")
+                .is_none()
+        );
     }
 
     #[test]
@@ -254,13 +258,17 @@ mod tests {
             .delete_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-1")
             .expect("progress should delete");
 
-        assert!(database
-            .get_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-1")
-            .expect("deleted progress should query")
-            .is_none());
-        assert!(database
-            .get_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-2")
-            .expect("remaining progress should query")
-            .is_some());
+        assert!(
+            database
+                .get_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-1")
+                .expect("deleted progress should query")
+                .is_none()
+        );
+        assert!(
+            database
+                .get_progress(ProgressKind::Watch, "source-a", "anime-a", "episode-2")
+                .expect("remaining progress should query")
+                .is_some()
+        );
     }
 }

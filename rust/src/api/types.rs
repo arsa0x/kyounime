@@ -248,7 +248,6 @@ pub struct ExtensionsConfig {
     pub call_timeout_secs: u32,
 }
 
-
 /// Whether persisted progress belongs to watching or reading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProgressKind {

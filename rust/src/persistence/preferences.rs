@@ -31,10 +31,8 @@ impl Persistence {
 
     /// Remove a preference. This succeeds even when the key does not exist.
     pub fn delete_preference(&self, key: &str) -> Result<(), PersistenceError> {
-        self.db.execute(
-            "DELETE FROM preferences WHERE preference_key = $1",
-            (key,),
-        )?;
+        self.db
+            .execute("DELETE FROM preferences WHERE preference_key = $1", (key,))?;
 
         Ok(())
     }

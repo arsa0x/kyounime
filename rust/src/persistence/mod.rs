@@ -112,12 +112,19 @@ impl Persistence {
 
         let mut applied = BTreeSet::new();
 
-        for row in self.db.query("SELECT version FROM schema_migrations ORDER BY version", ())? {
+        for row in self
+            .db
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())?
+        {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
 
-        let migrations = [INITIAL_MIGRATION, BOOKMARKS_MIGRATION, CONTENT_PROGRESS_MIGRATION];
+        let migrations = [
+            INITIAL_MIGRATION,
+            BOOKMARKS_MIGRATION,
+            CONTENT_PROGRESS_MIGRATION,
+        ];
 
         for migration in migrations {
             if applied.contains(&migration.version) {

@@ -181,12 +181,22 @@ mod tests {
 
         for _ in 0..2 {
             database
-                .add_bookmark(ContentKind::Anime, "otakudesu", "naruto", "Naruto", None, None)
+                .add_bookmark(
+                    ContentKind::Anime,
+                    "otakudesu",
+                    "naruto",
+                    "Naruto",
+                    None,
+                    None,
+                )
                 .expect("saving bookmark should succeed");
         }
 
         assert_eq!(
-            database.list_bookmarks().expect("bookmarks should load").len(),
+            database
+                .list_bookmarks()
+                .expect("bookmarks should load")
+                .len(),
             1
         );
     }
@@ -202,7 +212,13 @@ mod tests {
             .add_bookmark(ContentKind::Anime, "source-b", "one", "B", None, None)
             .expect("second bookmark should save");
 
-        assert_eq!(database.list_bookmarks().expect("bookmarks should load").len(), 2);
+        assert_eq!(
+            database
+                .list_bookmarks()
+                .expect("bookmarks should load")
+                .len(),
+            2
+        );
     }
 
     #[test]
@@ -216,7 +232,13 @@ mod tests {
             .add_bookmark(ContentKind::Manga, "source", "one", "Manga", None, None)
             .expect("manga bookmark should save");
 
-        assert_eq!(database.list_bookmarks().expect("bookmarks should load").len(), 2);
+        assert_eq!(
+            database
+                .list_bookmarks()
+                .expect("bookmarks should load")
+                .len(),
+            2
+        );
     }
 
     #[test]
@@ -241,7 +263,12 @@ mod tests {
                 .is_bookmarked(ContentKind::Manga, "komiku", "one")
                 .expect("state should load")
         );
-        assert!(database.list_bookmarks().expect("bookmarks should load").is_empty());
+        assert!(
+            database
+                .list_bookmarks()
+                .expect("bookmarks should load")
+                .is_empty()
+        );
     }
 
     #[test]
@@ -252,11 +279,24 @@ mod tests {
         {
             let database = Persistence::open(&path).expect("database should open");
             database
-                .add_bookmark(ContentKind::Anime, "otakudesu", "naruto", "Naruto", None, None)
+                .add_bookmark(
+                    ContentKind::Anime,
+                    "otakudesu",
+                    "naruto",
+                    "Naruto",
+                    None,
+                    None,
+                )
                 .expect("bookmark should save");
         }
 
         let reopened = Persistence::open(&path).expect("database should reopen");
-        assert_eq!(reopened.list_bookmarks().expect("bookmarks should load").len(), 1);
+        assert_eq!(
+            reopened
+                .list_bookmarks()
+                .expect("bookmarks should load")
+                .len(),
+            1
+        );
     }
 }
