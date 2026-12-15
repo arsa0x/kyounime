@@ -135,7 +135,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
               position.maxScrollExtent > 0 &&
               position.extentAfter <= 80 &&
               position.pixels > 0,
-          updatedAt: DateTime.now(),
+          updatedAt: DateTime.now().toUtc(),
         ),
       );
     } catch (_) {
