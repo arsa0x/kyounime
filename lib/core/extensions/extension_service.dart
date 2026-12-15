@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kyounime/src/rust/api/catalog.dart' as rust_catalog;
+import 'package:kyounime/src/rust/api/persistence.dart' as rust_persistence;
 import 'package:kyounime/src/rust/api/extensions.dart' as rust;
 import 'package:kyounime/src/rust/api/media.dart' as rust_media;
 import 'package:kyounime/src/rust/api/types.dart' as types;
@@ -61,6 +62,13 @@ class ExtensionService {
       await RustLib.init();
 
       final supportDirectory = await getApplicationSupportDirectory();
+
+      // database
+      final databasePath =
+          '${supportDirectory.path}${Platform.pathSeparator}kyounime.db';
+      await rust_persistence.initPersistence(databasePath: databasePath);
+
+      // extension
       final extensionDirectory = Directory(
         '${supportDirectory.path}${Platform.pathSeparator}extensions',
       );
