@@ -77,6 +77,8 @@ Examples:
 kyx run .                                  # everything, no search
 kyx run . -q naruto                        # everything, with search
 kyx run . -c search -q naruto --json       # one capability, full output
+kyx run . -c genres --content-kind manga   # list Manga genres
+kyx run . -c genre-search --genre-id 12 --content-kind anime
 kyx run . -c media --id abc --episode abc-12
 kyx run dist/site-1.0.0.zip -c ongoing     # test the exact zip you ship
 kyx run . -c ongoing --watch               # edit, save, see the result
