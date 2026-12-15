@@ -18,6 +18,7 @@ import type {
   Episode,
   MediaSource,
   Genre,
+  ContentKind,
 } from "./kyounime";
 
 /** IDs may be numeric in scraped JSON; the host normalizes them to strings. */
@@ -57,7 +58,7 @@ interface SearchArgs extends PageArgs {
 
 interface GenreArgs {
   /** Content kind requested by the app. */
-  content_kind: "anime" | "manga";
+  content_kind: ContentKind;
 }
 
 interface GenreSearchArgs extends PageArgs, GenreArgs {
