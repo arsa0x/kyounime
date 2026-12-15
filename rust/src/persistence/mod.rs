@@ -112,14 +112,15 @@ impl Persistence {
                 continue;
             }
 
-            // Stoolap currently does not support DDL statements inside transactions.
-            // Run the schema changes first, then record the migration version.
+            // Stoolap does not support DDL statements inside transactions.
+            // Migration SQL must be idempotent in case recording its version fails.
+            self.db.execute(migration.sql, ())?;
+
             let mut tx = self.db.begin()?;
             tx.execute(
                 "INSERT INTO schema_migrations (version, name) VALUES ($1, $2)",
                 (migration.version, migration.name),
             )?;
-            self.db.execute(migration.sql, ())?;
             tx.commit()?;
         }
 
