@@ -49,7 +49,7 @@ impl Persistence {
                 progress.position_ms.max(0),
                 progress.duration_ms.max(0),
                 progress.scroll_offset.max(0.0),
-                i64::from(progress.is_completed),
+                if progress.is_completed { 1_i64 } else { 0_i64 },
                 &progress.updated_at,
             ),
         )?;
