@@ -80,7 +80,8 @@ final class ExtensionServiceBookmarkStore implements BookmarkStore {
 /// Feature-level repository; keeps callers independent from generated FRB APIs.
 final class BookmarkRepository {
   BookmarkRepository({BookmarkStore? store})
-    : _store = store ?? ExtensionServiceBookmarkStore(ExtensionService.instance);
+    : _store =
+          store ?? ExtensionServiceBookmarkStore(ExtensionService.instance);
 
   static final instance = BookmarkRepository();
 
