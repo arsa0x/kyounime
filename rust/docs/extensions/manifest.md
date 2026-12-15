@@ -43,11 +43,16 @@ ignored. The file may be at most 64 KiB.
 | `trending` | `trending` | `{ page }`                   | `Page<ContentSummary>`                                          |
 | `upcoming` | `upcoming` | `{ page }`                   | `Page<ContentSummary>`                                          |
 | `search`   | `search`   | `{ query, page }`            | `Page<ContentSummary>`                                          |
+| `genres`   | `genres`   | `{}`                         | `Genre[]` (source-defined id and display name)                  |
+| `genre_search` | `genre_search` | `{ genre_id, page }` | `Page<ContentSummary>`                                          |
 | `details`  | `details`  | `{ id }`                     | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`    | `{ content_id, episode_id }` | `MediaSource[]` (page images for manga)                         |
 
 The app hides UI for capabilities an extension does not declare, so declare
-exactly what you implement. Full types: [API reference](api-reference.md).
+exactly what you implement. Genre support is optional: a source may omit both
+`genres` and `genre_search`; the app should offer genre browsing only when
+both are declared. These capabilities are independent from keyword `search`.
+Full types: [API reference](api-reference.md).
 
 ## Origins
 
