@@ -5,6 +5,7 @@ use stoolap::Database;
 use thiserror::Error;
 use url::Url;
 
+pub mod bookmarks;
 pub mod preferences;
 
 static INSTANCE: OnceLock<Persistence> = OnceLock::new();
@@ -13,6 +14,11 @@ const INITIAL_MIGRATION: Migration = Migration {
     name: "initial",
     sql: include_str!("migrations/0001_initial.sql"),
 };
+const BOOKMARKS_MIGRATION: Migration = Migration {
+    version: 2,
+    name: "bookmarks",
+    sql: include_str!("migrations/0002_bookmarks.sql"),
+};
 
 pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceError> {
     if INSTANCE.get().is_some() {
@@ -20,7 +26,6 @@ pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceErro
     }
 
     let persistence = Persistence::open(database_path)?;
-
     let _ = INSTANCE.set(persistence);
 
     Ok(())
@@ -69,18 +74,14 @@ impl Persistence {
                 .parent()
                 .ok_or(PersistenceError::InvalidPath)?
                 .canonicalize()?;
-
             let file_name = database_path
                 .file_name()
                 .ok_or(PersistenceError::InvalidPath)?;
-
             parent.join(file_name)
         };
 
         let dsn = Url::from_file_path(&database_path).map_err(|_| PersistenceError::InvalidPath)?;
-
         let db = Database::open(dsn.as_str())?;
-
         let persistence = Self { db };
         persistence.run_migrations()?;
 
@@ -99,15 +100,12 @@ impl Persistence {
         )?;
 
         let mut applied = BTreeSet::new();
-
         for row in self.db.query("SELECT version FROM schema_migrations", ())? {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
 
-        let migrations = [INITIAL_MIGRATION];
-
-        for migration in migrations {
+        for migration in [INITIAL_MIGRATION, BOOKMARKS_MIGRATION] {
             if applied.contains(&migration.version) {
                 continue;
             }
@@ -115,7 +113,6 @@ impl Persistence {
             // Stoolap does not support DDL statements inside transactions.
             // Migration SQL must be idempotent in case recording its version fails.
             self.db.execute(migration.sql, ())?;
-
             let mut tx = self.db.begin()?;
             tx.execute(
                 "INSERT INTO schema_migrations (version, name) VALUES ($1, $2)",
@@ -142,31 +139,12 @@ mod tests {
         let path = directory.path().join("kyounime.db");
         let database = Persistence::open(&path).expect("database should initialize");
 
-        database
-            .set_preference("startup", "ready")
-            .expect("initial schema should be available");
+        database.set_preference("startup", "ready").expect("initial schema should be available");
+        assert_eq!(database.get_preference("startup").expect("preference should be readable"), Some("ready".to_owned()));
 
-        assert_eq!(
-            database
-                .get_preference("startup")
-                .expect("preference should be readable"),
-            Some("ready".to_owned())
-        );
-
-        let mut versions = database
-            .db
-            .query("SELECT version FROM schema_migrations", ())
-            .expect("migration history should be queryable");
-        let first_row = versions
-            .next()
-            .expect("migration history should contain a row")
-            .expect("migration row should be valid");
-        assert_eq!(
-            first_row
-                .get::<i64>(0)
-                .expect("migration version should be an integer"),
-            1
-        );
+        let mut versions = database.db.query("SELECT version FROM schema_migrations", ()).expect("migration history should be queryable");
+        let first_row = versions.next().expect("migration history should contain a row").expect("migration row should be valid");
+        assert_eq!(first_row.get::<i64>(0).expect("migration version should be an integer"), 1);
         assert!(versions.next().is_none());
     }
 
@@ -174,37 +152,17 @@ mod tests {
     fn reopening_database_preserves_values_and_does_not_reapply_migration() {
         let directory = tempdir().expect("temporary directory should be created");
         let path = directory.path().join("kyounime.db");
-
         {
             let database = Persistence::open(&path).expect("database should initialize");
-            database
-                .set_preference("source.anime.trending", "otakudesu")
-                .expect("source preference should be stored");
+            database.set_preference("source.anime.trending", "otakudesu").expect("source preference should be stored");
         }
 
         let reopened = Persistence::open(&path).expect("existing database should reopen");
+        assert_eq!(reopened.get_preference("source.anime.trending").expect("stored preference should be readable"), Some("otakudesu".to_owned()));
 
-        assert_eq!(
-            reopened
-                .get_preference("source.anime.trending")
-                .expect("stored preference should be readable"),
-            Some("otakudesu".to_owned())
-        );
-
-        let mut versions = reopened
-            .db
-            .query("SELECT version FROM schema_migrations", ())
-            .expect("migration history should be queryable");
-        let first_row = versions
-            .next()
-            .expect("migration history should contain a row")
-            .expect("migration row should be valid");
-        assert_eq!(
-            first_row
-                .get::<i64>(0)
-                .expect("migration version should be an integer"),
-            1
-        );
+        let mut versions = reopened.db.query("SELECT version FROM schema_migrations", ()).expect("migration history should be queryable");
+        let first_row = versions.next().expect("migration history should contain a row").expect("migration row should be valid");
+        assert_eq!(first_row.get::<i64>(0).expect("migration version should be an integer"), 1);
         assert!(versions.next().is_none());
     }
 
@@ -216,78 +174,20 @@ mod tests {
 
         {
             let legacy = Database::open(dsn.as_str()).expect("legacy database should be created");
-
-            legacy
-                .execute(
-                    "
-                    CREATE TABLE schema_migrations (
-                        version INTEGER PRIMARY KEY,
-                        name TEXT NOT NULL
-                    )
-                    ",
-                    (),
-                )
-                .expect("legacy migration history should be created");
-            legacy
-                .execute(
-                    "INSERT INTO schema_migrations (version, name) VALUES (0, 'legacy')",
-                    (),
-                )
-                .expect("legacy migration version should be recorded");
-            legacy
-                .execute(
-                    "
-                    CREATE TABLE preferences (
-                        id INTEGER PRIMARY KEY AUTO_INCREMENT,
-                        preference_key TEXT NOT NULL UNIQUE,
-                        value TEXT NOT NULL
-                    )
-                    ",
-                    (),
-                )
-                .expect("legacy preferences table should be created");
-            legacy
-                .execute(
-                    "INSERT INTO preferences (preference_key, value) VALUES ($1, $2)",
-                    ("source.anime.trending", "otakudesu"),
-                )
-                .expect("legacy preference should be stored");
+            legacy.execute("CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL)", ()).expect("legacy migration history should be created");
+            legacy.execute("INSERT INTO schema_migrations (version, name) VALUES (0, 'legacy')", ()).expect("legacy migration version should be recorded");
+            legacy.execute("CREATE TABLE preferences (id INTEGER PRIMARY KEY AUTO_INCREMENT, preference_key TEXT NOT NULL UNIQUE, value TEXT NOT NULL)", ()).expect("legacy preferences table should be created");
+            legacy.execute("INSERT INTO preferences (preference_key, value) VALUES ($1, $2)", ("source.anime.trending", "otakudesu")).expect("legacy preference should be stored");
         }
 
         let upgraded = Persistence::open(&path).expect("legacy database should be upgraded");
+        assert_eq!(upgraded.get_preference("source.anime.trending").expect("legacy preference should remain readable"), Some("otakudesu".to_owned()));
 
-        assert_eq!(
-            upgraded
-                .get_preference("source.anime.trending")
-                .expect("legacy preference should remain readable"),
-            Some("otakudesu".to_owned())
-        );
-
-        let mut versions = upgraded
-            .db
-            .query("SELECT version FROM schema_migrations ORDER BY version", ())
-            .expect("migration history should be queryable");
-        let legacy_version = versions
-            .next()
-            .expect("legacy migration version should remain")
-            .expect("legacy migration row should be valid");
-        assert_eq!(
-            legacy_version
-                .get::<i64>(0)
-                .expect("legacy version should be an integer"),
-            0
-        );
-
-        let initial_version = versions
-            .next()
-            .expect("initial migration version should be recorded")
-            .expect("initial migration row should be valid");
-        assert_eq!(
-            initial_version
-                .get::<i64>(0)
-                .expect("initial version should be an integer"),
-            1
-        );
+        let mut versions = upgraded.db.query("SELECT version FROM schema_migrations ORDER BY version", ()).expect("migration history should be queryable");
+        let legacy_version = versions.next().expect("legacy migration version should remain").expect("legacy migration row should be valid");
+        assert_eq!(legacy_version.get::<i64>(0).expect("legacy version should be an integer"), 0);
+        let initial_version = versions.next().expect("initial migration version should be recorded").expect("initial migration row should be valid");
+        assert_eq!(initial_version.get::<i64>(0).expect("initial version should be an integer"), 1);
         assert!(versions.next().is_none());
     }
 }
