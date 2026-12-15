@@ -5,6 +5,8 @@ use stoolap::Database;
 use thiserror::Error;
 use url::Url;
 
+pub mod preferences;
+
 static INSTANCE: OnceLock<Persistence> = OnceLock::new();
 const INITIAL_MIGRATION: Migration = Migration {
     version: 1,
