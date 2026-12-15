@@ -90,6 +90,10 @@ void main() {
 
       expect(controller.trending.selectedSourceId.value, 'beta');
       expect(
+        selectionStore.values['content.source_selection.v1.anime.trending'],
+        'beta',
+      );
+      expect(
         controller.trending.items.value.map((entry) => entry.extension.id),
         ['beta'],
       );
@@ -166,6 +170,23 @@ void main() {
 
       expect(controller.trending.selectedSourceId.value, 'missing');
       expect(controller.trending.items.value.single.extension.id, 'missing');
+    });
+
+
+    test('stores preferences independently for each section', () async {
+      await controller.initialize();
+      await controller.ongoing.selectSource('alpha');
+
+      expect(
+        selectionStore.values['content.source_selection.v1.anime.ongoing'],
+        'alpha',
+      );
+      expect(
+        selectionStore.values.containsKey(
+          'content.source_selection.v1.anime.trending',
+        ),
+        isFalse,
+      );
     });
 
     test('persists all-sources as an explicit preference', () async {
