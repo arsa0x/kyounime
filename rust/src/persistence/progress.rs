@@ -140,7 +140,7 @@ fn storage_to_kind(value: &str) -> ProgressKind {
     }
 }
 
-fn row_to_progress(row: stoolap::Row) -> Result<ContentProgress, PersistenceError> {
+fn row_to_progress(row: stoolap::ResultRow) -> Result<ContentProgress, PersistenceError> {
     Ok(ContentProgress {
         kind: storage_to_kind(&row.get::<String>(0)?),
         extension_id: row.get::<String>(1)?,
