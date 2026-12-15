@@ -189,6 +189,19 @@ void main() {
       );
     });
 
+    test('does not change selection when preference storage fails', () async {
+      await controller.initialize();
+      selectionStore.failWrites = true;
+
+      await expectLater(
+        controller.trending.selectSource('beta'),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(controller.trending.selectedSourceId.value, 'alpha');
+      expect(controller.trending.items.value.single.extension.id, 'alpha');
+    });
+
     test('persists all-sources as an explicit preference', () async {
       await controller.initialize();
       await controller.trending.selectSource(null);
@@ -315,12 +328,14 @@ rust.ContentPage _page(String title) => rust.ContentPage(
 
 final class _FakeSelectionStore implements SourceSelectionStore {
   final values = <String, String>{};
+  bool failWrites = false;
 
   @override
   Future<String?> read(String key) async => values[key];
 
   @override
   Future<void> write(String key, String value) async {
+    if (failWrites) throw StateError('Preference storage failed');
     values[key] = value;
   }
 }
