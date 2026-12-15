@@ -85,6 +85,17 @@ boundary.
   Return them through the Rust API boundary so the application can handle them.
 - Use isolated temporary database files for persistence tests.
 
+## Source preference recovery
+
+A stored extension ID that is not present in the current compatible source list
+falls back to the first available source for the current session. The stored ID
+is retained so a temporarily unavailable or disabled extension can be restored
+automatically if it becomes available again. The application does not currently
+have enough lifecycle information to distinguish a temporary absence from a
+permanent uninstall; it therefore does not silently delete the preference.
+Explicitly choosing another source replaces the stored value. If no compatible
+source exists, the section remains empty until one becomes available.
+
 ## Consequences
 
 - Application persistence stays behind a small Rust-owned boundary.
