@@ -56,19 +56,21 @@ impl Persistence {
             (),
         )?;
 
-        rows.map(|row| {
+        let mut bookmarks = Vec::new();
+        for row in rows {
             let row = row?;
             let kind = row.get::<String>(0)?;
-            Ok(Bookmark {
+            bookmarks.push(Bookmark {
                 content_kind: storage_to_kind(&kind),
                 extension_id: row.get::<String>(1)?,
                 content_id: row.get::<String>(2)?,
                 title: row.get::<String>(3)?,
                 poster: non_empty(row.get::<String>(4)?),
                 url: non_empty(row.get::<String>(5)?),
-            })
-        })
-        .collect()
+            });
+        }
+
+        Ok(bookmarks)
     }
 
     /// Check whether a title is saved.
