@@ -4,8 +4,11 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import '../persistence/bookmarks.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+
+import 'types.dart';
 
 /// Open the application's persistent database.
 Future<void> initPersistence({required String databasePath}) => RustLib
@@ -27,3 +30,46 @@ Future<String?> getPreference({required String key}) =>
 /// Delete a preference. Deleting a missing key is a successful no-op.
 Future<void> deletePreference({required String key}) =>
     RustLib.instance.api.crateApiPersistenceDeletePreference(key: key);
+
+/// Save a title and the metadata required to display it when its source is unavailable.
+Future<void> addBookmark({
+  required ContentKind contentKind,
+  required String extensionId,
+  required String contentId,
+  required String title,
+  String? poster,
+  String? url,
+}) => RustLib.instance.api.crateApiPersistenceAddBookmark(
+  contentKind: contentKind,
+  extensionId: extensionId,
+  contentId: contentId,
+  title: title,
+  poster: poster,
+  url: url,
+);
+
+/// Return all saved titles, newest first.
+Future<List<Bookmark>> listBookmarks() =>
+    RustLib.instance.api.crateApiPersistenceListBookmarks();
+
+/// Check whether a title is saved.
+Future<bool> isBookmarked({
+  required ContentKind contentKind,
+  required String extensionId,
+  required String contentId,
+}) => RustLib.instance.api.crateApiPersistenceIsBookmarked(
+  contentKind: contentKind,
+  extensionId: extensionId,
+  contentId: contentId,
+);
+
+/// Remove a saved title. Removing a missing title is a successful no-op.
+Future<void> removeBookmark({
+  required ContentKind contentKind,
+  required String extensionId,
+  required String contentId,
+}) => RustLib.instance.api.crateApiPersistenceRemoveBookmark(
+  contentKind: contentKind,
+  extensionId: extensionId,
+  contentId: contentId,
+);
