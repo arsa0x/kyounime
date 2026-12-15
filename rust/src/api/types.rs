@@ -23,8 +23,12 @@ pub enum CapabilityKind {
     Complete,
     /// Popular or currently trending anime and manga.
     Trending,
-    /// Querying anime or manga titles using keywords or filters.
+    /// Querying anime or manga titles using keywords.
     Search,
+    /// Listing source-provided genres/categories.
+    Genres,
+    /// Retrieving titles belonging to a selected genre.
+    GenreSearch,
     /// Announced anime or manga scheduled for future release.
     Upcoming,
     /// One title with its metadata and its episodes (anime) or chapters (manga).
@@ -58,6 +62,14 @@ pub struct InstallResult {
     pub extension: ExtensionInfo,
     /// Set when this replaced an installed version ("updated 1.0.0 to 1.1.0").
     pub previous_version: Option<String>,
+}
+
+/// A genre/category exposed by a content source.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Genre {
+    /// Opaque source-defined identifier, passed back for genre search.
+    pub id: String,
+    pub name: String,
 }
 
 /// A title in a listing (ongoing, trending, search results).
