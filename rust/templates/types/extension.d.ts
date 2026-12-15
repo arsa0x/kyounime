@@ -17,6 +17,7 @@ import type {
   ContentDetails,
   Episode,
   MediaSource,
+  Genre,
 } from "./kyounime";
 
 /** IDs may be numeric in scraped JSON; the host normalizes them to strings. */
@@ -35,6 +36,10 @@ export interface Extension {
   trending?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   upcoming?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   search?(args: SearchArgs): Awaitable<Page<ExtensionContentSummary>>;
+  /** List genres/categories available for this source. */
+  genres?(): Awaitable<Genre[]>;
+  /** List titles belonging to a source-defined genre. */
+  genre_search?(args: GenreSearchArgs): Awaitable<Page<ExtensionContentSummary>>;
   /** One title with its metadata and its episodes (anime) or chapters (manga). */
   details?(args: ContentArgs): Awaitable<ExtensionContentDetails>;
   /** Streams (anime) or page images (manga) of one episode or chapter. */
@@ -48,6 +53,11 @@ interface PageArgs {
 
 interface SearchArgs extends PageArgs {
   query: string;
+}
+
+interface GenreSearchArgs extends PageArgs {
+  /** Opaque id returned by genres(). */
+  genre_id: string;
 }
 
 /** For `details`: the `id` of a `ContentSummary`. */
