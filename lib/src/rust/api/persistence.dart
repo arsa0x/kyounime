@@ -7,7 +7,23 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+/// Open the application's persistent database.
 Future<void> initPersistence({required String databasePath}) => RustLib
     .instance
     .api
     .crateApiPersistenceInitPersistence(databasePath: databasePath);
+
+/// Insert or update a string preference.
+Future<void> setPreference({required String key, required String value}) =>
+    RustLib.instance.api.crateApiPersistenceSetPreference(
+      key: key,
+      value: value,
+    );
+
+/// Read a preference, returning None when the key does not exist.
+Future<String?> getPreference({required String key}) =>
+    RustLib.instance.api.crateApiPersistenceGetPreference(key: key);
+
+/// Delete a preference. Deleting a missing key is a successful no-op.
+Future<void> deletePreference({required String key}) =>
+    RustLib.instance.api.crateApiPersistenceDeletePreference(key: key);
