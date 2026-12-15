@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/player/player_page.dart';
+import 'package:kyounime/features/bookmarks/data/bookmark_repository.dart';
 import 'package:kyounime/features/progress/data/content_progress.dart';
 import 'package:kyounime/features/progress/data/content_progress_repository.dart';
 import 'package:kyounime/features/reader/reader_page.dart';
@@ -35,6 +36,8 @@ class ContentDetailsPage extends StatefulWidget {
 class _ContentDetailsPageState extends State<ContentDetailsPage> {
   late final ContentDetailsController controller;
   ContentProgress? _latestProgress;
+  bool _isBookmarked = false;
+  bool _bookmarkBusy = false;
   bool get isManga => widget.contentKind == rust.ContentKind.manga;
 
   @override
@@ -49,7 +52,50 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
 
   Future<void> _initialize() async {
     await controller.initialize();
-    await _refreshLatestProgress();
+    await Future.wait([_refreshLatestProgress(), _refreshBookmarkState()]);
+  }
+
+  Future<void> _refreshBookmarkState() async {
+    try {
+      final saved = await BookmarkRepository.instance.contains(
+        contentKind: widget.contentKind,
+        extensionId: widget.extensionId,
+        contentId: widget.contentId,
+      );
+      if (mounted) setState(() => _isBookmarked = saved);
+    } catch (_) {
+      // Bookmark availability should not block opening content details.
+    }
+  }
+
+  Future<void> _toggleBookmark(rust.ContentDetails details) async {
+    if (_bookmarkBusy) return;
+    setState(() => _bookmarkBusy = true);
+    try {
+      if (_isBookmarked) {
+        await BookmarkRepository.instance.remove(
+          contentKind: widget.contentKind,
+          extensionId: widget.extensionId,
+          contentId: widget.contentId,
+        );
+      } else {
+        await BookmarkRepository.instance.add(
+          contentKind: widget.contentKind,
+          extensionId: widget.extensionId,
+          contentId: widget.contentId,
+          title: details.title,
+          poster: details.poster,
+          url: details.url,
+        );
+      }
+      if (!mounted) return;
+      setState(() => _isBookmarked = !_isBookmarked);
+      _showMessage(_isBookmarked ? 'Added to your library.' : 'Removed from your library.');
+    } catch (error) {
+      if (mounted) _showMessage('Could not update bookmark: $error');
+    } finally {
+      if (mounted) setState(() => _bookmarkBusy = false);
+    }
   }
 
   Future<void> _refreshLatestProgress() async {
@@ -211,6 +257,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
                     title: details.title,
                     kindLabel: kindLabel,
                     status: details.status,
+                    isBookmarked: _isBookmarked,
+                    isBookmarkLoading: _bookmarkBusy,
+                    onBookmark: () => _toggleBookmark(details),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
