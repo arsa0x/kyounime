@@ -32,7 +32,8 @@ class _DetailsAppBar extends StatelessWidget {
           _RoundActionButton(
             icon: isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
             tooltip: isBookmarked ? 'Remove from library' : 'Save to library',
-            onPressed: isBookmarkLoading ? () {} : onBookmark,
+            onPressed: isBookmarkLoading ? null : onBookmark,
+            loading: isBookmarkLoading,
           ),
         ],
       ),
@@ -45,15 +46,18 @@ class _RoundActionButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.loading = false,
   });
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onPressed != null,
     label: tooltip,
     child: SizedBox.square(
       dimension: 32,
@@ -64,7 +68,14 @@ class _RoundActionButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: Center(child: Icon(icon, color: AppColors.text, size: 21)),
+          child: Center(
+            child: loading
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(icon, color: AppColors.text, size: 21),
+          ),
         ),
       ),
     ),
