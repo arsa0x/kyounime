@@ -145,6 +145,8 @@ mod tests {
         let mut versions = database.db.query("SELECT version FROM schema_migrations", ()).expect("migration history should be queryable");
         let first_row = versions.next().expect("migration history should contain a row").expect("migration row should be valid");
         assert_eq!(first_row.get::<i64>(0).expect("migration version should be an integer"), 1);
+        let second_row = versions.next().expect("bookmark migration should be recorded").expect("migration row should be valid");
+        assert_eq!(second_row.get::<i64>(0).expect("migration version should be an integer"), 2);
         assert!(versions.next().is_none());
     }
 
@@ -188,6 +190,8 @@ mod tests {
         assert_eq!(legacy_version.get::<i64>(0).expect("legacy version should be an integer"), 0);
         let initial_version = versions.next().expect("initial migration version should be recorded").expect("initial migration row should be valid");
         assert_eq!(initial_version.get::<i64>(0).expect("initial version should be an integer"), 1);
+        let bookmarks_version = versions.next().expect("bookmark migration version should be recorded").expect("migration row should be valid");
+        assert_eq!(bookmarks_version.get::<i64>(0).expect("bookmark migration version should be an integer"), 2);
         assert!(versions.next().is_none());
     }
 }
