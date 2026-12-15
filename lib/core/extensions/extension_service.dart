@@ -125,6 +125,18 @@ class ExtensionService {
     }
   }
 
+  /// Reads a persisted application preference.
+  Future<String?> getPreference(String key) {
+    _requireInitialized();
+    return rust_persistence.getPreference(key: key);
+  }
+
+  /// Inserts or updates a persisted application preference.
+  Future<void> setPreference(String key, String value) {
+    _requireInitialized();
+    return rust_persistence.setPreference(key: key, value: value);
+  }
+
   List<types.ExtensionInfo> listExtensions() {
     _requireInitialized();
     return _guardSync(rust.listExtensions);
