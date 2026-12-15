@@ -95,8 +95,8 @@ is one page image, in reading order.
 | ------------------------------------- | ------------------------------------------ |
 | ongoing, complete, trending, upcoming | `{ page: number }`                         |
 | search                                | `{ query: string, page: number }`          |
-| genres                                | `{ content_kind: "anime" | "manga" }`      |
-| genre_search                          | `{ genre_id: string, content_kind, page: number }` |
+| genres                                | `{ content_kind: ContentKind }`              |
+| genre_search                          | `{ genre_id: string, content_kind: ContentKind, page: number }` |
 | details                               | `{ id: string }` (a `MediaSummary.id`)     |
 | sources                               | `{ media_id: string, episode_id: string }` |
 
