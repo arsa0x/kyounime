@@ -145,6 +145,7 @@ final class ContentProgressRepository implements ContentProgressStore {
   final File? _providedLegacyFile;
   File? _resolvedLegacyFile;
   Future<void>? _importing;
+  bool _legacyImportComplete = false;
 
   Future<File> get _legacyFile async {
     final existing = _providedLegacyFile ?? _resolvedLegacyFile;
@@ -160,6 +161,7 @@ final class ContentProgressRepository implements ContentProgressStore {
   }
 
   Future<void> _ensureLegacyImported() {
+    if (_legacyImportComplete) return Future<void>.value();
     return _importing ??= _importLegacy().whenComplete(() {
       _importing = null;
     });
@@ -167,7 +169,10 @@ final class ContentProgressRepository implements ContentProgressStore {
 
   Future<void> _importLegacy() async {
     final file = await _legacyFile;
-    if (!await file.exists()) return;
+    if (!await file.exists()) {
+      _legacyImportComplete = true;
+      return;
+    }
 
     final decoded = jsonDecode(await file.readAsString());
     if (decoded is! List) {
@@ -197,6 +202,7 @@ final class ContentProgressRepository implements ContentProgressStore {
     }
 
     await file.rename('${file.path}.migrated');
+    _legacyImportComplete = true;
   }
 
   @override
