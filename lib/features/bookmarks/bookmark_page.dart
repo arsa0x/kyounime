@@ -49,8 +49,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
     }
   }
 
-  void _open(rust.Bookmark bookmark) {
-    context.pushNamed(
+  Future<void> _open(rust.Bookmark bookmark) async {
+    await context.pushNamed(
       'content-details',
       pathParameters: {
         'extensionId': bookmark.extensionId,
@@ -58,6 +58,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
       },
       queryParameters: {'kind': bookmark.contentKind.name},
     );
+    if (mounted) await controller.initialize();
   }
 
   @override
