@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1131924489;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1539866267;
 
 // Section: executor
 
@@ -177,6 +177,47 @@ fn wire__crate__api__persistence__delete_preference_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::persistence::delete_preference(api_key)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__persistence__delete_progress_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_progress",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::api::types::ProgressKind>::sse_decode(&mut deserializer);
+            let api_extension_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
+            let api_entry_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::persistence::delete_progress(
+                        api_kind,
+                        api_extension_id,
+                        api_content_id,
+                        api_entry_id,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -516,6 +557,45 @@ fn wire__crate__api__extensions__get_extension_impl(
         },
     )
 }
+fn wire__crate__api__persistence__get_latest_progress_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_latest_progress",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::api::types::ProgressKind>::sse_decode(&mut deserializer);
+            let api_extension_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::persistence::get_latest_progress(
+                        api_kind,
+                        api_extension_id,
+                        api_content_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__persistence__get_preference_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -543,6 +623,47 @@ fn wire__crate__api__persistence__get_preference_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::persistence::get_preference(api_key)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__persistence__get_progress_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_progress",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::api::types::ProgressKind>::sse_decode(&mut deserializer);
+            let api_extension_id = <String>::sse_decode(&mut deserializer);
+            let api_content_id = <String>::sse_decode(&mut deserializer);
+            let api_entry_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::persistence::get_progress(
+                        api_kind,
+                        api_extension_id,
+                        api_content_id,
+                        api_entry_id,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1101,6 +1222,40 @@ fn wire__crate__api__extensions__running_extension_count_impl(
         },
     )
 }
+fn wire__crate__api__persistence__save_progress_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "save_progress",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_progress =
+                <crate::persistence::progress::ContentProgress>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::persistence::save_progress(api_progress)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__extensions__search_all_extensions_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1490,6 +1645,36 @@ impl SseDecode for crate::api::types::ContentPage {
     }
 }
 
+impl SseDecode for crate::persistence::progress::ContentProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::types::ProgressKind>::sse_decode(deserializer);
+        let mut var_extensionId = <String>::sse_decode(deserializer);
+        let mut var_contentId = <String>::sse_decode(deserializer);
+        let mut var_entryId = <String>::sse_decode(deserializer);
+        let mut var_contentTitle = <String>::sse_decode(deserializer);
+        let mut var_entryTitle = <String>::sse_decode(deserializer);
+        let mut var_positionMs = <i64>::sse_decode(deserializer);
+        let mut var_durationMs = <i64>::sse_decode(deserializer);
+        let mut var_scrollOffset = <f64>::sse_decode(deserializer);
+        let mut var_isCompleted = <bool>::sse_decode(deserializer);
+        let mut var_updatedAt = <String>::sse_decode(deserializer);
+        return crate::persistence::progress::ContentProgress {
+            kind: var_kind,
+            extension_id: var_extensionId,
+            content_id: var_contentId,
+            entry_id: var_entryId,
+            content_title: var_contentTitle,
+            entry_title: var_entryTitle,
+            position_ms: var_positionMs,
+            duration_ms: var_durationMs,
+            scroll_offset: var_scrollOffset,
+            is_completed: var_isCompleted,
+            updated_at: var_updatedAt,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::ContentSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1615,6 +1800,13 @@ impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_i32::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
     }
 }
 
@@ -1835,6 +2027,19 @@ impl SseDecode for Option<crate::api::types::ContentPage> {
     }
 }
 
+impl SseDecode for Option<crate::persistence::progress::ContentProgress> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::persistence::progress::ContentProgress>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::types::ExtensionError> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1878,6 +2083,18 @@ impl SseDecode for Option<u32> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::types::ProgressKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::types::ProgressKind::Watch,
+            1 => crate::api::types::ProgressKind::Read,
+            _ => unreachable!("Invalid variant for ProgressKind: {}", inner),
+        };
     }
 }
 
@@ -1954,60 +2171,69 @@ fn pde_ffi_dispatcher_primary_impl(
         4 => {
             wire__crate__api__persistence__delete_preference_impl(port, ptr, rust_vec_len, data_len)
         }
-        6 => wire__crate__api__catalog__fetch_catalog_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__extensions__fetch_complete_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__extensions__fetch_details_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__extensions__fetch_ongoing_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__extensions__fetch_sources_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__extensions__fetch_trending_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__extensions__fetch_upcoming_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__persistence__get_preference_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__extensions__init_app_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__extensions__init_extensions_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__extensions__init_extensions_with_impl(
+        5 => wire__crate__api__persistence__delete_progress_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__catalog__fetch_catalog_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__extensions__fetch_complete_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__extensions__fetch_details_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__extensions__fetch_ongoing_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__extensions__fetch_sources_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__extensions__fetch_trending_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__extensions__fetch_upcoming_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__persistence__get_latest_progress_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => {
+        16 => wire__crate__api__persistence__get_preference_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__persistence__get_progress_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__extensions__init_app_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__extensions__init_extensions_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__extensions__init_extensions_with_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        21 => {
             wire__crate__api__persistence__init_persistence_impl(port, ptr, rust_vec_len, data_len)
         }
-        19 => wire__crate__api__catalog__install_catalog_extension_impl(
+        22 => wire__crate__api__catalog__install_catalog_extension_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => {
+        23 => {
             wire__crate__api__extensions__install_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        21 => wire__crate__api__extensions__install_extension_from_file_impl(
+        24 => wire__crate__api__extensions__install_extension_from_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__persistence__is_bookmarked_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__persistence__list_bookmarks_impl(port, ptr, rust_vec_len, data_len),
-        26 => {
+        25 => wire__crate__api__persistence__is_bookmarked_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__persistence__list_bookmarks_impl(port, ptr, rust_vec_len, data_len),
+        29 => {
             wire__crate__api__persistence__remove_bookmark_impl(port, ptr, rust_vec_len, data_len)
         }
-        27 => {
+        30 => {
             wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
         }
-        29 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__extensions__search_all_extensions_impl(
+        32 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__persistence__save_progress_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__extensions__search_all_extensions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => {
+        36 => {
             wire__crate__api__extensions__search_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        33 => wire__crate__api__persistence__set_preference_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__extensions__uninstall_extension_impl(
+        37 => wire__crate__api__persistence__set_preference_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__extensions__uninstall_extension_impl(
             port,
             ptr,
             rust_vec_len,
@@ -2027,19 +2253,19 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         2 => wire__crate__api__extensions__broken_extensions_impl(ptr, rust_vec_len, data_len),
         3 => wire__crate__api__catalog__default_catalog_url_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__extensions__evict_idle_extensions_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__extensions__get_extension_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__extensions__list_extensions_supporting_impl(
+        6 => wire__crate__api__extensions__evict_idle_extensions_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__extensions__get_extension_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__extensions__list_extensions_supporting_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__extensions__resolve_image_headers_impl(ptr, rust_vec_len, data_len),
-        30 => {
+        31 => wire__crate__api__extensions__resolve_image_headers_impl(ptr, rust_vec_len, data_len),
+        33 => {
             wire__crate__api__extensions__running_extension_count_impl(ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2238,6 +2464,36 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ContentPage>
     for crate::api::types::ContentPage
 {
     fn into_into_dart(self) -> crate::api::types::ContentPage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::persistence::progress::ContentProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.extension_id.into_into_dart().into_dart(),
+            self.content_id.into_into_dart().into_dart(),
+            self.entry_id.into_into_dart().into_dart(),
+            self.content_title.into_into_dart().into_dart(),
+            self.entry_title.into_into_dart().into_dart(),
+            self.position_ms.into_into_dart().into_dart(),
+            self.duration_ms.into_into_dart().into_dart(),
+            self.scroll_offset.into_into_dart().into_dart(),
+            self.is_completed.into_into_dart().into_dart(),
+            self.updated_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::persistence::progress::ContentProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::persistence::progress::ContentProgress>
+    for crate::persistence::progress::ContentProgress
+{
+    fn into_into_dart(self) -> crate::persistence::progress::ContentProgress {
         self
     }
 }
@@ -2455,6 +2711,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::MediaSource>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::ProgressKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Watch => 0.into_dart(),
+            Self::Read => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::ProgressKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::ProgressKind>
+    for crate::api::types::ProgressKind
+{
+    fn into_into_dart(self) -> crate::api::types::ProgressKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::types::ResolvedMedia {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2648,6 +2925,23 @@ impl SseEncode for crate::api::types::ContentPage {
     }
 }
 
+impl SseEncode for crate::persistence::progress::ContentProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::types::ProgressKind>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.extension_id, serializer);
+        <String>::sse_encode(self.content_id, serializer);
+        <String>::sse_encode(self.entry_id, serializer);
+        <String>::sse_encode(self.content_title, serializer);
+        <String>::sse_encode(self.entry_title, serializer);
+        <i64>::sse_encode(self.position_ms, serializer);
+        <i64>::sse_encode(self.duration_ms, serializer);
+        <f64>::sse_encode(self.scroll_offset, serializer);
+        <bool>::sse_encode(self.is_completed, serializer);
+        <String>::sse_encode(self.updated_at, serializer);
+    }
+}
+
 impl SseEncode for crate::api::types::ContentSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2743,6 +3037,13 @@ impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
     }
 }
 
@@ -2922,6 +3223,16 @@ impl SseEncode for Option<crate::api::types::ContentPage> {
     }
 }
 
+impl SseEncode for Option<crate::persistence::progress::ContentProgress> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::persistence::progress::ContentProgress>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::types::ExtensionError> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2959,6 +3270,22 @@ impl SseEncode for Option<u32> {
         if let Some(value) = self {
             <u32>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::types::ProgressKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::types::ProgressKind::Watch => 0,
+                crate::api::types::ProgressKind::Read => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

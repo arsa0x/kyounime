@@ -18,6 +18,7 @@ import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
 import 'persistence/bookmarks.dart';
+import 'persistence/progress.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -48,6 +49,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ContentPage dco_decode_box_autoadd_content_page(dynamic raw);
+
+  @protected
+  ContentProgress dco_decode_box_autoadd_content_progress(dynamic raw);
 
   @protected
   ExtensionError dco_decode_box_autoadd_extension_error(dynamic raw);
@@ -89,6 +93,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentPage dco_decode_content_page(dynamic raw);
 
   @protected
+  ContentProgress dco_decode_content_progress(dynamic raw);
+
+  @protected
   ContentSummary dco_decode_content_summary(dynamic raw);
 
   @protected
@@ -111,6 +118,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
   InstallResult dco_decode_install_result(dynamic raw);
@@ -167,6 +177,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentPage? dco_decode_opt_box_autoadd_content_page(dynamic raw);
 
   @protected
+  ContentProgress? dco_decode_opt_box_autoadd_content_progress(dynamic raw);
+
+  @protected
   ExtensionError? dco_decode_opt_box_autoadd_extension_error(dynamic raw);
 
   @protected
@@ -177,6 +190,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  ProgressKind dco_decode_progress_kind(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
@@ -219,6 +235,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ContentPage sse_decode_box_autoadd_content_page(SseDeserializer deserializer);
+
+  @protected
+  ContentProgress sse_decode_box_autoadd_content_progress(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ExtensionError sse_decode_box_autoadd_extension_error(
@@ -268,6 +289,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentPage sse_decode_content_page(SseDeserializer deserializer);
 
   @protected
+  ContentProgress sse_decode_content_progress(SseDeserializer deserializer);
+
+  @protected
   ContentSummary sse_decode_content_summary(SseDeserializer deserializer);
 
   @protected
@@ -290,6 +314,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
   InstallResult sse_decode_install_result(SseDeserializer deserializer);
@@ -360,6 +387,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ContentProgress? sse_decode_opt_box_autoadd_content_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ExtensionError? sse_decode_opt_box_autoadd_extension_error(
     SseDeserializer deserializer,
   );
@@ -374,6 +406,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  ProgressKind sse_decode_progress_kind(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -427,6 +462,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_content_page(
     ContentPage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_content_progress(
+    ContentProgress self,
     SseSerializer serializer,
   );
 
@@ -497,6 +538,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_content_page(ContentPage self, SseSerializer serializer);
 
   @protected
+  void sse_encode_content_progress(
+    ContentProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_content_summary(
     ContentSummary self,
     SseSerializer serializer,
@@ -528,6 +575,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
   void sse_encode_install_result(InstallResult self, SseSerializer serializer);
@@ -614,6 +664,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_content_progress(
+    ContentProgress? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_extension_error(
     ExtensionError? self,
     SseSerializer serializer,
@@ -630,6 +686,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_progress_kind(ProgressKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_string_string(

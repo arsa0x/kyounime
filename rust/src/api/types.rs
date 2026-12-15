@@ -247,3 +247,10 @@ pub struct ExtensionsConfig {
     /// Deadline for a single call into an extension, in seconds (default 30).
     pub call_timeout_secs: u32,
 }
+
+/// Whether persisted progress belongs to watching or reading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProgressKind {
+    Watch,
+    Read,
+}

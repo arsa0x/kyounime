@@ -7,6 +7,7 @@ use url::Url;
 
 pub mod bookmarks;
 pub mod preferences;
+pub mod progress;
 
 static INSTANCE: OnceLock<Persistence> = OnceLock::new();
 const INITIAL_MIGRATION: Migration = Migration {
@@ -18,6 +19,11 @@ const BOOKMARKS_MIGRATION: Migration = Migration {
     version: 2,
     name: "bookmarks",
     sql: include_str!("migrations/0002_bookmarks.sql"),
+};
+const CONTENT_PROGRESS_MIGRATION: Migration = Migration {
+    version: 3,
+    name: "content_progress",
+    sql: include_str!("migrations/0003_content_progress.sql"),
 };
 
 pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceError> {
@@ -106,12 +112,19 @@ impl Persistence {
 
         let mut applied = BTreeSet::new();
 
-        for row in self.db.query("SELECT version FROM schema_migrations ORDER BY version", ())? {
+        for row in self
+            .db
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())?
+        {
             let row = row?;
             applied.insert(row.get::<i64>(0)?);
         }
 
-        let migrations = [INITIAL_MIGRATION, BOOKMARKS_MIGRATION];
+        let migrations = [
+            INITIAL_MIGRATION,
+            BOOKMARKS_MIGRATION,
+            CONTENT_PROGRESS_MIGRATION,
+        ];
 
         for migration in migrations {
             if applied.contains(&migration.version) {
@@ -183,6 +196,16 @@ mod tests {
                 .expect("migration version should be an integer"),
             2
         );
+        let third_row = versions
+            .next()
+            .expect("content progress migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            third_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            3
+        );
         assert!(versions.next().is_none());
     }
 
@@ -230,6 +253,16 @@ mod tests {
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
             2
+        );
+        let third_row = versions
+            .next()
+            .expect("content progress migration should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            third_row
+                .get::<i64>(0)
+                .expect("migration version should be an integer"),
+            3
         );
         assert!(versions.next().is_none());
     }
@@ -324,6 +357,17 @@ mod tests {
                 .get::<i64>(0)
                 .expect("bookmark migration version should be an integer"),
             2
+        );
+
+        let progress_version = versions
+            .next()
+            .expect("content progress migration version should be recorded")
+            .expect("migration row should be valid");
+        assert_eq!(
+            progress_version
+                .get::<i64>(0)
+                .expect("content progress migration version should be an integer"),
+            3
         );
         assert!(versions.next().is_none());
     }

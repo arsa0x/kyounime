@@ -33,34 +33,4 @@ class ContentProgress {
     entryId,
     kind.name,
   ].map(Uri.encodeComponent).join('/');
-
-  factory ContentProgress.fromJson(Map<String, dynamic> json) {
-    return ContentProgress(
-      extensionId: json['extensionId'] as String,
-      contentId: json['contentId'] as String,
-      entryId: json['entryId'] as String,
-      kind: ProgressKind.values.byName(json['kind'] as String),
-      contentTitle: json['contentTitle'] as String? ?? '',
-      entryTitle: json['entryTitle'] as String? ?? '',
-      positionMs: json['positionMs'] as int? ?? 0,
-      durationMs: json['durationMs'] as int? ?? 0,
-      scrollOffset: (json['scrollOffset'] as num?)?.toDouble() ?? 0,
-      isCompleted: json['isCompleted'] as bool? ?? false,
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-    );
-  }
-
-  Map<String, Object?> toJson() => {
-    'extensionId': extensionId,
-    'contentId': contentId,
-    'entryId': entryId,
-    'kind': kind.name,
-    'contentTitle': contentTitle,
-    'entryTitle': entryTitle,
-    'positionMs': positionMs,
-    'durationMs': durationMs,
-    'scrollOffset': scrollOffset,
-    'isCompleted': isCompleted,
-    'updatedAt': updatedAt.toIso8601String(),
-  };
 }
