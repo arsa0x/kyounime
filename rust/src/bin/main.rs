@@ -154,6 +154,10 @@ struct RunArgs {
     #[arg(short, long, default_value_t = 1)]
     page: u32,
 
+    /// Content kind for genre operations (defaults to the first manifest content type)
+    #[arg(long, value_enum)]
+    content_kind: Option<Kind>,
+
     /// Source-defined genre id for genre_search
     #[arg(long)]
     genre_id: Option<String>,
@@ -446,6 +450,16 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let explicit = !args.capabilities.is_empty();
     let requested: Vec<Capability> = args.capabilities.iter().map(|&c| c.into()).collect();
     let timeout = Duration::from_secs(args.timeout.max(1));
+    let genre_content_kind = args.content_kind.map_or_else(
+        || match manifest.content_types[0] {
+            ContentType::Anime => "anime",
+            ContentType::Manga => "manga",
+        },
+        |kind| match kind {
+            Kind::Anime => "anime",
+            Kind::Manga => "manga",
+        },
+    );
 
     let mut all_ok = true;
     let mut content_id = args.id.clone();
@@ -475,11 +489,11 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|query| json!({ "query": query, "page": args.page }))
                 .ok_or("pass --query to run it"),
-            Capability::Genres => Ok(json!({})),
+            Capability::Genres => Ok(json!({ "content_kind": genre_content_kind })),
             Capability::GenreSearch => args
                 .genre_id
                 .as_ref()
-                .map(|genre_id| json!({ "genre_id": genre_id, "page": args.page }))
+                .map(|genre_id| json!({ "genre_id": genre_id, "content_kind": genre_content_kind, "page": args.page }))
                 .ok_or("pass --genre-id to run it"),
             Capability::Details => content_id
                 .as_ref()
