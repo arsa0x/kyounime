@@ -248,11 +248,14 @@ pub async fn search_extension(
 
 /// Lists genres/categories declared by a source. Unsupported sources return
 /// an Unsupported error without starting their JavaScript runtime.
-pub async fn fetch_genres(extension_id: String) -> Result<Vec<Genre>, ExtensionError> {
+pub async fn fetch_genres(
+    extension_id: String,
+    content_kind: ContentKind,
+) -> Result<Vec<Genre>, ExtensionError> {
     let manager = state::manager()?;
 
     manager
-        .genres(&extension_id)
+        .genres(&extension_id, content_kind.into())
         .await
         .map(|genres| genres.into_iter().map(Into::into).collect())
         .map_err(call_error(&extension_id))
@@ -262,12 +265,13 @@ pub async fn fetch_genres(extension_id: String) -> Result<Vec<Genre>, ExtensionE
 pub async fn search_by_genre(
     extension_id: String,
     genre_id: String,
+    content_kind: ContentKind,
     page: u32,
 ) -> Result<ContentPage, ExtensionError> {
     let manager = state::manager()?;
 
     manager
-        .genre_search(&extension_id, &genre_id, page)
+        .genre_search(&extension_id, &genre_id, content_kind.into(), page)
         .await
         .map(Into::into)
         .map_err(call_error(&extension_id))
