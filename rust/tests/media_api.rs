@@ -15,23 +15,31 @@ fn source(url: &str) -> MediaSource {
 
 #[tokio::test]
 async fn direct_urls_resolve_unchanged_without_initialization() {
-    let media = resolve_media(source("https://cdn.test/v/index.m3u8?t=1")).await.unwrap();
+    let media = resolve_media(source("https://cdn.test/v/index.m3u8?t=1"))
+        .await
+        .unwrap();
 
     assert_eq!(media.url, "https://cdn.test/v/index.m3u8?t=1");
     assert_eq!(media.format, MediaFormat::Hls);
     assert_eq!(media.label.as_deref(), Some("720p"));
     assert_eq!(media.headers["referer"], "https://site.test/ep");
 
-    let mp4 = resolve_media(source("https://cdn.test/v.mp4")).await.unwrap();
+    let mp4 = resolve_media(source("https://cdn.test/v.mp4"))
+        .await
+        .unwrap();
     assert_eq!(mp4.format, MediaFormat::Mp4);
 }
 
 #[tokio::test]
 async fn unsupported_and_invalid_sources_have_their_own_kind() {
-    let unknown = resolve_media(source("https://nowhere.test/embed/1")).await.unwrap_err();
+    let unknown = resolve_media(source("https://nowhere.test/embed/1"))
+        .await
+        .unwrap_err();
     assert_eq!(unknown.kind, ErrorKind::UnsupportedMedia);
 
-    let invalid = resolve_media(source("file:///etc/passwd")).await.unwrap_err();
+    let invalid = resolve_media(source("file:///etc/passwd"))
+        .await
+        .unwrap_err();
     assert_eq!(invalid.kind, ErrorKind::UnsupportedMedia);
 }
 

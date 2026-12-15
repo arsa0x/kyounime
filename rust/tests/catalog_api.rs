@@ -21,10 +21,16 @@ fn package(version: &str) -> Vec<u8> {
             "content_types":["manga"],"capabilities":["search"]}}"#
     );
 
-    writer.start_file("manifest.json", SimpleFileOptions::default()).unwrap();
+    writer
+        .start_file("manifest.json", SimpleFileOptions::default())
+        .unwrap();
     writer.write_all(manifest.as_bytes()).unwrap();
-    writer.start_file("index.js", SimpleFileOptions::default()).unwrap();
-    writer.write_all(b"export default { search: () => ({ items: [] }) };").unwrap();
+    writer
+        .start_file("index.js", SimpleFileOptions::default())
+        .unwrap();
+    writer
+        .write_all(b"export default { search: () => ({ items: [] }) };")
+        .unwrap();
 
     writer.finish().unwrap().into_inner()
 }
@@ -51,12 +57,20 @@ async fn browse_install_update() {
                 let n = socket.read(&mut buffer).await.unwrap_or(0);
                 let request = String::from_utf8_lossy(&buffer[..n]).into_owned();
                 let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
-                let body = files.lock().unwrap().iter().find(|(p, _)| *p == path).map(|(_, b)| b.clone());
+                let body = files
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .find(|(p, _)| *p == path)
+                    .map(|(_, b)| b.clone());
                 let (status, body) = match body {
                     Some(body) => ("200 OK", body),
                     None => ("404 Not Found", Vec::new()),
                 };
-                let head = format!("HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", body.len());
+                let head = format!(
+                    "HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                    body.len()
+                );
                 let _ = socket.write_all(head.as_bytes()).await;
                 let _ = socket.write_all(&body).await;
                 let _ = socket.shutdown().await;
@@ -73,7 +87,10 @@ async fn browse_install_update() {
         }]});
 
         *files.lock().unwrap() = vec![
-            ("/catalog.json".into(), serde_json::to_vec(&catalog).unwrap()),
+            (
+                "/catalog.json".into(),
+                serde_json::to_vec(&catalog).unwrap(),
+            ),
             ("/site.zip".into(), zip),
         ];
     };
@@ -87,17 +104,29 @@ async fn browse_install_update() {
     assert_eq!((site.id.as_str(), site.version.as_str()), ("site", "1.0.0"));
     assert_eq!(site.content_kinds, [ContentKind::Manga]);
     assert_eq!(site.capabilities, [CapabilityKind::Search]);
-    assert_eq!((site.installed_version.clone(), site.update_available, site.compatible), (None, false, true));
+    assert_eq!(
+        (
+            site.installed_version.clone(),
+            site.update_available,
+            site.compatible
+        ),
+        (None, false, true)
+    );
 
     // Install.
-    let result = install_catalog_extension(url.clone(), "site".into()).await.unwrap();
+    let result = install_catalog_extension(url.clone(), "site".into())
+        .await
+        .unwrap();
     assert_eq!(result.extension.version, "1.0.0");
     assert_eq!(result.previous_version, None);
     assert_eq!(list_extensions().unwrap().len(), 1);
 
     // Up to date.
     let listing = fetch_catalog(url.clone()).await.unwrap();
-    assert_eq!(listing.extensions[0].installed_version.as_deref(), Some("1.0.0"));
+    assert_eq!(
+        listing.extensions[0].installed_version.as_deref(),
+        Some("1.0.0")
+    );
     assert!(!listing.extensions[0].update_available);
 
     // A newer version appears, then is installed.
@@ -105,21 +134,37 @@ async fn browse_install_update() {
     let listing = fetch_catalog(url.clone()).await.unwrap();
     assert!(listing.extensions[0].update_available);
 
-    let result = install_catalog_extension(url.clone(), "site".into()).await.unwrap();
+    let result = install_catalog_extension(url.clone(), "site".into())
+        .await
+        .unwrap();
     assert_eq!(result.previous_version.as_deref(), Some("1.0.0"));
 
     // Errors carry kinds and the extension id.
-    let error = install_catalog_extension(url.clone(), "ghost".into()).await.unwrap_err();
-    assert_eq!((error.kind, error.extension_id.as_deref()), (ErrorKind::InvalidCatalog, Some("ghost")));
+    let error = install_catalog_extension(url.clone(), "ghost".into())
+        .await
+        .unwrap_err();
+    assert_eq!(
+        (error.kind, error.extension_id.as_deref()),
+        (ErrorKind::InvalidCatalog, Some("ghost"))
+    );
 
     *files.lock().unwrap() = vec![("/catalog.json".into(), b"nope".to_vec())];
-    assert_eq!(fetch_catalog(url).await.unwrap_err().kind, ErrorKind::InvalidCatalog);
     assert_eq!(
-        fetch_catalog(Some("http://127.0.0.1:1/c.json".into())).await.unwrap_err().kind,
+        fetch_catalog(url).await.unwrap_err().kind,
+        ErrorKind::InvalidCatalog
+    );
+    assert_eq!(
+        fetch_catalog(Some("http://127.0.0.1:1/c.json".into()))
+            .await
+            .unwrap_err()
+            .kind,
         ErrorKind::Network
     );
     assert_eq!(
-        fetch_catalog(Some("http://example.com/c.json".into())).await.unwrap_err().kind,
+        fetch_catalog(Some("http://example.com/c.json".into()))
+            .await
+            .unwrap_err()
+            .kind,
         ErrorKind::InvalidCatalog
     );
     assert!(default_catalog_url().starts_with("https://"));

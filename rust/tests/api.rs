@@ -132,14 +132,12 @@ async fn results_arrive_in_dart_shaped_types() {
     .await
     .unwrap();
 
-    let summary = |
-        id: &str,
-        title: &str,
-        poster: Option<&str>,
-        banner: Option<&str>,
-        cover: Option<&str>,
-        url: Option<&str>,
-    | ContentSummary {
+    let summary = |id: &str,
+                   title: &str,
+                   poster: Option<&str>,
+                   banner: Option<&str>,
+                   cover: Option<&str>,
+                   url: Option<&str>| ContentSummary {
         id: id.into(),
         title: title.into(),
         poster: poster.map(Into::into),
