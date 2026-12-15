@@ -119,7 +119,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   Future<void> _saveReadProgress() async {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
-    if (position.pixels <= 0) return;
     final args = widget.arguments;
     try {
       await ContentProgressRepository.instance.save(
