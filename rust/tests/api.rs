@@ -108,7 +108,6 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
         r#"export default {
             genres: ({ content_kind }) => [
                 { id: content_kind === "anime" ? 7 : 8, name: "Action" },
-                { id: 7, name: "Action" },
                 { id: "slice-of-life", name: "Slice of Life" }
             ],
             genre_search: ({ genre_id, content_kind, page }) => ({
