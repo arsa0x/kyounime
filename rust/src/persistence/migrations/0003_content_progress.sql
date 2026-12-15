@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS content_progress (
     entry_title TEXT NOT NULL DEFAULT '',
     position_ms INTEGER NOT NULL DEFAULT 0,
     duration_ms INTEGER NOT NULL DEFAULT 0,
-    scroll_offset DOUBLE NOT NULL DEFAULT 0,
+    scroll_offset FLOAT NOT NULL DEFAULT 0,
     is_completed INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL,
     UNIQUE (content_kind, extension_id, content_id, entry_id)
