@@ -551,6 +551,28 @@ impl ExtensionManager {
         .await
     }
 
+    /// Genres/categories available from a source. This is optional and is
+    /// rejected before starting the runtime when the source does not declare it.
+    pub async fn genres(&self, id: &str) -> Result<Vec<crate::extension::models::Genre>> {
+        self.call(id, Capability::Genres, json!({})).await
+    }
+
+    /// Titles belonging to one source-defined genre. The genre id is opaque;
+    /// only the source that returned it should interpret it.
+    pub async fn genre_search(
+        &self,
+        id: &str,
+        genre_id: &str,
+        page: u32,
+    ) -> Result<Page<ContentSummary>> {
+        self.call(
+            id,
+            Capability::GenreSearch,
+            json!({ "genre_id": genre_id, "page": page }),
+        )
+        .await
+    }
+
     pub async fn details(&self, id: &str, content_id: &str) -> Result<ContentDetails> {
         self.call(id, Capability::Details, json!({ "id": content_id }))
             .await
