@@ -10,7 +10,9 @@ void main() {
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('kyounime-progress-');
-    repository = ContentProgressRepository(directoryProvider: () async => directory);
+    repository = ContentProgressRepository(
+      directoryProvider: () async => directory,
+    );
   });
 
   tearDown(() async {

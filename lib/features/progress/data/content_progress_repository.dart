@@ -10,8 +10,7 @@ final class ContentProgressRepository {
   ContentProgressRepository({
     Future<Directory> Function()? directoryProvider,
     File? file,
-  }) : _directoryProvider =
-           directoryProvider ?? getApplicationSupportDirectory,
+  }) : _directoryProvider = directoryProvider ?? getApplicationSupportDirectory,
        _providedFile = file;
 
   static final instance = ContentProgressRepository();
@@ -108,9 +107,7 @@ final class ContentProgressRepository {
     await _load();
     _records![progress.key] = progress;
 
-    final nextWrite = _writeQueue
-        .catchError((_) {})
-        .then((_) => _persist());
+    final nextWrite = _writeQueue.catchError((_) {}).then((_) => _persist());
     _writeQueue = nextWrite;
     return nextWrite;
   }
@@ -143,9 +140,7 @@ final class ContentProgressRepository {
     ].map(Uri.encodeComponent).join('/');
     if (_records!.remove(key) == null) return;
 
-    final nextWrite = _writeQueue
-        .catchError((_) {})
-        .then((_) => _persist());
+    final nextWrite = _writeQueue.catchError((_) {}).then((_) => _persist());
     _writeQueue = nextWrite;
     return nextWrite;
   }

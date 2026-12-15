@@ -167,7 +167,8 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     final value = controller.value;
     final positionMs = value.position.inMilliseconds;
     if (positionMs <= 0 && !value.isCompleted) return;
-    final shouldSave = value.isCompleted ||
+    final shouldSave =
+        value.isCompleted ||
         !value.isPlaying ||
         (positionMs - _lastSavedPositionMs).abs() >= 10000;
     if (!shouldSave) return;
@@ -191,8 +192,8 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     }
 
     final args = widget.arguments;
-    final completed = value.isCompleted ||
-        (durationMs > 0 && positionMs / durationMs >= 0.9);
+    final completed =
+        value.isCompleted || (durationMs > 0 && positionMs / durationMs >= 0.9);
     try {
       await ContentProgressRepository.instance.save(
         ContentProgress(

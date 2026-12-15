@@ -1,4 +1,5 @@
 import 'package:kyounime/features/content/data/content_gateway.dart';
+import 'package:kyounime/features/content/data/source_selection_store.dart';
 import 'package:kyounime/features/content/models/section_entry.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
@@ -19,21 +20,29 @@ final class SectionController {
     this._gateway, {
     required this.type,
     required this.contentKind,
-  });
+    required SourceSelectionStore selectionStore,
+  }) : _selectionStore = selectionStore;
+
+  static const _allSourcesValue = '__all_sources__';
 
   final SectionType type;
   final rust.ContentKind contentKind;
   final ContentGateway _gateway;
+  final SourceSelectionStore _selectionStore;
 
   final Signal<List<SectionEntry>> items = signal([]);
   final Signal<List<rust.ExtensionInfo>> sources = signal([]);
+
   /// A null value represents the explicit "All Sources" selection.
   final Signal<String?> selectedSourceId = signal(null);
   final Signal<bool> isLoading = signal(false);
   final Signal<Object?> error = signal(null);
 
   int _requestId = 0;
-  bool _hasInitializedSelection = false;
+  String? _storedSelection;
+
+  String get _preferenceKey =>
+      'content.source_selection.v1.${contentKind.name}.${type.name}';
 
   Future<void> initialize(List<rust.ExtensionInfo> extensions) async {
     sources.value = List.unmodifiable(
@@ -44,13 +53,24 @@ final class SectionController {
       ),
     );
 
-    final selectedId = selectedSourceId.value;
-    if (!_hasInitializedSelection ||
-        (selectedId != null &&
-            !sources.value.any((source) => source.id == selectedId))) {
+    // Read on each initialization so a source that was temporarily missing
+    // can become selected again when it is available.
+    _storedSelection = await _selectionStore.read(_preferenceKey);
+    final preferredId = _storedSelection;
+
+    if (preferredId == null) {
+      // Preserve the original first-available-source default.
       selectedSourceId.value = sources.value.firstOrNull?.id;
+    } else if (preferredId == _allSourcesValue) {
+      selectedSourceId.value = null;
+    } else {
+      // Keep the stored ID even while unavailable; use a session fallback
+      // without overwriting the user's preference.
+      selectedSourceId.value =
+          sources.value.any((source) => source.id == preferredId)
+          ? preferredId
+          : sources.value.firstOrNull?.id;
     }
-    _hasInitializedSelection = true;
 
     await loadContent();
   }
@@ -60,8 +80,17 @@ final class SectionController {
         !sources.value.any((source) => source.id == sourceId)) {
       return;
     }
-    if (selectedSourceId.value == sourceId) return;
 
+    final preferenceValue = sourceId ?? _allSourcesValue;
+    if (selectedSourceId.value == sourceId &&
+        _storedSelection == preferenceValue) {
+      return;
+    }
+
+    // Persist before changing the visible selection. A storage error should
+    // not leave the UI claiming a choice that will be lost on restart.
+    await _selectionStore.write(_preferenceKey, preferenceValue);
+    _storedSelection = preferenceValue;
     selectedSourceId.value = sourceId;
     await loadContent();
   }

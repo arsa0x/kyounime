@@ -161,6 +161,16 @@ The Playground is a developer/debugging surface for invoking the real extension 
 
 It is not the end-user extension manager. Installing, uninstalling, and inspecting installed/broken extensions belong to the Extensions feature.
 
+## Local persistence
+
+The Rust core owns the local application database, schema migrations, and
+persistence APIs. Flutter accesses preferences and future feature data through
+`ExtensionService` and FRB; feature controllers should depend on feature-facing
+stores rather than generated bindings.
+
+The current storage decision and its tradeoffs are documented in
+[ADR 0001: Local persistence architecture](decisions/0001-local-persistence.md).
+
 ## Generated code and ownership
 
 FRB output is generated into `lib/src/rust/` and Rust-generated files. Do not edit generated files manually. The repository owner manages the `rust_builder/` and FRB generation/synchronization workflow; coordinate before making API changes that require regenerated bindings.
