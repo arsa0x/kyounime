@@ -56,7 +56,9 @@ pub enum Error {
     ChecksumMismatch,
 
     /// The extension targets an API version this app does not support.
-    #[error("extension '{id}' needs extension API version {api_version}, which this app does not support")]
+    #[error(
+        "extension '{id}' needs extension API version {api_version}, which this app does not support"
+    )]
     Incompatible { id: String, api_version: u32 },
 }
 

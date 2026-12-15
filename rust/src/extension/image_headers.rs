@@ -60,8 +60,7 @@ where
         {
             let mut headers = BTreeMap::new();
             while let Some((name, value)) = map.next_entry::<String, String>()? {
-                let parsed =
-                    HeaderName::from_bytes(name.as_bytes()).map_err(de::Error::custom)?;
+                let parsed = HeaderName::from_bytes(name.as_bytes()).map_err(de::Error::custom)?;
                 let normalized = parsed.as_str().to_owned();
                 if headers.insert(normalized.clone(), value).is_some() {
                     return Err(de::Error::custom(format!(
@@ -345,8 +344,7 @@ mod tests {
 
     #[test]
     fn rejects_host_header_overrides() {
-        let overrides =
-            BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
+        let overrides = BTreeMap::from([("Host".to_owned(), "img.example.com".to_owned())]);
         assert_eq!(
             rules().resolve(&url("https://img.example.com/a"), &overrides),
             Err(HeaderError::ForbiddenHeader("host".to_owned())),
