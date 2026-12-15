@@ -215,8 +215,7 @@ mod tests {
         let dsn = Url::from_file_path(&path).expect("temporary database path should be valid");
 
         {
-            let legacy = Database::open(dsn.as_str())
-                .expect("legacy database should be created");
+            let legacy = Database::open(dsn.as_str()).expect("legacy database should be created");
 
             legacy
                 .execute(
