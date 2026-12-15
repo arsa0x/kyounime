@@ -135,9 +135,9 @@ final class ContentProgressRepository implements ContentProgressStore {
 
   @override
   Future<void> save(ContentProgress progress) {
-    final nextWrite = _writeQueue.catchError((_) {}).then(
-      (_) => _store.save(progress),
-    );
+    final nextWrite = _writeQueue
+        .catchError((_) {})
+        .then((_) => _store.save(progress));
     _writeQueue = nextWrite;
     return nextWrite;
   }
@@ -173,14 +173,16 @@ final class ContentProgressRepository implements ContentProgressStore {
     required String entryId,
     required ProgressKind kind,
   }) {
-    final nextWrite = _writeQueue.catchError((_) {}).then(
-      (_) => _store.deleteEntry(
-        extensionId: extensionId,
-        contentId: contentId,
-        entryId: entryId,
-        kind: kind,
-      ),
-    );
+    final nextWrite = _writeQueue
+        .catchError((_) {})
+        .then(
+          (_) => _store.deleteEntry(
+            extensionId: extensionId,
+            contentId: contentId,
+            entryId: entryId,
+            kind: kind,
+          ),
+        );
     _writeQueue = nextWrite;
     return nextWrite;
   }
