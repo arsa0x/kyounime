@@ -592,19 +592,20 @@ mod tests {
         let extension = start(
             r#"["genres", "genre_search"]"#,
             r#"export default {
-                genres: () => [
+                genres: ({ content_kind }) => [
+                    { id: content_kind === "anime" ? 12 : 13, name: "Action" },
                     { id: 12, name: "Action" },
                     { id: "slice-of-life", name: "Slice of Life" }
                 ],
-                genre_search: ({ genre_id, page }) => ({
-                    items: [{ id: genre_id + "-" + page, title: "Genre result" }],
+                genre_search: ({ genre_id, content_kind, page }) => ({
+                    items: [{ id: content_kind + "-" + genre_id + "-" + page, title: "Genre result" }],
                     has_next: page < 2
                 })
             };"#,
         ).await.unwrap();
 
         let genres: Vec<crate::extension::models::Genre> = extension
-            .call(Capability::Genres, json!({}), SECOND)
+            .call(Capability::Genres, json!({ "content_kind": "anime" }), SECOND)
             .await.unwrap();
         assert_eq!(genres[0].id, "12");
         assert_eq!(genres[0].name, "Action");
@@ -613,10 +614,10 @@ mod tests {
         let page: Page<ContentSummary> = extension
             .call(
                 Capability::GenreSearch,
-                json!({ "genre_id": "action", "page": 2 }),
+                json!({ "genre_id": "action", "content_kind": "anime", "page": 2 }),
                 SECOND,
             ).await.unwrap();
-        assert_eq!(page.items[0].id, "action-2");
+        assert_eq!(page.items[0].id, "anime-action-2");
         assert!(!page.has_next);
     }
 
