@@ -145,6 +145,7 @@ final class ContentProgressRepository implements ContentProgressStore {
   final File? _providedLegacyFile;
   File? _resolvedLegacyFile;
   Future<void>? _importing;
+  Future<void> _writeQueue = Future<void>.value();
   bool _legacyImportComplete = false;
 
   Future<File> get _legacyFile async {
@@ -208,7 +209,11 @@ final class ContentProgressRepository implements ContentProgressStore {
   @override
   Future<void> save(ContentProgress progress) async {
     await _ensureLegacyImported();
-    await _store.save(progress);
+    final nextWrite = _writeQueue.catchError((_) {}).then(
+      (_) => _store.save(progress),
+    );
+    _writeQueue = nextWrite;
+    return nextWrite;
   }
 
   @override
@@ -249,15 +254,20 @@ final class ContentProgressRepository implements ContentProgressStore {
     required ProgressKind kind,
   }) async {
     await _ensureLegacyImported();
-    await _store.deleteEntry(
-      extensionId: extensionId,
-      contentId: contentId,
-      entryId: entryId,
-      kind: kind,
+    final nextWrite = _writeQueue.catchError((_) {}).then(
+      (_) => _store.deleteEntry(
+        extensionId: extensionId,
+        contentId: contentId,
+        entryId: entryId,
+        kind: kind,
+      ),
     );
+    _writeQueue = nextWrite;
+    return nextWrite;
   }
 
   Future<void> flush() async {
     await _ensureLegacyImported();
+    await _writeQueue;
   }
 }
