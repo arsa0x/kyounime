@@ -45,24 +45,39 @@ impl Server {
                     let n = socket.read(&mut buffer).await.unwrap_or(0);
                     let request = String::from_utf8_lossy(&buffer[..n]).into_owned();
                     let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
-                    let reply = routes.lock().unwrap().get(&path).cloned().unwrap_or(Reply::Status(404));
+                    let reply = routes
+                        .lock()
+                        .unwrap()
+                        .get(&path)
+                        .cloned()
+                        .unwrap_or(Reply::Status(404));
 
                     let _ = match reply {
                         Reply::Ok(body) => {
-                            let head = format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", body.len());
+                            let head = format!(
+                                "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                                body.len()
+                            );
                             socket.write_all(head.as_bytes()).await.ok();
                             socket.write_all(&body).await
                         }
                         Reply::Status(code) => {
-                            let head = format!("HTTP/1.1 {code} X\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+                            let head = format!(
+                                "HTTP/1.1 {code} X\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+                            );
                             socket.write_all(head.as_bytes()).await
                         }
                         Reply::Redirect(to) => {
-                            let head = format!("HTTP/1.1 302 Found\r\nlocation: {to}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+                            let head = format!(
+                                "HTTP/1.1 302 Found\r\nlocation: {to}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+                            );
                             socket.write_all(head.as_bytes()).await
                         }
                         Reply::Endless(total) => {
-                            socket.write_all(b"HTTP/1.1 200 OK\r\nconnection: close\r\n\r\n").await.ok();
+                            socket
+                                .write_all(b"HTTP/1.1 200 OK\r\nconnection: close\r\n\r\n")
+                                .await
+                                .ok();
                             let chunk = vec![0u8; 64 * 1024];
                             let mut sent = 0;
                             let mut result = Ok(());
@@ -97,9 +112,13 @@ fn package(id: &str, version: &str) -> Vec<u8> {
             "content_types":["anime"],"capabilities":["search"]}}"#
     );
 
-    writer.start_file("manifest.json", SimpleFileOptions::default()).unwrap();
+    writer
+        .start_file("manifest.json", SimpleFileOptions::default())
+        .unwrap();
     writer.write_all(manifest.as_bytes()).unwrap();
-    writer.start_file("index.js", SimpleFileOptions::default()).unwrap();
+    writer
+        .start_file("index.js", SimpleFileOptions::default())
+        .unwrap();
     writer
         .write_all(format!(r#"export default {{ search: () => ({{ items: [{{ id: "1", title: "{id} {version}" }}] }}) }};"#).as_bytes())
         .unwrap();
@@ -116,7 +135,9 @@ fn entry(server: &Server, id: &str, version: &str, zip: &[u8], path: &str) -> se
 }
 
 fn publish(server: &Server, entries: Vec<serde_json::Value>) {
-    let body = serde_json::to_vec(&serde_json::json!({ "schema_version": 1, "extensions": entries })).unwrap();
+    let body =
+        serde_json::to_vec(&serde_json::json!({ "schema_version": 1, "extensions": entries }))
+            .unwrap();
 
     server.serve("/catalog.json", Reply::Ok(body));
 }
@@ -134,7 +155,10 @@ async fn lists_the_catalog() {
     let server = Server::start().await;
     let zip = package("site", "1.0.0");
 
-    publish(&server, vec![entry(&server, "site", "1.0.0", &zip, "/site.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &zip, "/site.zip")],
+    );
 
     let catalog = client(&server).fetch().await.unwrap();
 
@@ -150,11 +174,20 @@ async fn installs_a_package_following_redirects() {
     let zip = package("site", "1.0.0");
 
     // Like GitHub releases: the listed URL redirects to the real file.
-    server.serve("/releases/site.zip", Reply::Redirect("/cdn/site.zip".into()));
+    server.serve(
+        "/releases/site.zip",
+        Reply::Redirect("/cdn/site.zip".into()),
+    );
     server.serve("/cdn/site.zip", Reply::Ok(zip.clone()));
-    publish(&server, vec![entry(&server, "site", "1.0.0", &zip, "/releases/site.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &zip, "/releases/site.zip")],
+    );
 
-    let outcome = manager.install_from_catalog(&client(&server), "site").await.unwrap();
+    let outcome = manager
+        .install_from_catalog(&client(&server), "site")
+        .await
+        .unwrap();
 
     assert_eq!(outcome.manifest.id, "site");
     assert_eq!(outcome.previous_version, None);
@@ -172,18 +205,30 @@ async fn updating_replaces_the_installed_version() {
 
     let v1 = package("site", "1.0.0");
     server.serve("/site.zip", Reply::Ok(v1.clone()));
-    publish(&server, vec![entry(&server, "site", "1.0.0", &v1, "/site.zip")]);
-    manager.install_from_catalog(&client(&server), "site").await.unwrap();
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &v1, "/site.zip")],
+    );
+    manager
+        .install_from_catalog(&client(&server), "site")
+        .await
+        .unwrap();
 
     let v2 = package("site", "1.1.0");
     server.serve("/site.zip", Reply::Ok(v2.clone()));
-    publish(&server, vec![entry(&server, "site", "1.1.0", &v2, "/site.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.1.0", &v2, "/site.zip")],
+    );
 
     let catalog = client(&server).fetch().await.unwrap();
     let installed = manager.get("site").unwrap().version;
     assert!(catalog.find("site").unwrap().is_update_for(&installed));
 
-    let outcome = manager.install_from_catalog(&client(&server), "site").await.unwrap();
+    let outcome = manager
+        .install_from_catalog(&client(&server), "site")
+        .await
+        .unwrap();
     assert_eq!(outcome.previous_version.as_deref(), Some("1.0.0"));
     assert_eq!(manager.get("site").unwrap().version, "1.1.0");
 }
@@ -197,9 +242,15 @@ async fn a_package_that_does_not_match_its_checksum_is_never_installed() {
     let tampered = package("site", "1.0.0 ");
 
     server.serve("/site.zip", Reply::Ok(tampered));
-    publish(&server, vec![entry(&server, "site", "1.0.0", &honest, "/site.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &honest, "/site.zip")],
+    );
 
-    let error = manager.install_from_catalog(&client(&server), "site").await.unwrap_err();
+    let error = manager
+        .install_from_catalog(&client(&server), "site")
+        .await
+        .unwrap_err();
 
     assert_eq!(error, Error::ChecksumMismatch);
     assert!(manager.list().is_empty());
@@ -226,7 +277,10 @@ async fn the_package_must_be_what_the_catalog_says_it_is() {
     );
 
     for id in ["site", "site-b"] {
-        let error = manager.install_from_catalog(&client(&server), id).await.unwrap_err();
+        let error = manager
+            .install_from_catalog(&client(&server), id)
+            .await
+            .unwrap_err();
         assert!(matches!(error, Error::Catalog(_)), "{id}: {error:?}");
     }
     assert!(manager.list().is_empty());
@@ -260,7 +314,10 @@ async fn network_problems_are_reported_as_network_errors() {
     let manager = manager(&dir);
     let zip = package("site", "1.0.0");
 
-    publish(&server, vec![entry(&server, "site", "1.0.0", &zip, "/missing.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &zip, "/missing.zip")],
+    );
 
     // HTTP error status.
     assert!(matches!(
@@ -269,7 +326,10 @@ async fn network_problems_are_reported_as_network_errors() {
     ));
 
     // A redirect to a plain-http, non-local address is refused.
-    server.serve("/missing.zip", Reply::Redirect("http://example.invalid/site.zip".into()));
+    server.serve(
+        "/missing.zip",
+        Reply::Redirect("http://example.invalid/site.zip".into()),
+    );
     assert!(matches!(
         manager.install_from_catalog(&client(&server), "site").await,
         Err(Error::Network(message)) if message.contains("non-https")
@@ -281,7 +341,10 @@ async fn network_problems_are_reported_as_network_errors() {
 
     // The catalog itself is broken.
     server.serve("/catalog.json", Reply::Ok(b"<html>oops</html>".to_vec()));
-    assert!(matches!(client(&server).fetch().await, Err(Error::Catalog(_))));
+    assert!(matches!(
+        client(&server).fetch().await,
+        Err(Error::Catalog(_))
+    ));
     assert!(manager.list().is_empty());
 }
 
@@ -292,7 +355,10 @@ async fn oversized_downloads_are_cut_off() {
     let manager = manager(&dir);
     let zip = package("site", "1.0.0");
 
-    publish(&server, vec![entry(&server, "site", "1.0.0", &zip, "/big.zip")]);
+    publish(
+        &server,
+        vec![entry(&server, "site", "1.0.0", &zip, "/big.zip")],
+    );
 
     // Announced up front.
     server.serve("/big.zip", Reply::Ok(vec![0u8; MAX_PACKAGE_BYTES + 1]));

@@ -5,11 +5,11 @@ use std::{future::Future, pin::Pin};
 use reqwest::Url;
 
 use super::{
-    types::{
-        MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia,
-        classify, parse_http_url,
-    },
+    net,
     resolvers::VidhideResolver,
+    types::{
+        MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia, classify, parse_http_url,
+    },
 };
 
 /// A provider-specific implementation that turns an embed page into playable media.
@@ -33,27 +33,32 @@ pub trait MediaResolver: Send + Sync {
 /// Selects a provider resolver, while handling direct media URLs itself.
 pub struct MediaResolverRegistry {
     resolvers: Vec<Box<dyn MediaResolver>>,
+    /// Set when the HTTP client could not be built. Embed resolution then
+    /// fails with this reason instead of running on an unconfigured client
+    /// (no bundled roots, no timeouts). Direct media is unaffected.
+    unavailable: Option<String>,
 }
 
 impl MediaResolverRegistry {
     /// Creates a registry with the currently implemented built-in resolvers.
     pub fn new() -> Self {
-        // Bundled roots, like the rest of the engine: the platform verifier
-        // needs JNI setup that a Rust library inside a Flutter app lacks.
-        let client = reqwest::Client::builder()
-            .connect_timeout(std::time::Duration::from_secs(10))
-            .timeout(std::time::Duration::from_secs(20))
-            .tls_certs_only(crate::extension::api::http::bundled_roots())
-            .build()
-            .unwrap_or_default();
-        Self::with_resolvers(vec![Box::new(VidhideResolver::new(client))])
+        match net::build_client() {
+            Ok(client) => Self::with_resolvers(vec![Box::new(VidhideResolver::new(client))]),
+            Err(error) => Self {
+                resolvers: Vec::new(),
+                unavailable: Some(net::describe(&error)),
+            },
+        }
     }
 
     /// Creates a registry with a caller-supplied set of resolvers.
     ///
     /// This is useful for adding providers without changing the registry.
     pub fn with_resolvers(resolvers: Vec<Box<dyn MediaResolver>>) -> Self {
-        Self { resolvers }
+        Self {
+            resolvers,
+            unavailable: None,
+        }
     }
 
     /// Resolves direct media URLs immediately, otherwise delegates to the
@@ -73,16 +78,39 @@ impl MediaResolverRegistry {
             });
         }
 
-        if let Some(resolver) = self.resolvers.iter().find(|resolver| resolver.supports(&url)) {
-            return resolver.resolve(reference).await;
+        if let Some(resolver) = self
+            .resolvers
+            .iter()
+            .find(|resolver| resolver.supports(&url))
+        {
+            // The source's headers belong to the source site. Resolvers only
+            // see the few that an embed page legitimately needs.
+            let embed_reference = MediaReference {
+                url: reference.url.clone(),
+                label: reference.label.clone(),
+                headers: net::forwardable_headers(&reference.headers),
+            };
+
+            return resolver.resolve(&embed_reference).await;
         }
 
-        Err(MediaResolveError::UnsupportedProvider(reference.url.clone()))
+        if let Some(reason) = &self.unavailable {
+            return Err(MediaResolveError::Request(format!(
+                "HTTP client unavailable: {reason}"
+            )));
+        }
+
+        Err(MediaResolveError::UnsupportedProvider(
+            reference.url.clone(),
+        ))
     }
 
     /// Returns the registered resolver identifiers in registration order.
     pub fn resolver_names(&self) -> Vec<&'static str> {
-        self.resolvers.iter().map(|resolver| resolver.name()).collect()
+        self.resolvers
+            .iter()
+            .map(|resolver| resolver.name())
+            .collect()
     }
 }
 
@@ -94,10 +122,45 @@ impl Default for MediaResolverRegistry {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
+    use std::{
+        collections::BTreeMap,
+        sync::{Arc, Mutex},
+    };
 
     use super::*;
     use crate::media::MediaFormat;
+
+    /// Claims `https://embed.example/...` and records the headers it receives.
+    struct RecordingResolver {
+        seen: Arc<Mutex<Option<BTreeMap<String, String>>>>,
+    }
+
+    impl MediaResolver for RecordingResolver {
+        fn name(&self) -> &'static str {
+            "recording"
+        }
+
+        fn supports(&self, url: &Url) -> bool {
+            url.host_str() == Some("embed.example")
+        }
+
+        fn resolve<'a>(
+            &'a self,
+            reference: &'a MediaReference,
+        ) -> Pin<Box<dyn Future<Output = Result<ResolvedMedia, MediaResolveError>> + Send + 'a>>
+        {
+            *self.seen.lock().unwrap() = Some(reference.headers.clone());
+
+            Box::pin(async {
+                Ok(ResolvedMedia {
+                    url: "https://cdn.example/video.m3u8".into(),
+                    label: None,
+                    headers: BTreeMap::new(),
+                    format: MediaFormat::Hls,
+                })
+            })
+        }
+    }
 
     #[tokio::test]
     async fn resolves_direct_media_without_a_provider_resolver() {
@@ -128,6 +191,62 @@ mod tests {
         assert!(matches!(
             registry.resolve(&reference).await,
             Err(MediaResolveError::UnsupportedProvider(_))
+        ));
+    }
+
+    #[tokio::test]
+    async fn resolvers_only_receive_embed_relevant_headers() {
+        let seen = Arc::new(Mutex::new(None));
+        let registry = MediaResolverRegistry::with_resolvers(vec![Box::new(RecordingResolver {
+            seen: Arc::clone(&seen),
+        })]);
+        let reference = MediaReference {
+            url: "https://embed.example/e/123".into(),
+            label: None,
+            headers: BTreeMap::from([
+                ("Referer".into(), "https://source.example/".into()),
+                ("Cookie".into(), "session=secret".into()),
+                ("Authorization".into(), "Bearer secret".into()),
+            ]),
+        };
+
+        registry.resolve(&reference).await.unwrap();
+
+        assert_eq!(
+            seen.lock().unwrap().clone().unwrap(),
+            BTreeMap::from([("referer".into(), "https://source.example/".into())])
+        );
+    }
+
+    #[tokio::test]
+    async fn direct_media_keeps_every_header_for_the_player() {
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+        let reference = MediaReference {
+            url: "https://cdn.example/video.mp4".into(),
+            label: None,
+            headers: BTreeMap::from([("cookie".into(), "token=abc".into())]),
+        };
+
+        let resolved = registry.resolve(&reference).await.unwrap();
+
+        assert_eq!(resolved.headers, reference.headers);
+    }
+
+    #[tokio::test]
+    async fn embed_resolution_fails_clearly_when_the_http_client_is_unavailable() {
+        let registry = MediaResolverRegistry {
+            resolvers: Vec::new(),
+            unavailable: Some("tls setup failed".into()),
+        };
+        let reference = MediaReference {
+            url: "https://odvidhide.com/embed/123".into(),
+            label: None,
+            headers: BTreeMap::new(),
+        };
+
+        assert!(matches!(
+            registry.resolve(&reference).await,
+            Err(MediaResolveError::Request(message)) if message.contains("tls setup failed")
         ));
     }
 

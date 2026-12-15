@@ -8,8 +8,8 @@
 use std::future::Future;
 
 use crate::api::catalog::*;
-use crate::api::media::*;
 use crate::api::extensions::*;
+use crate::api::media::*;
 use crate::api::types::*;
 use crate::frb_generated::StreamSink;
 

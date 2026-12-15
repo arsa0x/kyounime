@@ -7,12 +7,13 @@ use std::{
 
 use regex::Regex;
 use reqwest::{
-    header::{HeaderMap, HeaderName, HeaderValue, USER_AGENT},
     Client, Url,
+    header::{HeaderMap, HeaderName, HeaderValue, USER_AGENT},
 };
 
 use crate::media::{
     MediaFormat, MediaReference, MediaResolveError, MediaResolver, ResolvedMedia,
+    net::{MAX_PAGE_BYTES, describe, read_text_limited},
     parse_http_url,
 };
 
@@ -41,15 +42,12 @@ impl VidhideResolver {
             .headers(headers)
             .send()
             .await
-            .map_err(|error| MediaResolveError::Request(error.to_string()))?
+            .map_err(|error| MediaResolveError::Request(describe(&error)))?
             .error_for_status()
-            .map_err(|error| MediaResolveError::Request(error.to_string()))?;
+            .map_err(|error| MediaResolveError::Request(describe(&error)))?;
 
         let final_page_url = response.url().clone();
-        let html = response
-            .text()
-            .await
-            .map_err(|error| MediaResolveError::Request(error.to_string()))?;
+        let html = read_text_limited(response, MAX_PAGE_BYTES).await?;
         let stream_url = extract_vidhide_stream(&html, &final_page_url)
             .ok_or(MediaResolveError::StreamNotFound)?;
 
@@ -107,10 +105,7 @@ fn request_headers(source: &BTreeMap<String, String>) -> Result<HeaderMap, Media
     }
 
     if !headers.contains_key(USER_AGENT) {
-        headers.insert(
-            USER_AGENT,
-            HeaderValue::from_static(DEFAULT_USER_AGENT),
-        );
+        headers.insert(USER_AGENT, HeaderValue::from_static(DEFAULT_USER_AGENT));
     }
 
     Ok(headers)
@@ -210,13 +205,22 @@ fn unpack_packer_scripts(script: &str) -> Vec<String> {
             let Some(payload) = captures.name("p").map(|value| value.as_str()) else {
                 continue;
             };
-            let Some(radix) = captures.name("radix").and_then(|value| value.as_str().parse::<u32>().ok()) else {
+            let Some(radix) = captures
+                .name("radix")
+                .and_then(|value| value.as_str().parse::<u32>().ok())
+            else {
                 continue;
             };
-            let Some(count) = captures.name("count").and_then(|value| value.as_str().parse::<usize>().ok()) else {
+            let Some(count) = captures
+                .name("count")
+                .and_then(|value| value.as_str().parse::<usize>().ok())
+            else {
                 continue;
             };
-            let Some(words) = captures.name("words").map(|value| value.as_str().split('|').collect::<Vec<_>>()) else {
+            let Some(words) = captures
+                .name("words")
+                .map(|value| value.as_str().split('|').collect::<Vec<_>>())
+            else {
                 continue;
             };
 
@@ -247,8 +251,14 @@ fn unpack_packer_scripts(script: &str) -> Vec<String> {
             unpacked.push(
                 token_regex
                     .replace_all(payload, |captures: &regex::Captures<'_>| {
-                        let token = captures.get(0).map(|value| value.as_str()).unwrap_or_default();
-                        dictionary.get(token).cloned().unwrap_or_else(|| token.to_string())
+                        let token = captures
+                            .get(0)
+                            .map(|value| value.as_str())
+                            .unwrap_or_default();
+                        dictionary
+                            .get(token)
+                            .cloned()
+                            .unwrap_or_else(|| token.to_string())
                     })
                     .into_owned(),
             );
@@ -309,7 +319,8 @@ mod tests {
 
     #[test]
     fn extracts_hls_url_from_plain_player_configuration() {
-        let html = r#"<script>var player = { "hls4": "//cdn.example/video.m3u8?token=1" };</script>"#;
+        let html =
+            r#"<script>var player = { "hls4": "//cdn.example/video.m3u8?token=1" };</script>"#;
 
         assert_eq!(
             extract_vidhide_stream(html, &base_url()).unwrap().as_str(),
@@ -329,7 +340,8 @@ mod tests {
 
     #[test]
     fn unpacks_classic_packer_payload_without_panicking_on_short_dictionary() {
-        let script = r#"eval(function(p,a,c,k,e,d){return p}('0 1 2',10,3,'hls4|file'.split('|'),0,{}))"#;
+        let script =
+            r#"eval(function(p,a,c,k,e,d){return p}('0 1 2',10,3,'hls4|file'.split('|'),0,{}))"#;
 
         assert_eq!(unpack_packer_scripts(script), vec!["hls4 file 2"]);
     }

@@ -20,9 +20,7 @@ use sha2::{Digest, Sha256};
 
 use crate::extension::api::http::bundled_roots;
 use crate::extension::error::{Error, Result};
-use crate::extension::manifest::{
-    Capability, ContentType, SUPPORTED_API_VERSION, is_valid_id,
-};
+use crate::extension::manifest::{Capability, ContentType, SUPPORTED_API_VERSION, is_valid_id};
 use crate::extension::package::MAX_PACKAGE_BYTES;
 
 /// Where the official catalog lives.
@@ -183,7 +181,9 @@ impl RawEntry {
             && !content_types.is_empty()
             && url_allowed(&url)
             && sha256.len() == 64
-            && sha256.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+            && sha256
+                .bytes()
+                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
 
         valid.then(|| CatalogEntry {
             id: self.id,
@@ -321,7 +321,10 @@ impl CatalogClient {
 
         let too_large = || Error::Network(format!("response is larger than {limit} bytes"));
 
-        if response.content_length().is_some_and(|len| len > limit as u64) {
+        if response
+            .content_length()
+            .is_some_and(|len| len > limit as u64)
+        {
             return Err(too_large());
         }
 
@@ -398,7 +401,10 @@ mod tests {
         assert_eq!(parsed.skipped, 0);
         assert_eq!(found.name, "Otakudesu");
         assert_eq!(found.content_types, [ContentType::Anime]);
-        assert_eq!(found.capabilities, [Capability::Ongoing, Capability::Search]);
+        assert_eq!(
+            found.capabilities,
+            [Capability::Ongoing, Capability::Search]
+        );
         assert_eq!(found.homepage.as_deref(), Some("https://otakudesu.blog"));
         assert_eq!(found.icon, None);
         assert!(found.is_compatible());
@@ -406,8 +412,9 @@ mod tests {
 
     #[test]
     fn reads_the_icon_from_the_extensible_assets_map() {
-        let parsed = Catalog::parse(&catalog(vec![entry(&[
-            ("assets", serde_json::json!({
+        let parsed = Catalog::parse(&catalog(vec![entry(&[(
+            "assets",
+            serde_json::json!({
                 "icon": {
                     "url": "https://cdn.example/icon.webp",
                     "format": "webp"
@@ -416,8 +423,9 @@ mod tests {
                     "url": "https://cdn.example/banner.png",
                     "format": "png"
                 }
-            }))
-        ])])).unwrap();
+            }),
+        )])]))
+        .unwrap();
 
         assert_eq!(
             parsed.entries[0].icon.as_deref(),
@@ -429,13 +437,17 @@ mod tests {
     fn invalid_asset_icon_falls_back_to_the_legacy_icon() {
         let parsed = Catalog::parse(&catalog(vec![entry(&[
             ("icon", "https://legacy.example/icon.png".into()),
-            ("assets", serde_json::json!({
-                "icon": {
-                    "url": "http://insecure.example/icon.png",
-                    "format": "png"
-                }
-            }))
-        ])])).unwrap();
+            (
+                "assets",
+                serde_json::json!({
+                    "icon": {
+                        "url": "http://insecure.example/icon.png",
+                        "format": "png"
+                    }
+                }),
+            ),
+        ])]))
+        .unwrap();
 
         assert_eq!(
             parsed.entries[0].icon.as_deref(),
@@ -452,7 +464,10 @@ mod tests {
             br#"[]"#,
             b"not json",
         ] {
-            assert!(matches!(Catalog::parse(bytes), Err(Error::Catalog(_))), "{bytes:?}");
+            assert!(
+                matches!(Catalog::parse(bytes), Err(Error::Catalog(_))),
+                "{bytes:?}"
+            );
         }
     }
 
@@ -463,9 +478,18 @@ mod tests {
             entry(&[("id", "Bad Id".into())]),
             entry(&[("version", "".into())]),
             entry(&[("content_types", serde_json::json!(["video"]))]),
-            entry(&[("package", serde_json::json!({ "url": "http://example.com/o.zip", "sha256": HASH }))]),
-            entry(&[("package", serde_json::json!({ "url": "https://example.com/o.zip", "sha256": "ABC" }))]),
-            entry(&[("package", serde_json::json!({ "url": "ftp://example.com/o.zip", "sha256": HASH }))]),
+            entry(&[(
+                "package",
+                serde_json::json!({ "url": "http://example.com/o.zip", "sha256": HASH }),
+            )]),
+            entry(&[(
+                "package",
+                serde_json::json!({ "url": "https://example.com/o.zip", "sha256": "ABC" }),
+            )]),
+            entry(&[(
+                "package",
+                serde_json::json!({ "url": "ftp://example.com/o.zip", "sha256": HASH }),
+            )]),
             serde_json::json!({ "id": "partial" }),
             good.clone(), // duplicate id
         ];
@@ -482,7 +506,10 @@ mod tests {
     #[test]
     fn newer_capabilities_and_non_https_links_are_dropped_not_fatal() {
         let parsed = Catalog::parse(&catalog(vec![entry(&[
-            ("capabilities", serde_json::json!(["search", "from-the-future"])),
+            (
+                "capabilities",
+                serde_json::json!(["search", "from-the-future"]),
+            ),
             ("icon", "http://insecure.example/i.png".into()),
         ])]))
         .unwrap();
@@ -517,7 +544,10 @@ mod tests {
         assert!(is_newer("2.0.0", "1.99.99"));
         assert!(!is_newer("1.0.0", "1.0.0"));
         assert!(!is_newer("1.0.0", "1.0.1"), "never a downgrade");
-        assert!(is_newer("1.0.0", "nightly"), "unparseable: differing counts as an update");
+        assert!(
+            is_newer("1.0.0", "nightly"),
+            "unparseable: differing counts as an update"
+        );
         assert!(!is_newer("nightly", "nightly"));
     }
 

@@ -99,9 +99,9 @@ impl Selector {
     }
 
     pub fn matches(&self, tree: &Tree, index: usize) -> bool {
-        self.alternatives.iter().any(|complex| {
-            matches_complex(tree, complex, index, complex.compounds.len() - 1)
-        })
+        self.alternatives
+            .iter()
+            .any(|complex| matches_complex(tree, complex, index, complex.compounds.len() - 1))
     }
 }
 
@@ -537,8 +537,8 @@ impl Parser {
             "nth-child" | "nth-last-child" | "nth-of-type" | "nth-last-of-type" => {
                 let argument = self.parse_parenthesized_text()?;
 
-                let (a, b) = parse_nth(&argument)
-                    .ok_or_else(|| self.error("invalid :nth-* argument"))?;
+                let (a, b) =
+                    parse_nth(&argument).ok_or_else(|| self.error("invalid :nth-* argument"))?;
 
                 compound.conditions.push(nth(
                     a,
@@ -631,7 +631,17 @@ mod tests {
 
     #[test]
     fn rejects_bad_selectors() {
-        for bad in ["", "div >", "a[", "a[href", ":nope", "a::before", "a,", ".", "#"] {
+        for bad in [
+            "",
+            "div >",
+            "a[",
+            "a[href",
+            ":nope",
+            "a::before",
+            "a,",
+            ".",
+            "#",
+        ] {
             assert!(Selector::parse(bad).is_err(), "{bad:?} should fail");
         }
     }

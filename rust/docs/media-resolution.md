@@ -35,7 +35,8 @@ registered resolver whose supports method accepts the URL.
 
 The default registry currently registers Vidhide. Its resolver:
 
-- Fetches the embed page using the source headers and a browser User-Agent.
+- Fetches the embed page using the allow-listed source headers (see
+  [Request rules](#request-rules)) and a browser User-Agent.
 - Inspects script configuration for hls4, hls3, hls2, or an HLS-valued file
   field.
 - Unpacks the common Dean Edwards Packer payload form when needed.
@@ -44,6 +45,24 @@ The default registry currently registers Vidhide. Its resolver:
 
 MEGA and ODCdn are currently recognized by URL classification only. They do
 not have resolver implementations yet.
+
+## Request rules
+
+These apply to every provider resolver and live in `src/media/net.rs`.
+
+- Only `referer`, `origin`, `user-agent`, and `accept-language` from the source
+  headers reach a resolver. `cookie`, `authorization`, and any other header are
+  dropped because they belong to the source site, not the embed provider.
+  Direct media URLs are not affected: their headers go to the player intact.
+- Redirects are followed at most 5 times, and only to https URLs with a real
+  domain name. Plain http, IP literals, `localhost`, and `*.local` targets are
+  refused. A public name that resolves to a private address is not detected.
+- An embed page larger than 2 MiB is refused. The limit applies to the decoded
+  body.
+- A request has a 10 second connect timeout and a 20 second total timeout.
+- If the HTTP client cannot be built, embed resolution fails with an
+  `HTTP client unavailable` error instead of using an unconfigured client.
+  Direct media still works.
 
 ## Limitations
 
@@ -66,6 +85,7 @@ not have resolver implementations yet.
   transformations or algorithms.
 - Do not launch a browser engine as part of the default resolver path.
 - Resolver HTTP requests validate URL schemes and preserve provider request
-  context. Do not forward sensitive headers to unrelated origins.
+  context. The registry already limits the headers a resolver receives; new
+  resolvers must not add sensitive headers of their own to requests.
 - Signed URLs and tokens may expire; do not persist resolved URLs as durable
   source identifiers.
