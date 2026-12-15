@@ -130,7 +130,9 @@ impl Persistence {
 
 #[cfg(test)]
 mod tests {
+    use stoolap::Database;
     use tempfile::tempdir;
+    use url::Url;
 
     use super::Persistence;
 
@@ -201,6 +203,89 @@ mod tests {
             first_row
                 .get::<i64>(0)
                 .expect("migration version should be an integer"),
+            1
+        );
+        assert!(versions.next().is_none());
+    }
+
+    #[test]
+    fn migration_upgrades_legacy_database_without_losing_preferences() {
+        let directory = tempdir().expect("temporary directory should be created");
+        let path = directory.path().join("kyounime.db");
+        let dsn = Url::from_file_path(&path).expect("temporary database path should be valid");
+
+        {
+            let legacy = Database::open(dsn.as_str()).expect("legacy database should be created");
+
+            legacy
+                .execute(
+                    "
+                    CREATE TABLE schema_migrations (
+                        version INTEGER PRIMARY KEY,
+                        name TEXT NOT NULL
+                    )
+                    ",
+                    (),
+                )
+                .expect("legacy migration history should be created");
+            legacy
+                .execute(
+                    "INSERT INTO schema_migrations (version, name) VALUES (0, 'legacy')",
+                    (),
+                )
+                .expect("legacy migration version should be recorded");
+            legacy
+                .execute(
+                    "
+                    CREATE TABLE preferences (
+                        id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                        preference_key TEXT NOT NULL UNIQUE,
+                        value TEXT NOT NULL
+                    )
+                    ",
+                    (),
+                )
+                .expect("legacy preferences table should be created");
+            legacy
+                .execute(
+                    "INSERT INTO preferences (preference_key, value) VALUES ($1, $2)",
+                    ("source.anime.trending", "otakudesu"),
+                )
+                .expect("legacy preference should be stored");
+        }
+
+        let upgraded = Persistence::open(&path).expect("legacy database should be upgraded");
+
+        assert_eq!(
+            upgraded
+                .get_preference("source.anime.trending")
+                .expect("legacy preference should remain readable"),
+            Some("otakudesu".to_owned())
+        );
+
+        let mut versions = upgraded
+            .db
+            .query("SELECT version FROM schema_migrations ORDER BY version", ())
+            .expect("migration history should be queryable");
+        let legacy_version = versions
+            .next()
+            .expect("legacy migration version should remain")
+            .expect("legacy migration row should be valid");
+        assert_eq!(
+            legacy_version
+                .get::<i64>(0)
+                .expect("legacy version should be an integer"),
+            0
+        );
+
+        let initial_version = versions
+            .next()
+            .expect("initial migration version should be recorded")
+            .expect("initial migration row should be valid");
+        assert_eq!(
+            initial_version
+                .get::<i64>(0)
+                .expect("initial version should be an integer"),
             1
         );
         assert!(versions.next().is_none());
