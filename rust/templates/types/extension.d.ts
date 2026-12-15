@@ -37,7 +37,7 @@ export interface Extension {
   upcoming?(args: PageArgs): Awaitable<Page<ExtensionContentSummary>>;
   search?(args: SearchArgs): Awaitable<Page<ExtensionContentSummary>>;
   /** List genres/categories available for this source. */
-  genres?(): Awaitable<Genre[]>;
+  genres?(args: GenreArgs): Awaitable<Genre[]>;
   /** List titles belonging to a source-defined genre. */
   genre_search?(args: GenreSearchArgs): Awaitable<Page<ExtensionContentSummary>>;
   /** One title with its metadata and its episodes (anime) or chapters (manga). */
@@ -55,8 +55,13 @@ interface SearchArgs extends PageArgs {
   query: string;
 }
 
-interface GenreSearchArgs extends PageArgs {
-  /** Opaque id returned by genres(). */
+interface GenreArgs {
+  /** Content kind requested by the app. */
+  content_kind: "anime" | "manga";
+}
+
+interface GenreSearchArgs extends PageArgs, GenreArgs {
+  /** Opaque id returned by genres() for this content kind. */
   genre_id: string;
 }
 
