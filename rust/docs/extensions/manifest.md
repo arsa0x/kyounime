@@ -43,8 +43,8 @@ ignored. The file may be at most 64 KiB.
 | `trending` | `trending` | `{ page }`                   | `Page<ContentSummary>`                                          |
 | `upcoming` | `upcoming` | `{ page }`                   | `Page<ContentSummary>`                                          |
 | `search`   | `search`   | `{ query, page }`            | `Page<ContentSummary>`                                          |
-| `genres`   | `genres`   | `{}`                         | `Genre[]` (source-defined id and display name)                  |
-| `genre_search` | `genre_search` | `{ genre_id, page }` | `Page<ContentSummary>`                                          |
+| `genres`   | `genres`   | `{ content_kind }`            | `Genre[]` (source-defined id and display name)                  |
+| `genre_search` | `genre_search` | `{ genre_id, content_kind, page }` | `Page<ContentSummary>`                                          |
 | `details`  | `details`  | `{ id }`                     | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`    | `{ content_id, episode_id }` | `MediaSource[]` (page images for manga)                         |
 
