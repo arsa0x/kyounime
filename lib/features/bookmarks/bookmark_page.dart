@@ -38,13 +38,17 @@ class _BookmarkPageState extends State<BookmarkPage> {
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Removed from library.')));
+          ..showSnackBar(
+            const SnackBar(content: Text('Removed from library.')),
+          );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('Could not remove bookmark: $error')));
+          ..showSnackBar(
+            SnackBar(content: Text('Could not remove bookmark: $error')),
+          );
       }
     }
   }
@@ -107,10 +111,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               itemCount: bookmarks.length,
-              separatorBuilder: (_, _) => const Divider(
-                height: 1,
-                color: AppColors.surface0,
-              ),
+              separatorBuilder: (_, _) =>
+                  const Divider(height: 1, color: AppColors.surface0),
               itemBuilder: (context, index) {
                 final bookmark = bookmarks[index];
                 return _BookmarkTile(
@@ -188,25 +190,22 @@ class _BookmarkTile extends StatelessWidget {
                       bookmark.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       bookmark.extensionId,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.subtext0,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.subtext0),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       kindLabel,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.overlay1,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: AppColors.overlay1),
                     ),
                   ],
                 ),
@@ -232,9 +231,7 @@ class _PosterFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: AppColors.surface0,
-    child: Center(
-      child: Icon(icon, color: AppColors.overlay1, size: 26),
-    ),
+    child: Center(child: Icon(icon, color: AppColors.overlay1, size: 26)),
   );
 }
 
@@ -269,14 +266,10 @@ class _LibraryMessage extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.subtext0,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.subtext0),
           ),
-          if (action != null) ...[
-            const SizedBox(height: 12),
-            action!,
-          ],
+          if (action != null) ...[const SizedBox(height: 12), action!],
         ],
       ),
     ),

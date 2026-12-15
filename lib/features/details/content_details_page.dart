@@ -90,7 +90,9 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
       }
       if (!mounted) return;
       setState(() => _isBookmarked = !_isBookmarked);
-      _showMessage(_isBookmarked ? 'Added to your library.' : 'Removed from your library.');
+      _showMessage(
+        _isBookmarked ? 'Added to your library.' : 'Removed from your library.',
+      );
     } catch (error) {
       if (mounted) _showMessage('Could not update bookmark: $error');
     } finally {

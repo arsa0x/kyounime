@@ -30,7 +30,9 @@ class _DetailsAppBar extends StatelessWidget {
             onPressed: onBack,
           ),
           _RoundActionButton(
-            icon: isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+            icon: isBookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_add_outlined,
             tooltip: isBookmarked ? 'Remove from library' : 'Save to library',
             onPressed: isBookmarkLoading ? null : onBookmark,
             loading: isBookmarkLoading,
