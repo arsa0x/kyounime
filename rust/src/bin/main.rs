@@ -493,7 +493,13 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
             Capability::GenreSearch => args
                 .genre_id
                 .as_ref()
-                .map(|genre_id| json!({ "genre_id": genre_id, "content_kind": genre_content_kind, "page": args.page }))
+                .map(|genre_id| {
+                    json!({
+                        "genre_id": genre_id,
+                        "content_kind": genre_content_kind,
+                        "page": args.page,
+                    })
+                })
                 .ok_or("pass --genre-id to run it"),
             Capability::Details => content_id
                 .as_ref()
