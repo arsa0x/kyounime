@@ -132,10 +132,10 @@ final class ContentProgressRepository implements ContentProgressStore {
     ContentProgressStore? store,
     Future<Directory> Function()? directoryProvider,
     File? legacyFile,
-  }) : _store = store ??
+  }) : _store =
+           store ??
            ExtensionServiceContentProgressStore(ExtensionService.instance),
-       _directoryProvider =
-           directoryProvider ?? getApplicationSupportDirectory,
+       _directoryProvider = directoryProvider ?? getApplicationSupportDirectory,
        _providedLegacyFile = legacyFile;
 
   static final instance = ContentProgressRepository();
@@ -196,8 +196,7 @@ final class ContentProgressRepository implements ContentProgressStore {
         entryId: record.entryId,
         kind: record.kind,
       );
-      if (current == null ||
-          record.updatedAt.isAfter(current.updatedAt)) {
+      if (current == null || record.updatedAt.isAfter(current.updatedAt)) {
         await _store.save(record);
       }
     }
@@ -209,9 +208,9 @@ final class ContentProgressRepository implements ContentProgressStore {
   @override
   Future<void> save(ContentProgress progress) async {
     await _ensureLegacyImported();
-    final nextWrite = _writeQueue.catchError((_) {}).then(
-      (_) => _store.save(progress),
-    );
+    final nextWrite = _writeQueue
+        .catchError((_) {})
+        .then((_) => _store.save(progress));
     _writeQueue = nextWrite;
     return nextWrite;
   }
@@ -254,14 +253,16 @@ final class ContentProgressRepository implements ContentProgressStore {
     required ProgressKind kind,
   }) async {
     await _ensureLegacyImported();
-    final nextWrite = _writeQueue.catchError((_) {}).then(
-      (_) => _store.deleteEntry(
-        extensionId: extensionId,
-        contentId: contentId,
-        entryId: entryId,
-        kind: kind,
-      ),
-    );
+    final nextWrite = _writeQueue
+        .catchError((_) {})
+        .then(
+          (_) => _store.deleteEntry(
+            extensionId: extensionId,
+            contentId: contentId,
+            entryId: entryId,
+            kind: kind,
+          ),
+        );
     _writeQueue = nextWrite;
     return nextWrite;
   }

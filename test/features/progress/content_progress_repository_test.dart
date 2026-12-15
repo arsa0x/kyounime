@@ -8,8 +8,12 @@ import 'package:kyounime/features/progress/data/content_progress_repository.dart
 final class MemoryProgressStore implements ContentProgressStore {
   final Map<String, ContentProgress> records = {};
 
-  String _key(String extensionId, String contentId, String entryId, ProgressKind kind) =>
-      [extensionId, contentId, entryId, kind.name].join('/');
+  String _key(
+    String extensionId,
+    String contentId,
+    String entryId,
+    ProgressKind kind,
+  ) => [extensionId, contentId, entryId, kind.name].join('/');
 
   @override
   Future<void> save(ContentProgress progress) async {
@@ -30,10 +34,12 @@ final class MemoryProgressStore implements ContentProgressStore {
     required String contentId,
     required ProgressKind kind,
   }) async {
-    final matches = records.values.where((record) =>
-        record.extensionId == extensionId &&
-        record.contentId == contentId &&
-        record.kind == kind);
+    final matches = records.values.where(
+      (record) =>
+          record.extensionId == extensionId &&
+          record.contentId == contentId &&
+          record.kind == kind,
+    );
     if (matches.isEmpty) return null;
     return matches.reduce((a, b) => a.updatedAt.isAfter(b.updatedAt) ? a : b);
   }
@@ -109,12 +115,14 @@ void main() {
   test('keeps entries isolated by source, content, entry and kind', () async {
     await repository.save(record());
     await repository.save(record(entryId: 'episode-2', positionMs: 30000));
-    await repository.save(record(
-      entryId: 'chapter-1',
-      kind: ProgressKind.read,
-      positionMs: 0,
-      scrollOffset: 820.5,
-    ));
+    await repository.save(
+      record(
+        entryId: 'chapter-1',
+        kind: ProgressKind.read,
+        positionMs: 0,
+        scrollOffset: 820.5,
+      ),
+    );
 
     final chapter = await repository.getEntry(
       extensionId: 'source-a',
@@ -125,21 +133,26 @@ void main() {
 
     expect(chapter?.scrollOffset, 820.5);
     expect(chapter?.positionMs, 0);
-    expect(await repository.getEntry(
-      extensionId: 'source-a',
-      contentId: 'anime-a',
-      entryId: 'episode-1',
-      kind: ProgressKind.read,
-    ), isNull);
+    expect(
+      await repository.getEntry(
+        extensionId: 'source-a',
+        contentId: 'anime-a',
+        entryId: 'episode-1',
+        kind: ProgressKind.read,
+      ),
+      isNull,
+    );
   });
 
   test('returns the most recently updated entry for a content', () async {
     await repository.save(record());
-    await repository.save(record(
-      entryId: 'episode-2',
-      positionMs: 30000,
-      updatedAt: DateTime.utc(2026, 12, 15),
-    ));
+    await repository.save(
+      record(
+        entryId: 'episode-2',
+        positionMs: 30000,
+        updatedAt: DateTime.utc(2026, 12, 15),
+      ),
+    );
 
     final latest = await repository.getLatestForContent(
       extensionId: 'source-a',
@@ -161,40 +174,51 @@ void main() {
       kind: ProgressKind.watch,
     );
 
-    expect(await repository.getEntry(
-      extensionId: 'source-a',
-      contentId: 'anime-a',
-      entryId: 'episode-1',
-      kind: ProgressKind.watch,
-    ), isNull);
-    expect(await repository.getEntry(
-      extensionId: 'source-a',
-      contentId: 'anime-a',
-      entryId: 'episode-2',
-      kind: ProgressKind.watch,
-    ), isNotNull);
-  });
-
-  test('imports legacy JSON and renames it only after successful import', () async {
-    await legacyFile.parent.create(recursive: true);
-    await legacyFile.writeAsString(jsonEncode([record().toJson()]));
-
-    final restored = await repository.getEntry(
-      extensionId: 'source-a',
-      contentId: 'anime-a',
-      entryId: 'episode-1',
-      kind: ProgressKind.watch,
+    expect(
+      await repository.getEntry(
+        extensionId: 'source-a',
+        contentId: 'anime-a',
+        entryId: 'episode-1',
+        kind: ProgressKind.watch,
+      ),
+      isNull,
     );
-
-    expect(restored?.positionMs, 12000);
-    expect(await legacyFile.exists(), isFalse);
-    expect(await File('${legacyFile.path}.migrated').exists(), isTrue);
+    expect(
+      await repository.getEntry(
+        extensionId: 'source-a',
+        contentId: 'anime-a',
+        entryId: 'episode-2',
+        kind: ProgressKind.watch,
+      ),
+      isNotNull,
+    );
   });
+
+  test(
+    'imports legacy JSON and renames it only after successful import',
+    () async {
+      await legacyFile.parent.create(recursive: true);
+      await legacyFile.writeAsString(jsonEncode([record().toJson()]));
+
+      final restored = await repository.getEntry(
+        extensionId: 'source-a',
+        contentId: 'anime-a',
+        entryId: 'episode-1',
+        kind: ProgressKind.watch,
+      );
+
+      expect(restored?.positionMs, 12000);
+      expect(await legacyFile.exists(), isFalse);
+      expect(await File('${legacyFile.path}.migrated').exists(), isTrue);
+    },
+  );
 
   test('does not overwrite newer database progress with legacy data', () async {
     await legacyFile.parent.create(recursive: true);
     await legacyFile.writeAsString(jsonEncode([record().toJson()]));
-    await store.save(record(positionMs: 50000, updatedAt: DateTime.utc(2026, 12, 16)));
+    await store.save(
+      record(positionMs: 50000, updatedAt: DateTime.utc(2026, 12, 16)),
+    );
 
     final restored = await repository.getEntry(
       extensionId: 'source-a',
