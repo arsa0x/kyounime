@@ -47,8 +47,12 @@ pub enum Capability {
     Complete,
     /// Popular or currently trending anime and manga.
     Trending,
-    /// Querying anime or manga titles using keywords or filters.
+    /// Querying anime or manga titles using keywords.
     Search,
+    /// Listing genres/categories that can be used for genre search.
+    Genres,
+    /// Retrieving titles belonging to a selected genre.
+    GenreSearch,
     /// Announced anime or manga scheduled for future release.
     Upcoming,
     /// One title with its metadata and its episodes (anime) or chapters (manga).
@@ -66,6 +70,8 @@ impl Capability {
             Self::Trending => "trending",
             Self::Upcoming => "upcoming",
             Self::Search => "search",
+            Self::Genres => "genres",
+            Self::GenreSearch => "genre_search",
             Self::Details => "details",
             Self::Media => "media",
         }
@@ -260,6 +266,24 @@ mod tests {
         assert_eq!(manifest.entry, "index.js");
         assert!(manifest.allowed_origins.is_empty());
         assert!(manifest.capabilities.contains(&Capability::Search));
+        assert!(!manifest.capabilities.contains(&Capability::Genres));
+        assert!(!manifest.capabilities.contains(&Capability::GenreSearch));
+    }
+
+    #[test]
+    fn genre_capabilities_are_optional_and_parsed_independently() {
+        let genres = manifest("").replace(
+            r#""capabilities":["search"]"#,
+            r#""capabilities":["search","genres","genre_search"]"#,
+        );
+        let parsed = Manifest::parse(&genres).unwrap();
+        assert!(parsed.capabilities.contains(&Capability::Search));
+        assert!(parsed.capabilities.contains(&Capability::Genres));
+        assert!(parsed.capabilities.contains(&Capability::GenreSearch));
+
+        let parsed = Manifest::parse(&manifest("")).unwrap();
+        assert!(!parsed.capabilities.contains(&Capability::Genres));
+        assert!(!parsed.capabilities.contains(&Capability::GenreSearch));
     }
 
     #[test]
