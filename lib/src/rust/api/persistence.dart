@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import '../persistence/bookmarks.dart';
+import '../persistence/progress.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -72,4 +73,45 @@ Future<void> removeBookmark({
   contentKind: contentKind,
   extensionId: extensionId,
   contentId: contentId,
+);
+
+/// Save or update the latest position for an episode or chapter.
+Future<void> saveProgress({required ContentProgress progress}) =>
+    RustLib.instance.api.crateApiPersistenceSaveProgress(progress: progress);
+
+/// Read progress for one episode or chapter.
+Future<ContentProgress?> getProgress({
+  required ProgressKind kind,
+  required String extensionId,
+  required String contentId,
+  required String entryId,
+}) => RustLib.instance.api.crateApiPersistenceGetProgress(
+  kind: kind,
+  extensionId: extensionId,
+  contentId: contentId,
+  entryId: entryId,
+);
+
+/// Read the most recently updated episode or chapter for a title.
+Future<ContentProgress?> getLatestProgress({
+  required ProgressKind kind,
+  required String extensionId,
+  required String contentId,
+}) => RustLib.instance.api.crateApiPersistenceGetLatestProgress(
+  kind: kind,
+  extensionId: extensionId,
+  contentId: contentId,
+);
+
+/// Delete progress for one episode or chapter.
+Future<void> deleteProgress({
+  required ProgressKind kind,
+  required String extensionId,
+  required String contentId,
+  required String entryId,
+}) => RustLib.instance.api.crateApiPersistenceDeleteProgress(
+  kind: kind,
+  extensionId: extensionId,
+  contentId: contentId,
+  entryId: entryId,
 );
