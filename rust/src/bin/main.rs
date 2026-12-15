@@ -34,12 +34,14 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 7] = [
+const ALL_CAPABILITIES: [Capability; 9] = [
     Capability::Ongoing,
     Capability::Complete,
     Capability::Trending,
     Capability::Upcoming,
     Capability::Search,
+    Capability::Genres,
+    Capability::GenreSearch,
     Capability::Details,
     Capability::Media,
 ];
@@ -103,6 +105,8 @@ enum Cap {
     Trending,
     Upcoming,
     Search,
+    Genres,
+    GenreSearch,
     Details,
     Media,
 }
@@ -115,6 +119,8 @@ impl From<Cap> for Capability {
             Cap::Trending => Capability::Trending,
             Cap::Upcoming => Capability::Upcoming,
             Cap::Search => Capability::Search,
+            Cap::Genres => Capability::Genres,
+            Cap::GenreSearch => Capability::GenreSearch,
             Cap::Details => Capability::Details,
             Cap::Media => Capability::Media,
         }
@@ -147,6 +153,10 @@ struct RunArgs {
     /// Page number for listings, starting at 1
     #[arg(short, long, default_value_t = 1)]
     page: u32,
+
+    /// Source-defined genre id for genre_search
+    #[arg(long)]
+    genre_id: Option<String>,
 
     /// Title id for details / media
     #[arg(long)]
@@ -465,6 +475,12 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|query| json!({ "query": query, "page": args.page }))
                 .ok_or("pass --query to run it"),
+            Capability::Genres => Ok(json!({})),
+            Capability::GenreSearch => args
+                .genre_id
+                .as_ref()
+                .map(|genre_id| json!({ "genre_id": genre_id, "page": args.page }))
+                .ok_or("pass --genre-id to run it"),
             Capability::Details => content_id
                 .as_ref()
                 .map(|id| json!({ "id": id }))
