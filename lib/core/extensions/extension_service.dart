@@ -125,6 +125,60 @@ class ExtensionService {
     }
   }
 
+  /// Saves a title to the local library.
+  Future<void> addBookmark({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+    required String title,
+    String? poster,
+    String? url,
+  }) {
+    _requireInitialized();
+    return rust_persistence.addBookmark(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+      title: title,
+      poster: poster,
+      url: url,
+    );
+  }
+
+  /// Returns saved titles, newest first.
+  Future<List<rust_persistence.Bookmark>> listBookmarks() {
+    _requireInitialized();
+    return rust_persistence.listBookmarks();
+  }
+
+  /// Checks whether a title is already saved.
+  Future<bool> isBookmarked({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+  }) {
+    _requireInitialized();
+    return rust_persistence.isBookmarked(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+    );
+  }
+
+  /// Removes a title from the local library.
+  Future<void> removeBookmark({
+    required types.ContentKind contentKind,
+    required String extensionId,
+    required String contentId,
+  }) {
+    _requireInitialized();
+    return rust_persistence.removeBookmark(
+      contentKind: contentKind,
+      extensionId: extensionId,
+      contentId: contentId,
+    );
+  }
+
   /// Reads a persisted application preference.
   Future<String?> getPreference(String key) {
     _requireInitialized();
