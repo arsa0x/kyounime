@@ -106,12 +106,13 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
         "api-genres",
         r#"["genres","genre_search"]"#,
         r#"export default {
-            genres: () => [
+            genres: ({ content_kind }) => [
+                { id: content_kind === "anime" ? 7 : 8, name: "Action" },
                 { id: 7, name: "Action" },
                 { id: "slice-of-life", name: "Slice of Life" }
             ],
-            genre_search: ({ genre_id, page }) => ({
-                items: [{ id: genre_id + "-" + page, title: "Result" }],
+            genre_search: ({ genre_id, content_kind, page }) => ({
+                items: [{ id: content_kind + "-" + genre_id + "-" + page, title: "Result" }],
                 has_next: page < 2
             })
         };"#,
@@ -128,8 +129,13 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
     ]);
 
     let page = search_by_genre("api-genres".into(), "7".into(), ContentKind::Anime, 2).await.unwrap();
-    assert_eq!(page.items[0].id, "7-2");
+    assert_eq!(page.items[0].id, "anime-7-2");
     assert!(!page.has_next);
+
+    let (kind, _) = kind(fetch_genres("api-genres".into(), ContentKind::Manga).await);
+    assert_eq!(kind, ErrorKind::Unsupported);
+    let (kind, _) = kind(search_by_genre("api-genres".into(), "7".into(), ContentKind::Manga, 1).await);
+    assert_eq!(kind, ErrorKind::Unsupported);
 
     install_extension(package(
         "api-no-genres",
