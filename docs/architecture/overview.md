@@ -126,11 +126,12 @@ An extension declares the content types and capabilities it supports in `manifes
 
 - `ongoing`
 - `trending`
-- `search`
+- `search` (keyword search)
+- `genres` and `genre_search` (optional, source-aware genre browsing)
 - `details`
 - `media`
 
-The application should discover available operations from the extension's declared capabilities. It must not assume every extension supports every operation.
+The application should discover available operations from the extension's declared capabilities. It must not assume every extension supports every operation. Genre browsing is available only when both `genres` and `genre_search` are declared; a source may omit both. Genre operations receive the current content kind so Anime and Manga can expose different genre lists.
 
 The same contract serves anime and manga. `details` returns the title together with its episodes. For manga, episodes represent chapters and media sources represent page images. For anime, episodes represent episodes and media sources represent playable media.
 
