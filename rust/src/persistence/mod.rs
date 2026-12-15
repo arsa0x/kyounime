@@ -7,6 +7,7 @@ use url::Url;
 
 pub mod bookmarks;
 pub mod preferences;
+pub mod progress;
 
 static INSTANCE: OnceLock<Persistence> = OnceLock::new();
 const INITIAL_MIGRATION: Migration = Migration {
@@ -18,6 +19,11 @@ const BOOKMARKS_MIGRATION: Migration = Migration {
     version: 2,
     name: "bookmarks",
     sql: include_str!("migrations/0002_bookmarks.sql"),
+};
+const CONTENT_PROGRESS_MIGRATION: Migration = Migration {
+    version: 3,
+    name: "content_progress",
+    sql: include_str!("migrations/0003_content_progress.sql"),
 };
 
 pub fn initialize(database_path: impl AsRef<Path>) -> Result<(), PersistenceError> {
@@ -111,7 +117,7 @@ impl Persistence {
             applied.insert(row.get::<i64>(0)?);
         }
 
-        let migrations = [INITIAL_MIGRATION, BOOKMARKS_MIGRATION];
+        let migrations = [INITIAL_MIGRATION, BOOKMARKS_MIGRATION, CONTENT_PROGRESS_MIGRATION];
 
         for migration in migrations {
             if applied.contains(&migration.version) {
