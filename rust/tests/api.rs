@@ -121,13 +121,13 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
     assert!(extension.capabilities.contains(&CapabilityKind::Genres));
     assert!(extension.capabilities.contains(&CapabilityKind::GenreSearch));
 
-    let genres = fetch_genres("api-genres".into()).await.unwrap();
+    let genres = fetch_genres("api-genres".into(), ContentKind::Anime).await.unwrap();
     assert_eq!(genres, vec![
         Genre { id: "7".into(), name: "Action".into() },
         Genre { id: "slice-of-life".into(), name: "Slice of Life".into() },
     ]);
 
-    let page = search_by_genre("api-genres".into(), "7".into(), 2).await.unwrap();
+    let page = search_by_genre("api-genres".into(), "7".into(), ContentKind::Anime, 2).await.unwrap();
     assert_eq!(page.items[0].id, "7-2");
     assert!(!page.has_next);
 
@@ -136,10 +136,10 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
         r#"["search"]"#,
         "export default { search() { return { items: [] }; } };",
     )).await.unwrap();
-    let (kind, error) = kind(fetch_genres("api-no-genres".into()).await);
+    let (kind, error) = kind(fetch_genres("api-no-genres".into(), ContentKind::Anime).await);
     assert_eq!(kind, ErrorKind::Unsupported);
     assert_eq!(error.extension_id.as_deref(), Some("api-no-genres"));
-    let (kind, _) = kind(search_by_genre("api-no-genres".into(), "7".into(), 1).await);
+    let (kind, _) = kind(search_by_genre("api-no-genres".into(), "7".into(), ContentKind::Anime, 1).await);
     assert_eq!(kind, ErrorKind::Unsupported);
 }
 
