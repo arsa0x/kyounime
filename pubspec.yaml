@@ -2,7 +2,7 @@ name: kyounime
 description: "An open-source anime streaming and manga reading app powered by extensions."
 publish_to: "none"
 
-version: 0.5.0+1
+version: 0.6.0+1
 
 environment:
   sdk: ^3.14.0
