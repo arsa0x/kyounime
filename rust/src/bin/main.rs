@@ -23,7 +23,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
 use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
 use rust_lib_kyounime::extension::models::{
-    ContentDetails, ContentSummary, Episode, MediaSource, Page,
+    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page,
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
@@ -513,7 +513,8 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
             | Capability::Complete
             | Capability::Trending
             | Capability::Upcoming
-            | Capability::Search => {
+            | Capability::Search
+            | Capability::GenreSearch => {
                 let (result, took) =
                     invoke::<Page<ContentSummary>>(&extension, capability, call_args, timeout)
                         .await;
@@ -532,6 +533,15 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                             content_id = Some(first.id.clone());
                         }
                     }
+                    Err(error) => all_ok &= report_failure(name, took, &error),
+                }
+            }
+            Capability::Genres => {
+                let (result, took) =
+                    invoke::<Vec<Genre>>(&extension, capability, call_args, timeout).await;
+
+                match result {
+                    Ok(genres) => print_json(&genres),
                     Err(error) => all_ok &= report_failure(name, took, &error),
                 }
             }
