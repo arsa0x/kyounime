@@ -133,6 +133,29 @@ Future<ContentPage> searchExtension({
   page: page,
 );
 
+/// Lists genres/categories declared by a source. Unsupported sources return
+/// an Unsupported error without starting their JavaScript runtime.
+Future<List<Genre>> fetchGenres({
+  required String extensionId,
+  required ContentKind contentKind,
+}) => RustLib.instance.api.crateApiExtensionsFetchGenres(
+  extensionId: extensionId,
+  contentKind: contentKind,
+);
+
+/// Fetches one page of titles for a source-defined genre id.
+Future<ContentPage> searchByGenre({
+  required String extensionId,
+  required String genreId,
+  required ContentKind contentKind,
+  required int page,
+}) => RustLib.instance.api.crateApiExtensionsSearchByGenre(
+  extensionId: extensionId,
+  genreId: genreId,
+  contentKind: contentKind,
+  page: page,
+);
+
 /// `content_id` is the `id` of a `ContentSummary`.
 Future<ContentDetails> fetchDetails({
   required String extensionId,
