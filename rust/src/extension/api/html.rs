@@ -657,14 +657,7 @@ mod tests {
             );
 
             if let Err(error) = runtime.run_script(&script).await {
-                let message = runtime
-                    .context
-                    .async_with(async |ctx| {
-                        rquickjs::CaughtError::from_error(&ctx, error).to_string()
-                    })
-                    .await;
-
-                panic!("script failed: {message}");
+                panic!("script failed: {error}");
             }
         }
 
