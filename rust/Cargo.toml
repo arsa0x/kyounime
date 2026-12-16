@@ -46,7 +46,7 @@ tempfile = "3.27.0"
 tokio-rustls = "0.26.6"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
-rquickjs = { version = "0.14.0", features = ["bindgen"] }
+rquickjs = { version = "0.15.0", features = ["bindgen"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
