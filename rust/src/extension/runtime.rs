@@ -168,14 +168,21 @@ impl JavascriptRuntime {
     pub async fn run_script(&self, script: &str) -> Result<()> {
         self.context
             .async_with(async |ctx| -> Result<()> {
-                let promise: Promise = ctx.eval(script)?;
+                let promise: Promise = ctx.eval(script).map_err(|err| {
+                    extension::Error::Script(
+                        rquickjs::CaughtError::from_error(&ctx, err).to_string(),
+                    )
+                })?;
 
-                let _result: Value = promise.into_future().await?;
+                let _result: Value = promise.into_future().await.map_err(|err| {
+                    extension::Error::Script(
+                        rquickjs::CaughtError::from_error(&ctx, err).to_string(),
+                    )
+                })?;
 
                 Ok(())
             })
-            .await
-            .map_err(|err| extension::Error::from(err))??;
+            .await??;
 
         self.runtime.idle().await?;
 
