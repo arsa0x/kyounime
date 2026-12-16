@@ -45,6 +45,22 @@ and `url?` (the title's page on the website). When `poster` is omitted,
 the host falls back to `cover`. The legacy field remains available during
 migration, but new extensions should return `poster` and optionally `banner`.
 
+### `Genre` (genres)
+
+A source may optionally export `genres({ content_kind })` to return its available categories for Anime or Manga:
+
+```ts
+[{ id: "1", name: "Action" }, { id: "slice-of-life", name: "Slice of Life" }]
+```
+
+Both fields are required. The id is opaque to KyouNime and is passed back
+unchanged to `genre_search({ genre_id, content_kind, page })`. The app passes
+`content_kind` as `"anime"` or `"manga"`, allowing a source that supports both
+content types to return different genre lists and results. Numeric ids are accepted and
+normalized to strings. Genre listing and genre search are optional capabilities
+and are independent of keyword `search`; the app should expose genre controls
+only when the source declares both `genres` and `genre_search`.
+
 ### `ContentDetails` (details)
 
 One call returns the whole title: its metadata **and its episodes**, so the app
@@ -79,6 +95,8 @@ is one page image, in reading order.
 | ------------------------------------- | ------------------------------------------ |
 | ongoing, complete, trending, upcoming | `{ page: number }`                         |
 | search                                | `{ query: string, page: number }`          |
+| genres                                | `{ content_kind: ContentKind }`              |
+| genre_search                          | `{ genre_id: string, content_kind: ContentKind, page: number }` |
 | details                               | `{ id: string }` (a `MediaSummary.id`)     |
 | sources                               | `{ media_id: string, episode_id: string }` |
 

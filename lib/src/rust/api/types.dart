@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// A folder in the extensions directory that could not be loaded, with the
 /// reason, so the UI can offer to delete or report it.
@@ -41,8 +41,14 @@ enum CapabilityKind {
   /// Popular or currently trending anime and manga.
   trending,
 
-  /// Querying anime or manga titles using keywords or filters.
+  /// Querying anime or manga titles using keywords.
   search,
+
+  /// Listing source-provided genres/categories.
+  genres,
+
+  /// Retrieving titles belonging to a selected genre.
+  genreSearch,
 
   /// Announced anime or manga scheduled for future release.
   upcoming,
@@ -473,6 +479,26 @@ class ExtensionsConfig {
           maxRunning == other.maxRunning &&
           idleTimeoutSecs == other.idleTimeoutSecs &&
           callTimeoutSecs == other.callTimeoutSecs;
+}
+
+/// A genre/category exposed by a content source.
+class Genre {
+  /// Opaque source-defined identifier, passed back for genre search.
+  final String id;
+  final String name;
+
+  const Genre({required this.id, required this.name});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Genre &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name;
 }
 
 class InstallResult {

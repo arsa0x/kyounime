@@ -36,6 +36,8 @@ impl From<CapabilityKind> for Capability {
             CapabilityKind::Trending => Capability::Trending,
             CapabilityKind::Upcoming => Capability::Upcoming,
             CapabilityKind::Search => Capability::Search,
+            CapabilityKind::Genres => Capability::Genres,
+            CapabilityKind::GenreSearch => Capability::GenreSearch,
             CapabilityKind::Details => Capability::Details,
             CapabilityKind::Media => Capability::Media,
         }
@@ -50,6 +52,8 @@ impl From<Capability> for CapabilityKind {
             Capability::Trending => CapabilityKind::Trending,
             Capability::Upcoming => CapabilityKind::Upcoming,
             Capability::Search => CapabilityKind::Search,
+            Capability::Genres => CapabilityKind::Genres,
+            Capability::GenreSearch => CapabilityKind::GenreSearch,
             Capability::Details => CapabilityKind::Details,
             Capability::Media => CapabilityKind::Media,
         }
@@ -83,6 +87,15 @@ impl From<InstallOutcome> for InstallResult {
         Self {
             extension: outcome.manifest.into(),
             previous_version: outcome.previous_version,
+        }
+    }
+}
+
+impl From<models::Genre> for Genre {
+    fn from(genre: models::Genre) -> Self {
+        Self {
+            id: genre.id,
+            name: genre.name,
         }
     }
 }

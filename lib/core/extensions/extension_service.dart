@@ -495,6 +495,36 @@ class ExtensionService {
     );
   }
 
+  Future<List<types.Genre>> fetchGenres({
+    required String extensionId,
+    required types.ContentKind contentKind,
+  }) {
+    _requireInitialized();
+    return _guard(
+      () => rust.fetchGenres(
+        extensionId: extensionId,
+        contentKind: contentKind,
+      ),
+    );
+  }
+
+  Future<types.ContentPage> searchByGenre({
+    required String extensionId,
+    required String genreId,
+    required types.ContentKind contentKind,
+    required int page,
+  }) {
+    _requireInitialized();
+    return _guard(
+      () => rust.searchByGenre(
+        extensionId: extensionId,
+        genreId: genreId,
+        contentKind: contentKind,
+        page: page,
+      ),
+    );
+  }
+
   Future<types.ContentDetails> fetchDetails({
     required String extensionId,
     required String contentId,

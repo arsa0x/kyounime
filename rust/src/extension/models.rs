@@ -58,6 +58,16 @@ pub struct ContentSummary {
     pub url: Option<String>,
 }
 
+/// A genre/category exposed by a source. The id is opaque and is passed
+/// back to the source when requesting titles in that genre.
+#[typeshare]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Genre {
+    #[serde(deserialize_with = "id_from_string_or_number")]
+    pub id: String,
+    pub name: String,
+}
+
 /// A title with everything needed to open it, including its episodes
 /// (anime) or chapters (manga), so the app needs one call, and one page
 /// fetch on the website, to show a title.
@@ -137,6 +147,18 @@ mod tests {
         assert_eq!(page.items[1].poster, None);
         assert_eq!(page.items[1].banner, None);
         assert!(!page.has_next);
+    }
+
+    #[test]
+    fn genre_ids_accept_strings_and_numbers() {
+        let genres: Vec<Genre> = serde_json::from_value(serde_json::json!([
+            { "id": 12, "name": "Action" },
+            { "id": "slice-of-life", "name": "Slice of Life" }
+        ]))
+        .unwrap();
+        assert_eq!(genres[0].id, "12");
+        assert_eq!(genres[0].name, "Action");
+        assert_eq!(genres[1].id, "slice-of-life");
     }
 
     #[test]

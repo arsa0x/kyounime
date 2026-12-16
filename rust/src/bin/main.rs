@@ -23,7 +23,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
 use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
 use rust_lib_kyounime::extension::models::{
-    ContentDetails, ContentSummary, Episode, MediaSource, Page,
+    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page,
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
@@ -34,12 +34,14 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 7] = [
+const ALL_CAPABILITIES: [Capability; 9] = [
     Capability::Ongoing,
     Capability::Complete,
     Capability::Trending,
     Capability::Upcoming,
     Capability::Search,
+    Capability::Genres,
+    Capability::GenreSearch,
     Capability::Details,
     Capability::Media,
 ];
@@ -103,6 +105,8 @@ enum Cap {
     Trending,
     Upcoming,
     Search,
+    Genres,
+    GenreSearch,
     Details,
     Media,
 }
@@ -115,6 +119,8 @@ impl From<Cap> for Capability {
             Cap::Trending => Capability::Trending,
             Cap::Upcoming => Capability::Upcoming,
             Cap::Search => Capability::Search,
+            Cap::Genres => Capability::Genres,
+            Cap::GenreSearch => Capability::GenreSearch,
             Cap::Details => Capability::Details,
             Cap::Media => Capability::Media,
         }
@@ -147,6 +153,14 @@ struct RunArgs {
     /// Page number for listings, starting at 1
     #[arg(short, long, default_value_t = 1)]
     page: u32,
+
+    /// Content kind for genre operations (defaults to the first manifest content type)
+    #[arg(long, value_enum)]
+    content_kind: Option<Kind>,
+
+    /// Source-defined genre id for genre_search
+    #[arg(long)]
+    genre_id: Option<String>,
 
     /// Title id for details / media
     #[arg(long)]
@@ -436,6 +450,16 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let explicit = !args.capabilities.is_empty();
     let requested: Vec<Capability> = args.capabilities.iter().map(|&c| c.into()).collect();
     let timeout = Duration::from_secs(args.timeout.max(1));
+    let genre_content_kind = args.content_kind.map_or_else(
+        || match manifest.content_types[0] {
+            ContentType::Anime => "anime",
+            ContentType::Manga => "manga",
+        },
+        |kind| match kind {
+            Kind::Anime => "anime",
+            Kind::Manga => "manga",
+        },
+    );
 
     let mut all_ok = true;
     let mut content_id = args.id.clone();
@@ -465,6 +489,18 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                 .as_ref()
                 .map(|query| json!({ "query": query, "page": args.page }))
                 .ok_or("pass --query to run it"),
+            Capability::Genres => Ok(json!({ "content_kind": genre_content_kind })),
+            Capability::GenreSearch => args
+                .genre_id
+                .as_ref()
+                .map(|genre_id| {
+                    json!({
+                        "genre_id": genre_id,
+                        "content_kind": genre_content_kind,
+                        "page": args.page,
+                    })
+                })
+                .ok_or("pass --genre-id to run it"),
             Capability::Details => content_id
                 .as_ref()
                 .map(|id| json!({ "id": id }))
@@ -497,7 +533,8 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
             | Capability::Complete
             | Capability::Trending
             | Capability::Upcoming
-            | Capability::Search => {
+            | Capability::Search
+            | Capability::GenreSearch => {
                 let (result, took) =
                     invoke::<Page<ContentSummary>>(&extension, capability, call_args, timeout)
                         .await;
@@ -516,6 +553,15 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                             content_id = Some(first.id.clone());
                         }
                     }
+                    Err(error) => all_ok &= report_failure(name, took, &error),
+                }
+            }
+            Capability::Genres => {
+                let (result, took) =
+                    invoke::<Vec<Genre>>(&extension, capability, call_args, timeout).await;
+
+                match result {
+                    Ok(genres) => print_json(&genres),
                     Err(error) => all_ok &= report_failure(name, took, &error),
                 }
             }

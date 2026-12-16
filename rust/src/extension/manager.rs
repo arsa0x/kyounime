@@ -551,6 +551,58 @@ impl ExtensionManager {
         .await
     }
 
+    /// Genres/categories available from a source. This is optional and is
+    /// rejected before starting the runtime when the source does not declare it.
+    pub async fn genres(
+        &self,
+        id: &str,
+        content_type: ContentType,
+    ) -> Result<Vec<crate::extension::models::Genre>> {
+        let manifest = self.get(id).ok_or_else(|| Error::NotFound(id.to_owned()))?;
+        if !manifest.content_types.contains(&content_type) {
+            return Err(Error::Unsupported {
+                id: id.to_owned(),
+                capability: Capability::Genres,
+            });
+        }
+
+        self.call(
+            id,
+            Capability::Genres,
+            json!({ "content_kind": content_type }),
+        )
+        .await
+    }
+
+    /// Titles belonging to one source-defined genre. The genre id is opaque;
+    /// only the source that returned it should interpret it.
+    pub async fn genre_search(
+        &self,
+        id: &str,
+        genre_id: &str,
+        content_type: ContentType,
+        page: u32,
+    ) -> Result<Page<ContentSummary>> {
+        let manifest = self.get(id).ok_or_else(|| Error::NotFound(id.to_owned()))?;
+        if !manifest.content_types.contains(&content_type) {
+            return Err(Error::Unsupported {
+                id: id.to_owned(),
+                capability: Capability::GenreSearch,
+            });
+        }
+
+        self.call(
+            id,
+            Capability::GenreSearch,
+            json!({
+                "genre_id": genre_id,
+                "content_kind": content_type,
+                "page": page,
+            }),
+        )
+        .await
+    }
+
     pub async fn details(&self, id: &str, content_id: &str) -> Result<ContentDetails> {
         self.call(id, Capability::Details, json!({ "id": content_id }))
             .await
