@@ -291,9 +291,12 @@ fn parse_nth(input: &str) -> Option<(i32, i32)> {
     Some((a, b))
 }
 
+const MAX_SELECTOR_DEPTH: usize = 32;
+
 struct Parser {
     chars: Vec<char>,
     pos: usize,
+    depth: usize,
 }
 
 impl Parser {
