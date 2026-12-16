@@ -177,7 +177,7 @@ impl JavascriptRuntime {
             .await
             .map_err(|err| extension::Error::from(err))??;
 
-        self.runtime.idle().await;
+        self.runtime.idle().await?;
 
         Ok(())
     }
