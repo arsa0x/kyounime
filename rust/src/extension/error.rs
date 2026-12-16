@@ -61,20 +61,26 @@ pub enum Error {
     )]
     Incompatible { id: String, api_version: u32 },
 
-    /// Failed to execute a pending JavaScript job in the QuickJS runtime.
+    /// A JavaScript engine job execution error
     #[error("job error: {0}")]
     Job(String),
 }
 
 impl From<rquickjs::Error> for Error {
-    fn from(value: rquickjs::Error) -> Self {
-        Self::Script(format!("{value:?}"))
+    fn from(error: rquickjs::Error) -> Self {
+        Self::Script(format!("{error:?}"))
     }
 }
 
 impl From<rquickjs::JobError> for Error {
-    fn from(value: rquickjs::JobError) -> Self {
-        Self::Job(format!("{value:?}"))
+    fn from(error: rquickjs::JobError) -> Self {
+        Self::Job(format!("{error:?}"))
+    }
+}
+
+impl From<rquickjs::CaughtError<'_>> for Error {
+    fn from(error: rquickjs::CaughtError) -> Self {
+        Self::Script(format!("{error:?}"))
     }
 }
 
