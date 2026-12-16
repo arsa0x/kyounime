@@ -34,7 +34,7 @@ use rquickjs::{CaughtError, Ctx, Function, Module, Object, Promise, module::Decl
 use serde::de::DeserializeOwned;
 use tokio::sync::{mpsc, oneshot};
 
-use crate::extension::error::{Error, Result};
+pub use crate::extension::error::{Error, Result};
 use crate::extension::manifest::{Capability, Manifest};
 use crate::extension::package::MAX_MANIFEST_BYTES;
 use crate::extension::runtime::{JavascriptRuntime, RuntimeConfig};
@@ -401,7 +401,7 @@ async fn setup(source: &Source) -> Result<JavascriptRuntime> {
 
     match outcome {
         Err(_) => Err(Error::Timeout),
-        Ok(result) => result.map(|()| js),
+        Ok(result) => result?.map(|()| js),
     }
 }
 
@@ -437,7 +437,7 @@ async fn run_call(js: &JavascriptRuntime, command: &Command) -> Result<String> {
     let text = match outcome {
         Err(_) => return Err(Error::Timeout),
         Ok(result) => result?,
-    };
+    }?;
 
     if text.len() > MAX_RESULT_BYTES {
         return Err(Error::InvalidResult(format!(

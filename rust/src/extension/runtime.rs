@@ -4,9 +4,13 @@ use std::time::{Duration, Instant};
 
 use rquickjs::{AsyncContext, AsyncRuntime, Ctx, JsLifetime, Promise, Value};
 
-use crate::extension::api::{
-    html::{Document, Element},
-    http::Http,
+use crate::extension;
+use crate::extension::{
+    Result,
+    api::{
+        html::{Document, Element},
+        http::Http,
+    },
 };
 
 /// Limits and permissions for one JavaScript runtime.
@@ -95,11 +99,11 @@ pub struct JavascriptRuntime {
 
 impl JavascriptRuntime {
     /// A runtime with default limits and no network access.
-    pub async fn new() -> rquickjs::Result<Self> {
+    pub async fn new() -> Result<Self> {
         Self::with_config(RuntimeConfig::default()).await
     }
 
-    pub async fn with_config(config: RuntimeConfig) -> rquickjs::Result<Self> {
+    pub async fn with_config(config: RuntimeConfig) -> Result<Self> {
         let runtime = AsyncRuntime::new()?;
         runtime.set_max_stack_size(config.max_stack_size).await;
         runtime.set_memory_limit(config.memory_limit).await;
@@ -113,7 +117,7 @@ impl JavascriptRuntime {
         let allowed_origins = config.allowed_origins;
 
         context
-            .async_with(async |ctx| -> rquickjs::Result<()> {
+            .async_with(async |ctx| -> Result<()> {
                 ctx.store_userdata(HostPolicy { allowed_origins })
                     .map_err(|_| rquickjs::Error::Unknown)?;
 
@@ -128,7 +132,8 @@ impl JavascriptRuntime {
 
                 Ok(())
             })
-            .await?;
+            .await
+            .map_err(|err| extension::Error::from(err))??;
 
         Ok(Self {
             runtime,
@@ -160,18 +165,26 @@ impl JavascriptRuntime {
     /// Evaluate a script whose result is a JavaScript Promise.
     ///
     /// The promise is awaited, and a rejected promise is returned as an error.
-    pub async fn run_script(&self, script: &str) -> rquickjs::Result<()> {
+    pub async fn run_script(&self, script: &str) -> Result<()> {
         self.context
-            .async_with(async |ctx| -> rquickjs::Result<()> {
-                let promise: Promise = ctx.eval(script)?;
+            .async_with(async |ctx| -> Result<()> {
+                let promise: Promise = ctx.eval(script).map_err(|err| {
+                    extension::Error::Script(
+                        rquickjs::CaughtError::from_error(&ctx, err).to_string(),
+                    )
+                })?;
 
-                let _result: Value = promise.into_future().await?;
+                let _result: Value = promise.into_future().await.map_err(|err| {
+                    extension::Error::Script(
+                        rquickjs::CaughtError::from_error(&ctx, err).to_string(),
+                    )
+                })?;
 
                 Ok(())
             })
-            .await?;
+            .await??;
 
-        self.runtime.idle().await;
+        self.runtime.idle().await?;
 
         Ok(())
     }

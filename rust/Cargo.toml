@@ -22,7 +22,7 @@ flutter_rust_bridge = "=2.13.0"
 http = "1.5.0"
 regex = "1.10.2"
 reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
-rquickjs = { version = "0.14.0", features = ["futures", "loader", "macro"] }
+rquickjs = { version = "0.15.0", features = ["futures", "loader", "macro"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.2"
@@ -46,7 +46,7 @@ tempfile = "3.27.0"
 tokio-rustls = "0.26.6"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
-rquickjs = { version = "0.14.0", features = ["bindgen"] }
+rquickjs = { version = "0.15.0", features = ["bindgen"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
