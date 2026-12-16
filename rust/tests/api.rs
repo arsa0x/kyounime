@@ -115,62 +115,60 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
                 has_next: page < 2
             })
         };"#,
-    )).await.unwrap();
+    ))
+    .await
+    .unwrap();
 
     let extension = get_extension("api-genres".into()).unwrap().unwrap();
     assert!(extension.capabilities.contains(&CapabilityKind::Genres));
-    assert!(extension.capabilities.contains(&CapabilityKind::GenreSearch));
+    assert!(
+        extension
+            .capabilities
+            .contains(&CapabilityKind::GenreSearch)
+    );
 
     let genres = fetch_genres("api-genres".into(), ContentKind::Anime)
         .await
         .unwrap();
-    assert_eq!(genres, vec![
-        Genre { id: "7".into(), name: "Action".into() },
-        Genre { id: "slice-of-life".into(), name: "Slice of Life".into() },
-    ]);
+    assert_eq!(
+        genres,
+        vec![
+            Genre {
+                id: "7".into(),
+                name: "Action".into()
+            },
+            Genre {
+                id: "slice-of-life".into(),
+                name: "Slice of Life".into()
+            },
+        ]
+    );
 
-    let page = search_by_genre(
-        "api-genres".into(),
-        "7".into(),
-        ContentKind::Anime,
-        2,
-    )
-    .await
-    .unwrap();
+    let page = search_by_genre("api-genres".into(), "7".into(), ContentKind::Anime, 2)
+        .await
+        .unwrap();
     assert_eq!(page.items[0].id, "anime-7-2");
     assert!(!page.has_next);
 
-    let (kind, _) = kind(
-        fetch_genres("api-genres".into(), ContentKind::Manga).await,
-    );
-    assert_eq!(kind, ErrorKind::Unsupported);
-    let (kind, _) = kind(
-        search_by_genre(
-            "api-genres".into(),
-            "7".into(),
-            ContentKind::Manga,
-            1,
-        ).await,
-    );
-    assert_eq!(kind, ErrorKind::Unsupported);
+    let (k, _) = kind(fetch_genres("api-genres".into(), ContentKind::Manga).await);
+    assert_eq!(k, ErrorKind::Unsupported);
+    let (k, _) =
+        kind(search_by_genre("api-genres".into(), "7".into(), ContentKind::Manga, 1).await);
+    assert_eq!(k, ErrorKind::Unsupported);
 
     install_extension(package(
         "api-no-genres",
         r#"["search"]"#,
         "export default { search() { return { items: [] }; } };",
-    )).await.unwrap();
-    let (kind, error) = kind(fetch_genres("api-no-genres".into(), ContentKind::Anime).await);
-    assert_eq!(kind, ErrorKind::Unsupported);
+    ))
+    .await
+    .unwrap();
+    let (k, error) = kind(fetch_genres("api-no-genres".into(), ContentKind::Anime).await);
+    assert_eq!(k, ErrorKind::Unsupported);
     assert_eq!(error.extension_id.as_deref(), Some("api-no-genres"));
-    let (kind, _) = kind(
-        search_by_genre(
-            "api-no-genres".into(),
-            "7".into(),
-            ContentKind::Anime,
-            1,
-        ).await,
-    );
-    assert_eq!(kind, ErrorKind::Unsupported);
+    let (k, _) =
+        kind(search_by_genre("api-no-genres".into(), "7".into(), ContentKind::Anime, 1).await);
+    assert_eq!(k, ErrorKind::Unsupported);
 
     install_extension(package(
         "api-genre-errors",
@@ -179,23 +177,24 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
             genres: () => { throw new Error("genre endpoint changed"); },
             genre_search: () => ({ items: "not an array" })
         };"#,
-    )).await.unwrap();
+    ))
+    .await
+    .unwrap();
 
-    let (kind, error) = kind(
-        fetch_genres("api-genre-errors".into(), ContentKind::Anime).await,
-    );
-    assert_eq!(kind, ErrorKind::Script);
+    let (k, error) = kind(fetch_genres("api-genre-errors".into(), ContentKind::Anime).await);
+    assert_eq!(k, ErrorKind::Script);
     assert!(error.message.contains("genre endpoint changed"));
 
-    let (kind, _) = kind(
+    let (k, _) = kind(
         search_by_genre(
             "api-genre-errors".into(),
             "action".into(),
             ContentKind::Anime,
             1,
-        ).await,
+        )
+        .await,
     );
-    assert_eq!(kind, ErrorKind::InvalidResult);
+    assert_eq!(k, ErrorKind::InvalidResult);
 }
 
 #[tokio::test]
