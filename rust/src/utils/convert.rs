@@ -252,6 +252,7 @@ impl From<Error> for ExtensionError {
             Error::Catalog(_) => (ErrorKind::InvalidCatalog, None),
             Error::ChecksumMismatch => (ErrorKind::ChecksumMismatch, None),
             Error::Incompatible { id, .. } => (ErrorKind::Incompatible, Some(id)),
+            Error::Job(_) => (ErrorKind::Script, None),
         };
 
         Self {
