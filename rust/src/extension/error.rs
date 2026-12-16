@@ -60,6 +60,22 @@ pub enum Error {
         "extension '{id}' needs extension API version {api_version}, which this app does not support"
     )]
     Incompatible { id: String, api_version: u32 },
+
+    /// Failed to execute a pending JavaScript job in the QuickJS runtime.
+    #[error("job error: {0}")]
+    Job(String),
+}
+
+impl From<rquickjs::Error> for Error {
+    fn from(value: rquickjs::Error) -> Self {
+        Self::Script(format!("{value:?}"))
+    }
+}
+
+impl From<rquickjs::JobError> for Error {
+    fn from(value: rquickjs::JobError) -> Self {
+        Self::Job(format!("{value:?}"))
+    }
 }
 
 impl From<std::io::Error> for Error {
