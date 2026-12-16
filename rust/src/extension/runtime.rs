@@ -128,7 +128,8 @@ impl JavascriptRuntime {
 
                 Ok(())
             })
-            .await?;
+            .await
+            .map_err(|_| rquickjs::Error::Exception)??;
 
         Ok(Self {
             runtime,
@@ -169,7 +170,8 @@ impl JavascriptRuntime {
 
                 Ok(())
             })
-            .await?;
+            .await
+            .map_err(|_| rquickjs::Error::Exception)??;
 
         self.runtime.idle().await;
 
