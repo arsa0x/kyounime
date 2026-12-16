@@ -25,7 +25,12 @@ fn api_futures_are_send(sink: StreamSink<SourceSearchResult>) {
     is_send(fetch_trending(String::new(), 1));
     is_send(search_extension(String::new(), String::new(), 1));
     is_send(fetch_genres(String::new(), ContentKind::Anime));
-    is_send(search_by_genre(String::new(), String::new(), ContentKind::Anime, 1));
+    is_send(search_by_genre(
+        String::new(),
+        String::new(),
+        ContentKind::Anime,
+        1,
+    ));
     is_send(fetch_details(String::new(), String::new()));
     is_send(fetch_sources(String::new(), String::new(), String::new()));
     is_send(resolve_media(MediaSource {

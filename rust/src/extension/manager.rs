@@ -570,7 +570,8 @@ impl ExtensionManager {
             id,
             Capability::Genres,
             json!({ "content_kind": content_type }),
-        ).await
+        )
+        .await
     }
 
     /// Titles belonging to one source-defined genre. The genre id is opaque;

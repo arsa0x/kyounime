@@ -154,7 +154,8 @@ mod tests {
         let genres: Vec<Genre> = serde_json::from_value(serde_json::json!([
             { "id": 12, "name": "Action" },
             { "id": "slice-of-life", "name": "Slice of Life" }
-        ])).unwrap();
+        ]))
+        .unwrap();
         assert_eq!(genres[0].id, "12");
         assert_eq!(genres[0].name, "Action");
         assert_eq!(genres[1].id, "slice-of-life");

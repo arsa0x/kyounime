@@ -604,8 +604,13 @@ mod tests {
         ).await.unwrap();
 
         let genres: Vec<crate::extension::models::Genre> = extension
-            .call(Capability::Genres, json!({ "content_kind": "anime" }), SECOND)
-            .await.unwrap();
+            .call(
+                Capability::Genres,
+                json!({ "content_kind": "anime" }),
+                SECOND,
+            )
+            .await
+            .unwrap();
         assert_eq!(genres[0].id, "12");
         assert_eq!(genres[0].name, "Action");
         assert_eq!(genres[1].id, "slice-of-life");
