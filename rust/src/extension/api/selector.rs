@@ -81,6 +81,7 @@ impl Selector {
         let mut parser = Parser {
             chars: source.chars().collect(),
             pos: 0,
+            depth: 0,
         };
 
         let mut alternatives = vec![parser.parse_complex()?];
@@ -551,30 +552,40 @@ impl Parser {
                 ));
             }
             "not" => {
+                if self.depth >= MAX_SELECTOR_DEPTH {
+                    return Err(self.error("selector nesting depth limit exceeded"));
+                }
+
                 if self.peek() != Some('(') {
                     return Err(self.error("expected '(' after :not"));
                 }
 
                 self.pos += 1;
+                self.depth += 1;
 
-                let mut compounds = Vec::new();
+                let res = (|| {
+                    let mut compounds = Vec::new();
 
-                loop {
-                    self.skip_whitespace();
-                    compounds.push(self.parse_compound()?);
-                    self.skip_whitespace();
+                    loop {
+                        self.skip_whitespace();
+                        compounds.push(self.parse_compound()?);
+                        self.skip_whitespace();
 
-                    match self.peek() {
-                        Some(',') => self.pos += 1,
-                        Some(')') => {
-                            self.pos += 1;
-                            break;
+                        match self.peek() {
+                            Some(',') => self.pos += 1,
+                            Some(')') => {
+                                self.pos += 1;
+                                break;
+                            }
+                            _ => return Err(self.error("expected ')'")),
                         }
-                        _ => return Err(self.error("expected ')'")),
                     }
-                }
+                    Ok(compounds)
+                })();
 
-                compound.conditions.push(Condition::Not(compounds));
+                self.depth -= 1;
+
+                compound.conditions.push(Condition::Not(res?));
             }
             other => {
                 return Err(self.error(&format!("unsupported pseudo-class ':{other}'")));
