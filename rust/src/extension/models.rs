@@ -8,7 +8,6 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
-use typeshare::typeshare;
 
 /// Ids are opaque strings, but scrapers often get them as numbers from JSON
 /// APIs, so a number is accepted and converted.
@@ -29,7 +28,6 @@ fn id_from_string_or_number<'de, D: Deserializer<'de>>(
 }
 
 /// One page of a listing. Page numbers start at 1.
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Page<T> {
     pub items: Vec<T>,
@@ -38,7 +36,6 @@ pub struct Page<T> {
 }
 
 /// A title in a listing (ongoing, trending, search results).
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ContentSummary {
     #[serde(deserialize_with = "id_from_string_or_number")]
@@ -60,7 +57,6 @@ pub struct ContentSummary {
 
 /// A genre/category exposed by a source. The id is opaque and is passed
 /// back to the source when requesting titles in that genre.
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Genre {
     #[serde(deserialize_with = "id_from_string_or_number")]
@@ -71,7 +67,6 @@ pub struct Genre {
 /// A title with everything needed to open it, including its episodes
 /// (anime) or chapters (manga), so the app needs one call, and one page
 /// fetch on the website, to show a title.
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ContentDetails {
     #[serde(deserialize_with = "id_from_string_or_number")]
@@ -103,7 +98,6 @@ pub struct ContentDetails {
 }
 
 /// An anime episode or a manga chapter.
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Episode {
     #[serde(deserialize_with = "id_from_string_or_number")]
@@ -118,7 +112,6 @@ pub struct Episode {
 }
 
 /// A playable stream (anime) or a page image (manga).
-#[typeshare]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaSource {
     pub url: String,
@@ -126,7 +119,6 @@ pub struct MediaSource {
     #[serde(default)]
     pub label: Option<String>,
     /// Headers the player or image loader must send, such as `referer`.
-    #[typeshare(serialized_as = "HashMap<String, String>")]
     #[serde(default)]
     pub headers: BTreeMap<String, String>,
 }
