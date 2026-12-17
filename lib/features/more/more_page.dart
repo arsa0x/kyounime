@@ -20,66 +20,54 @@ class MorePage extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          const _MoreHeader(),
-          const SizedBox(height: 28),
-          const _SectionHeading(
-            title: 'Your library',
-            subtitle: 'Pick up where you left off',
-          ),
-          const SizedBox(height: 12),
+          const _SectionLabel('Library'),
+          const SizedBox(height: 8),
           _MenuGroup(
             children: [
               _MenuTile(
                 icon: Icons.bookmark_outline_rounded,
                 title: 'Bookmarks',
-                subtitle: 'Your saved anime and manga',
-                accent: AppColors.peach,
+                subtitle: 'Saved anime and manga',
                 onTap: () => context.goNamed('bookmarks'),
                 showDivider: false,
               ),
             ],
           ),
-          const SizedBox(height: 26),
-          const _SectionHeading(
-            title: 'Application',
-            subtitle: 'Preferences and app information',
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 24),
+          const _SectionLabel('Application'),
+          const SizedBox(height: 8),
           _MenuGroup(
             children: [
               _MenuTile(
                 icon: Icons.tune_rounded,
                 title: 'Settings',
-                subtitle: 'Appearance and application preferences',
-                accent: AppColors.mauve,
+                subtitle: 'Appearance and app preferences',
                 onTap: () => context.pushNamed('settings'),
               ),
               _MenuTile(
                 icon: Icons.extension_outlined,
                 title: 'Extensions',
-                subtitle: 'Manage installed sources and discover new ones',
-                accent: AppColors.blue,
+                subtitle: 'Manage installed extensions',
                 onTap: () => context.goNamed('extensions'),
-              ),
-              _MenuTile(
-                icon: Icons.info_outline_rounded,
-                title: 'About KyouNime',
-                subtitle: 'Version and application information',
-                accent: AppColors.teal,
-                onTap: () => _showAbout(context),
                 showDivider: false,
               ),
             ],
           ),
-          const SizedBox(height: 28),
-          Center(
-            child: Text(
-              'Made for anime & manga lovers',
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: AppColors.overlay1, letterSpacing: 0.3),
-            ),
+          const SizedBox(height: 24),
+          const _SectionLabel('About'),
+          const SizedBox(height: 8),
+          _MenuGroup(
+            children: [
+              _MenuTile(
+                icon: Icons.info_outline_rounded,
+                title: 'About KyouNime',
+                subtitle: 'Application information',
+                onTap: () => _showAbout(context),
+                showDivider: false,
+              ),
+            ],
           ),
         ],
       ),
@@ -91,106 +79,25 @@ class MorePage extends StatelessWidget {
       context: context,
       applicationName: 'KyouNime',
       applicationVersion: '0.7.0',
-      applicationIcon: const _KyouNimeMark(size: 48),
       applicationLegalese: 'A community-driven anime and manga experience.',
-      children: const [
-        SizedBox(height: 12),
-        Text(
-          'KyouNime brings anime and manga sources together through its '
-          'extension system. Install extensions to explore content from '
-          'different providers.',
-        ),
-      ],
     );
   }
 }
 
-class _MoreHeader extends StatelessWidget {
-  const _MoreHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.mantle,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surface0),
-      ),
-      child: Row(
-        children: [
-          const _KyouNimeMark(size: 52),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'KyouNime',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Your personal anime space',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.subtext0),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KyouNimeMark extends StatelessWidget {
-  const _KyouNimeMark({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.mauve.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        Icons.auto_awesome_rounded,
-        size: size * 0.52,
-        color: AppColors.mauve,
-      ),
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, required this.subtitle});
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.title);
 
   final String title;
-  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppColors.subtext0),
-        ),
-      ],
+    return Text(
+      title.toUpperCase(),
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: AppColors.overlay1,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1,
+          ),
     );
   }
 }
@@ -205,8 +112,8 @@ class _MenuGroup extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.mantle,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surface0),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.surface1, width: 1),
       ),
       child: Column(children: children),
     );
@@ -218,7 +125,6 @@ class _MenuTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.accent,
     required this.onTap,
     this.showDivider = true,
   });
@@ -226,7 +132,6 @@ class _MenuTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final Color accent;
   final VoidCallback onTap;
   final bool showDivider;
 
@@ -236,44 +141,37 @@ class _MenuTile extends StatelessWidget {
       children: [
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(9),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(icon, size: 19, color: accent),
-                ),
-                const SizedBox(width: 12),
+                Icon(icon, size: 21, color: AppColors.subtext0),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.subtext0),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.overlay1,
+                            ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
                 const Icon(
                   Icons.chevron_right_rounded,
+                  size: 20,
                   color: AppColors.overlay1,
-                  size: 21,
                 ),
               ],
             ),
@@ -281,8 +179,12 @@ class _MenuTile extends StatelessWidget {
         ),
         if (showDivider)
           const Padding(
-            padding: EdgeInsets.only(left: 64),
-            child: Divider(height: 1, thickness: 1, color: AppColors.base),
+            padding: EdgeInsets.only(left: 48),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.surface0,
+            ),
           ),
       ],
     );
