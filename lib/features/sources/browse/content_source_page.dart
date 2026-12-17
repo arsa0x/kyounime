@@ -86,6 +86,7 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
 
                   return Column(
                     spacing: 18,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _CapabilitySelector(
                         controller: controller,
@@ -108,10 +109,7 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.queryController,
-  });
+  const _SearchField({required this.controller, required this.queryController});
 
   final ContentSourceController controller;
   final TextEditingController queryController;
@@ -158,9 +156,7 @@ class _SearchField extends StatelessWidget {
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(10),
-                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                       borderSide: BorderSide(
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -253,7 +249,6 @@ class _CapabilitySelector extends StatelessWidget {
       };
 }
 
-
 class _CapabilityTab extends StatelessWidget {
   const _CapabilityTab({
     required this.label,
@@ -314,10 +309,7 @@ class _CapabilityTab extends StatelessWidget {
 }
 
 class _ContentResults extends StatelessWidget {
-  const _ContentResults({
-    required this.controller,
-    required this.contentKind,
-  });
+  const _ContentResults({required this.controller, required this.contentKind});
 
   final ContentSourceController controller;
   final rust.ContentKind contentKind;
@@ -348,9 +340,8 @@ class _ContentResults extends StatelessWidget {
               if (title.isNotEmpty)
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               if (controller.isLoading.value && items.isEmpty)
                 _LoadingGrid()
@@ -358,8 +349,7 @@ class _ContentResults extends StatelessWidget {
                 ContentEmptyState(
                   icon: Icons.cloud_off_outlined,
                   title: 'Unable to load content',
-                  message:
-                      'Check your connection and try again.',
+                  message: 'Check your connection and try again.',
                   actionLabel: 'Try again',
                   onAction: controller.refresh,
                 )
@@ -367,12 +357,15 @@ class _ContentResults extends StatelessWidget {
                 const ContentEmptyState(
                   icon: Icons.search_rounded,
                   title: 'Search this source',
-                  message: 'Enter a keyword above to find content from this source.',
+                  message:
+                      'Enter a keyword above to find content from this source.',
                 )
               else if (items.isEmpty)
                 ContentEmptyState(
                   icon: Icons.movie_filter_outlined,
-                  title: isSearching ? 'No results found' : 'No content available',
+                  title: isSearching
+                      ? 'No results found'
+                      : 'No content available',
                   message: isSearching
                       ? 'Try another keyword.'
                       : 'This source has no content in this section right now.',
@@ -465,7 +458,10 @@ class _LoadingGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 142).floor().clamp(2, 6).toInt();
+        final columns = (constraints.maxWidth / 142)
+            .floor()
+            .clamp(2, 6)
+            .toInt();
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
