@@ -22,20 +22,6 @@ void main() {
           name: 'settings',
           builder: (context, state) => const SettingsPage(),
         ),
-        GoRoute(
-          path: '/bookmarks',
-          name: 'bookmarks',
-          builder: (context, state) => const Scaffold(
-            body: Text('Bookmarks destination'),
-          ),
-        ),
-        GoRoute(
-          path: '/extensions',
-          name: 'extensions',
-          builder: (context, state) => const Scaffold(
-            body: Text('Extensions destination'),
-          ),
-        ),
       ],
     );
   });
@@ -52,17 +38,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('More page shows only implemented destinations', (tester) async {
+  testWidgets('More page shows an extension overview and app actions', (
+    tester,
+  ) async {
     await pumpMorePage(tester);
 
-    expect(find.text('Your library'), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Extension runtime'), findsOneWidget);
+    expect(find.text('Installed'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
+    expect(find.text('Broken'), findsOneWidget);
     expect(find.text('Application'), findsOneWidget);
-    expect(find.text('Bookmarks'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Extensions'), findsOneWidget);
+    expect(find.text('About KyouNime'), findsOneWidget);
+
+    expect(find.text('Bookmarks'), findsNothing);
+    expect(find.text('Extensions'), findsNothing);
     expect(find.text('Help & support'), findsNothing);
     expect(find.text('Community'), findsNothing);
     expect(find.text('Preferences'), findsNothing);
+  });
+
+  testWidgets('uninitialized extension service shows unavailable state', (
+    tester,
+  ) async {
+    await pumpMorePage(tester);
+
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('Extension information is unavailable until the '
+        'extension service is initialized.'), findsOneWidget);
   });
 
   testWidgets('Settings entry opens the settings page', (tester) async {
@@ -76,12 +80,16 @@ void main() {
     expect(find.text('Dark'), findsOneWidget);
   });
 
-  testWidgets('Extensions entry opens extension management', (tester) async {
+  testWidgets('About entry opens the application information dialog', (
+    tester,
+  ) async {
     await pumpMorePage(tester);
 
-    await tester.tap(find.text('Extensions'));
+    await tester.tap(find.text('About KyouNime'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Extensions destination'), findsOneWidget);
+    expect(find.text('KyouNime'), findsWidgets);
+    expect(find.text('A community-driven anime and manga experience.'),
+        findsOneWidget);
   });
 }
