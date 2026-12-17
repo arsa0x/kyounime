@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:kyounime/core/preferences/app_preferences.dart';
+import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/features/progress/data/content_progress.dart';
 import 'package:kyounime/features/progress/data/content_progress_repository.dart';
@@ -38,6 +40,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   late ScrollController _scrollController;
   Timer? _progressDebounce;
   bool _progressReady = false;
+  ReaderPageSpacing _pageSpacing =
+      AppPreferencesController.instance.preferences.value.readerPageSpacing;
   double? _pendingRestoreOffset;
 
   @override
@@ -114,6 +118,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       const Duration(seconds: 1),
       () => unawaited(_saveReadProgress()),
     );
+  }
+
+  Future<void> _setPageSpacing(ReaderPageSpacing spacing) async {
+    await AppPreferencesController.instance.setReaderPageSpacing(spacing);
+    if (mounted) setState(() => _pageSpacing = spacing);
   }
 
   Future<void> _saveReadProgress() async {
@@ -276,6 +285,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                    if (index < sources.length - 1)
+                      SizedBox(height: _pageSpacing.gap),
                   ],
                 );
               },
