@@ -40,6 +40,9 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
         final selectedSourceId = controller.selectedSourceId.value;
         final genres = controller.genres.value;
         final selectedGenreId = controller.selectedGenreId.value;
+        final hasCriteria = controller.query.value.isNotEmpty ||
+            selectedGenreId != null ||
+            controller.isSearchActive.value;
         final canSearch = selectedSourceId != null &&
             (controller.query.value.trim().isNotEmpty ||
                 selectedGenreId != null);
@@ -107,6 +110,18 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                     _queryController.clear();
                     controller.selectGenre(value);
                   },
+                ),
+              if (hasCriteria)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      _queryController.clear();
+                      controller.clear();
+                    },
+                    icon: const Icon(Icons.close, size: 16),
+                    label: const Text('Clear search'),
+                  ),
                 ),
             ],
           ),
