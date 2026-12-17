@@ -369,11 +369,7 @@ impl Http {
 
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         }
 
         let response = request
@@ -401,11 +397,7 @@ impl Http {
         if let Some(options) = options.0.flatten() {
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         }
 
         let response = request
@@ -436,11 +428,7 @@ impl Http {
 
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         } else {
             request = request.form(&HashMap::<String, String>::new());
         }
