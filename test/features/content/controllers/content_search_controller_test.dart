@@ -94,16 +94,23 @@ void main() {
           rust.Genre(id: 'action', name: 'Action'),
         ]);
 
+        gateway.genreSearchPages[1] = rust.ContentPage(
+          items: [const rust.ContentSummary(id: 'genre-one', title: 'One')],
+          hasNext: true,
+        );
+        gateway.genreSearchPages[2] = rust.ContentPage(
+          items: [const rust.ContentSummary(id: 'genre-two', title: 'Two')],
+          hasNext: false,
+        );
+
         controller.selectGenre('action');
         await controller.submit();
+        await controller.loadMore();
 
-        expect(gateway.genreSearchCalls, [
-          (
-            extensionId: 'alpha',
-            genreId: 'action',
-            contentKind: rust.ContentKind.anime,
-            page: 1,
-          ),
+        expect(gateway.genreSearchCalls.map((call) => call.page), [1, 2]);
+        expect(controller.results.value.map((entry) => entry.content.id), [
+          'genre-one',
+          'genre-two',
         ]);
       },
     );
@@ -131,6 +138,138 @@ void main() {
 
       expect(gateway.searchCalls, isEmpty);
       expect(gateway.genreSearchCalls.single.extensionId, 'genre-only');
+    });
+
+    test('loads next search pages and removes duplicate content IDs', () async {
+      await controller.initialize([_source('alpha')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [
+          const rust.ContentSummary(id: 'one', title: 'One'),
+          const rust.ContentSummary(id: 'two', title: 'Two'),
+        ],
+        hasNext: true,
+      );
+      gateway.searchPages[2] = rust.ContentPage(
+        items: [
+          const rust.ContentSummary(id: 'two', title: 'Duplicate two'),
+          const rust.ContentSummary(id: 'three', title: 'Three'),
+          const rust.ContentSummary(id: 'three', title: 'Duplicate three'),
+        ],
+        hasNext: false,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+
+      expect(gateway.searchCalls.map((call) => call.page), [1, 2]);
+      expect(controller.page.value, 2);
+      expect(controller.results.value.map((entry) => entry.content.id), [
+        'one',
+        'two',
+        'three',
+      ]);
+      expect(controller.hasNext.value, isFalse);
+
+      await controller.loadMore();
+      expect(gateway.searchCalls, hasLength(2));
+    });
+
+    test('an empty next page ends pagination', () async {
+      await controller.initialize([_source('alpha')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+      gateway.searchPages[2] = const rust.ContentPage(
+        items: [],
+        hasNext: true,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+
+      expect(controller.results.value.map((entry) => entry.content.id), ['one']);
+      expect(controller.hasNext.value, isFalse);
+      await controller.loadMore();
+      expect(gateway.searchCalls, hasLength(2));
+    });
+
+    test('failed next page preserves results and can be retried', () async {
+      await controller.initialize([_source('alpha')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      gateway.searchFailure = StateError('temporary failure');
+
+      await controller.loadMore();
+
+      expect(controller.results.value.map((entry) => entry.content.id), ['one']);
+      expect(controller.page.value, 1);
+      expect(controller.hasNext.value, isTrue);
+      expect(controller.error.value, isA<StateError>());
+      expect(controller.isLoadingMore.value, isFalse);
+
+      gateway.searchFailure = null;
+      gateway.searchPages[2] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'two', title: 'Two')],
+        hasNext: false,
+      );
+      await controller.loadMore();
+
+      expect(controller.results.value.map((entry) => entry.content.id), [
+        'one',
+        'two',
+      ]);
+      expect(controller.page.value, 2);
+      expect(controller.error.value, isNull);
+    });
+
+    test('changing search criteria resets pagination state', () async {
+      await controller.initialize([_source('alpha'), _source('beta')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+
+      controller.updateQuery('another query');
+
+      expect(controller.page.value, 1);
+      expect(controller.hasNext.value, isFalse);
+      expect(controller.results.value, isEmpty);
+      expect(controller.isLoadingMore.value, isFalse);
+    });
+
+    test('changing source resets the current search page', () async {
+      await controller.initialize([_source('alpha'), _source('beta')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+      gateway.searchPages[2] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'two', title: 'Two')],
+        hasNext: true,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+      expect(controller.page.value, 2);
+
+      await controller.selectSource('beta');
+
+      expect(controller.page.value, 1);
+      expect(controller.hasNext.value, isFalse);
+      expect(controller.results.value, isEmpty);
+      expect(controller.isSearchActive.value, isFalse);
     });
 
     test('clearing search restores the collection mode', () async {
@@ -164,6 +303,9 @@ rust.ExtensionInfo _source(
 final class _FakeGateway implements ContentGateway, GenreContentGateway {
   final List<({String extensionId, String query, int page})> searchCalls = [];
   final List<String> genreCalls = [];
+  final Map<int, rust.ContentPage> searchPages = {};
+  final Map<int, rust.ContentPage> genreSearchPages = {};
+  Object? searchFailure;
   final List<
     ({
       String extensionId,
@@ -192,7 +334,8 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
     required int page,
   }) async {
     searchCalls.add((extensionId: extensionId, query: query, page: page));
-    return _emptyPage();
+    if (searchFailure != null) throw searchFailure!;
+    return searchPages[page] ?? _emptyPage();
   }
 
   @override
@@ -217,7 +360,7 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
       contentKind: contentKind,
       page: page,
     ));
-    return _emptyPage();
+    return genreSearchPages[page] ?? _emptyPage();
   }
 
   @override
