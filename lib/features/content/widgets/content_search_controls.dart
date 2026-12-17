@@ -38,6 +38,9 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
         if (sources.isEmpty) return const SizedBox.shrink();
 
         final selectedSourceId = controller.selectedSourceId.value;
+        final selectedSource = sources
+            .where((source) => source.id == selectedSourceId)
+            .firstOrNull;
         final genres = controller.genres.value;
         final selectedGenreId = controller.selectedGenreId.value;
         final hasCriteria =
@@ -56,25 +59,57 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              DropdownButton<String>(
-                isExpanded: true,
-                value: selectedSourceId,
-                hint: const Text('Select source'),
-                items: [
-                  for (final source in sources)
-                    DropdownMenuItem(
-                      value: source.id,
-                      child: Text(source.name),
-                    ),
-                ],
-                onChanged: (value) {
-                  _queryController.clear();
-                  controller.selectSource(value);
-                },
-              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  PopupMenuButton<String>(
+                    tooltip: 'Select source',
+                    onSelected: (value) {
+                      _queryController.clear();
+                      controller.selectSource(value);
+                    },
+                    itemBuilder: (context) => [
+                      for (final source in sources)
+                        PopupMenuItem(
+                          value: source.id,
+                          child: Row(
+                            children: [
+                              Expanded(child: Text(source.name)),
+                              if (source.id == selectedSourceId)
+                                const Icon(Icons.check, size: 18),
+                            ],
+                          ),
+                        ),
+                    ],
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 132),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              selectedSource?.name ?? 'Source',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.arrow_drop_down, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
                       enabled: controller.supportsTextSearch,
@@ -85,7 +120,7 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                       decoration: InputDecoration(
                         hintText: controller.supportsTextSearch
                             ? 'Search ${controller.contentKind.name}...'
-                            : 'Keyword search unavailable for this source',
+                            : 'Keyword search unavailable',
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
                         border: const OutlineInputBorder(),
