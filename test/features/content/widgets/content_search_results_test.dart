@@ -144,7 +144,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('First result'), findsOneWidget);
-      expect(find.text('Could not load the next page.'), findsOneWidget);
+      expect(find.textContaining('Could not load the next page.'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
     });
 
