@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/content/controllers/content_controller.dart';
-import 'package:kyounime/src/rust/api/types.dart' as rust;
-import 'package:kyounime/features/content/widgets/featured_carousel.dart';
-import 'package:kyounime/features/content/widgets/content_section.dart';
+import 'package:kyounime/features/content/models/section_entry.dart';
 import 'package:kyounime/features/content/widgets/content_search_controls.dart';
+import 'package:kyounime/features/content/widgets/content_search_results.dart';
+import 'package:kyounime/features/content/widgets/content_section.dart';
+import 'package:kyounime/features/content/widgets/featured_carousel.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
+import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -22,7 +25,6 @@ class _MangaPageState extends State<MangaPage> {
   @override
   void initState() {
     super.initState();
-
     controller = ContentController(contentKind: rust.ContentKind.manga);
     unawaited(controller.initialize());
   }
@@ -31,6 +33,17 @@ class _MangaPageState extends State<MangaPage> {
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  void _openDetails(BuildContext context, SectionEntry entry) {
+    context.pushNamed(
+      'content-details',
+      pathParameters: {
+        'extensionId': entry.extension.id,
+        'contentId': entry.content.id,
+      },
+      queryParameters: {'kind': rust.ContentKind.manga.name},
+    );
   }
 
   @override
@@ -48,11 +61,9 @@ class _MangaPageState extends State<MangaPage> {
               SignalBuilder(
                 builder: (context) {
                   if (controller.search.isSearchActive.value) {
-                    return const ContentEmptyState(
-                      icon: Icons.search,
-                      title: 'Search submitted',
-                      message:
-                          'Search results will appear here in the next step.',
+                    return ContentSearchResults(
+                      controller: controller.search,
+                      onResultTap: _openDetails,
                     );
                   }
 
