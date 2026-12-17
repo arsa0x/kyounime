@@ -43,7 +43,7 @@ void main() {
   ) async {
     await pumpMorePage(tester);
 
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('OVERVIEW'), findsOneWidget);
     expect(find.text('Extension runtime'), findsOneWidget);
     expect(find.text('Installed'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
