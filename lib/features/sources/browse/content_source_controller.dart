@@ -46,6 +46,8 @@ final class ContentSourceController {
   ];
 
   Future<void> initialize() async {
+    error.value = null;
+
     try {
       final extensions = await _gateway.listExtensions();
       final found = extensions.where((item) => item.id == extensionId);
