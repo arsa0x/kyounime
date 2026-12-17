@@ -17,10 +17,29 @@ void main() {
       );
     });
 
+    test('loads manga content through the same source controller', () async {
+      gateway.installed = [
+        _extension(contentKinds: const [rust.ContentKind.manga]),
+      ];
+      controller.dispose();
+      controller = ContentSourceController(
+        extensionId: 'alpha',
+        gateway: gateway,
+        contentKind: rust.ContentKind.manga,
+      );
+
+      await controller.initialize();
+
+      expect(controller.extension.value?.id, 'alpha');
+      expect(gateway.requestedContentKinds, [rust.ContentKind.manga]);
+      expect(controller.items.value.map((item) => item.id), ['ongoing-1']);
+    });
+
     test('loads the first supported listing capability', () async {
       await controller.initialize();
 
       expect(controller.extension.value?.id, 'alpha');
+      expect(gateway.requestedContentKinds, [rust.ContentKind.anime]);
       expect(controller.selectedCapability.value, rust.CapabilityKind.ongoing);
       expect(controller.items.value.map((item) => item.id), ['ongoing-1']);
       expect(gateway.ongoingPages, [1]);
@@ -86,6 +105,7 @@ void main() {
 }
 
 rust.ExtensionInfo _extension({
+  List<rust.ContentKind> contentKinds = const [rust.ContentKind.anime],
   List<rust.CapabilityKind> capabilities = const [
     rust.CapabilityKind.ongoing,
     rust.CapabilityKind.trending,
@@ -95,7 +115,7 @@ rust.ExtensionInfo _extension({
   id: 'alpha',
   name: 'Alpha',
   version: '1.0.0',
-  contentKinds: const [rust.ContentKind.anime],
+  contentKinds: contentKinds,
   capabilities: capabilities,
   allowedOrigins: const [],
 );
@@ -109,6 +129,7 @@ rust.ContentPage _page(String id, {bool hasNext = false}) =>
 final class _FakeGateway implements ContentGateway {
   List<rust.ExtensionInfo> installed = [_extension()];
   final List<int> ongoingPages = [];
+  final List<rust.ContentKind> requestedContentKinds = [];
   final List<int> trendingPages = [];
   final List<int> searchPages = [];
   final List<String> searchQueries = [];
@@ -124,6 +145,7 @@ final class _FakeGateway implements ContentGateway {
     required rust.CapabilityKind capability,
     int page = 1,
   }) async {
+    requestedContentKinds.add(contentKind);
     switch (capability) {
       case rust.CapabilityKind.ongoing:
         ongoingPages.add(page);
