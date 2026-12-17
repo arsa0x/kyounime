@@ -54,13 +54,16 @@ class CarouselSection extends StatelessWidget {
               // Keep the loading state visible when switching sources too.
               if (loading)
                 SizedBox(
-                  height: 186,
+                  height: 260,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     scrollDirection: Axis.horizontal,
                     itemCount: 4,
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (_, _) => const FeaturedCardSkeleton(),
+                    itemBuilder: (context, _) => SizedBox(
+                      width: MediaQuery.sizeOf(context).width - 24,
+                      child: const FeaturedCardSkeleton(),
+                    ),
                   ),
                 )
               else if (sources.isEmpty)
