@@ -67,7 +67,7 @@ void main() {
   });
 }
 
-rust.ExtensionInfo _source() => const rust.ExtensionInfo(
+rust.ExtensionInfo _source() => rust.ExtensionInfo(
   id: 'alpha',
   name: 'Alpha',
   version: '1.0.0',
