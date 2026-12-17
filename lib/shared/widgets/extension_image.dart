@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:kyounime/core/extensions/extension_service.dart';
+import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Loads an image using the headers declared by its owning extension.
@@ -52,7 +53,32 @@ class ExtensionImage extends StatelessWidget {
       fit: fit,
       frameBuilder: frameBuilder,
       loadingBuilder: loadingBuilder,
-      errorBuilder: errorBuilder,
+      errorBuilder: errorBuilder ?? _defaultErrorBuilder,
+    );
+  }
+
+  Widget _defaultErrorBuilder(
+    BuildContext context,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    return const _ExtensionImageFallback();
+  }
+}
+
+class _ExtensionImageFallback extends StatelessWidget {
+  const _ExtensionImageFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.surface0,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.broken_image_outlined,
+        size: 28,
+        color: AppColors.overlay1,
+      ),
     );
   }
 }
