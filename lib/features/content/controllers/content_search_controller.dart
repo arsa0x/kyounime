@@ -174,16 +174,15 @@ final class ContentSearchController {
         return;
       }
 
-      results.value = List.unmodifiable([
-        ...results.value,
-        ..._toEntries(source, result.items).where(
-          (entry) => !results.value.any(
-            (existing) =>
-                existing.extension.id == entry.extension.id &&
-                existing.content.id == entry.content.id,
-          ),
-        ),
-      ]);
+      final existingIds = results.value
+          .map((entry) => entry.content.id)
+          .toSet();
+      final newEntries = _toEntries(
+        source,
+        result.items,
+      ).where((entry) => existingIds.add(entry.content.id));
+
+      results.value = List.unmodifiable([...results.value, ...newEntries]);
       page.value = requestedPage;
       hasNext.value = result.hasNext;
     } catch (cause) {
