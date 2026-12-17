@@ -143,8 +143,8 @@ class FeaturedCardSkeleton extends StatelessWidget {
     return Container(
       height: 260,
       decoration: BoxDecoration(
-        color: AppColors.surface0,
-        border: Border.all(color: AppColors.surface1, width: 1),
+        color: AppColors.base,
+        border: Border.all(color: AppColors.surface1, width: 1.2),
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -159,7 +159,7 @@ class FeaturedCardSkeleton extends StatelessWidget {
                 width: 112,
                 height: 26,
                 rounded: 6,
-                color: AppColors.surface2,
+                color: AppColors.surface0,
               ),
             ),
           ),
@@ -175,7 +175,7 @@ class FeaturedCardSkeleton extends StatelessWidget {
                   width: 72,
                   height: 10,
                   rounded: 4,
-                  color: AppColors.surface2,
+                  color: AppColors.surface0,
                 ),
                 const SizedBox(height: 8),
                 FractionallySizedBox(
@@ -184,7 +184,7 @@ class FeaturedCardSkeleton extends StatelessWidget {
                   child: skeleton(
                     height: 22,
                     rounded: 5,
-                    color: AppColors.surface2,
+                    color: AppColors.surface0,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -194,7 +194,7 @@ class FeaturedCardSkeleton extends StatelessWidget {
                   child: skeleton(
                     height: 22,
                     rounded: 5,
-                    color: AppColors.surface2,
+                    color: AppColors.surface0,
                   ),
                 ),
               ],
