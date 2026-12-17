@@ -44,8 +44,9 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
             selectedGenreId != null ||
             controller.isSearchActive.value;
         final canSearch = selectedSourceId != null &&
-            (controller.query.value.trim().isNotEmpty ||
-                selectedGenreId != null);
+            ((controller.supportsTextSearch &&
+                    controller.query.value.trim().isNotEmpty) ||
+                (controller.supportsGenreSearch && selectedGenreId != null));
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -74,12 +75,15 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                 children: [
                   Expanded(
                     child: TextField(
+                      enabled: controller.supportsTextSearch,
                       controller: _queryController,
                       textInputAction: TextInputAction.search,
                       onChanged: controller.updateQuery,
                       onSubmitted: (_) => controller.submit(),
                       decoration: InputDecoration(
-                        hintText: 'Search ${controller.contentKind.name}...',
+                        hintText: controller.supportsTextSearch
+                            ? 'Search ${controller.contentKind.name}...'
+                            : 'Keyword search unavailable for this source',
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
                         border: const OutlineInputBorder(),
