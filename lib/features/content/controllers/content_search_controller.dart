@@ -5,12 +5,10 @@ import 'package:signals/signals.dart';
 
 /// Owns source-aware search state for one content kind.
 final class ContentSearchController {
-  ContentSearchController(
-    this._gateway, {
-    required this.contentKind,
-  }) : _genreGateway = _gateway is GenreContentGateway
-           ? _gateway as GenreContentGateway
-           : null;
+  ContentSearchController(this._gateway, {required this.contentKind})
+    : _genreGateway = _gateway is GenreContentGateway
+          ? _gateway as GenreContentGateway
+          : null;
 
   final ContentGateway _gateway;
   final GenreContentGateway? _genreGateway;
@@ -39,7 +37,8 @@ final class ContentSearchController {
   }
 
   bool get supportsTextSearch =>
-      selectedSource?.capabilities.contains(rust.CapabilityKind.search) ?? false;
+      selectedSource?.capabilities.contains(rust.CapabilityKind.search) ??
+      false;
 
   bool get supportsGenreSearch {
     final source = selectedSource;
@@ -87,8 +86,7 @@ final class ContentSearchController {
   }
 
   void selectGenre(String? genreId) {
-    if (genreId != null &&
-        !genres.value.any((genre) => genre.id == genreId)) {
+    if (genreId != null && !genres.value.any((genre) => genre.id == genreId)) {
       return;
     }
 

@@ -31,10 +31,7 @@ void main() {
     });
 
     test('searches the selected source with a trimmed query', () async {
-      await controller.initialize([
-        _source('alpha'),
-        _source('beta'),
-      ]);
+      await controller.initialize([_source('alpha'), _source('beta')]);
 
       await controller.selectSource('beta');
       controller.updateQuery('  frieren  ');
@@ -47,10 +44,7 @@ void main() {
     });
 
     test('changing source resets the active search state', () async {
-      await controller.initialize([
-        _source('alpha'),
-        _source('beta'),
-      ]);
+      await controller.initialize([_source('alpha'), _source('beta')]);
       controller.updateQuery('frieren');
       await controller.submit();
 
@@ -63,52 +57,56 @@ void main() {
       expect(controller.isSearchActive.value, isFalse);
     });
 
-    test('genre search is available only when both capabilities exist',
-        () async {
-      await controller.initialize([
-        _source(
-          'alpha',
-          capabilities: [
-            rust.CapabilityKind.search,
-            rust.CapabilityKind.genres,
-          ],
-        ),
-      ]);
+    test(
+      'genre search is available only when both capabilities exist',
+      () async {
+        await controller.initialize([
+          _source(
+            'alpha',
+            capabilities: [
+              rust.CapabilityKind.search,
+              rust.CapabilityKind.genres,
+            ],
+          ),
+        ]);
 
-      expect(controller.supportsGenreSearch, isFalse);
-      expect(gateway.genreCalls, isEmpty);
-    });
+        expect(controller.supportsGenreSearch, isFalse);
+        expect(gateway.genreCalls, isEmpty);
+      },
+    );
 
-    test('loads and searches genres for a source with both capabilities',
-        () async {
-      await controller.initialize([
-        _source(
-          'alpha',
-          capabilities: [
-            rust.CapabilityKind.search,
-            rust.CapabilityKind.genres,
-            rust.CapabilityKind.genreSearch,
-          ],
-        ),
-      ]);
+    test(
+      'loads and searches genres for a source with both capabilities',
+      () async {
+        await controller.initialize([
+          _source(
+            'alpha',
+            capabilities: [
+              rust.CapabilityKind.search,
+              rust.CapabilityKind.genres,
+              rust.CapabilityKind.genreSearch,
+            ],
+          ),
+        ]);
 
-      expect(controller.supportsGenreSearch, isTrue);
-      expect(controller.genres.value, [
-        rust.Genre(id: 'action', name: 'Action'),
-      ]);
+        expect(controller.supportsGenreSearch, isTrue);
+        expect(controller.genres.value, [
+          rust.Genre(id: 'action', name: 'Action'),
+        ]);
 
-      controller.selectGenre('action');
-      await controller.submit();
+        controller.selectGenre('action');
+        await controller.submit();
 
-      expect(gateway.genreSearchCalls, [
-        (
-          extensionId: 'alpha',
-          genreId: 'action',
-          contentKind: rust.ContentKind.anime,
-          page: 1,
-        ),
-      ]);
-    });
+        expect(gateway.genreSearchCalls, [
+          (
+            extensionId: 'alpha',
+            genreId: 'action',
+            contentKind: rust.ContentKind.anime,
+            page: 1,
+          ),
+        ]);
+      },
+    );
 
     test('supports genre-only sources without keyword search', () async {
       await controller.initialize([
@@ -151,9 +149,7 @@ void main() {
 
 rust.ExtensionInfo _source(
   String id, {
-  List<rust.CapabilityKind> capabilities = const [
-    rust.CapabilityKind.search,
-  ],
+  List<rust.CapabilityKind> capabilities = const [rust.CapabilityKind.search],
 }) {
   return rust.ExtensionInfo(
     id: id,
@@ -232,6 +228,5 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
     throw UnimplementedError();
   }
 
-  rust.ContentPage _emptyPage() =>
-      rust.ContentPage(items: [], hasNext: false);
+  rust.ContentPage _emptyPage() => rust.ContentPage(items: [], hasNext: false);
 }

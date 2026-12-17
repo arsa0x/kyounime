@@ -40,10 +40,12 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
         final selectedSourceId = controller.selectedSourceId.value;
         final genres = controller.genres.value;
         final selectedGenreId = controller.selectedGenreId.value;
-        final hasCriteria = controller.query.value.isNotEmpty ||
+        final hasCriteria =
+            controller.query.value.isNotEmpty ||
             selectedGenreId != null ||
             controller.isSearchActive.value;
-        final canSearch = selectedSourceId != null &&
+        final canSearch =
+            selectedSourceId != null &&
             ((controller.supportsTextSearch &&
                     controller.query.value.trim().isNotEmpty) ||
                 (controller.supportsGenreSearch && selectedGenreId != null));

@@ -97,10 +97,7 @@ final class ExtensionServiceContentGateway
   Future<List<rust.Genre>> fetchGenres({
     required String extensionId,
     required rust.ContentKind contentKind,
-  }) => service.fetchGenres(
-    extensionId: extensionId,
-    contentKind: contentKind,
-  );
+  }) => service.fetchGenres(extensionId: extensionId, contentKind: contentKind);
 
   @override
   Future<rust.ContentPage> searchByGenre({
