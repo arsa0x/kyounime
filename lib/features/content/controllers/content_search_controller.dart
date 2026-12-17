@@ -38,6 +38,9 @@ final class ContentSearchController {
     return null;
   }
 
+  bool get supportsTextSearch =>
+      selectedSource?.capabilities.contains(rust.CapabilityKind.search) ?? false;
+
   bool get supportsGenreSearch {
     final source = selectedSource;
     return source != null &&
@@ -51,7 +54,11 @@ final class ContentSearchController {
       extensions.where(
         (source) =>
             source.contentKinds.contains(contentKind) &&
-            source.capabilities.contains(rust.CapabilityKind.search),
+            (source.capabilities.contains(rust.CapabilityKind.search) ||
+                (source.capabilities.contains(rust.CapabilityKind.genres) &&
+                    source.capabilities.contains(
+                      rust.CapabilityKind.genreSearch,
+                    ))),
       ),
     );
 
@@ -99,6 +106,7 @@ final class ContentSearchController {
       return;
     }
 
+    if (normalizedQuery.isNotEmpty && !supportsTextSearch) return;
     if (genreId != null && !supportsGenreSearch) return;
 
     final requestId = ++_requestId;
