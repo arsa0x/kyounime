@@ -7,7 +7,6 @@ import 'package:kyounime/features/content/widgets/content_search_controls.dart';
 import 'package:kyounime/features/content/widgets/content_search_results.dart';
 import 'package:kyounime/features/content/widgets/content_section.dart';
 import 'package:kyounime/features/content/widgets/featured_carousel.dart';
-import 'package:kyounime/shared/widgets/content_page_components.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
