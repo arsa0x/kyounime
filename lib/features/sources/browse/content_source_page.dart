@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
-import 'package:kyounime/features/content/widgets/content_search_results.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
@@ -267,6 +266,13 @@ class _ContentResults extends StatelessWidget {
                       'Check your connection and try again.',
                   actionLabel: 'Try again',
                   onAction: controller.refresh,
+                )
+              else if (isSearching == false &&
+                  controller.selectedCapability.value == rust.CapabilityKind.search)
+                const ContentEmptyState(
+                  icon: Icons.search_rounded,
+                  title: 'Search this source',
+                  message: 'Enter a keyword above to find content from this source.',
                 )
               else if (items.isEmpty)
                 ContentEmptyState(
