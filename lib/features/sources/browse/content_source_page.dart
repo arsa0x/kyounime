@@ -86,7 +86,10 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                   return Column(
                     spacing: 18,
                     children: [
-                      _CapabilitySelector(controller: controller),
+                      _CapabilitySelector(
+                        controller: controller,
+                        queryController: _queryController,
+                      ),
                       _ContentResults(
                         controller: controller,
                         contentKind: widget.contentKind,
@@ -181,9 +184,13 @@ class _SearchField extends StatelessWidget {
 }
 
 class _CapabilitySelector extends StatelessWidget {
-  const _CapabilitySelector({required this.controller});
+  const _CapabilitySelector({
+    required this.controller,
+    required this.queryController,
+  });
 
   final ContentSourceController controller;
+  final TextEditingController queryController;
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +210,10 @@ class _CapabilitySelector extends StatelessWidget {
                   label: _capabilityLabel(capability),
                   selected:
                       controller.selectedCapability.value == capability,
-                  onTap: () => controller.selectCapability(capability),
+                  onTap: () {
+                    queryController.clear();
+                    controller.selectCapability(capability);
+                  },
                 ),
             ],
           ),
@@ -239,8 +249,13 @@ class _ContentResults extends StatelessWidget {
         final isSearching =
             controller.selectedCapability.value == rust.CapabilityKind.search &&
             controller.query.value.isNotEmpty;
+        final isSearchIdle =
+            controller.selectedCapability.value == rust.CapabilityKind.search &&
+            controller.query.value.isEmpty;
         final title = isSearching
             ? 'Search results'
+            : isSearchIdle
+            ? ''
             : _capabilityLabel(controller.selectedCapability.value);
 
         return Padding(
@@ -267,8 +282,7 @@ class _ContentResults extends StatelessWidget {
                   actionLabel: 'Try again',
                   onAction: controller.refresh,
                 )
-              else if (isSearching == false &&
-                  controller.selectedCapability.value == rust.CapabilityKind.search)
+              else if (isSearchIdle)
                 const ContentEmptyState(
                   icon: Icons.search_rounded,
                   title: 'Search this source',
