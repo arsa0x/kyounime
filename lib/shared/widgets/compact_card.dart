@@ -39,6 +39,8 @@ class CompactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final poster = content.poster ?? content.cover;
+
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
@@ -54,7 +56,19 @@ class CompactCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ExtensionImage(extensionId: extensionId, url: content.poster!),
+              if (poster != null && poster.isNotEmpty)
+                ExtensionImage(extensionId: extensionId, url: poster)
+              else
+                const ColoredBox(
+                  color: AppColors.mantle,
+                  child: Center(
+                    child: Icon(
+                      Icons.image_not_supported_outlined,
+                      size: 32,
+                      color: AppColors.overlay1,
+                    ),
+                  ),
+                ),
               Positioned(
                 left: 0,
                 right: 0,

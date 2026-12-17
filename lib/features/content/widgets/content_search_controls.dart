@@ -38,6 +38,9 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
         if (sources.isEmpty) return const SizedBox.shrink();
 
         final selectedSourceId = controller.selectedSourceId.value;
+        final selectedSource = sources
+            .where((source) => source.id == selectedSourceId)
+            .firstOrNull;
         final genres = controller.genres.value;
         final selectedGenreId = controller.selectedGenreId.value;
         final hasCriteria =
@@ -56,25 +59,39 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              DropdownButton<String>(
-                isExpanded: true,
-                value: selectedSourceId,
-                hint: const Text('Select source'),
-                items: [
-                  for (final source in sources)
-                    DropdownMenuItem(
-                      value: source.id,
-                      child: Text(source.name),
-                    ),
-                ],
-                onChanged: (value) {
-                  _queryController.clear();
-                  controller.selectSource(value);
-                },
-              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  PopupMenuButton<String>(
+                    tooltip: selectedSource?.name ?? 'Select source',
+                    padding: EdgeInsets.zero,
+                    onSelected: (value) {
+                      _queryController.clear();
+                      controller.selectSource(value);
+                    },
+                    itemBuilder: (context) => [
+                      for (final source in sources)
+                        PopupMenuItem(
+                          value: source.id,
+                          child: Row(
+                            children: [
+                              Expanded(child: Text(source.name)),
+                              if (source.id == selectedSourceId)
+                                const Icon(Icons.check, size: 18),
+                            ],
+                          ),
+                        ),
+                    ],
+                    child: SizedBox(
+                      width: 40,
+                      height: 48,
+                      child: Icon(
+                        Icons.source_outlined,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: TextField(
                       enabled: controller.supportsTextSearch,
@@ -85,8 +102,18 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                       decoration: InputDecoration(
                         hintText: controller.supportsTextSearch
                             ? 'Search ${controller.contentKind.name}...'
-                            : 'Keyword search unavailable for this source',
+                            : 'Keyword search unavailable',
                         prefixIcon: const Icon(Icons.search),
+                        suffixIcon: hasCriteria
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _queryController.clear();
+                                  controller.clear();
+                                },
+                                icon: const Icon(Icons.close),
+                              )
+                            : null,
                         isDense: true,
                         border: const OutlineInputBorder(),
                       ),
@@ -116,18 +143,6 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                     _queryController.clear();
                     controller.selectGenre(value);
                   },
-                ),
-              if (hasCriteria)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () {
-                      _queryController.clear();
-                      controller.clear();
-                    },
-                    icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Clear search'),
-                  ),
                 ),
             ],
           ),
