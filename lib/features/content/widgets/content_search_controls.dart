@@ -63,7 +63,8 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   PopupMenuButton<String>(
-                    tooltip: 'Select source',
+                    tooltip: selectedSource?.name ?? 'Select source',
+                    padding: EdgeInsets.zero,
                     onSelected: (value) {
                       _queryController.clear();
                       controller.selectSource(value);
@@ -81,35 +82,16 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                           ),
                         ),
                     ],
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 132),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 11,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              selectedSource?.name ?? 'Source',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.arrow_drop_down, size: 20),
-                        ],
+                    child: SizedBox(
+                      width: 40,
+                      height: 48,
+                      child: Icon(
+                        Icons.source_outlined,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: TextField(
                       enabled: controller.supportsTextSearch,
@@ -122,6 +104,16 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                             ? 'Search ${controller.contentKind.name}...'
                             : 'Keyword search unavailable',
                         prefixIcon: const Icon(Icons.search),
+                        suffixIcon: hasCriteria
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _queryController.clear();
+                                  controller.clear();
+                                },
+                                icon: const Icon(Icons.close),
+                              )
+                            : null,
                         isDense: true,
                         border: const OutlineInputBorder(),
                       ),
@@ -151,18 +143,6 @@ class _ContentSearchControlsState extends State<ContentSearchControls> {
                     _queryController.clear();
                     controller.selectGenre(value);
                   },
-                ),
-              if (hasCriteria)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () {
-                      _queryController.clear();
-                      controller.clear();
-                    },
-                    icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Clear search'),
-                  ),
                 ),
             ],
           ),
