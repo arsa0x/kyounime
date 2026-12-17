@@ -14,7 +14,7 @@ enum ReaderPageSpacing {
     'compact' => ReaderPageSpacing.compact,
     'relaxed' => ReaderPageSpacing.relaxed,
     'normal' => ReaderPageSpacing.normal,
-    _ => defaults.readerPageSpacing,
+    _ => AppPreferences.defaults.readerPageSpacing,
   };
 
   String get storageValue => name;
