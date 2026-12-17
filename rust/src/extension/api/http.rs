@@ -369,11 +369,7 @@ impl Http {
 
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         }
 
         let response = request
@@ -396,20 +392,12 @@ impl Http {
         let json: serde_json::Value =
             serde_json::from_str(&json_body).map_err(|e| Self::js_error(&ctx, e.to_string()))?;
 
-        let mut request = self
-            .client
-            .post(url)
-            .header("Content-Type", "application/json")
-            .json(&json);
+        let mut request = self.client.post(url).json(&json);
 
         if let Some(options) = options.0.flatten() {
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         }
 
         let response = request
@@ -440,11 +428,7 @@ impl Http {
 
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
 
-            for (name, value) in Self::parse_headers(&ctx, headers)? {
-                if let Some(header_name) = name {
-                    request = request.header(header_name, value);
-                }
-            }
+            request = request.headers(Self::parse_headers(&ctx, headers)?);
         } else {
             request = request.form(&HashMap::<String, String>::new());
         }

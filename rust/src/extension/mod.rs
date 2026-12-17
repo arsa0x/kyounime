@@ -323,6 +323,10 @@ async fn worker(
     let _ = ready.send(Ok(()));
 
     while let Some(command) = commands.recv().await {
+        if command.reply.is_closed() {
+            continue;
+        }
+
         let result = run_call(&js, &command).await;
         let fatal = matches!(result, Err(Error::Timeout));
 
@@ -407,7 +411,7 @@ async fn setup(source: &Source) -> Result<JavascriptRuntime> {
 
 async fn run_call(js: &JavascriptRuntime, command: &Command) -> Result<String> {
     let script = format!(
-        "(async () => JSON.stringify((await __ext.{}(JSON.parse(__args))) ?? null))()",
+        "(async () => JSON.stringify((await __ext.{}(JSON.parse(__args))) ?? null, (_, v) => typeof v === 'string' ? v.toWellFormed() : v ))()",
         command.capability.export_name()
     );
     let args = command.args.clone();
