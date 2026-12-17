@@ -67,7 +67,7 @@ final class ContentSearchController {
     }
 
     selectedSourceId.value = sourceId;
-    _resetSearch();
+    _resetSearch(clearGenres: true);
     await _loadGenres();
   }
 
@@ -140,7 +140,7 @@ final class ContentSearchController {
   void clear() {
     query.value = '';
     selectedGenreId.value = null;
-    _resetSearch();
+    _resetResults();
   }
 
   Future<void> _loadGenres() async {
@@ -173,10 +173,10 @@ final class ContentSearchController {
     error.value = null;
   }
 
-  void _resetSearch() {
+  void _resetSearch({bool clearGenres = false}) {
     query.value = '';
     selectedGenreId.value = null;
-    genres.value = [];
+    if (clearGenres) genres.value = [];
     _resetResults();
   }
 
