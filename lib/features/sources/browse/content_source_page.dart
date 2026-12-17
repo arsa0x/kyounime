@@ -69,7 +69,8 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
               SignalBuilder(
                 builder: (context) {
                   if (controller.error.value != null &&
-                      controller.extension.value == null) {
+                      (controller.extension.value == null ||
+                          controller.selectedCapability.value == null)) {
                     return _ErrorView(
                       message: controller.error.value.toString(),
                       onRetry: controller.initialize,
