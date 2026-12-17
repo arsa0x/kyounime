@@ -203,25 +203,45 @@ class _CapabilitySelector extends StatelessWidget {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final capability in capabilities)
-                ContentFilterChip(
-                  label: _capabilityLabel(capability),
-                  selected:
-                      controller.selectedCapability.value == capability,
-                  onTap: () {
-                    queryController.clear();
-                    controller.selectCapability(capability);
-                  },
-                ),
-            ],
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.mantle,
+              border: Border.all(color: AppColors.surface0),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Row(
+                spacing: 4,
+                children: [
+                  for (final capability in capabilities)
+                    _CapabilityTab(
+                      label: _capabilityLabel(capability),
+                      icon: _capabilityIcon(capability),
+                      selected:
+                          controller.selectedCapability.value == capability,
+                      onTap: () {
+                        queryController.clear();
+                        controller.selectCapability(capability);
+                      },
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },
     );
   }
+
+  IconData _capabilityIcon(rust.CapabilityKind capability) =>
+      switch (capability) {
+        rust.CapabilityKind.ongoing => Icons.play_circle_outline_rounded,
+        rust.CapabilityKind.trending => Icons.trending_up_rounded,
+        rust.CapabilityKind.complete => Icons.check_circle_outline_rounded,
+        rust.CapabilityKind.upcoming => Icons.event_available_outlined,
+        _ => Icons.category_outlined,
+      };
 
   String _capabilityLabel(rust.CapabilityKind capability) =>
       switch (capability) {
@@ -231,6 +251,66 @@ class _CapabilitySelector extends StatelessWidget {
         rust.CapabilityKind.upcoming => 'Upcoming',
         _ => capability.name,
       };
+}
+
+
+class _CapabilityTab extends StatelessWidget {
+  const _CapabilityTab({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? AppColors.text : AppColors.subtext0;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: selected ? AppColors.surface0 : Colors.transparent,
+        border: Border.all(
+          color: selected ? AppColors.surface1 : Colors.transparent,
+        ),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 7,
+              children: [
+                Icon(
+                  icon,
+                  size: 17,
+                  color: selected ? AppColors.mauve : AppColors.overlay1,
+                ),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: foreground,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ContentResults extends StatelessWidget {
