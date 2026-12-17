@@ -226,6 +226,30 @@ void main() {
       expect(controller.isLoadingMore.value, isFalse);
     });
 
+    test('changing source resets the current search page', () async {
+      await controller.initialize([_source('alpha'), _source('beta')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+      gateway.searchPages[2] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'two', title: 'Two')],
+        hasNext: true,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+      expect(controller.page.value, 2);
+
+      await controller.selectSource('beta');
+
+      expect(controller.page.value, 1);
+      expect(controller.hasNext.value, isFalse);
+      expect(controller.results.value, isEmpty);
+      expect(controller.isSearchActive.value, isFalse);
+    });
+
     test('clearing search restores the collection mode', () async {
       await controller.initialize([_source('alpha')]);
       controller.updateQuery('frieren');
