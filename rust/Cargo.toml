@@ -29,13 +29,7 @@ serde_json = "1.0.154"
 sha2 = "0.11.2"
 stoolap = { version = "0.5.2", default-features = false }
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = [
-    "macros",
-    "net",
-    "rt",
-    "sync",
-    "time",
-] }
+tokio = { version = "1.54.1", features = ["rt", "sync", "time"] }
 url = "2.5.9"
 webpki-root-certs = "1.0.12"
 zip = { version = "9.8.1", default-features = false, features = ["deflate"] }
@@ -44,6 +38,7 @@ zip = { version = "9.8.1", default-features = false, features = ["deflate"] }
 rcgen = "0.14.10"
 tempfile = "3.27.0"
 tokio-rustls = "0.26.6"
+tokio = { version = "1.54.1", features = ["macros", "net", "io-util"] }
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 rquickjs = { version = "0.15.0", features = ["bindgen"] }
