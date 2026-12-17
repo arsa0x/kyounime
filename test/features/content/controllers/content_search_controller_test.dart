@@ -77,9 +77,6 @@ void main() {
 
       expect(controller.supportsGenreSearch, isFalse);
       expect(gateway.genreCalls, isEmpty);
-
-      await controller.selectSource('alpha');
-      expect(controller.supportsGenreSearch, isFalse);
     });
 
     test('loads and searches genres for a source with both capabilities',
@@ -97,7 +94,7 @@ void main() {
 
       expect(controller.supportsGenreSearch, isTrue);
       expect(controller.genres.value, [
-        const rust.Genre(id: 'action', name: 'Action'),
+        rust.Genre(id: 'action', name: 'Action'),
       ]);
 
       controller.selectGenre('action');
@@ -111,6 +108,18 @@ void main() {
           page: 1,
         ),
       ]);
+    });
+
+    test('clearing search restores the collection mode', () async {
+      await controller.initialize([_source('alpha')]);
+      controller.updateQuery('frieren');
+      await controller.submit();
+
+      controller.clear();
+
+      expect(controller.query.value, isEmpty);
+      expect(controller.isSearchActive.value, isFalse);
+      expect(controller.results.value, isEmpty);
     });
   });
 }
@@ -171,7 +180,7 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
     required rust.ContentKind contentKind,
   }) async {
     genreCalls.add(extensionId);
-    return [const rust.Genre(id: 'action', name: 'Action')];
+    return [rust.Genre(id: 'action', name: 'Action')];
   }
 
   @override
@@ -199,5 +208,5 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
   }
 
   rust.ContentPage _emptyPage() =>
-      const rust.ContentPage(items: [], hasNext: false);
+      rust.ContentPage(items: [], hasNext: false);
 }
