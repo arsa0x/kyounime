@@ -7,6 +7,7 @@ import 'package:signals/signals_flutter.dart';
 import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
+import 'package:kyounime/shared/widgets/skeleton.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 
@@ -59,7 +60,7 @@ class CarouselSection extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     itemCount: 4,
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (_, _) => const CompactCardSkeleton(),
+                    itemBuilder: (_, _) => const FeaturedCardSkeleton(),
                   ),
                 )
               else if (sources.isEmpty)
@@ -125,6 +126,79 @@ class CarouselSection extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// Loading placeholder that mirrors the featured carousel card dimensions.
+class FeaturedCardSkeleton extends StatelessWidget {
+  const FeaturedCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 260,
+      decoration: BoxDecoration(
+        color: AppColors.surface0,
+        border: Border.all(color: AppColors.surface1, width: 1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: skeleton(
+                width: 112,
+                height: 26,
+                rounded: 6,
+                color: AppColors.surface2,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                skeleton(
+                  width: 72,
+                  height: 10,
+                  rounded: 4,
+                  color: AppColors.surface2,
+                ),
+                const SizedBox(height: 8),
+                FractionallySizedBox(
+                  widthFactor: 0.82,
+                  alignment: Alignment.centerLeft,
+                  child: skeleton(
+                    height: 22,
+                    rounded: 5,
+                    color: AppColors.surface2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FractionallySizedBox(
+                  widthFactor: 0.58,
+                  alignment: Alignment.centerLeft,
+                  child: skeleton(
+                    height: 22,
+                    rounded: 5,
+                    color: AppColors.surface2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
