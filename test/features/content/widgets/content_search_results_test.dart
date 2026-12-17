@@ -30,18 +30,16 @@ void main() {
     });
 
     testWidgets('shows loading while a request is pending', (tester) async {
-      gateway.nextResult = Completer<rust.ContentPage>();
+      final pending = gateway.enqueue();
       controller.updateQuery('frieren');
       final request = controller.submit();
 
-      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(controller, tappedEntries));
       await tester.pump();
 
       expect(find.byType(CompactCardSkeleton), findsWidgets);
 
-      gateway.nextResult!.complete(
-        const rust.ContentPage(items: [], hasNext: false),
-      );
+      pending.complete(const rust.ContentPage(items: [], hasNext: false));
       await request;
       await tester.pumpAndSettle();
     });
@@ -49,12 +47,13 @@ void main() {
     testWidgets('shows an empty state when no items are returned', (
       tester,
     ) async {
-      gateway.nextResult = Completer<rust.ContentPage>()
-        ..complete(const rust.ContentPage(items: [], hasNext: false));
+      gateway.enqueue().complete(
+        const rust.ContentPage(items: [], hasNext: false),
+      );
       controller.updateQuery('unknown title');
       await controller.submit();
 
-      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(controller, tappedEntries));
 
       expect(find.text('No results found'), findsOneWidget);
     });
@@ -62,12 +61,11 @@ void main() {
     testWidgets('shows an error state and retry action on failure', (
       tester,
     ) async {
-      gateway.nextResult = Completer<rust.ContentPage>()
-        ..completeError(StateError('network unavailable'));
+      gateway.failure = StateError('network unavailable');
       controller.updateQuery('frieren');
       await controller.submit();
 
-      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(controller, tappedEntries));
 
       expect(find.text('Search failed'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
@@ -76,22 +74,21 @@ void main() {
     testWidgets('renders results and forwards the selected entry', (
       tester,
     ) async {
-      gateway.nextResult = Completer<rust.ContentPage>()
-        ..complete(
-          rust.ContentPage(
-            items: [
-              rust.ContentSummary(
-                id: 'frieren',
-                title: 'Frieren: Beyond Journey’s End',
-              ),
-            ],
-            hasNext: false,
-          ),
-        );
+      gateway.enqueue().complete(
+        rust.ContentPage(
+          items: [
+            const rust.ContentSummary(
+              id: 'frieren',
+              title: 'Frieren: Beyond Journey’s End',
+            ),
+          ],
+          hasNext: false,
+        ),
+      );
       controller.updateQuery('frieren');
       await controller.submit();
 
-      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(controller, tappedEntries));
 
       expect(find.text('Frieren: Beyond Journey’s End'), findsOneWidget);
       await tester.tap(find.text('Frieren: Beyond Journey’s End'));
@@ -103,29 +100,64 @@ void main() {
     testWidgets('hides the search section when no request is active', (
       tester,
     ) async {
-      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(controller, tappedEntries));
 
       expect(find.text('Search results'), findsNothing);
       expect(find.text('No results found'), findsNothing);
     });
   });
+
+  test('stale responses cannot replace a newer query result', () async {
+    final gateway = _SearchGateway();
+    final controller = ContentSearchController(
+      gateway,
+      contentKind: rust.ContentKind.anime,
+    );
+    await controller.initialize([_source()]);
+
+    final first = gateway.enqueue();
+    controller.updateQuery('first');
+    final firstRequest = controller.submit();
+
+    final second = gateway.enqueue();
+    controller.updateQuery('second');
+    final secondRequest = controller.submit();
+
+    second.complete(
+      const rust.ContentPage(
+        items: [rust.ContentSummary(id: 'new', title: 'New result')],
+        hasNext: false,
+      ),
+    );
+    await secondRequest;
+
+    first.complete(
+      const rust.ContentPage(
+        items: [rust.ContentSummary(id: 'old', title: 'Old result')],
+        hasNext: false,
+      ),
+    );
+    await firstRequest;
+
+    expect(controller.results.value.map((entry) => entry.content.id), ['new']);
+    expect(controller.isLoading.value, isFalse);
+    controller.dispose();
+  });
 }
 
-Widget _app() => MaterialApp(
-  home: Builder(
-    builder: (context) => Scaffold(
-      body: SingleChildScrollView(
-        child: ContentSearchResults(
-          controller: _activeController!,
-          onResultTap: (_, entry) => _activeTapped!.add(entry),
-        ),
+Widget _app(
+  ContentSearchController controller,
+  List<SectionEntry> tappedEntries,
+) => MaterialApp(
+  home: Scaffold(
+    body: SingleChildScrollView(
+      child: ContentSearchResults(
+        controller: controller,
+        onResultTap: (_, entry) => tappedEntries.add(entry),
       ),
     ),
   ),
 );
-
-ContentSearchController? _activeController;
-List<SectionEntry>? _activeTapped;
 
 rust.ExtensionInfo _source() => const rust.ExtensionInfo(
   id: 'alpha',
@@ -137,14 +169,24 @@ rust.ExtensionInfo _source() => const rust.ExtensionInfo(
 );
 
 final class _SearchGateway implements ContentGateway {
-  Completer<rust.ContentPage>? nextResult;
+  final List<Completer<rust.ContentPage>> _pending = [];
+  Object? failure;
+
+  Completer<rust.ContentPage> enqueue() {
+    final completer = Completer<rust.ContentPage>();
+    _pending.add(completer);
+    return completer;
+  }
 
   @override
   Future<rust.ContentPage> search({
     required String extensionId,
     required String query,
     required int page,
-  }) => nextResult!.future;
+  }) async {
+    if (failure case final error?) throw error;
+    return _pending.removeAt(0).future;
+  }
 
   @override
   Future<List<rust.ExtensionInfo>> listExtensions() async => [];
