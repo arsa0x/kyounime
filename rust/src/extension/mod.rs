@@ -323,6 +323,10 @@ async fn worker(
     let _ = ready.send(Ok(()));
 
     while let Some(command) = commands.recv().await {
+        if command.reply.is_closed() {
+            continue;
+        }
+
         let result = run_call(&js, &command).await;
         let fatal = matches!(result, Err(Error::Timeout));
 
