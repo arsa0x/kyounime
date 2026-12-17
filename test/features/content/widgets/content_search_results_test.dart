@@ -107,6 +107,44 @@ void main() {
     });
   });
 
+  test('stale responses cannot replace results after source changes', () async {
+    final gateway = _SearchGateway();
+    final controller = ContentSearchController(
+      gateway,
+      contentKind: rust.ContentKind.anime,
+    );
+    await controller.initialize([_source(), _source(id: 'beta')]);
+
+    final first = gateway.enqueue();
+    controller.updateQuery('first source');
+    final firstRequest = controller.submit();
+
+    await controller.selectSource('beta');
+    final second = gateway.enqueue();
+    controller.updateQuery('second source');
+    final secondRequest = controller.submit();
+
+    second.complete(
+      const rust.ContentPage(
+        items: [rust.ContentSummary(id: 'beta-result', title: 'Beta result')],
+        hasNext: false,
+      ),
+    );
+    await secondRequest;
+
+    first.complete(
+      const rust.ContentPage(
+        items: [rust.ContentSummary(id: 'alpha-result', title: 'Alpha result')],
+        hasNext: false,
+      ),
+    );
+    await firstRequest;
+
+    expect(controller.results.value.single.extension.id, 'beta');
+    expect(controller.results.value.single.content.id, 'beta-result');
+    controller.dispose();
+  });
+
   test('stale responses cannot replace a newer query result', () async {
     final gateway = _SearchGateway();
     final controller = ContentSearchController(
@@ -159,9 +197,9 @@ Widget _app(
   ),
 );
 
-rust.ExtensionInfo _source() => const rust.ExtensionInfo(
-  id: 'alpha',
-  name: 'Alpha',
+rust.ExtensionInfo _source({String id = 'alpha'}) => rust.ExtensionInfo(
+  id: id,
+  name: id,
   version: '1.0.0',
   contentKinds: [rust.ContentKind.anime],
   capabilities: [rust.CapabilityKind.search],
