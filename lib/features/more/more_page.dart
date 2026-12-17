@@ -22,77 +22,53 @@ class MorePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          const _MoreProfileCard(),
+          const _MoreHeader(),
           const SizedBox(height: 28),
-          const _MoreSectionTitle(
-            title: 'Personalization',
-            subtitle: 'Make KyouNime feel like yours',
+          const _SectionHeading(
+            title: 'Your library',
+            subtitle: 'Pick up where you left off',
           ),
           const SizedBox(height: 12),
-          _MoreMenuGroup(
+          _MenuGroup(
             children: [
-              _MoreMenuTile(
-                icon: Icons.tune_rounded,
-                title: 'Preferences',
-                subtitle: 'Customize your app experience',
-                accent: AppColors.mauve,
-                onTap: () => _showComingSoon(context, 'Preferences'),
-              ),
-              _MoreMenuTile(
+              _MenuTile(
                 icon: Icons.bookmark_outline_rounded,
-                title: 'My bookmarks',
-                subtitle: 'Continue with your saved anime and manga',
+                title: 'Bookmarks',
+                subtitle: 'Your saved anime and manga',
                 accent: AppColors.peach,
                 onTap: () => context.goNamed('bookmarks'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 26),
-          const _MoreSectionTitle(
-            title: 'General',
-            subtitle: 'App settings and information',
-          ),
-          const SizedBox(height: 12),
-          _MoreMenuGroup(
-            children: [
-              _MoreMenuTile(
-                icon: Icons.settings_outlined,
-                title: 'Settings',
-                subtitle: 'Manage app preferences',
-                accent: AppColors.blue,
-                onTap: () => _showComingSoon(context, 'Settings'),
-              ),
-              _MoreMenuTile(
-                icon: Icons.info_outline_rounded,
-                title: 'About KyouNime',
-                subtitle: 'Version, credits and licenses',
-                accent: AppColors.teal,
-                onTap: () => _showAbout(context),
                 showDivider: false,
               ),
             ],
           ),
           const SizedBox(height: 26),
-          const _MoreSectionTitle(
-            title: 'Support',
-            subtitle: 'Stay connected with the project',
+          const _SectionHeading(
+            title: 'Application',
+            subtitle: 'Preferences and app information',
           ),
           const SizedBox(height: 12),
-          _MoreMenuGroup(
+          _MenuGroup(
             children: [
-              _MoreMenuTile(
-                icon: Icons.help_outline_rounded,
-                title: 'Help & support',
-                subtitle: 'Get help with using KyouNime',
-                accent: AppColors.yellow,
-                onTap: () => _showComingSoon(context, 'Help & support'),
+              _MenuTile(
+                icon: Icons.tune_rounded,
+                title: 'Settings',
+                subtitle: 'Appearance and application preferences',
+                accent: AppColors.mauve,
+                onTap: () => context.pushNamed('settings'),
               ),
-              _MoreMenuTile(
-                icon: Icons.people_outline_rounded,
-                title: 'Community',
-                subtitle: 'Connect with other KyouNime users',
-                accent: AppColors.pink,
-                onTap: () => _showComingSoon(context, 'Community'),
+              _MenuTile(
+                icon: Icons.extension_outlined,
+                title: 'Extensions',
+                subtitle: 'Manage installed sources and discover new ones',
+                accent: AppColors.blue,
+                onTap: () => context.goNamed('extensions'),
+              ),
+              _MenuTile(
+                icon: Icons.info_outline_rounded,
+                title: 'About KyouNime',
+                subtitle: 'Version and application information',
+                accent: AppColors.teal,
+                onTap: () => _showAbout(context),
                 showDivider: false,
               ),
             ],
@@ -114,7 +90,7 @@ class MorePage extends StatelessWidget {
     showAboutDialog(
       context: context,
       applicationName: 'KyouNime',
-      applicationVersion: '1.0.0',
+      applicationVersion: '0.7.0',
       applicationIcon: const _KyouNimeMark(size: 48),
       applicationLegalese: 'A community-driven anime and manga experience.',
       children: const [
@@ -127,16 +103,10 @@ class MorePage extends StatelessWidget {
       ],
     );
   }
-
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$feature is not available yet.')));
-  }
 }
 
-class _MoreProfileCard extends StatelessWidget {
-  const _MoreProfileCard();
+class _MoreHeader extends StatelessWidget {
+  const _MoreHeader();
 
   @override
   Widget build(BuildContext context) {
@@ -145,10 +115,11 @@ class _MoreProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.mantle,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.surface0),
       ),
       child: Row(
         children: [
-          const _KyouNimeMark(size: 54),
+          const _KyouNimeMark(size: 52),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -167,11 +138,6 @@ class _MoreProfileCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 15,
-            color: AppColors.overlay1,
           ),
         ],
       ),
@@ -202,8 +168,8 @@ class _KyouNimeMark extends StatelessWidget {
   }
 }
 
-class _MoreSectionTitle extends StatelessWidget {
-  const _MoreSectionTitle({required this.title, required this.subtitle});
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -229,8 +195,8 @@ class _MoreSectionTitle extends StatelessWidget {
   }
 }
 
-class _MoreMenuGroup extends StatelessWidget {
-  const _MoreMenuGroup({required this.children});
+class _MenuGroup extends StatelessWidget {
+  const _MenuGroup({required this.children});
 
   final List<Widget> children;
 
@@ -240,14 +206,15 @@ class _MoreMenuGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.mantle,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.surface0),
       ),
       child: Column(children: children),
     );
   }
 }
 
-class _MoreMenuTile extends StatelessWidget {
-  const _MoreMenuTile({
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
     required this.icon,
     required this.title,
     required this.subtitle,
