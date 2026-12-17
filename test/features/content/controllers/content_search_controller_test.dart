@@ -110,6 +110,31 @@ void main() {
       ]);
     });
 
+    test('supports genre-only sources without keyword search', () async {
+      await controller.initialize([
+        _source(
+          'genre-only',
+          capabilities: [
+            rust.CapabilityKind.genres,
+            rust.CapabilityKind.genreSearch,
+          ],
+        ),
+      ]);
+
+      expect(controller.selectedSourceId.value, 'genre-only');
+      expect(controller.supportsTextSearch, isFalse);
+      expect(controller.supportsGenreSearch, isTrue);
+      expect(controller.genres.value, [
+        rust.Genre(id: 'action', name: 'Action'),
+      ]);
+
+      controller.selectGenre('action');
+      await controller.submit();
+
+      expect(gateway.searchCalls, isEmpty);
+      expect(gateway.genreSearchCalls.single.extensionId, 'genre-only');
+    });
+
     test('clearing search restores the collection mode', () async {
       await controller.initialize([_source('alpha')]);
       controller.updateQuery('frieren');
