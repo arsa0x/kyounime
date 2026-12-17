@@ -61,9 +61,9 @@ class ContentSearchResults extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 14),
-              if (controller.isLoading.value)
+              if (controller.isLoading.value && results.isEmpty)
                 _SearchResultsLoading()
-              else if (controller.error.value != null)
+              else if (results.isEmpty && controller.error.value != null)
                 ContentEmptyState(
                   icon: Icons.cloud_off_outlined,
                   title: 'Search failed',
@@ -79,7 +79,7 @@ class ContentSearchResults extends StatelessWidget {
                   message:
                       'Try another keyword or choose a different source.',
                 )
-              else
+              else ...[
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final columns = (constraints.maxWidth / 142)
@@ -107,6 +107,53 @@ class ContentSearchResults extends StatelessWidget {
                     );
                   },
                 ),
+                if (controller.hasNext.value ||
+                    controller.isLoadingMore.value ||
+                    controller.error.value != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Column(
+                      children: [
+                        if (controller.error.value != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              'Could not load the next page. Your current results are still available.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                            ),
+                          ),
+                        OutlinedButton.icon(
+                          onPressed: controller.isLoadingMore.value
+                              ? null
+                              : controller.loadMore,
+                          icon: controller.isLoadingMore.value
+                              ? const SizedBox.square(
+                                  dimension: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(
+                                  controller.error.value == null
+                                      ? Icons.expand_more
+                                      : Icons.refresh,
+                                ),
+                          label: Text(
+                            controller.isLoadingMore.value
+                                ? 'Loading...'
+                                : controller.error.value == null
+                                ? 'Load more'
+                                : 'Retry',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ],
           ),
         );
