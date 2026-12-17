@@ -20,7 +20,9 @@ final class ContentSearchController {
   final Signal<String?> selectedGenreId = signal(null);
   final Signal<String> query = signal('');
   final Signal<List<SectionEntry>> results = signal([]);
+  final Signal<int> page = signal(1);
   final Signal<bool> isLoading = signal(false);
+  final Signal<bool> isLoadingMore = signal(false);
   final Signal<bool> hasNext = signal(false);
   final Signal<bool> isSearchActive = signal(false);
   final Signal<Object?> error = signal(null);
@@ -108,40 +110,116 @@ final class ContentSearchController {
     if (genreId != null && !supportsGenreSearch) return;
 
     final requestId = ++_requestId;
+    page.value = 1;
     isLoading.value = true;
+    isLoadingMore.value = false;
     isSearchActive.value = true;
     error.value = null;
     results.value = [];
     hasNext.value = false;
 
     try {
-      final page = genreId == null
-          ? await _gateway.search(
-              extensionId: source.id,
-              query: normalizedQuery,
-              page: 1,
-            )
-          : await _genreGateway!.searchByGenre(
-              extensionId: source.id,
-              genreId: genreId,
-              contentKind: contentKind,
-              page: 1,
-            );
+      final result = await _fetchPage(
+        source: source,
+        query: normalizedQuery,
+        genreId: genreId,
+        page: 1,
+      );
 
       if (requestId != _requestId) return;
 
-      results.value = List.unmodifiable(
-        page.items.map(
-          (content) => SectionEntry(extension: source, content: content),
-        ),
-      );
-      hasNext.value = page.hasNext;
+      results.value = _toEntries(source, result.items);
+      hasNext.value = result.hasNext && result.items.isNotEmpty;
     } catch (cause) {
       if (requestId == _requestId) error.value = cause;
     } finally {
       if (requestId == _requestId) isLoading.value = false;
     }
   }
+
+  /// Loads the next result page without discarding the already loaded items.
+  ///
+  /// A failed request leaves [page] and [hasNext] unchanged so the same page
+  /// can be retried. Empty pages are treated as the end of the result set.
+  Future<void> loadMore() async {
+    final source = selectedSource;
+    if (!isSearchActive.value ||
+        source == null ||
+        !hasNext.value ||
+        isLoading.value ||
+        isLoadingMore.value) {
+      return;
+    }
+
+    final requestId = ++_requestId;
+    final requestedPage = page.value + 1;
+    final normalizedQuery = query.value.trim();
+    final genreId = selectedGenreId.value;
+
+    isLoadingMore.value = true;
+    error.value = null;
+
+    try {
+      final result = await _fetchPage(
+        source: source,
+        query: normalizedQuery,
+        genreId: genreId,
+        page: requestedPage,
+      );
+
+      if (requestId != _requestId) return;
+
+      if (result.items.isEmpty) {
+        hasNext.value = false;
+        return;
+      }
+
+      results.value = List.unmodifiable([
+        ...results.value,
+        ..._toEntries(source, result.items).where(
+          (entry) => !results.value.any(
+            (existing) =>
+                existing.extension.id == entry.extension.id &&
+                existing.content.id == entry.content.id,
+          ),
+        ),
+      ]);
+      page.value = requestedPage;
+      hasNext.value = result.hasNext;
+    } catch (cause) {
+      if (requestId == _requestId) error.value = cause;
+    } finally {
+      if (requestId == _requestId) isLoadingMore.value = false;
+    }
+  }
+
+  Future<rust.ContentPage> _fetchPage({
+    required rust.ExtensionInfo source,
+    required String query,
+    required String? genreId,
+    required int page,
+  }) {
+    return genreId == null
+        ? _gateway.search(
+            extensionId: source.id,
+            query: query,
+            page: page,
+          )
+        : _genreGateway!.searchByGenre(
+            extensionId: source.id,
+            genreId: genreId,
+            contentKind: contentKind,
+            page: page,
+          );
+  }
+
+  List<SectionEntry> _toEntries(
+    rust.ExtensionInfo source,
+    List<rust.ContentSummary> items,
+  ) => [
+    for (final content in items)
+      SectionEntry(extension: source, content: content),
+  ];
 
   void clear() {
     query.value = '';
@@ -173,8 +251,10 @@ final class ContentSearchController {
   void _resetResults() {
     _requestId++;
     results.value = [];
+    page.value = 1;
     hasNext.value = false;
     isLoading.value = false;
+    isLoadingMore.value = false;
     isSearchActive.value = false;
     error.value = null;
   }
@@ -194,7 +274,9 @@ final class ContentSearchController {
     selectedGenreId.dispose();
     query.dispose();
     results.dispose();
+    page.dispose();
     isLoading.dispose();
+    isLoadingMore.dispose();
     hasNext.dispose();
     isSearchActive.dispose();
     error.dispose();
