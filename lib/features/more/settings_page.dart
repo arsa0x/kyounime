@@ -29,7 +29,6 @@ class SettingsPage extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.mantle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.surface1, width: 1),
             ),
             child: const ListTile(
               leading: Icon(
