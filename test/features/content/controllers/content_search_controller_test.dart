@@ -94,16 +94,23 @@ void main() {
           rust.Genre(id: 'action', name: 'Action'),
         ]);
 
+        gateway.genreSearchPages[1] = rust.ContentPage(
+          items: [const rust.ContentSummary(id: 'genre-one', title: 'One')],
+          hasNext: true,
+        );
+        gateway.genreSearchPages[2] = rust.ContentPage(
+          items: [const rust.ContentSummary(id: 'genre-two', title: 'Two')],
+          hasNext: false,
+        );
+
         controller.selectGenre('action');
         await controller.submit();
+        await controller.loadMore();
 
-        expect(gateway.genreSearchCalls, [
-          (
-            extensionId: 'alpha',
-            genreId: 'action',
-            contentKind: rust.ContentKind.anime,
-            page: 1,
-          ),
+        expect(gateway.genreSearchCalls.map((call) => call.page), [1, 2]);
+        expect(controller.results.value.map((entry) => entry.content.id), [
+          'genre-one',
+          'genre-two',
         ]);
       },
     );
@@ -251,6 +258,7 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
   final List<({String extensionId, String query, int page})> searchCalls = [];
   final List<String> genreCalls = [];
   final Map<int, rust.ContentPage> searchPages = {};
+  final Map<int, rust.ContentPage> genreSearchPages = {};
   Object? searchFailure;
   final List<
     ({
@@ -306,7 +314,7 @@ final class _FakeGateway implements ContentGateway, GenreContentGateway {
       contentKind: contentKind,
       page: page,
     ));
-    return _emptyPage();
+    return genreSearchPages[page] ?? _emptyPage();
   }
 
   @override
