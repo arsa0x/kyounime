@@ -175,6 +175,27 @@ void main() {
       expect(gateway.searchCalls, hasLength(2));
     });
 
+    test('an empty next page ends pagination', () async {
+      await controller.initialize([_source('alpha')]);
+      gateway.searchPages[1] = rust.ContentPage(
+        items: [const rust.ContentSummary(id: 'one', title: 'One')],
+        hasNext: true,
+      );
+      gateway.searchPages[2] = const rust.ContentPage(
+        items: [],
+        hasNext: true,
+      );
+
+      controller.updateQuery('frieren');
+      await controller.submit();
+      await controller.loadMore();
+
+      expect(controller.results.value.map((entry) => entry.content.id), ['one']);
+      expect(controller.hasNext.value, isFalse);
+      await controller.loadMore();
+      expect(gateway.searchCalls, hasLength(2));
+    });
+
     test('failed next page preserves results and can be retried', () async {
       await controller.initialize([_source('alpha')]);
       gateway.searchPages[1] = rust.ContentPage(
