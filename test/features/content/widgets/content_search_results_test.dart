@@ -184,7 +184,7 @@ final class _SearchGateway implements ContentGateway {
     required String query,
     required int page,
   }) async {
-    if (failure case final error?) throw error;
+    if (failure != null) throw failure!;
     return _pending.removeAt(0).future;
   }
 
