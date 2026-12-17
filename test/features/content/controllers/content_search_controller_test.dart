@@ -153,6 +153,7 @@ void main() {
         items: [
           const rust.ContentSummary(id: 'two', title: 'Duplicate two'),
           const rust.ContentSummary(id: 'three', title: 'Three'),
+          const rust.ContentSummary(id: 'three', title: 'Duplicate three'),
         ],
         hasNext: false,
       );
