@@ -170,6 +170,71 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
         kind(search_by_genre("api-no-genres".into(), "7".into(), ContentKind::Anime, 1).await);
     assert_eq!(k, ErrorKind::Unsupported);
 
+    // Genre listing and genre search are independently optional.
+    install_extension(package(
+        "api-genres-only",
+        r#"[ "genres" ]"#,
+        r#"export default {
+            genres: ({ content_kind }) => [
+                { id: content_kind === "anime" ? 21 : 22, name: "Drama" }
+            ]
+        };"#,
+    ))
+    .await
+    .unwrap();
+
+    let genres = fetch_genres("api-genres-only".into(), ContentKind::Anime)
+        .await
+        .unwrap();
+    assert_eq!(
+        genres,
+        vec![Genre {
+            id: "21".into(),
+            name: "Drama".into()
+        }]
+    );
+    let (k, _) = kind(
+        search_by_genre(
+            "api-genres-only".into(),
+            "21".into(),
+            ContentKind::Anime,
+            1,
+        )
+        .await,
+    );
+    assert_eq!(k, ErrorKind::Unsupported);
+
+    install_extension(package(
+        "api-genre-search-only",
+        r#"[ "genre_search" ]"#,
+        r#"export default {
+            genre_search: ({ genre_id, content_kind, page }) => ({
+                items: [{
+                    id: content_kind + "-" + genre_id + "-" + page,
+                    title: "Genre-only result"
+                }],
+                has_next: false
+            })
+        };"#,
+    ))
+    .await
+    .unwrap();
+
+    let (k, _) = kind(
+        fetch_genres("api-genre-search-only".into(), ContentKind::Anime).await,
+    );
+    assert_eq!(k, ErrorKind::Unsupported);
+    let page = search_by_genre(
+        "api-genre-search-only".into(),
+        "action".into(),
+        ContentKind::Anime,
+        1,
+    )
+    .await
+    .unwrap();
+    assert_eq!(page.items[0].id, "anime-action-1");
+    assert_eq!(page.items[0].title, "Genre-only result");
+
     install_extension(package(
         "api-genre-errors",
         r#"[ "genres", "genre_search" ]"#,
