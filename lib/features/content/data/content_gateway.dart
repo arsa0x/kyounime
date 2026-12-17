@@ -24,8 +24,24 @@ abstract interface class ContentGateway {
   });
 }
 
+/// Optional extension for gateways that can expose source-defined genres.
+abstract interface class GenreContentGateway {
+  Future<List<rust.Genre>> fetchGenres({
+    required String extensionId,
+    required rust.ContentKind contentKind,
+  });
+
+  Future<rust.ContentPage> searchByGenre({
+    required String extensionId,
+    required String genreId,
+    required rust.ContentKind contentKind,
+    required int page,
+  });
+}
+
 /// Keeps generated FRB calls behind the core service boundary.
-final class ExtensionServiceContentGateway implements ContentGateway {
+final class ExtensionServiceContentGateway
+    implements ContentGateway, GenreContentGateway {
   const ExtensionServiceContentGateway(this.service);
 
   final ExtensionService service;
@@ -74,6 +90,28 @@ final class ExtensionServiceContentGateway implements ContentGateway {
   }) => service.searchExtension(
     extensionId: extensionId,
     query: query,
+    page: page,
+  );
+
+  @override
+  Future<List<rust.Genre>> fetchGenres({
+    required String extensionId,
+    required rust.ContentKind contentKind,
+  }) => service.fetchGenres(
+    extensionId: extensionId,
+    contentKind: contentKind,
+  );
+
+  @override
+  Future<rust.ContentPage> searchByGenre({
+    required String extensionId,
+    required String genreId,
+    required rust.ContentKind contentKind,
+    required int page,
+  }) => service.searchByGenre(
+    extensionId: extensionId,
+    genreId: genreId,
+    contentKind: contentKind,
     page: page,
   );
 
