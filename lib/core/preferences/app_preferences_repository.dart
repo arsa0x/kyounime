@@ -3,6 +3,8 @@ import 'package:kyounime/core/extensions/extension_service.dart';
 import 'app_preferences.dart';
 
 const _themeModeKey = 'app.theme_mode';
+const _playbackSpeedKey = 'player.playback_speed';
+const _readerPageSpacingKey = 'reader.page_spacing';
 
 /// Storage boundary for application preferences.
 abstract interface class AppPreferencesStore {
@@ -35,11 +37,24 @@ final class AppPreferencesRepository {
   final AppPreferencesStore _store;
 
   Future<AppPreferences> load() async {
-    final themeMode = await _store.read(_themeModeKey);
-    return AppPreferences.fromStorage(themeMode: themeMode);
+    final values = await Future.wait([
+      _store.read(_themeModeKey),
+      _store.read(_playbackSpeedKey),
+      _store.read(_readerPageSpacingKey),
+    ]);
+    return AppPreferences.fromStorage(
+      themeMode: values[0],
+      playbackSpeed: values[1],
+      readerPageSpacing: values[2],
+    );
   }
 
-  Future<void> save(AppPreferences preferences) {
-    return _store.write(_themeModeKey, preferences.storedThemeMode);
+  Future<void> save(AppPreferences preferences) async {
+    await _store.write(_themeModeKey, preferences.storedThemeMode);
+    await _store.write(_playbackSpeedKey, preferences.storedPlaybackSpeed);
+    await _store.write(
+      _readerPageSpacingKey,
+      preferences.readerPageSpacing.storageValue,
+    );
   }
 }

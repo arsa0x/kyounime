@@ -185,6 +185,21 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             ),
           ],
         ),
+        actions: [
+          PopupMenuButton<ReaderPageSpacing>(
+            tooltip: 'Page spacing',
+            initialValue: _pageSpacing,
+            onSelected: _setPageSpacing,
+            itemBuilder: (context) => [
+              for (final spacing in ReaderPageSpacing.values)
+                PopupMenuItem(
+                  value: spacing,
+                  child: Text(spacing.label),
+                ),
+            ],
+            icon: const Icon(Icons.space_bar_outlined),
+          ),
+        ],
       ),
       body: SignalBuilder(
         builder: (context) {
