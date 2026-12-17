@@ -39,6 +39,7 @@ void main() {
       await controller.initialize();
 
       expect(controller.extension.value?.id, 'alpha');
+      expect(gateway.requestedContentKinds, [rust.ContentKind.anime]);
       expect(controller.selectedCapability.value, rust.CapabilityKind.ongoing);
       expect(controller.items.value.map((item) => item.id), ['ongoing-1']);
       expect(gateway.ongoingPages, [1]);
