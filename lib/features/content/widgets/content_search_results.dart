@@ -84,7 +84,8 @@ class ContentSearchResults extends StatelessWidget {
                   builder: (context, constraints) {
                     final columns = (constraints.maxWidth / 142)
                         .floor()
-                        .clamp(2, 6);
+                        .clamp(2, 6)
+                        .toInt();
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -121,7 +122,7 @@ class _SearchResultsLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 142).floor().clamp(2, 6);
+        final columns = (constraints.maxWidth / 142).floor().clamp(2, 6).toInt();
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
