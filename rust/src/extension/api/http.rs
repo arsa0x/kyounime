@@ -396,11 +396,7 @@ impl Http {
         let json: serde_json::Value =
             serde_json::from_str(&json_body).map_err(|e| Self::js_error(&ctx, e.to_string()))?;
 
-        let mut request = self
-            .client
-            .post(url)
-            .header("Content-Type", "application/json")
-            .json(&json);
+        let mut request = self.client.post(url).json(&json);
 
         if let Some(options) = options.0.flatten() {
             let headers = Self::read_string_options(&ctx, &options, "headers")?;
