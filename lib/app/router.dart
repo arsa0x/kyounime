@@ -25,6 +25,12 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/extensions',
   routes: [
+    GoRoute(
+      path: '/settings',
+      name: 'settings',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const SettingsPage(),
+    ),
     StatefulShellRoute(
       navigatorContainerBuilder: (context, navigationShell, children) {
         return _AnimatedBranchContainer(
