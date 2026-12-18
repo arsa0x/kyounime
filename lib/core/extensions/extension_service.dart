@@ -32,6 +32,8 @@ class ExtensionService {
   ExtensionServiceStatus _status = ExtensionServiceStatus.uninitialized;
   Object? _initializationError;
   Directory? _extensionDirectory;
+  static const _disabledExtensionsKey = 'extensions.disabled_ids';
+  final Set<String> _disabledExtensionIds = <String>{};
 
   ExtensionServiceStatus get status => _status;
 
@@ -78,6 +80,7 @@ class ExtensionService {
       _extensionDirectory = extensionDirectory;
 
       await _guard(() => rust.initExtensions(rootDir: extensionDirectory.path));
+      await _restoreExtensionStates();
 
       _status = ExtensionServiceStatus.initialized;
     } catch (error) {
@@ -125,6 +128,79 @@ class ExtensionService {
     } on types.ExtensionError catch (error) {
       throw ExtensionFailure.fromRust(error);
     }
+  }
+
+  Future<void> _restoreExtensionStates() async {
+    final stored = await rust_persistence.getPreference(
+      key: _disabledExtensionsKey,
+    );
+    if (stored == null || stored.isEmpty) return;
+
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is! List) throw const FormatException('Expected a list.');
+      final requested = decoded.whereType<String>().toSet();
+      final installed = rust.listExtensions().map((extension) => extension.id).toSet();
+      _disabledExtensionIds
+        ..clear()
+        ..addAll(requested.intersection(installed));
+
+      for (final id in _disabledExtensionIds) {
+        rust.setExtensionEnabled(id: id, enabled: false);
+      }
+
+      if (_disabledExtensionIds.length != requested.length) {
+        await rust_persistence.setPreference(
+          key: _disabledExtensionsKey,
+          value: jsonEncode(_disabledExtensionIds.toList()..sort()),
+        );
+      }
+    } on FormatException {
+      _disabledExtensionIds.clear();
+      await rust_persistence.setPreference(
+        key: _disabledExtensionsKey,
+        value: '[]',
+      );
+    }
+  }
+
+  bool isExtensionEnabled(String id) {
+    _requireInitialized();
+    return _guardSync(() => rust.isExtensionEnabled(id: id));
+  }
+
+  Future<void> setExtensionEnabled({
+    required String id,
+    required bool enabled,
+  }) {
+    _requireInitialized();
+    return _enqueueMutation(() async {
+      final previous = Set<String>.of(_disabledExtensionIds);
+      if (enabled) {
+        _disabledExtensionIds.remove(id);
+      } else {
+        _disabledExtensionIds.add(id);
+      }
+
+      final serialized = jsonEncode(_disabledExtensionIds.toList()..sort());
+      await rust_persistence.setPreference(
+        key: _disabledExtensionsKey,
+        value: serialized,
+      );
+
+      try {
+        _guardSync(() => rust.setExtensionEnabled(id: id, enabled: enabled));
+      } catch (_) {
+        _disabledExtensionIds
+          ..clear()
+          ..addAll(previous);
+        await rust_persistence.setPreference(
+          key: _disabledExtensionsKey,
+          value: jsonEncode(previous.toList()..sort()),
+        );
+        rethrow;
+      }
+    });
   }
 
   /// Saves a title to the local library.
@@ -415,9 +491,15 @@ class ExtensionService {
 
   Future<void> uninstallExtension(String id) {
     _requireInitialized();
-    return _enqueueMutation(
-      () => _guard(() => rust.uninstallExtension(id: id)),
-    );
+    return _enqueueMutation(() async {
+      await _guard(() => rust.uninstallExtension(id: id));
+      if (_disabledExtensionIds.remove(id)) {
+        await rust_persistence.setPreference(
+          key: _disabledExtensionsKey,
+          value: jsonEncode(_disabledExtensionIds.toList()..sort()),
+        );
+      }
+    });
   }
 
   Future<void> rescanExtensions() {
