@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/features/content/data/media_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -50,7 +51,7 @@ void main() {
       gateway.resolveError = StateError('no stream');
 
       expect(await controller.resolveSource(source), isNull);
-      expect(controller.resolveError.value, isA<StateError>());
+      expect(controller.resolveError.value, isA<ContentFailure>());
       expect(controller.isResolving.value, isFalse);
 
       gateway.resolveError = null;
@@ -64,7 +65,7 @@ void main() {
       await controller.initialize();
 
       expect(controller.sources.value, isEmpty);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
       expect(controller.isLoading.value, isFalse);
     });
 
@@ -76,7 +77,7 @@ void main() {
       await controller.initialize();
 
       expect(gateway.sourceRequests, isEmpty);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
     });
 
     test('reports an empty source list', () async {
@@ -85,7 +86,7 @@ void main() {
       await controller.initialize();
 
       expect(controller.sources.value, isEmpty);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
     });
 
     test('ignores an older source lookup that completes last', () async {
