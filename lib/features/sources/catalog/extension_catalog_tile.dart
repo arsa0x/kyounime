@@ -10,12 +10,16 @@ class ExtensionCatalogTile extends StatelessWidget {
     required this.isInstalling,
     required this.isBusy,
     required this.onInstall,
+    this.repositoryName,
+    this.repositoryCount = 1,
   });
 
   final rust.CatalogExtension entry;
   final bool isInstalling;
   final bool isBusy;
   final VoidCallback onInstall;
+  final String? repositoryName;
+  final int repositoryCount;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +54,10 @@ class ExtensionCatalogTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('v${entry.version} · $kinds'),
+            if (repositoryName != null)
+              Text(repositoryCount > 1
+                  ? 'From $repositoryName · available in $repositoryCount repositories'
+                  : 'From $repositoryName'),
             if (entry.description.isNotEmpty) Text(entry.description),
             if (status != null)
               Text(
