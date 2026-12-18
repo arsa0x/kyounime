@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:kyounime/core/preferences/app_preferences.dart';
 import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
@@ -90,6 +91,21 @@ class SettingsPage extends StatelessWidget {
                     },
                   ),
                   dense: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _sectionTitle(context, 'Storage'),
+            const SizedBox(height: 8),
+            _SettingsGroup(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.storage_outlined, color: AppColors.subtext0),
+                  title: const Text('Storage usage'),
+                  subtitle: const Text('View usage and manage temporary cache'),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.overlay1),
+                  dense: true,
+                  onTap: () => context.pushNamed('storage'),
                 ),
               ],
             ),
