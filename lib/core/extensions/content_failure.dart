@@ -93,15 +93,39 @@ final class ContentFailure implements Exception {
       _ => true,
     };
 
-    final message = switch (category) {
-      ContentFailureCategory.extension =>
-        'This source could not provide the requested content. It may be outdated or unavailable.',
-      ContentFailureCategory.network =>
-        'Could not reach the source. Check your connection and try again.',
-      ContentFailureCategory.parsing =>
-        'The source returned data that could not be read. The extension may need an update.',
-      ContentFailureCategory.application =>
-        'Something went wrong in the app while loading this content. Please try again.',
+    final message = switch (kind) {
+      rust.ErrorKind.notFound =>
+        'This source is no longer installed. Install it again to continue.',
+      rust.ErrorKind.disabled =>
+        'This source is disabled. Enable it in Extensions to continue.',
+      rust.ErrorKind.unsupported =>
+        'This source does not support the requested content or action.',
+      rust.ErrorKind.timeout =>
+        'This source took too long to respond. Try again.',
+      rust.ErrorKind.workerStopped =>
+        'This source stopped unexpectedly. Try again.',
+      rust.ErrorKind.script =>
+        'This source failed while processing the request. It may need an update.',
+      rust.ErrorKind.invalidManifest ||
+      rust.ErrorKind.invalidPackage ||
+      rust.ErrorKind.missingExport =>
+        'This extension could not be loaded correctly. Reinstall or update it.',
+      rust.ErrorKind.incompatible =>
+        'This extension requires a newer app version. Update the app or choose another source.',
+      rust.ErrorKind.unsupportedMedia =>
+        'This media server is not supported. Choose another server.',
+      rust.ErrorKind.mediaResolve =>
+        'The selected media server could not be resolved. Choose another server or try again.',
+      _ => switch (category) {
+        ContentFailureCategory.extension =>
+          'This source could not provide the requested content. It may be outdated or unavailable.',
+        ContentFailureCategory.network =>
+          'Could not reach the source. Check your connection and try again.',
+        ContentFailureCategory.parsing =>
+          'The source returned data that could not be read. The extension may need an update.',
+        ContentFailureCategory.application =>
+          'Something went wrong in the app while loading this content. Please try again.',
+      },
     };
 
     return ContentFailure(
