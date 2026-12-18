@@ -87,7 +87,9 @@ void main() {
     expect(find.text('Storage'), findsOneWidget);
 
     await tester.tap(find.text('Storage usage'));
-    await tester.pumpAndSettle();
+    // The storage page starts an asynchronous filesystem scan; don't wait
+    // for its loading indicator to disappear in this navigation test.
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoragePage), findsOneWidget);
   });
 

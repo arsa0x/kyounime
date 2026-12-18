@@ -222,11 +222,10 @@ class _StorageGroup extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.mantle,
-          borderRadius: BorderRadius.circular(10),
-        ),
+  Widget build(BuildContext context) => Material(
+        color: AppColors.mantle,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       );
 }
