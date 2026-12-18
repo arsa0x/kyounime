@@ -78,6 +78,10 @@ void main() {
 
       expect(gateway.sourceRequests, isEmpty);
       expect(controller.error.value, isA<ContentFailure>());
+      expect(
+        (controller.error.value! as ContentFailure).category,
+        ContentFailureCategory.extension,
+      );
     });
 
     test('reports an empty source list', () async {
