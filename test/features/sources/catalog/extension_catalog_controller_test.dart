@@ -73,6 +73,26 @@ void main() {
       expect(controller.repositoryNameFor('alpha'), 'One');
     });
 
+    test('lets the user choose between repositories publishing the same id', () async {
+      gateway.listings['https://one.example/catalog.json'] = rust.CatalogListing(
+        extensions: [_entry('alpha', version: '1.0.0')],
+        skipped: 0,
+      );
+      gateway.listings['https://two.example/catalog.json'] = rust.CatalogListing(
+        extensions: [_entry('alpha', version: '2.0.0')],
+        skipped: 0,
+      );
+
+      await controller.load();
+      controller.selectRepository('alpha', 'https://two.example/catalog.json');
+
+      expect(controller.extensions.value.single.version, '2.0.0');
+      expect(controller.repositoryNameFor('alpha'), 'Two');
+      final result = await controller.install(controller.extensions.value.single);
+      expect(result, isNotNull);
+      expect(gateway.installUrls, ['https://two.example/catalog.json']);
+    });
+
     test('installs from the selected repository and persists its origin', () async {
       gateway.listings['https://one.example/catalog.json'] = rust.CatalogListing(
         extensions: [_entry('alpha')],
