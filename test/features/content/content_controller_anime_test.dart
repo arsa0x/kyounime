@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 
 import 'package:kyounime/features/content/controllers/content_controller.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
@@ -78,6 +79,24 @@ void main() {
       expect(
         controller.trending.items.value.map((entry) => entry.extension.id),
         ['alpha', 'beta'],
+      );
+    });
+
+    test('retains failures when some selected sources fail', () async {
+      gateway.failingSourceId = 'beta';
+      await controller.initialize();
+
+      await controller.trending.selectSource(null);
+
+      expect(
+        controller.trending.items.value.map((entry) => entry.extension.id),
+        ['alpha'],
+      );
+      expect(controller.trending.sourceFailures.value, hasLength(1));
+      expect(controller.trending.sourceFailures.value.single.sourceId, 'beta');
+      expect(
+        controller.trending.sourceFailures.value.single.category,
+        ContentFailureCategory.application,
       );
     });
 
@@ -238,6 +257,7 @@ void main() {
 final class _FakeGateway implements ContentGateway {
   final sectionCalls = <_SectionCall>[];
   final searchCalls = <String>[];
+  String? failingSourceId;
 
   final installed = [
     _extension('alpha', [
@@ -271,6 +291,10 @@ final class _FakeGateway implements ContentGateway {
         page: page,
       ),
     );
+
+    if (extensionId == failingSourceId) {
+      throw StateError('Simulated source failure');
+    }
 
     return _page('$extensionId-${capability.name}');
   }
