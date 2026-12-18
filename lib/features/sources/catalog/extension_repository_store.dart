@@ -7,6 +7,7 @@ final class ExtensionRepositoryStore {
   ExtensionRepositoryStore(this._service);
 
   static const _preferenceKey = 'extensions.catalog_repositories';
+  static const _originsKey = 'extensions.catalog_origins';
 
   final ExtensionService _service;
 
@@ -74,10 +75,40 @@ final class ExtensionRepositoryStore {
     );
   }
 
+  Future<Map<String, String>> loadOrigins() async {
+    final stored = await _service.getPreference(_originsKey);
+    if (stored == null || stored.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(stored);
+      if (decoded is! Map) return const {};
+      return Map.unmodifiable({
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is String)
+            entry.key as String: entry.value as String,
+      });
+    } on FormatException {
+      await _service.setPreference(_originsKey, '{}');
+      return const {};
+    }
+  }
+
+  Future<void> setOrigin(String extensionId, String repositoryUrl) async {
+    final origins = Map<String, String>.of(await loadOrigins());
+    origins[extensionId] = ExtensionRepository.normalizeUrl(repositoryUrl);
+    await _service.setPreference(_originsKey, jsonEncode(origins));
+  }
+
+  Future<void> removeOrigin(String extensionId) async {
+    final origins = Map<String, String>.of(await loadOrigins());
+    if (origins.remove(extensionId) == null) return;
+    await _service.setPreference(_originsKey, jsonEncode(origins));
+  }
+
   Future<List<ExtensionRepository>> add({
     required String name,
     required String url,
   }) async {
+    if (name.trim().isEmpty) throw ArgumentError('Repository name is required.');
     final repositories = await load();
     final normalizedUrl = ExtensionRepository.normalizeUrl(url);
     if (repositories.any((repository) => repository.url == normalizedUrl)) {
