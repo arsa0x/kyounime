@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:kyounime/core/extensions/extension_service.dart';
 
 import 'extension_repository.dart';
