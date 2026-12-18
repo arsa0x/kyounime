@@ -33,6 +33,7 @@ class ExtensionService {
   Object? _initializationError;
   Directory? _extensionDirectory;
   static const _disabledExtensionsKey = 'extensions.disabled_ids';
+  static const _catalogOriginsKey = 'extensions.catalog_origins';
   final Set<String> _disabledExtensionIds = <String>{};
 
   ExtensionServiceStatus get status => _status;
@@ -161,6 +162,28 @@ class ExtensionService {
         key: _disabledExtensionsKey,
         value: '[]',
       );
+    }
+  }
+
+  Future<void> _removeCatalogOrigin(String id) async {
+    try {
+      final stored = await rust_persistence.getPreference(key: _catalogOriginsKey);
+      if (stored == null || stored.isEmpty) return;
+      final decoded = jsonDecode(stored);
+      if (decoded is! Map || !decoded.containsKey(id)) return;
+      final origins = <String, String>{
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is String)
+            entry.key as String: entry.value as String,
+      };
+      origins.remove(id);
+      await rust_persistence.setPreference(
+        key: _catalogOriginsKey,
+        value: jsonEncode(origins),
+      );
+    } catch (_) {
+      // Origin metadata is advisory; it must never invalidate a successful
+      // local install or uninstall.
     }
   }
 
@@ -451,16 +474,20 @@ class ExtensionService {
 
   Future<types.InstallResult> installExtension(List<int> package) {
     _requireInitialized();
-    return _enqueueMutation(
-      () => _guard(() => rust.installExtension(package: package)),
-    );
+    return _enqueueMutation(() async {
+      final result = await _guard(() => rust.installExtension(package: package));
+      await _removeCatalogOrigin(result.extension_.id);
+      return result;
+    });
   }
 
   Future<types.InstallResult> installExtensionFromFile(String path) {
     _requireInitialized();
-    return _enqueueMutation(
-      () => _guard(() => rust.installExtensionFromFile(path: path)),
-    );
+    return _enqueueMutation(() async {
+      final result = await _guard(() => rust.installExtensionFromFile(path: path));
+      await _removeCatalogOrigin(result.extension_.id);
+      return result;
+    });
   }
 
   /// The catalog URL the core uses when none is given.
@@ -499,6 +526,7 @@ class ExtensionService {
           value: jsonEncode(_disabledExtensionIds.toList()..sort()),
         );
       }
+      await _removeCatalogOrigin(id);
     });
   }
 
