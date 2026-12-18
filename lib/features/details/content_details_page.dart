@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/player/player_page.dart';
 import 'package:kyounime/features/bookmarks/data/bookmark_repository.dart';
@@ -230,10 +231,12 @@ class _ContentDetailsPageState extends State<ContentDetailsPage> {
             }
 
             if (details == null) {
+              final failure = controller.error.value;
               return DetailsFailurePanel(
-                message:
-                    controller.error.value?.toString() ?? 'Content not found.',
-                onRetry: _initialize,
+                message: failure?.toString() ?? 'Content not found.',
+                onRetry: failure is ContentFailure && !failure.retryable
+                    ? null
+                    : _initialize,
               );
             }
 

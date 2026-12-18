@@ -57,12 +57,37 @@ class BrokenExtensionTile extends StatelessWidget {
           color: AppColors.peach,
         ),
         title: Text(folder),
-        subtitle: Text(error),
-        isThreeLine: true,
-        trailing: IconButton(
-          tooltip: 'Repair extension files',
-          onPressed: onRepair,
-          icon: const Icon(Icons.code),
+        subtitle: const Text(
+          'This extension could not be loaded. Check its files or reinstall it.',
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'View technical details',
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Extension diagnostics'),
+                  content: SingleChildScrollView(
+                    child: SelectableText(error),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                ),
+              ),
+              icon: const Icon(Icons.info_outline),
+            ),
+            IconButton(
+              tooltip: 'Repair extension files',
+              onPressed: onRepair,
+              icon: const Icon(Icons.code),
+            ),
+          ],
         ),
       ),
     );

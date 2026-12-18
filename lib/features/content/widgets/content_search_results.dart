@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/controllers/content_search_controller.dart';
 import 'package:kyounime/features/content/models/section_entry.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
@@ -67,10 +68,19 @@ class ContentSearchResults extends StatelessWidget {
                 ContentEmptyState(
                   icon: Icons.cloud_off_outlined,
                   title: 'Search failed',
-                  message:
-                      'Unable to search this source. Check your connection and try again.',
-                  actionLabel: 'Try again',
-                  onAction: controller.submit,
+                  message: controller.error.value is ContentFailure
+                      ? (controller.error.value! as ContentFailure).message
+                      : 'Unable to search this source.',
+                  actionLabel:
+                      controller.error.value is ContentFailure &&
+                          !(controller.error.value! as ContentFailure).retryable
+                      ? null
+                      : 'Try again',
+                  onAction:
+                      controller.error.value is ContentFailure &&
+                          !(controller.error.value! as ContentFailure).retryable
+                      ? null
+                      : controller.submit,
                 )
               else if (results.isEmpty)
                 const ContentEmptyState(
@@ -127,7 +137,9 @@ class ContentSearchResults extends StatelessWidget {
                             ),
                           ),
                         OutlinedButton.icon(
-                          onPressed: controller.isLoadingMore.value
+                          onPressed: controller.isLoadingMore.value ||
+                                  (controller.error.value is ContentFailure &&
+                                      !(controller.error.value! as ContentFailure).retryable)
                               ? null
                               : controller.loadMore,
                           icon: controller.isLoadingMore.value

@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
@@ -42,13 +43,22 @@ final class ContentDetailsController {
 
       final matches = installed.where((item) => item.id == extensionId);
       if (matches.isEmpty) {
-        throw StateError('Extension "$extensionId" is not installed.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          message: 'This source is no longer installed. Install it again to continue.',
+        );
       }
       final source = matches.first;
       extension.value = source;
 
       if (!source.capabilities.contains(rust.CapabilityKind.details)) {
-        throw StateError('This extension does not provide content details.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          sourceName: source.name,
+          message: 'This source does not provide content details.',
+        );
       }
 
       final result = await _gateway.fetchDetails(
@@ -59,7 +69,14 @@ final class ContentDetailsController {
 
       details.value = result;
     } catch (cause) {
-      if (_isCurrent(requestVersion)) error.value = cause;
+      if (_isCurrent(requestVersion)) {
+        error.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          sourceName: extension.value?.name,
+        );
+      }
     } finally {
       if (_isCurrent(requestVersion)) isLoading.value = false;
     }
