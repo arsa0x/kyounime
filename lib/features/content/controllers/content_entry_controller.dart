@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
@@ -66,7 +67,13 @@ final class ContentEntryController {
         throw StateError('No media sources were returned for this entry.');
       }
     } catch (cause) {
-      if (_isCurrent(requestVersion)) error.value = cause;
+      if (_isCurrent(requestVersion)) {
+        error.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.loadMediaSources,
+          sourceId: extensionId,
+        );
+      }
     } finally {
       if (_isCurrent(requestVersion)) isLoading.value = false;
     }
@@ -85,7 +92,13 @@ final class ContentEntryController {
       if (!_isCurrent(requestVersion)) return null;
       return resolved;
     } catch (cause) {
-      if (_isCurrent(requestVersion)) resolveError.value = cause;
+      if (_isCurrent(requestVersion)) {
+        resolveError.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.resolveMedia,
+          sourceId: extensionId,
+        );
+      }
       return null;
     } finally {
       if (_isCurrent(requestVersion)) isResolving.value = false;
