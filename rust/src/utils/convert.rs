@@ -239,6 +239,7 @@ impl From<Error> for ExtensionError {
 
         let (kind, extension_id) = match error {
             Error::NotFound(id) => (ErrorKind::NotFound, Some(id)),
+            Error::Disabled(id) => (ErrorKind::Disabled, Some(id)),
             Error::Unsupported { id, .. } => (ErrorKind::Unsupported, Some(id)),
             Error::Package(_) => (ErrorKind::InvalidPackage, None),
             Error::Manifest(_) => (ErrorKind::InvalidManifest, None),
