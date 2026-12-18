@@ -74,6 +74,21 @@ void main() {
       expect(failure.message, isNot(contains('TypeError')));
     });
 
+    test('keeps extension timeouts retryable and distinct from network errors', () {
+      final failure = ContentFailure.from(
+        const ExtensionFailure(
+          kind: rust.ErrorKind.timeout,
+          message: 'extension call timed out',
+          extensionId: 'alpha',
+        ),
+        operation: ContentOperation.loadDetails,
+      );
+
+      expect(failure.category, ContentFailureCategory.extension);
+      expect(failure.retryable, isTrue);
+      expect(failure.message, contains('too long to respond'));
+    });
+
     test('maps socket failures to retryable network failures', () {
       final failure = ContentFailure.from(
         const SocketException('host lookup failed'),
