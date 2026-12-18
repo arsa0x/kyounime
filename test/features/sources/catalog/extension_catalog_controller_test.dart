@@ -51,7 +51,7 @@ void main() {
 
       await controller.load();
 
-      expect(controller.extensions, hasLength(1));
+      expect(controller.extensions.value, hasLength(1));
       expect(controller.extensions.value.single.version, '2.0.0');
       expect(controller.repositoryNameFor('alpha'), 'Two');
       expect(controller.repositoryCountFor('alpha'), 2);
