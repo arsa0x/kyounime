@@ -39,7 +39,10 @@ final class ExtensionRepositoryStore implements ExtensionRepositoryGateway {
         _service.defaultCatalogUrl(),
       );
       if (repositories.any((repository) => repository.url == officialUrl)) {
-        return repositories;
+        return [
+          repositories.firstWhere((repository) => repository.url == officialUrl),
+          ...repositories.where((repository) => repository.url != officialUrl),
+        ];
       }
       return [
         ExtensionRepository(name: 'Official', url: officialUrl),
@@ -76,6 +79,11 @@ final class ExtensionRepositoryStore implements ExtensionRepositoryGateway {
         0,
         ExtensionRepository(name: 'Official', url: officialUrl),
       );
+    } else {
+      final official = normalized.firstWhere((repository) => repository.url == officialUrl);
+      normalized
+        ..removeWhere((repository) => repository.url == officialUrl)
+        ..insert(0, official);
     }
     if (normalized.length > 10) {
       throw ArgumentError('A maximum of 10 catalog repositories is supported.');
