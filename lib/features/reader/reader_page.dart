@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/preferences/app_preferences.dart';
 import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
@@ -220,9 +221,12 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             return const Center(child: CircularProgressIndicator());
           }
           if (_entryController.error.value != null && sources.isEmpty) {
+            final failure = _entryController.error.value;
             return _ReaderFailureView(
-              message: _entryController.error.value.toString(),
-              onRetry: _initialize,
+              message: failure.toString(),
+              onRetry: failure is ContentFailure && !failure.retryable
+                  ? null
+                  : _initialize,
             );
           }
           if (sources.isEmpty) {
@@ -302,7 +306,7 @@ class _ReaderFailureView extends StatelessWidget {
   const _ReaderFailureView({required this.message, required this.onRetry});
 
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -314,11 +318,13 @@ class _ReaderFailureView extends StatelessWidget {
           const Icon(Icons.error_outline_rounded, size: 38),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 14),
-          FilledButton.tonal(
-            onPressed: onRetry,
-            child: const Text('Try again'),
-          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonal(
+              onPressed: onRetry,
+              child: const Text('Try again'),
+            ),
+          ],
         ],
       ),
     ),
