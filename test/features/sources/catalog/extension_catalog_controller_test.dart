@@ -32,7 +32,7 @@ void main() {
 
       await controller.load();
 
-      expect(controller.extensions.map((entry) => entry.id), ['alpha', 'beta']);
+      expect(controller.extensions.value.map((entry) => entry.id), ['alpha', 'beta']);
       expect(controller.skipped.value, 3);
       expect(controller.repositoryNameFor('alpha'), 'One');
       expect(controller.repositoryNameFor('beta'), 'Two');
