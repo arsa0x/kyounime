@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/controllers/content_search_controller.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -212,7 +213,7 @@ void main() {
       expect(controller.results.value.map((entry) => entry.content.id), ['one']);
       expect(controller.page.value, 1);
       expect(controller.hasNext.value, isTrue);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
       expect(controller.isLoadingMore.value, isFalse);
 
       gateway.searchFailure = null;
