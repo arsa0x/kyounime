@@ -194,7 +194,14 @@ final class ContentSearchController {
       page.value = requestedPage;
       hasNext.value = result.hasNext;
     } catch (cause) {
-      if (requestId == _requestId) error.value = cause;
+      if (requestId == _requestId) {
+        error.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.search,
+          sourceId: source.id,
+          sourceName: source.name,
+        );
+      }
     } finally {
       if (requestId == _requestId) isLoadingMore.value = false;
     }
