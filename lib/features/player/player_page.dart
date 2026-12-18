@@ -363,11 +363,15 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 10),
                       FilledButton.tonal(
-                        onPressed: _selectedSourceIndex < sources.length
+                        onPressed: _selectedSourceIndex < sources.length &&
+                                !(_playbackError is ContentFailure &&
+                                    !_playbackError!.retryable)
                             ? () => _playSource(
                                 sources[_selectedSourceIndex],
                                 _selectedSourceIndex,
                               )
+                            : _playbackError is ContentFailure
+                            ? null
                             : _initialize,
                         child: const Text('Retry'),
                       ),
