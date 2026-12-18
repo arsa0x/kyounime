@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:signals/signals_flutter.dart';
 
@@ -72,11 +73,15 @@ class ContentSection extends StatelessWidget {
                 ContentEmptyState(
                   icon: Icons.cloud_off_outlined,
                   title: 'Unable to load content',
-                  message:
-                      'Something went wrong while loading $label anime. '
-                      'Check your connection and try again.',
-                  actionLabel: 'Try again',
-                  onAction: controller.refresh,
+                  message: error is ContentFailure
+                      ? error.message
+                      : 'Something went wrong while loading $label content.',
+                  actionLabel: error is ContentFailure && !error.retryable
+                      ? null
+                      : 'Try again',
+                  onAction: error is ContentFailure && !error.retryable
+                      ? null
+                      : controller.refresh,
                 )
               else if (items.isEmpty)
                 ContentEmptyState(
