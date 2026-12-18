@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/more/more_page.dart';
 import 'package:kyounime/features/more/settings_page.dart';
 import 'package:kyounime/features/more/storage_page.dart';
+import 'package:kyounime/core/storage/storage_service.dart';
 import 'package:kyounime/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,7 @@ void main() {
         GoRoute(
           path: '/settings/storage',
           name: 'storage',
-          builder: (context, state) => const StoragePage(),
+          builder: (context, state) => StoragePage(service: _FakeStorageService()),
         ),
         GoRoute(
           path: '/settings',
@@ -89,8 +90,8 @@ void main() {
     final storageEntry = find.text('Storage usage');
     await tester.ensureVisible(storageEntry);
     await tester.tap(storageEntry);
-    // The storage page starts an asynchronous filesystem scan; don't wait
-    // for its loading indicator to disappear in this navigation test.
+    await tester.pump();
+    expect(router.routeInformationProvider.value.uri.path, '/settings/storage');
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoragePage), findsOneWidget);
   });
@@ -107,4 +108,22 @@ void main() {
     expect(find.text('A community-driven anime and manga experience.'),
         findsOneWidget);
   });
+}
+
+
+class _FakeStorageService extends StorageService {
+  @override
+  Future<StorageUsage> getUsage() async => const StorageUsage(
+        databaseBytes: 0,
+        extensionBytes: 0,
+        temporaryBytes: 0,
+        imageCacheBytes: 0,
+        imageCacheEntries: 0,
+      );
+
+  @override
+  Future<void> clearTemporaryCache() async {}
+
+  @override
+  void clearImageCache() {}
 }
