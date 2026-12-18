@@ -43,13 +43,22 @@ final class ContentDetailsController {
 
       final matches = installed.where((item) => item.id == extensionId);
       if (matches.isEmpty) {
-        throw StateError('Extension "$extensionId" is not installed.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          message: 'This source is no longer installed. Install it again to continue.',
+        );
       }
       final source = matches.first;
       extension.value = source;
 
       if (!source.capabilities.contains(rust.CapabilityKind.details)) {
-        throw StateError('This extension does not provide content details.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          sourceName: source.name,
+          message: 'This source does not provide content details.',
+        );
       }
 
       final result = await _gateway.fetchDetails(
