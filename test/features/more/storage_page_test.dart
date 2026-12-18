@@ -70,10 +70,10 @@ void main() {
     await tester.tap(find.text('Clear').last);
 
     // The page starts an asynchronous filesystem deletion from the tap
-    // callback. Allow real I/O to progress before pumping its completion.
-    await tester.runAsync(() async {
-      await service.clearTemporaryCache();
-    });
+    // callback. Let real I/O progress before pumping its completion.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     final filesRemain = await tester.runAsync(() async {
