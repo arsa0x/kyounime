@@ -10,6 +10,10 @@ abstract interface class ExtensionManagerGateway {
 
   Future<rust.InstallResult> installExtensionFromFile(String path);
 
+  bool isExtensionEnabled(String id);
+
+  Future<void> setExtensionEnabled(String id, bool enabled);
+
   Future<void> uninstallExtension(String id);
 
   Future<void> rescanExtensions();
@@ -39,6 +43,14 @@ final class ExtensionServiceManagerGateway implements ExtensionManagerGateway {
   @override
   Future<rust.InstallResult> installExtensionFromFile(String path) {
     return service.installExtensionFromFile(path);
+  }
+
+  @override
+  bool isExtensionEnabled(String id) => service.isExtensionEnabled(id);
+
+  @override
+  Future<void> setExtensionEnabled(String id, bool enabled) {
+    return service.setExtensionEnabled(id: id, enabled: enabled);
   }
 
   @override
