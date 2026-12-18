@@ -4,8 +4,17 @@ import 'package:kyounime/core/extensions/extension_service.dart';
 
 import 'extension_repository.dart';
 
+abstract interface class ExtensionRepositoryGateway {
+  Future<List<ExtensionRepository>> load();
+  Future<List<ExtensionRepository>> add({required String name, required String url});
+  Future<List<ExtensionRepository>> remove(String url);
+  Future<Map<String, String>> loadOrigins();
+  Future<void> setOrigin(String extensionId, String repositoryUrl);
+  Future<void> removeOrigin(String extensionId);
+}
+
 /// Persists the repositories used by the extension catalog.
-final class ExtensionRepositoryStore {
+final class ExtensionRepositoryStore implements ExtensionRepositoryGateway {
   ExtensionRepositoryStore(this._service);
 
   static const _preferenceKey = 'extensions.catalog_repositories';
