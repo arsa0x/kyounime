@@ -33,7 +33,13 @@ void main() {
         home: StoragePage(service: service),
       ),
     );
-    await tester.pumpAndSettle();
+    // Storage usage reads the filesystem asynchronously. Wait for that work
+    // outside the fake-async test clock before pumping the completed frame;
+    // pumpAndSettle would wait forever on the indeterminate loading spinner.
+    await tester.runAsync(() async {
+      await service.getUsage();
+    });
+    await tester.pump();
 
     expect(find.text('Application data'), findsOneWidget);
     expect(find.text('Database'), findsOneWidget);
