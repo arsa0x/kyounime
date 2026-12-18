@@ -92,6 +92,10 @@ void main() {
       await controller.initialize();
 
       expect(controller.error.value, isA<ContentFailure>());
+      expect(
+        (controller.error.value! as ContentFailure).category,
+        ContentFailureCategory.extension,
+      );
     });
 
     test('captures listing errors and clears loading state', () async {
