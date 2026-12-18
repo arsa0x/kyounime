@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/features/sources/browse/content_source_controller.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -90,7 +91,7 @@ void main() {
 
       await controller.initialize();
 
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
     });
 
     test('captures listing errors and clears loading state', () async {
@@ -98,7 +99,7 @@ void main() {
 
       await controller.initialize();
 
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
       expect(controller.isLoading.value, isFalse);
     });
   });
