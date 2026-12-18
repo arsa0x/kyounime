@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
@@ -78,7 +79,12 @@ final class ContentSourceController {
         );
       }
     } catch (cause) {
-      error.value = cause;
+      error.value = ContentFailure.from(
+        cause,
+        operation: ContentOperation.loadSection,
+        sourceId: extensionId,
+        sourceName: extension.value?.name,
+      );
     }
   }
 
@@ -169,7 +175,14 @@ final class ContentSourceController {
       hasNext.value = result.hasNext;
     } catch (cause) {
       if (requestVersion == _requestVersion) {
-        error.value = cause;
+        error.value = ContentFailure.from(
+          cause,
+          operation: capability == rust.CapabilityKind.search
+              ? ContentOperation.search
+              : ContentOperation.loadSection,
+          sourceId: extensionId,
+          sourceName: extension.value?.name,
+        );
       }
     } finally {
       if (requestVersion == _requestVersion) {
