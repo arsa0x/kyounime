@@ -43,6 +43,10 @@ void main() {
 
       expect(controller.details.value, isNull);
       expect(controller.error.value, isA<ContentFailure>());
+      expect(
+        (controller.error.value! as ContentFailure).category,
+        ContentFailureCategory.extension,
+      );
       expect(gateway.detailsRequests, 0);
     });
 
