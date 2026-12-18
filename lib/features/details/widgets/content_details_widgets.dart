@@ -482,10 +482,10 @@ class DetailsFailurePanel extends StatelessWidget {
   const DetailsFailurePanel({
     super.key,
     required this.message,
-    required this.onRetry,
+    this.onRetry,
   });
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -503,11 +503,13 @@ class DetailsFailurePanel extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
-            FilledButton.tonal(
-              onPressed: onRetry,
-              child: const Text('Try again'),
-            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 14),
+              FilledButton.tonal(
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+            ],
           ],
         ),
       ),
