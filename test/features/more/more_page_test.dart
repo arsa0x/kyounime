@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/more/more_page.dart';
 import 'package:kyounime/features/more/settings_page.dart';
+import 'package:kyounime/features/more/storage_page.dart';
+import 'package:kyounime/core/storage/storage_service.dart';
 import 'package:kyounime/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +18,11 @@ void main() {
           path: '/more',
           name: 'more',
           builder: (context, state) => const MorePage(),
+        ),
+        GoRoute(
+          path: '/settings/storage',
+          name: 'storage',
+          builder: (context, state) => StoragePage(service: _FakeStorageService()),
         ),
         GoRoute(
           path: '/settings',
@@ -78,6 +85,18 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Storage'), findsOneWidget);
+
+    final storageEntry = find.text('Storage usage');
+    final storageTile = find.ancestor(
+      of: storageEntry,
+      matching: find.byType(ListTile),
+    );
+    expect(storageTile, findsOneWidget);
+    await tester.ensureVisible(storageTile);
+    await tester.tap(storageTile);
+    await tester.pumpAndSettle();
+    expect(find.byType(StoragePage), findsOneWidget);
   });
 
   testWidgets('About entry opens the application information dialog', (
@@ -92,4 +111,22 @@ void main() {
     expect(find.text('A community-driven anime and manga experience.'),
         findsOneWidget);
   });
+}
+
+
+class _FakeStorageService extends StorageService {
+  @override
+  Future<StorageUsage> getUsage() async => const StorageUsage(
+        databaseBytes: 0,
+        extensionBytes: 0,
+        temporaryBytes: 0,
+        imageCacheBytes: 0,
+        imageCacheEntries: 0,
+      );
+
+  @override
+  Future<void> clearTemporaryCache() async {}
+
+  @override
+  void clearImageCache() {}
 }

@@ -13,6 +13,7 @@ import 'package:kyounime/features/reader/reader_page.dart';
 import 'package:kyounime/features/sources/editor/extension_editor_page.dart';
 import 'package:kyounime/features/more/more_page.dart';
 import 'package:kyounime/features/more/settings_page.dart';
+import 'package:kyounime/features/more/storage_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _animeNavigatorKey = GlobalKey<NavigatorState>();
@@ -25,6 +26,12 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/extensions',
   routes: [
+    GoRoute(
+      path: '/settings/storage',
+      name: 'storage',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const StoragePage(),
+    ),
     GoRoute(
       path: '/settings',
       name: 'settings',
