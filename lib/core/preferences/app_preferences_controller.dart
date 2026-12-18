@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_preferences.dart';
@@ -22,7 +21,21 @@ final class AppPreferencesController {
   }
 
   Future<void> setThemeMode(ThemeMode themeMode) async {
-    final updated = preferences.value.copyWith(themeMode: themeMode);
+    await _update(preferences.value.copyWith(themeMode: themeMode));
+  }
+
+  Future<void> setPlaybackSpeed(double speed) async {
+    if (!AppPreferences.playbackSpeeds.contains(speed)) {
+      throw ArgumentError.value(speed, 'speed', 'Unsupported playback speed.');
+    }
+    await _update(preferences.value.copyWith(playbackSpeed: speed));
+  }
+
+  Future<void> setReaderPageSpacing(ReaderPageSpacing spacing) async {
+    await _update(preferences.value.copyWith(readerPageSpacing: spacing));
+  }
+
+  Future<void> _update(AppPreferences updated) async {
     await _repository.save(updated);
     preferences.value = updated;
   }

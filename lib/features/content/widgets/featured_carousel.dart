@@ -6,7 +6,6 @@ import 'package:signals/signals_flutter.dart';
 
 import 'package:kyounime/shared/widgets/extension_image.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
-import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/skeleton.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;

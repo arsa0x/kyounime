@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:kyounime/core/preferences/app_preferences.dart';
+import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/features/progress/data/content_progress.dart';
 import 'package:kyounime/features/progress/data/content_progress_repository.dart';
@@ -104,6 +106,9 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         httpHeaders: resolved.headers,
       );
       await nextController.initialize();
+      final playbackSpeed =
+          AppPreferencesController.instance.preferences.value.playbackSpeed;
+      await nextController.setPlaybackSpeed(playbackSpeed);
       if (!mounted || requestVersion != _playRequestVersion) {
         await nextController.dispose();
         return;
@@ -260,6 +265,14 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         ? value.duration
         : target;
     await controller.seekTo(bounded);
+  }
+
+  Future<void> _setPlaybackSpeed(double speed) async {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    await AppPreferencesController.instance.setPlaybackSpeed(speed);
+    await controller.setPlaybackSpeed(speed);
   }
 
   Future<void> _togglePlayback() async {
@@ -442,6 +455,28 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
                                     _seekBy(const Duration(seconds: 10)),
                                 icon: const Icon(Icons.forward_10),
                                 iconSize: 32,
+                              ),
+                              const SizedBox(width: 20),
+                              PopupMenuButton<double>(
+                                tooltip: 'Playback speed',
+                                initialValue: value.playbackSpeed,
+                                onSelected: _setPlaybackSpeed,
+                                itemBuilder: (context) => [
+                                  for (final speed in AppPreferences.playbackSpeeds)
+                                    PopupMenuItem(
+                                      value: speed,
+                                      child: Text(
+                                        speed == 1 ? 'Normal' : '${speed}x',
+                                      ),
+                                    ),
+                                ],
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    '${value.playbackSpeed}x',
+                                    style: Theme.of(context).textTheme.labelLarge,
+                                  ),
+                                ),
                               ),
                             ],
                           ),

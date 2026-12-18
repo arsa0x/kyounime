@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:kyounime/core/preferences/app_preferences.dart';
+import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
 import 'package:kyounime/features/progress/data/content_progress.dart';
 import 'package:kyounime/features/progress/data/content_progress_repository.dart';
@@ -38,6 +40,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   late ScrollController _scrollController;
   Timer? _progressDebounce;
   bool _progressReady = false;
+  ReaderPageSpacing _pageSpacing =
+      AppPreferencesController.instance.preferences.value.readerPageSpacing;
   double? _pendingRestoreOffset;
 
   @override
@@ -116,6 +120,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _setPageSpacing(ReaderPageSpacing spacing) async {
+    await AppPreferencesController.instance.setReaderPageSpacing(spacing);
+    if (mounted) setState(() => _pageSpacing = spacing);
+  }
+
   Future<void> _saveReadProgress() async {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
@@ -185,6 +194,21 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             ),
           ],
         ),
+        actions: [
+          PopupMenuButton<ReaderPageSpacing>(
+            tooltip: 'Page spacing',
+            initialValue: _pageSpacing,
+            onSelected: _setPageSpacing,
+            itemBuilder: (context) => [
+              for (final spacing in ReaderPageSpacing.values)
+                PopupMenuItem(
+                  value: spacing,
+                  child: Text(spacing.label),
+                ),
+            ],
+            icon: const Icon(Icons.space_bar_outlined),
+          ),
+        ],
       ),
       body: SignalBuilder(
         builder: (context) {
@@ -261,6 +285,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                    if (index < sources.length - 1)
+                      SizedBox(height: _pageSpacing.gap),
                   ],
                 );
               },

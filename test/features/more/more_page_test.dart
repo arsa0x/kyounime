@@ -43,12 +43,12 @@ void main() {
   ) async {
     await pumpMorePage(tester);
 
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('OVERVIEW'), findsOneWidget);
     expect(find.text('Extension runtime'), findsOneWidget);
     expect(find.text('Installed'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
     expect(find.text('Broken'), findsOneWidget);
-    expect(find.text('Application'), findsOneWidget);
+    expect(find.text('APPLICATION'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('About KyouNime'), findsOneWidget);
 
