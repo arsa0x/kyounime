@@ -57,7 +57,7 @@ final class ContentFailure implements Exception {
       rust.ErrorKind.notInitialized ||
       rust.ErrorKind.io => ContentFailureCategory.application,
       rust.ErrorKind.timeout ||
-      rust.ErrorKind.workerStopped ||
+      rust.ErrorKind.workerStopped => ContentFailureCategory.extension,
       rust.ErrorKind.mediaResolve => ContentFailureCategory.network,
       _ when extensionFailure != null => ContentFailureCategory.extension,
       _ when cause is SocketException ||
