@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1250067131;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1035683417;
 
 // Section: executor
 
@@ -996,6 +996,36 @@ fn wire__crate__api__persistence__is_bookmarked_impl(
         },
     )
 }
+fn wire__crate__api__extensions__is_extension_enabled_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "is_extension_enabled",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::types::ExtensionError>((move || {
+                let output_ok = crate::api::extensions::is_extension_enabled(api_id)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__persistence__list_bookmarks_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1438,6 +1468,37 @@ fn wire__crate__api__extensions__search_extension_impl(
         },
     )
 }
+fn wire__crate__api__extensions__set_extension_enabled_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_extension_enabled",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_enabled = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::types::ExtensionError>((move || {
+                let output_ok = crate::api::extensions::set_extension_enabled(api_id, api_enabled)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__persistence__set_preference_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1806,21 +1867,22 @@ impl SseDecode for crate::api::types::ErrorKind {
         return match inner {
             0 => crate::api::types::ErrorKind::NotInitialized,
             1 => crate::api::types::ErrorKind::NotFound,
-            2 => crate::api::types::ErrorKind::Unsupported,
-            3 => crate::api::types::ErrorKind::InvalidPackage,
-            4 => crate::api::types::ErrorKind::InvalidManifest,
-            5 => crate::api::types::ErrorKind::Io,
-            6 => crate::api::types::ErrorKind::Script,
-            7 => crate::api::types::ErrorKind::Timeout,
-            8 => crate::api::types::ErrorKind::InvalidResult,
-            9 => crate::api::types::ErrorKind::MissingExport,
-            10 => crate::api::types::ErrorKind::WorkerStopped,
-            11 => crate::api::types::ErrorKind::Network,
-            12 => crate::api::types::ErrorKind::InvalidCatalog,
-            13 => crate::api::types::ErrorKind::ChecksumMismatch,
-            14 => crate::api::types::ErrorKind::Incompatible,
-            15 => crate::api::types::ErrorKind::UnsupportedMedia,
-            16 => crate::api::types::ErrorKind::MediaResolve,
+            2 => crate::api::types::ErrorKind::Disabled,
+            3 => crate::api::types::ErrorKind::Unsupported,
+            4 => crate::api::types::ErrorKind::InvalidPackage,
+            5 => crate::api::types::ErrorKind::InvalidManifest,
+            6 => crate::api::types::ErrorKind::Io,
+            7 => crate::api::types::ErrorKind::Script,
+            8 => crate::api::types::ErrorKind::Timeout,
+            9 => crate::api::types::ErrorKind::InvalidResult,
+            10 => crate::api::types::ErrorKind::MissingExport,
+            11 => crate::api::types::ErrorKind::WorkerStopped,
+            12 => crate::api::types::ErrorKind::Network,
+            13 => crate::api::types::ErrorKind::InvalidCatalog,
+            14 => crate::api::types::ErrorKind::ChecksumMismatch,
+            15 => crate::api::types::ErrorKind::Incompatible,
+            16 => crate::api::types::ErrorKind::UnsupportedMedia,
+            17 => crate::api::types::ErrorKind::MediaResolve,
             _ => unreachable!("Invalid variant for ErrorKind: {}", inner),
         };
     }
@@ -2327,27 +2389,27 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         26 => wire__crate__api__persistence__is_bookmarked_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__persistence__list_bookmarks_impl(port, ptr, rust_vec_len, data_len),
-        30 => {
+        28 => wire__crate__api__persistence__list_bookmarks_impl(port, ptr, rust_vec_len, data_len),
+        31 => {
             wire__crate__api__persistence__remove_bookmark_impl(port, ptr, rust_vec_len, data_len)
         }
-        31 => {
+        32 => {
             wire__crate__api__extensions__rescan_extensions_impl(port, ptr, rust_vec_len, data_len)
         }
-        33 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__persistence__save_progress_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__extensions__search_all_extensions_impl(
+        34 => wire__crate__api__media__resolve_media_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__persistence__save_progress_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__extensions__search_all_extensions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__extensions__search_by_genre_impl(port, ptr, rust_vec_len, data_len),
-        38 => {
+        38 => wire__crate__api__extensions__search_by_genre_impl(port, ptr, rust_vec_len, data_len),
+        39 => {
             wire__crate__api__extensions__search_extension_impl(port, ptr, rust_vec_len, data_len)
         }
-        39 => wire__crate__api__persistence__set_preference_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__extensions__uninstall_extension_impl(
+        41 => wire__crate__api__persistence__set_preference_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__extensions__uninstall_extension_impl(
             port,
             ptr,
             rust_vec_len,
@@ -2369,17 +2431,19 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__crate__api__catalog__default_catalog_url_impl(ptr, rust_vec_len, data_len),
         6 => wire__crate__api__extensions__evict_idle_extensions_impl(ptr, rust_vec_len, data_len),
         15 => wire__crate__api__extensions__get_extension_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__extensions__list_extensions_supporting_impl(
+        27 => wire__crate__api__extensions__is_extension_enabled_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__extensions__list_extensions_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__extensions__list_extensions_supporting_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__extensions__resolve_image_headers_impl(ptr, rust_vec_len, data_len),
-        34 => {
+        33 => wire__crate__api__extensions__resolve_image_headers_impl(ptr, rust_vec_len, data_len),
+        35 => {
             wire__crate__api__extensions__running_extension_count_impl(ptr, rust_vec_len, data_len)
         }
-        41 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__extensions__set_extension_enabled_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__extensions__unload_all_extensions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2662,21 +2726,22 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::ErrorKind {
         match self {
             Self::NotInitialized => 0.into_dart(),
             Self::NotFound => 1.into_dart(),
-            Self::Unsupported => 2.into_dart(),
-            Self::InvalidPackage => 3.into_dart(),
-            Self::InvalidManifest => 4.into_dart(),
-            Self::Io => 5.into_dart(),
-            Self::Script => 6.into_dart(),
-            Self::Timeout => 7.into_dart(),
-            Self::InvalidResult => 8.into_dart(),
-            Self::MissingExport => 9.into_dart(),
-            Self::WorkerStopped => 10.into_dart(),
-            Self::Network => 11.into_dart(),
-            Self::InvalidCatalog => 12.into_dart(),
-            Self::ChecksumMismatch => 13.into_dart(),
-            Self::Incompatible => 14.into_dart(),
-            Self::UnsupportedMedia => 15.into_dart(),
-            Self::MediaResolve => 16.into_dart(),
+            Self::Disabled => 2.into_dart(),
+            Self::Unsupported => 3.into_dart(),
+            Self::InvalidPackage => 4.into_dart(),
+            Self::InvalidManifest => 5.into_dart(),
+            Self::Io => 6.into_dart(),
+            Self::Script => 7.into_dart(),
+            Self::Timeout => 8.into_dart(),
+            Self::InvalidResult => 9.into_dart(),
+            Self::MissingExport => 10.into_dart(),
+            Self::WorkerStopped => 11.into_dart(),
+            Self::Network => 12.into_dart(),
+            Self::InvalidCatalog => 13.into_dart(),
+            Self::ChecksumMismatch => 14.into_dart(),
+            Self::Incompatible => 15.into_dart(),
+            Self::UnsupportedMedia => 16.into_dart(),
+            Self::MediaResolve => 17.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -3105,21 +3170,22 @@ impl SseEncode for crate::api::types::ErrorKind {
             match self {
                 crate::api::types::ErrorKind::NotInitialized => 0,
                 crate::api::types::ErrorKind::NotFound => 1,
-                crate::api::types::ErrorKind::Unsupported => 2,
-                crate::api::types::ErrorKind::InvalidPackage => 3,
-                crate::api::types::ErrorKind::InvalidManifest => 4,
-                crate::api::types::ErrorKind::Io => 5,
-                crate::api::types::ErrorKind::Script => 6,
-                crate::api::types::ErrorKind::Timeout => 7,
-                crate::api::types::ErrorKind::InvalidResult => 8,
-                crate::api::types::ErrorKind::MissingExport => 9,
-                crate::api::types::ErrorKind::WorkerStopped => 10,
-                crate::api::types::ErrorKind::Network => 11,
-                crate::api::types::ErrorKind::InvalidCatalog => 12,
-                crate::api::types::ErrorKind::ChecksumMismatch => 13,
-                crate::api::types::ErrorKind::Incompatible => 14,
-                crate::api::types::ErrorKind::UnsupportedMedia => 15,
-                crate::api::types::ErrorKind::MediaResolve => 16,
+                crate::api::types::ErrorKind::Disabled => 2,
+                crate::api::types::ErrorKind::Unsupported => 3,
+                crate::api::types::ErrorKind::InvalidPackage => 4,
+                crate::api::types::ErrorKind::InvalidManifest => 5,
+                crate::api::types::ErrorKind::Io => 6,
+                crate::api::types::ErrorKind::Script => 7,
+                crate::api::types::ErrorKind::Timeout => 8,
+                crate::api::types::ErrorKind::InvalidResult => 9,
+                crate::api::types::ErrorKind::MissingExport => 10,
+                crate::api::types::ErrorKind::WorkerStopped => 11,
+                crate::api::types::ErrorKind::Network => 12,
+                crate::api::types::ErrorKind::InvalidCatalog => 13,
+                crate::api::types::ErrorKind::ChecksumMismatch => 14,
+                crate::api::types::ErrorKind::Incompatible => 15,
+                crate::api::types::ErrorKind::UnsupportedMedia => 16,
+                crate::api::types::ErrorKind::MediaResolve => 17,
                 _ => {
                     unimplemented!("");
                 }

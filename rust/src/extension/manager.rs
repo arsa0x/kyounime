@@ -32,7 +32,7 @@
 //! looks it up in the registry first, so an id can never be used to build a
 //! path outside `<root>`.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -130,6 +130,8 @@ struct State {
     registry: BTreeMap<String, Manifest>,
     broken: Vec<BrokenExtension>,
     live: HashMap<String, Live>,
+    /// Installed extensions explicitly disabled by the user.
+    disabled: BTreeSet<String>,
 }
 
 struct Inner {
@@ -195,6 +197,7 @@ impl ExtensionManager {
                     registry,
                     broken,
                     live: HashMap::new(),
+                    disabled: BTreeSet::new(),
                 }),
                 locks: Mutex::default(),
             }),
@@ -218,8 +221,11 @@ impl ExtensionManager {
         capability: Capability,
         content_types: &[ContentType],
     ) -> Vec<Manifest> {
-        self.list()
-            .into_iter()
+        let state = lock(&self.inner.state);
+        let mut list: Vec<Manifest> = state
+            .registry
+            .values()
+            .filter(|manifest| !state.disabled.contains(&manifest.id))
             .filter(|manifest| manifest.capabilities.contains(&capability))
             .filter(|manifest| {
                 content_types.is_empty()
@@ -227,7 +233,34 @@ impl ExtensionManager {
                         .iter()
                         .any(|wanted| manifest.content_types.contains(wanted))
             })
-            .collect()
+            .cloned()
+            .collect();
+        list.sort_by_key(|manifest| (manifest.name.to_lowercase(), manifest.id.clone()));
+        list
+    }
+
+    /// Whether an installed extension is enabled.
+    pub fn is_enabled(&self, id: &str) -> bool {
+        let state = lock(&self.inner.state);
+        state.registry.contains_key(id) && !state.disabled.contains(id)
+    }
+
+    /// Enable or disable an installed extension. Disabling immediately drops
+    /// its runtime; future capability calls are rejected until re-enabled.
+    pub fn set_enabled(&self, id: &str, enabled: bool) -> Result<()> {
+        let mut state = lock(&self.inner.state);
+        if !state.registry.contains_key(id) {
+            return Err(Error::NotFound(id.to_owned()));
+        }
+
+        if enabled {
+            state.disabled.remove(id);
+        } else {
+            state.disabled.insert(id.to_owned());
+            state.live.remove(id);
+        }
+
+        Ok(())
     }
 
     pub fn get(&self, id: &str) -> Option<Manifest> {
@@ -246,7 +279,9 @@ impl ExtensionManager {
         let (registry, broken) = blocking(move || scan(&root)).await?;
 
         let mut state = lock(&self.inner.state);
+        let installed_ids: BTreeSet<String> = registry.keys().cloned().collect();
         state.registry = registry;
+        state.disabled.retain(|id| installed_ids.contains(id));
         state.broken = broken;
         state.live.clear();
 
@@ -352,7 +387,11 @@ impl ExtensionManager {
         })
         .await?;
 
-        lock(&self.inner.state).registry.remove(id);
+        {
+            let mut state = lock(&self.inner.state);
+            state.registry.remove(id);
+            state.disabled.remove(id);
+        }
         lock(&self.inner.locks).remove(id);
 
         Ok(())
@@ -412,8 +451,13 @@ impl ExtensionManager {
         }
     }
 
-    fn insert_live(&self, id: &str, extension: Arc<Extension>) {
+    fn insert_live(&self, id: &str, extension: Arc<Extension>) -> bool {
         let mut state = lock(&self.inner.state);
+        // Synchronize the final enabled check with set_enabled(). If disable
+        // wins the state lock, this runtime is dropped instead of being cached.
+        if state.disabled.contains(id) {
+            return false;
+        }
 
         state.live.insert(
             id.to_owned(),
@@ -436,12 +480,16 @@ impl ExtensionManager {
                 None => break,
             };
         }
+        true
     }
 
     async fn acquire(&self, id: &str, capability: Capability) -> Result<Arc<Extension>> {
         self.evict_idle();
 
         let manifest = self.get(id).ok_or_else(|| Error::NotFound(id.to_owned()))?;
+        if !self.is_enabled(id) {
+            return Err(Error::Disabled(id.to_owned()));
+        }
 
         // Refuse before starting a runtime for nothing.
         if !manifest.capabilities.contains(&capability) {
@@ -467,7 +515,9 @@ impl ExtensionManager {
         let source = blocking(move || Source::from_dir(&dir)).await?;
         let extension = Arc::new(Extension::start(source).await?);
 
-        self.insert_live(id, extension.clone());
+        if !self.insert_live(id, extension.clone()) {
+            return Err(Error::Disabled(id.to_owned()));
+        }
 
         Ok(extension)
     }
@@ -814,4 +864,54 @@ fn commit(root: &Path, id: &str, mut staged: Staged) -> Result<()> {
     }
 
     Ok(())
+}
+
+
+#[cfg(test)]
+mod enabled_tests {
+    use super::*;
+
+    fn manager_with_extension() -> (ExtensionManager, PathBuf) {
+        let root = std::env::temp_dir().join(unique("kyounime-enabled-test"));
+        fs::create_dir_all(root.join("site")).unwrap();
+        fs::write(
+            root.join("site").join("manifest.json"),
+            r#"{"id":"site","name":"Site","version":"1.0.0","api_version":1,"content_types":["anime"],"capabilities":["search"]}"#,
+        )
+        .unwrap();
+        fs::write(root.join("site").join("index.js"), "export default {};").unwrap();
+        let manager = ExtensionManager::open(ManagerConfig::new(&root)).unwrap();
+        (manager, root)
+    }
+
+    #[test]
+    fn disabled_extensions_are_hidden_from_capability_lists_but_remain_installed() {
+        let (manager, root) = manager_with_extension();
+        assert!(manager.is_enabled("site"));
+        assert_eq!(manager.list_supporting(Capability::Search, &[]).len(), 1);
+        manager.set_enabled("site", false).unwrap();
+        assert!(!manager.is_enabled("site"));
+        assert!(manager.list_supporting(Capability::Search, &[]).is_empty());
+        assert!(manager.get("site").is_some());
+        manager.set_enabled("site", true).unwrap();
+        assert!(manager.is_enabled("site"));
+        assert_eq!(manager.list_supporting(Capability::Search, &[]).len(), 1);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn cannot_change_enabled_state_for_an_unknown_extension() {
+        let (manager, root) = manager_with_extension();
+        assert!(matches!(manager.set_enabled("missing", false), Err(Error::NotFound(id)) if id == "missing"));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn disabled_extensions_cannot_execute_capabilities() {
+        let (manager, root) = manager_with_extension();
+        manager.set_enabled("site", false).unwrap();
+        let result = manager.search("site", "query", 1).await;
+        assert!(matches!(result, Err(Error::Disabled(id)) if id == "site"));
+        let _ = fs::remove_dir_all(root);
+    }
 }

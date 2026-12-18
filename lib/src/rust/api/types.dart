@@ -324,6 +324,9 @@ enum ErrorKind {
   /// No installed extension has this id.
   notFound,
 
+  /// The extension is installed but disabled by the user.
+  disabled,
+
   /// The extension does not declare the requested capability.
   unsupported,
 

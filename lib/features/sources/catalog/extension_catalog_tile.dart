@@ -1,4 +1,5 @@
 import 'package:kyounime/shared/widgets/extension_icon.dart';
+import 'extension_repository.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:material_ui/material_ui.dart';
 
@@ -10,12 +11,22 @@ class ExtensionCatalogTile extends StatelessWidget {
     required this.isInstalling,
     required this.isBusy,
     required this.onInstall,
+    this.repositoryName,
+    this.repositoryCount = 1,
+    this.availableRepositories = const [],
+    this.selectedRepositoryUrl,
+    this.onRepositoryChanged,
   });
 
   final rust.CatalogExtension entry;
   final bool isInstalling;
   final bool isBusy;
   final VoidCallback onInstall;
+  final String? repositoryName;
+  final int repositoryCount;
+  final List<ExtensionRepository> availableRepositories;
+  final String? selectedRepositoryUrl;
+  final ValueChanged<String?>? onRepositoryChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +61,25 @@ class ExtensionCatalogTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('v${entry.version} · $kinds'),
+            if (repositoryName != null)
+              Text(repositoryCount > 1
+                  ? 'Available in $repositoryCount repositories'
+                  : 'From $repositoryName'),
+            if (repositoryCount > 1 && onRepositoryChanged != null)
+              DropdownButton<String>(
+                isExpanded: true,
+                value: selectedRepositoryUrl,
+                isDense: true,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (final repository in availableRepositories)
+                    DropdownMenuItem(
+                      value: repository.url,
+                      child: Text(repository.name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: onRepositoryChanged,
+              ),
             if (entry.description.isNotEmpty) Text(entry.description),
             if (status != null)
               Text(

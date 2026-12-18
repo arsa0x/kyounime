@@ -120,6 +120,19 @@ void main() {
       expect(controller.uninstallingExtensionId.value, isNull);
     });
 
+    test('enables and disables an installed extension', () async {
+      gateway.installed = [_extension('alpha')];
+      await controller.refresh();
+
+      await controller.setEnabled('alpha', false);
+      expect(controller.isEnabled('alpha'), isFalse);
+      expect(controller.notice.value, contains('disabled'));
+
+      await controller.setEnabled('alpha', true);
+      expect(controller.isEnabled('alpha'), isTrue);
+      expect(controller.notice.value, contains('enabled'));
+    });
+
     test('rescans the registry before refreshing it', () async {
       await controller.rescan();
 
@@ -171,6 +184,7 @@ final class _FakeGateway implements ExtensionManagerGateway {
   final List<String> uninstalledIds = [];
   int listCalls = 0;
   int rescanCalls = 0;
+  final Map<String, bool> enabled = {};
 
   @override
   Future<List<rust.ExtensionInfo>> listExtensions() async {
@@ -194,6 +208,14 @@ final class _FakeGateway implements ExtensionManagerGateway {
     if (installError case final error?) throw error;
     installedPath = path;
     return installResult;
+  }
+
+  @override
+  bool isExtensionEnabled(String id) => enabled[id] ?? true;
+
+  @override
+  Future<void> setExtensionEnabled(String id, bool value) async {
+    enabled[id] = value;
   }
 
   @override

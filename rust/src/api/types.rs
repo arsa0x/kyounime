@@ -150,6 +150,8 @@ pub enum ErrorKind {
     NotInitialized,
     /// No installed extension has this id.
     NotFound,
+    /// The extension is installed but disabled by the user.
+    Disabled,
     /// The extension does not declare the requested capability.
     Unsupported,
     /// The zip is invalid, unsafe or too large.

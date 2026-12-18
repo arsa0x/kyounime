@@ -83,6 +83,19 @@ pub fn get_extension(id: String) -> Result<Option<ExtensionInfo>, ExtensionError
     Ok(state::manager()?.get(&id).map(Into::into))
 }
 
+/// Whether an installed extension is enabled.
+#[frb(sync)]
+pub fn is_extension_enabled(id: String) -> Result<bool, ExtensionError> {
+    Ok(state::manager()?.is_enabled(&id))
+}
+
+/// Enable or disable an installed extension. Disabling unloads its runtime
+/// immediately and prevents future capability calls.
+#[frb(sync)]
+pub fn set_extension_enabled(id: String, enabled: bool) -> Result<(), ExtensionError> {
+    state::manager()?.set_enabled(&id, enabled).map_err(call_error(&id))
+}
+
 /// Resolve manifest-declared headers for an image URL.
 ///
 /// The manifest rules stay in Rust; Dart receives only the headers that match

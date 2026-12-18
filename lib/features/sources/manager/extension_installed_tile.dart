@@ -8,16 +8,20 @@ class ExtensionInstalledTile extends StatelessWidget {
     super.key,
     required this.extension,
     required this.isUninstalling,
+    required this.isEnabled,
     required this.onOpen,
     required this.onEdit,
     required this.onUninstall,
+    required this.onToggle,
   });
 
   final rust.ExtensionInfo extension;
   final bool isUninstalling;
+  final bool isEnabled;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback onUninstall;
+  final ValueChanged<bool> onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -65,12 +69,17 @@ class ExtensionInstalledTile extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.circle, size: 7, color: AppColors.green),
+                    Icon(
+                      Icons.circle,
+                      size: 7,
+                      color: isEnabled ? AppColors.green : AppColors.overlay1,
+                    ),
                     const SizedBox(width: 5),
                     Text(
-                      'Installed',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: AppColors.green),
+                      isEnabled ? 'Enabled' : 'Disabled',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: isEnabled ? AppColors.green : AppColors.overlay1,
+                      ),
                     ),
                   ],
                 ),
@@ -80,11 +89,16 @@ class ExtensionInstalledTile extends StatelessWidget {
                 enabled: !isUninstalling,
                 onSelected: (action) {
                   if (action == 'edit') onEdit();
+                  if (action == 'toggle') onToggle(!isEnabled);
                   if (action == 'uninstall') onUninstall();
                 },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit extension')),
-                  PopupMenuItem(value: 'uninstall', child: Text('Uninstall')),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 'edit', child: Text('Edit extension')),
+                  PopupMenuItem(
+                    value: 'toggle',
+                    child: Text(isEnabled ? 'Disable' : 'Enable'),
+                  ),
+                  const PopupMenuItem(value: 'uninstall', child: Text('Uninstall')),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.all(8),

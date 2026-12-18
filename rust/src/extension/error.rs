@@ -9,6 +9,9 @@ pub enum Error {
     #[error("extension '{0}' is not installed")]
     NotFound(String),
 
+    #[error("extension '{0}' is disabled")]
+    Disabled(String),
+
     #[error("extension '{id}' does not declare the '{capability}' capability")]
     Unsupported { id: String, capability: Capability },
 

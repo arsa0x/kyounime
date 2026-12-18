@@ -40,6 +40,17 @@ List<ExtensionInfo> listExtensionsSupporting({
 ExtensionInfo? getExtension({required String id}) =>
     RustLib.instance.api.crateApiExtensionsGetExtension(id: id);
 
+/// Whether an installed extension is enabled.
+bool isExtensionEnabled({required String id}) =>
+    RustLib.instance.api.crateApiExtensionsIsExtensionEnabled(id: id);
+
+/// Enable or disable an installed extension. Disabling unloads its runtime
+/// immediately and prevents future capability calls.
+void setExtensionEnabled({required String id, required bool enabled}) => RustLib
+    .instance
+    .api
+    .crateApiExtensionsSetExtensionEnabled(id: id, enabled: enabled);
+
 /// Resolve manifest-declared headers for an image URL.
 ///
 /// The manifest rules stay in Rust; Dart receives only the headers that match

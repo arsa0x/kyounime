@@ -20,6 +20,7 @@ final class ExtensionManagerController {
 
   final Signal<List<rust.ExtensionInfo>> extensions = signal([]);
   final Signal<List<rust.BrokenExtensionInfo>> brokenExtensions = signal([]);
+  final Signal<Map<String, bool>> enabledStates = signal({});
   final Signal<bool> isLoading = signal(false);
   final Signal<bool> isInstalling = signal(false);
   final Signal<String?> uninstallingExtensionId = signal(null);
@@ -46,6 +47,10 @@ final class ExtensionManagerController {
       final broken = await _gateway.brokenExtensions();
 
       extensions.value = List.unmodifiable(installed);
+      enabledStates.value = Map.unmodifiable({
+        for (final extension in installed)
+          extension.id: _gateway.isExtensionEnabled(extension.id),
+      });
       brokenExtensions.value = List.unmodifiable(broken);
     } catch (cause) {
       error.value = cause;
@@ -92,6 +97,26 @@ final class ExtensionManagerController {
       return null;
     } finally {
       isInstalling.value = false;
+    }
+  }
+
+  bool isEnabled(String extensionId) =>
+      enabledStates.value[extensionId] ?? true;
+
+  Future<void> setEnabled(String extensionId, bool enabled) async {
+    error.value = null;
+    notice.value = null;
+    try {
+      await _gateway.setExtensionEnabled(extensionId, enabled);
+      enabledStates.value = Map.unmodifiable({
+        ...enabledStates.value,
+        extensionId: enabled,
+      });
+      notice.value = enabled
+          ? 'Extension $extensionId enabled.'
+          : 'Extension $extensionId disabled.';
+    } catch (cause) {
+      error.value = cause;
     }
   }
 

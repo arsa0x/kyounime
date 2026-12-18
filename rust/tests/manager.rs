@@ -767,3 +767,40 @@ async fn typed_calls_reject_malformed_results() {
         .unwrap();
     assert_eq!(raw, json!("not an object"));
 }
+
+
+#[tokio::test]
+async fn disabling_an_extension_unloads_it_and_blocks_all_future_calls() {
+    let dir = TempDir::new().unwrap();
+    let manager = open(&dir);
+
+    manager
+        .install(simple_package("alpha", "1.0.0", "A"))
+        .await
+        .unwrap();
+    assert!(manager.is_enabled("alpha"));
+    manager.search("alpha", "before", 1).await.unwrap();
+    assert_eq!(manager.live_count(), 1);
+
+    manager.set_enabled("alpha", false).unwrap();
+
+    assert!(!manager.is_enabled("alpha"));
+    assert_eq!(manager.live_count(), 0);
+    assert!(
+        manager
+            .list_supporting(Capability::Search, &[ContentType::Anime])
+            .is_empty()
+    );
+    assert!(matches!(
+        manager.search("alpha", "blocked", 1).await,
+        Err(Error::Disabled(id)) if id == "alpha"
+    ));
+
+    manager.set_enabled("alpha", true).unwrap();
+
+    assert!(manager.is_enabled("alpha"));
+    assert_eq!(
+        manager.search("alpha", "after", 1).await.unwrap().items[0].title,
+        "A:after"
+    );
+}
