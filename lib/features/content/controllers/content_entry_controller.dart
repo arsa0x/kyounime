@@ -50,11 +50,20 @@ final class ContentEntryController {
 
       final matches = extensions.where((item) => item.id == extensionId);
       if (matches.isEmpty) {
-        throw StateError('Extension "$extensionId" is not installed.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadMediaSources,
+          sourceId: extensionId,
+          message: 'This source is no longer installed. Install it again to continue.',
+        );
       }
       _sourceName = matches.first.name;
       if (!matches.first.capabilities.contains(rust.CapabilityKind.media)) {
-        throw StateError('This extension does not provide media sources.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadMediaSources,
+          sourceId: extensionId,
+          sourceName: _sourceName,
+          message: 'This source does not provide media for this content.',
+        );
       }
 
       final result = await _gateway.fetchSources(
@@ -66,7 +75,12 @@ final class ContentEntryController {
 
       sources.value = List.unmodifiable(result);
       if (result.isEmpty) {
-        throw StateError('No media sources were returned for this entry.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadMediaSources,
+          sourceId: extensionId,
+          sourceName: _sourceName,
+          message: 'This source did not provide any media servers for this entry.',
+        );
       }
     } catch (cause) {
       if (_isCurrent(requestVersion)) {
