@@ -113,7 +113,7 @@ final class SectionController {
 
     try {
       final failures = <ContentFailure>[];
-      final results = await Future.wait([
+      final results = await Future.wait(
         candidates.map((source) async {
           try {
             final page = await _gateway.fetchSection(
