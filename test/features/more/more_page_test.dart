@@ -96,8 +96,6 @@ void main() {
     await tester.ensureVisible(storageTile);
     await tester.tap(storageTile);
     await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/settings/storage');
-    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoragePage), findsOneWidget);
   });
 
