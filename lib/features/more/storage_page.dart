@@ -24,7 +24,9 @@ class _StoragePageState extends State<StoragePage> {
   }
 
   void _refresh() {
-    setState(() => _usage = _service.getUsage());
+    setState(() {
+      _usage = _service.getUsage();
+    });
   }
 
   Future<void> _clearTemporaryCache() async {
