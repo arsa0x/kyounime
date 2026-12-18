@@ -32,6 +32,7 @@ final class ContentEntryController {
 
   int _requestVersion = 0;
   bool _disposed = false;
+  String? _sourceName;
 
   Future<void> initialize() async {
     if (_disposed) return;
@@ -43,7 +44,6 @@ final class ContentEntryController {
     selectedSource.value = null;
     resolveError.value = null;
 
-    String? sourceName;
     try {
       final extensions = await _gateway.listExtensions();
       if (!_isCurrent(requestVersion)) return;
@@ -52,7 +52,7 @@ final class ContentEntryController {
       if (matches.isEmpty) {
         throw StateError('Extension "$extensionId" is not installed.');
       }
-      sourceName = matches.first.name;
+      _sourceName = matches.first.name;
       if (!matches.first.capabilities.contains(rust.CapabilityKind.media)) {
         throw StateError('This extension does not provide media sources.');
       }
@@ -74,7 +74,7 @@ final class ContentEntryController {
           cause,
           operation: ContentOperation.loadMediaSources,
           sourceId: extensionId,
-          sourceName: sourceName,
+          sourceName: _sourceName,
         );
       }
     } finally {
@@ -100,6 +100,7 @@ final class ContentEntryController {
           cause,
           operation: ContentOperation.resolveMedia,
           sourceId: extensionId,
+          sourceName: _sourceName,
         );
       }
       return null;
