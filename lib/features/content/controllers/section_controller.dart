@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/features/content/data/source_selection_store.dart';
 import 'package:kyounime/features/content/models/section_entry.dart';
@@ -32,6 +33,7 @@ final class SectionController {
 
   final Signal<List<SectionEntry>> items = signal([]);
   final Signal<List<rust.ExtensionInfo>> sources = signal([]);
+  final Signal<List<ContentFailure>> sourceFailures = signal([]);
 
   /// A null value represents the explicit "All Sources" selection.
   final Signal<String?> selectedSourceId = signal(null);
@@ -107,9 +109,11 @@ final class SectionController {
 
     isLoading.value = true;
     error.value = null;
+    sourceFailures.value = [];
 
     try {
-      final results = await Future.wait(
+      final failures = <ContentFailure>[];
+      final results = await Future.wait([
         candidates.map((source) async {
           try {
             final page = await _gateway.fetchSection(
@@ -122,7 +126,15 @@ final class SectionController {
             return page.items.map(
               (content) => SectionEntry(extension: source, content: content),
             );
-          } catch (_) {
+          } catch (cause) {
+            failures.add(
+              ContentFailure.from(
+                cause,
+                operation: ContentOperation.loadSection,
+                sourceId: source.id,
+                sourceName: source.name,
+              ),
+            );
             return const <SectionEntry>[];
           }
         }),
@@ -131,11 +143,10 @@ final class SectionController {
       if (requestId != _requestId) return;
 
       items.value = List.unmodifiable(results.expand((result) => result));
+      sourceFailures.value = List.unmodifiable(failures);
 
-      if (items.value.isEmpty && candidates.isNotEmpty) {
-        error.value = StateError(
-          'No content could be loaded from these sources.',
-        );
+      if (items.value.isEmpty && failures.isNotEmpty) {
+        error.value = failures.first;
       }
     } catch (cause) {
       if (requestId == _requestId) error.value = cause;
@@ -149,6 +160,7 @@ final class SectionController {
 
     items.dispose();
     sources.dispose();
+    sourceFailures.dispose();
     selectedSourceId.dispose();
     isLoading.dispose();
     error.dispose();
