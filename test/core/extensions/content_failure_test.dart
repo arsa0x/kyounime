@@ -42,6 +42,23 @@ void main() {
       expect(failure.message, isNot(contains('expected an object')));
     });
 
+    test('explains when a source is disabled', () {
+      final failure = ContentFailure.from(
+        const ExtensionFailure(
+          kind: rust.ErrorKind.disabled,
+          message: 'extension alpha is disabled',
+          extensionId: 'alpha',
+        ),
+        operation: ContentOperation.loadSection,
+        sourceName: 'Alpha',
+      );
+
+      expect(failure.category, ContentFailureCategory.extension);
+      expect(failure.retryable, isFalse);
+      expect(failure.message, contains('Enable it in Extensions'));
+      expect(failure.sourceLabel, 'Alpha');
+    });
+
     test('maps script errors to extension failures without raw messages', () {
       final failure = ContentFailure.from(
         const ExtensionFailure(
