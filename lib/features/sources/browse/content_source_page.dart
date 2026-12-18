@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/shared/theme/app_colors.dart';
 import 'package:kyounime/shared/widgets/compact_card.dart';
 import 'package:kyounime/shared/widgets/content_page_components.dart';
@@ -71,9 +72,12 @@ class _ContentSourcePageState extends State<ContentSourcePage> {
                   if (controller.error.value != null &&
                       (controller.extension.value == null ||
                           controller.selectedCapability.value == null)) {
+                    final failure = controller.error.value;
                     return _ErrorView(
-                      message: controller.error.value.toString(),
-                      onRetry: controller.initialize,
+                      message: failure.toString(),
+                      onRetry: failure is ContentFailure && !failure.retryable
+                          ? null
+                          : controller.initialize,
                     );
                   }
 
@@ -349,9 +353,19 @@ class _ContentResults extends StatelessWidget {
                 ContentEmptyState(
                   icon: Icons.cloud_off_outlined,
                   title: 'Unable to load content',
-                  message: 'Check your connection and try again.',
-                  actionLabel: 'Try again',
-                  onAction: controller.refresh,
+                  message: controller.error.value is ContentFailure
+                      ? (controller.error.value! as ContentFailure).message
+                      : 'Unable to load content from this source.',
+                  actionLabel:
+                      controller.error.value is ContentFailure &&
+                          !(controller.error.value! as ContentFailure).retryable
+                      ? null
+                      : 'Try again',
+                  onAction:
+                      controller.error.value is ContentFailure &&
+                          !(controller.error.value! as ContentFailure).retryable
+                      ? null
+                      : controller.refresh,
                 )
               else if (isSearchIdle)
                 const ContentEmptyState(
@@ -483,14 +497,14 @@ class _ErrorView extends StatelessWidget {
   const _ErrorView({required this.message, required this.onRetry});
 
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => ContentEmptyState(
     icon: Icons.extension_off_outlined,
     title: 'Unable to open source',
     message: message,
-    actionLabel: 'Retry',
+    actionLabel: onRetry == null ? null : 'Retry',
     onAction: onRetry,
   );
 }
