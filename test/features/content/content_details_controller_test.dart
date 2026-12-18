@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/controllers/content_details_controller.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -41,7 +42,7 @@ void main() {
       await controller.initialize();
 
       expect(controller.details.value, isNull);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
       expect(gateway.detailsRequests, 0);
     });
 
@@ -51,7 +52,7 @@ void main() {
       await controller.initialize();
 
       expect(controller.details.value, isNull);
-      expect(controller.error.value, isA<StateError>());
+      expect(controller.error.value, isA<ContentFailure>());
     });
 
     test('ignores an older details request that completes last', () async {
