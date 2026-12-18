@@ -38,6 +38,10 @@ final class ExtensionCatalogController {
 
   int repositoryCountFor(String id) => _repositoryCountByExtensionId[id] ?? 1;
 
+  bool isOfficialRepository(String url) =>
+      ExtensionRepository.normalizeUrl(url) ==
+      ExtensionRepository.normalizeUrl(ExtensionService.instance.defaultCatalogUrl());
+
   String? repositoryUrlFor(String id) => _repositoryUrlByExtensionId[id];
 
   List<ExtensionRepository> repositoriesFor(String id) => [
