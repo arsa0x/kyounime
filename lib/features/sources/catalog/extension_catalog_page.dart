@@ -27,6 +27,88 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
     unawaited(controller.load());
   }
 
+  Future<void> _manageRepositories() async {
+    final nameController = TextEditingController();
+    final urlController = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Catalog repositories'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final repository in controller.repositories.value)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(repository.name),
+                      subtitle: Text(repository.url),
+                      trailing: repository.url == controller.repositories.value.first.url
+                          ? const Icon(Icons.lock_outline, size: 18)
+                          : IconButton(
+                              tooltip: 'Remove repository',
+                              onPressed: () async {
+                                await controller.removeRepository(repository.url);
+                                setDialogState(() {});
+                              },
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                    ),
+                  const Divider(),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(labelText: 'Repository name'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: urlController,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'Catalog URL (HTTPS)',
+                      hintText: 'https://example.com/catalog.json',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await controller.addRepository(
+                  name: nameController.text,
+                  url: urlController.text,
+                );
+                if (controller.error.value == null) {
+                  nameController.clear();
+                  urlController.clear();
+                }
+                setDialogState(() {});
+              },
+              child: const Text('Add repository'),
+            ),
+          ],
+        ),
+      ),
+    );
+    nameController.dispose();
+    urlController.dispose();
+    if (!mounted) return;
+    final message = controller.error.value?.toString() ?? controller.notice.value;
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   Future<void> _install(rust.CatalogExtension entry) async {
     await controller.install(entry);
     if (!mounted) return;
@@ -50,6 +132,11 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
         appBar: AppBar(
           title: const Text('Extension catalog'),
           actions: [
+            IconButton(
+              tooltip: 'Manage repositories',
+              onPressed: _manageRepositories,
+              icon: const Icon(Icons.storage_outlined),
+            ),
             IconButton(
               tooltip: 'Reload catalog',
               onPressed: controller.load,
@@ -93,6 +180,8 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
                       entry: entry,
                       isInstalling: controller.installingId.value == entry.id,
                       isBusy: controller.installingId.value != null,
+                      repositoryName: controller.repositoryNameFor(entry.id),
+                      repositoryCount: controller.repositoryCountFor(entry.id),
                       onInstall: () => _install(entry),
                     ),
                   if (controller.skipped.value > 0)
