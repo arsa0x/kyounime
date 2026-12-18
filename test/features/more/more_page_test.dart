@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyounime/features/more/more_page.dart';
 import 'package:kyounime/features/more/settings_page.dart';
+import 'package:kyounime/features/more/storage_page.dart';
 import 'package:kyounime/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,11 @@ void main() {
           path: '/more',
           name: 'more',
           builder: (context, state) => const MorePage(),
+        ),
+        GoRoute(
+          path: '/settings/storage',
+          name: 'storage',
+          builder: (context, state) => const StoragePage(),
         ),
         GoRoute(
           path: '/settings',
@@ -78,6 +84,11 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Storage'), findsOneWidget);
+
+    await tester.tap(find.text('Storage usage'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StoragePage), findsOneWidget);
   });
 
   testWidgets('About entry opens the application information dialog', (

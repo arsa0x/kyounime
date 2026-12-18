@@ -48,6 +48,7 @@ class _StoragePageState extends State<StoragePage> {
       );
     } catch (error) {
       if (!mounted) return;
+      _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Could not clear temporary files: $error')),
       );
