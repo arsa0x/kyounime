@@ -46,7 +46,7 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(repository.name),
                       subtitle: Text(repository.url),
-                      trailing: repository.name == 'Official'
+                      trailing: controller.isOfficialRepository(repository.url)
                           ? const Icon(Icons.lock_outline, size: 18)
                           : IconButton(
                               tooltip: 'Remove repository',
