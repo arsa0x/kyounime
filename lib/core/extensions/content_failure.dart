@@ -41,12 +41,28 @@ final class ContentFailure implements Exception {
     this.technicalMessage,
   });
 
+  factory ContentFailure.sourceUnavailable({
+    required ContentOperation operation,
+    required String sourceId,
+    required String message,
+    String? sourceName,
+  }) => ContentFailure(
+    category: ContentFailureCategory.extension,
+    operation: operation,
+    message: message,
+    retryable: false,
+    sourceId: sourceId,
+    sourceName: sourceName,
+  );
+
   factory ContentFailure.from(
     Object cause, {
     required ContentOperation operation,
     String? sourceId,
     String? sourceName,
   }) {
+    if (cause is ContentFailure) return cause;
+
     final extensionFailure = cause is ExtensionFailure ? cause : null;
     final kind = extensionFailure?.kind;
     final resolvedSourceId = sourceId ?? extensionFailure?.extensionId;
