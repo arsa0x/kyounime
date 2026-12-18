@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/features/content/data/content_gateway.dart';
 import 'package:kyounime/features/content/models/section_entry.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
@@ -131,7 +132,14 @@ final class ContentSearchController {
       results.value = _toEntries(source, result.items);
       hasNext.value = result.hasNext && result.items.isNotEmpty;
     } catch (cause) {
-      if (requestId == _requestId) error.value = cause;
+      if (requestId == _requestId) {
+        error.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.search,
+          sourceId: source.id,
+          sourceName: source.name,
+        );
+      }
     } finally {
       if (requestId == _requestId) isLoading.value = false;
     }
