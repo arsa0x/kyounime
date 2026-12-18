@@ -88,9 +88,14 @@ void main() {
     expect(find.text('Storage'), findsOneWidget);
 
     final storageEntry = find.text('Storage usage');
-    await tester.ensureVisible(storageEntry);
-    await tester.tap(storageEntry);
-    await tester.pump();
+    final storageTile = find.ancestor(
+      of: storageEntry,
+      matching: find.byType(ListTile),
+    );
+    expect(storageTile, findsOneWidget);
+    await tester.ensureVisible(storageTile);
+    await tester.tap(storageTile);
+    await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/settings/storage');
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoragePage), findsOneWidget);
