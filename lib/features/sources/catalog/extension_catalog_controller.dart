@@ -131,6 +131,8 @@ final class ExtensionCatalogController {
     notice.value = null;
     try {
       await _repositories.add(name: name, url: url);
+      final pending = _loadTask;
+      if (pending != null) await pending;
       await load();
       notice.value = 'Repository added.';
     } catch (cause) {
@@ -143,6 +145,8 @@ final class ExtensionCatalogController {
     notice.value = null;
     try {
       await _repositories.remove(url);
+      final pending = _loadTask;
+      if (pending != null) await pending;
       await load();
       notice.value = 'Repository removed.';
     } catch (cause) {
