@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/preferences/app_preferences.dart';
 import 'package:kyounime/core/preferences/app_preferences_controller.dart';
 import 'package:kyounime/features/content/controllers/content_entry_controller.dart';
@@ -132,7 +133,13 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         await nextController.dispose();
       }
       if (!mounted || requestVersion != _playRequestVersion) return;
-      setState(() => _playbackError = cause);
+      setState(() {
+        _playbackError = ContentFailure.from(
+          cause,
+          operation: ContentOperation.resolveMedia,
+          sourceId: widget.arguments.extensionId,
+        );
+      });
     }
   }
 
@@ -331,7 +338,9 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
           if (sourceError != null && sources.isEmpty) {
             return _FailureView(
               message: sourceError.toString(),
-              onRetry: _initialize,
+              onRetry: sourceError is ContentFailure && !sourceError.retryable
+                  ? null
+                  : _initialize,
             );
           }
 
@@ -567,7 +576,7 @@ class _FailureView extends StatelessWidget {
   const _FailureView({required this.message, required this.onRetry});
 
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -579,11 +588,13 @@ class _FailureView extends StatelessWidget {
           const Icon(Icons.error_outline_rounded, size: 38),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 14),
-          FilledButton.tonal(
-            onPressed: onRetry,
-            child: const Text('Try again'),
-          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonal(
+              onPressed: onRetry,
+              child: const Text('Try again'),
+            ),
+          ],
         ],
       ),
     ),
