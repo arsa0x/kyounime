@@ -1,3 +1,4 @@
+import 'package:kyounime/core/extensions/content_failure.dart';
 import 'package:kyounime/core/extensions/extension_service.dart';
 import 'package:kyounime/src/rust/api/types.dart' as rust;
 import 'package:signals/signals.dart';
@@ -59,7 +60,14 @@ final class ContentDetailsController {
 
       details.value = result;
     } catch (cause) {
-      if (_isCurrent(requestVersion)) error.value = cause;
+      if (_isCurrent(requestVersion)) {
+        error.value = ContentFailure.from(
+          cause,
+          operation: ContentOperation.loadDetails,
+          sourceId: extensionId,
+          sourceName: extension.value?.name,
+        );
+      }
     } finally {
       if (_isCurrent(requestVersion)) isLoading.value = false;
     }
