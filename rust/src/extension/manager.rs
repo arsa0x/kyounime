@@ -451,8 +451,13 @@ impl ExtensionManager {
         }
     }
 
-    fn insert_live(&self, id: &str, extension: Arc<Extension>) {
+    fn insert_live(&self, id: &str, extension: Arc<Extension>) -> bool {
         let mut state = lock(&self.inner.state);
+        // Synchronize the final enabled check with set_enabled(). If disable
+        // wins the state lock, this runtime is dropped instead of being cached.
+        if state.disabled.contains(id) {
+            return false;
+        }
 
         state.live.insert(
             id.to_owned(),
@@ -475,6 +480,7 @@ impl ExtensionManager {
                 None => break,
             };
         }
+        true
     }
 
     async fn acquire(&self, id: &str, capability: Capability) -> Result<Arc<Extension>> {
@@ -509,7 +515,9 @@ impl ExtensionManager {
         let source = blocking(move || Source::from_dir(&dir)).await?;
         let extension = Arc::new(Extension::start(source).await?);
 
-        self.insert_live(id, extension.clone());
+        if !self.insert_live(id, extension.clone()) {
+            return Err(Error::Disabled(id.to_owned()));
+        }
 
         Ok(extension)
     }
