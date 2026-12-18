@@ -49,6 +49,22 @@ class ContentSection extends StatelessWidget {
                   onSelect: controller.selectSource,
                 ),
 
+              if (!loading &&
+                  items.isNotEmpty &&
+                  controller.sourceFailures.value.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: controller.sourceFailures.value.any(
+                      (failure) => failure.retryable,
+                    )
+                        ? controller.refresh
+                        : null,
+                    icon: const Icon(Icons.warning_amber_rounded),
+                    label: const Text('Some sources could not be loaded'),
+                  ),
+                ),
+
               // Keep the loading state visible when switching sources too.
               if (loading)
                 SizedBox(
