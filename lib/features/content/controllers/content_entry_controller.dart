@@ -43,6 +43,7 @@ final class ContentEntryController {
     selectedSource.value = null;
     resolveError.value = null;
 
+    String? sourceName;
     try {
       final extensions = await _gateway.listExtensions();
       if (!_isCurrent(requestVersion)) return;
@@ -51,6 +52,7 @@ final class ContentEntryController {
       if (matches.isEmpty) {
         throw StateError('Extension "$extensionId" is not installed.');
       }
+      sourceName = matches.first.name;
       if (!matches.first.capabilities.contains(rust.CapabilityKind.media)) {
         throw StateError('This extension does not provide media sources.');
       }
@@ -72,6 +74,7 @@ final class ContentEntryController {
           cause,
           operation: ContentOperation.loadMediaSources,
           sourceId: extensionId,
+          sourceName: sourceName,
         );
       }
     } finally {
