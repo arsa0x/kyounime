@@ -54,14 +54,21 @@ final class ContentSourceController {
       final found = extensions.where((item) => item.id == extensionId);
 
       if (found.isEmpty) {
-        throw StateError('Extension "$extensionId" is not installed.');
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadSection,
+          sourceId: extensionId,
+          message: 'This source is no longer installed. Install it again to continue.',
+        );
       }
 
       final source = found.first;
 
       if (!source.contentKinds.contains(contentKind)) {
-        throw StateError(
-          'Extension "$extensionId" does not support $contentKind.',
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadSection,
+          sourceId: extensionId,
+          sourceName: source.name,
+          message: 'This source does not support ${contentKind.name}.',
         );
       }
 
@@ -74,8 +81,11 @@ final class ContentSourceController {
       } else if (supportsSearch) {
         selectedCapability.value = rust.CapabilityKind.search;
       } else {
-        throw StateError(
-          'This extension does not provide a browsing capability.',
+        throw ContentFailure.sourceUnavailable(
+          operation: ContentOperation.loadSection,
+          sourceId: extensionId,
+          sourceName: source.name,
+          message: 'This source does not provide a browsing capability.',
         );
       }
     } catch (cause) {
