@@ -26,6 +26,8 @@ final class ExtensionCatalogController {
   final Map<String, String> _repositoryUrlByExtensionId = {};
   final Map<String, int> _repositoryCountByExtensionId = {};
   final Map<String, String> _repositoryNameByUrl = {};
+  final Map<String, List<(rust.CatalogExtension, ExtensionRepository)>>
+      _availableByExtensionId = {};
   bool changedInstalled = false;
   Future<void>? _loadTask;
 
@@ -35,6 +37,24 @@ final class ExtensionCatalogController {
   }
 
   int repositoryCountFor(String id) => _repositoryCountByExtensionId[id] ?? 1;
+
+  String? repositoryUrlFor(String id) => _repositoryUrlByExtensionId[id];
+
+  List<ExtensionRepository> repositoriesFor(String id) => [
+    for (final choice in _availableByExtensionId[id] ?? const []) choice.$2,
+  ];
+
+  void selectRepository(String id, String url) {
+    final choices = _availableByExtensionId[id];
+    if (choices == null) return;
+    final index = choices.indexWhere((choice) => choice.$2.url == url);
+    if (index < 0) return;
+    _repositoryUrlByExtensionId[id] = url;
+    extensions.value = List.unmodifiable([
+      for (final entry in extensions.value)
+        if (entry.id == id) choices[index].$1 else entry,
+    ]);
+  }
 
   Future<void> load() {
     final pending = _loadTask;
@@ -71,6 +91,9 @@ final class ExtensionCatalogController {
       }
 
       final selected = <rust.CatalogExtension>[];
+      _availableByExtensionId
+        ..clear()
+        ..addAll(candidates);
       _repositoryUrlByExtensionId.clear();
       _repositoryCountByExtensionId.clear();
       for (final entry in candidates.entries) {
