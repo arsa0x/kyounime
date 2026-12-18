@@ -182,6 +182,11 @@ class _ExtensionCatalogPageState extends State<ExtensionCatalogPage> {
                       isBusy: controller.installingId.value != null,
                       repositoryName: controller.repositoryNameFor(entry.id),
                       repositoryCount: controller.repositoryCountFor(entry.id),
+                      availableRepositories: controller.repositoriesFor(entry.id),
+                      selectedRepositoryUrl: controller.repositoryUrlFor(entry.id),
+                      onRepositoryChanged: (url) {
+                        if (url != null) controller.selectRepository(entry.id, url);
+                      },
                       onInstall: () => _install(entry),
                     ),
                   if (controller.skipped.value > 0)
