@@ -29,7 +29,7 @@ pub(crate) fn bundled_roots() -> Vec<reqwest::Certificate> {
 }
 
 #[cfg(target_os = "android")]
-#[unsafe(no_mange)]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_com_arsa_kyounime_MainActivity_initTls(
     env: *mut std::ffi::c_void,
     ctx: *mut std::ffi::c_void,
