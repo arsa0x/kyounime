@@ -28,14 +28,6 @@ pub(crate) fn bundled_roots() -> Vec<reqwest::Certificate> {
         .clone()
 }
 
-#[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_arsa_kyounime_MainActivity_initTls(
-    env: *mut std::ffi::c_void,
-    ctx: *mut std::ffi::c_void,
-) {
-}
-
 /// Shared by `Http::new` and the tests (which pass their own roots).
 pub(crate) fn build_client(
     headers: HeaderMap,
