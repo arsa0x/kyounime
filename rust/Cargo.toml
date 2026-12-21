@@ -37,7 +37,6 @@ stoolap = { version = "0.5.2", default-features = false }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["rt", "sync", "time"] }
 url = "2.5.9"
-webpki-root-certs = "1.0.12"
 zip = { version = "9.8.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
