@@ -11,126 +11,15 @@ use rquickjs::{Class, Ctx, Exception, JsLifetime, Object, class::Trace, function
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// Mozilla's root certificates, parsed once. They are used instead of the
-/// operating system's store: on Android the platform verifier needs JNI
-/// initialisation that a Rust library loaded by Flutter does not get, so
-/// every HTTPS request would fail.
-pub(crate) fn bundled_roots() -> Vec<reqwest::Certificate> {
-    static ROOTS: std::sync::OnceLock<Vec<reqwest::Certificate>> = std::sync::OnceLock::new();
-
-    ROOTS
-        .get_or_init(|| {
-            webpki_root_certs::TLS_SERVER_ROOT_CERTS
-                .iter()
-                .filter_map(|der| reqwest::Certificate::from_der(der.as_ref()).ok())
-                .collect()
-        })
-        .clone()
-}
-
-/// Shared by `Http::new` and the tests (which pass their own roots).
-pub(crate) fn build_client(
-    headers: HeaderMap,
-    roots: Vec<reqwest::Certificate>,
-) -> reqwest::Result<Client> {
+/// Shared by `Http::new` and the tests.
+pub(crate) fn build_client(headers: HeaderMap) -> reqwest::Result<Client> {
     ClientBuilder::new()
         .default_headers(headers)
         .timeout(REQUEST_TIMEOUT)
         .redirect(Policy::none())
-        .tls_certs_only(roots)
         .build()
 }
 
-#[cfg(test)]
-mod tls_tests {
-    use super::*;
-
-    use std::sync::Arc;
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    use tokio::net::TcpListener;
-    use tokio_rustls::TlsAcceptor;
-    use tokio_rustls::rustls::{
-        ServerConfig,
-        pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
-    };
-
-    /// An HTTPS server on localhost with a certificate signed by a fresh CA.
-    /// Returns its URL and the CA certificate (DER).
-    async fn https_server() -> (String, Vec<u8>) {
-        use rcgen::{BasicConstraints, CertificateParams, IsCa, KeyPair};
-
-        let ca_key = KeyPair::generate().unwrap();
-        let mut ca_params = CertificateParams::new(Vec::<String>::new()).unwrap();
-        ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
-        let ca = ca_params.clone().self_signed(&ca_key).unwrap();
-
-        let leaf_key = KeyPair::generate().unwrap();
-        let leaf_params = CertificateParams::new(vec!["localhost".to_string()]).unwrap();
-        let leaf = leaf_params
-            .signed_by(&leaf_key, &rcgen::Issuer::new(ca_params, ca_key))
-            .unwrap();
-
-        let config = ServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(
-                vec![CertificateDer::from(leaf.der().to_vec())],
-                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key.serialize_der())),
-            )
-            .unwrap();
-        let acceptor = TlsAcceptor::from(Arc::new(config));
-
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!(
-            "https://localhost:{}/",
-            listener.local_addr().unwrap().port()
-        );
-
-        tokio::spawn(async move {
-            loop {
-                let (socket, _) = listener.accept().await.unwrap();
-                let acceptor = acceptor.clone();
-
-                tokio::spawn(async move {
-                    let Ok(mut stream) = acceptor.accept(socket).await else {
-                        return;
-                    };
-                    let mut buffer = [0u8; 4096];
-                    let _ = stream.read(&mut buffer).await;
-                    let _ = stream
-                        .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 6\r\nconnection: close\r\n\r\nsecure")
-                        .await;
-                    let _ = stream.shutdown().await;
-                });
-            }
-        });
-
-        (url, ca.der().to_vec())
-    }
-
-    #[tokio::test]
-    async fn https_works_with_a_trusted_root() {
-        let (url, ca) = https_server().await;
-        let root = reqwest::Certificate::from_der(&ca).unwrap();
-        let client = build_client(HeaderMap::new(), vec![root]).unwrap();
-
-        let body = client.get(&url).send().await.unwrap().text().await.unwrap();
-
-        assert_eq!(body, "secure");
-    }
-
-    #[tokio::test]
-    async fn https_rejects_a_certificate_from_an_unknown_authority() {
-        let (url, _ca) = https_server().await;
-        let client = build_client(HeaderMap::new(), bundled_roots()).unwrap();
-
-        assert!(client.get(&url).send().await.is_err());
-    }
-
-    #[test]
-    fn bundled_roots_parse() {
-        assert!(bundled_roots().len() > 100, "got {}", bundled_roots().len());
-    }
-}
 const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Clone, Trace, JsLifetime)]
@@ -345,8 +234,8 @@ impl Http {
             default_headers = Self::parse_headers(&ctx, headers)?;
         }
 
-        let client = build_client(default_headers, bundled_roots())
-            .map_err(|e| Self::js_error(&ctx, e.to_string()))?;
+        let client =
+            build_client(default_headers).map_err(|e| Self::js_error(&ctx, e.to_string()))?;
 
         Ok(Self { base_url, client })
     }
@@ -458,5 +347,91 @@ impl HttpResponse {
     #[qjs(get, rename = "ok")]
     pub fn is_ok(&self) -> bool {
         (200..300).contains(&self.status_code)
+    }
+}
+
+#[cfg(test)]
+mod tls_tests {
+    use super::*;
+
+    use std::sync::Arc;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+    use tokio_rustls::TlsAcceptor;
+    use tokio_rustls::rustls::{
+        ServerConfig,
+        pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
+    };
+
+    /// An HTTPS server on localhost with a certificate signed by a fresh CA.
+    /// Returns its URL and the CA certificate (DER).
+    async fn https_server() -> (String, Vec<u8>) {
+        use rcgen::{BasicConstraints, CertificateParams, IsCa, KeyPair};
+
+        let ca_key = KeyPair::generate().unwrap();
+        let mut ca_params = CertificateParams::new(Vec::<String>::new()).unwrap();
+        ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+        let ca = ca_params.clone().self_signed(&ca_key).unwrap();
+
+        let leaf_key = KeyPair::generate().unwrap();
+        let leaf_params = CertificateParams::new(vec!["localhost".to_string()]).unwrap();
+        let leaf = leaf_params
+            .signed_by(&leaf_key, &rcgen::Issuer::new(ca_params, ca_key))
+            .unwrap();
+
+        let config = ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![CertificateDer::from(leaf.der().to_vec())],
+                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key.serialize_der())),
+            )
+            .unwrap();
+        let acceptor = TlsAcceptor::from(Arc::new(config));
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!(
+            "https://localhost:{}/",
+            listener.local_addr().unwrap().port()
+        );
+
+        tokio::spawn(async move {
+            loop {
+                let (socket, _) = listener.accept().await.unwrap();
+                let acceptor = acceptor.clone();
+
+                tokio::spawn(async move {
+                    let Ok(mut stream) = acceptor.accept(socket).await else {
+                        return;
+                    };
+                    let mut buffer = [0u8; 4096];
+                    let _ = stream.read(&mut buffer).await;
+                    let _ = stream
+                        .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 6\r\nconnection: close\r\n\r\nsecure")
+                        .await;
+                    let _ = stream.shutdown().await;
+                });
+            }
+        });
+
+        (url, ca.der().to_vec())
+    }
+
+    #[tokio::test]
+    async fn https_works_with_a_trusted_root() {
+        let (url, ca) = https_server().await;
+        let root = reqwest::Certificate::from_der(&ca).unwrap();
+        let client = build_client(HeaderMap::new()).unwrap();
+
+        let body = client.get(&url).send().await.unwrap().text().await.unwrap();
+
+        assert_eq!(body, "secure");
+    }
+
+    #[tokio::test]
+    async fn https_rejects_a_certificate_from_an_unknown_authority() {
+        let (url, _ca) = https_server().await;
+        let client = build_client(HeaderMap::new()).unwrap();
+
+        assert!(client.get(&url).send().await.is_err());
     }
 }
