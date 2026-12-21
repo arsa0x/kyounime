@@ -418,8 +418,7 @@ mod tls_tests {
 
     #[tokio::test]
     async fn https_works_with_a_trusted_root() {
-        let (url, ca) = https_server().await;
-        let root = reqwest::Certificate::from_der(&ca).unwrap();
+        let (url, _) = https_server().await;
         let client = build_client(HeaderMap::new()).unwrap();
 
         let body = client.get(&url).send().await.unwrap().text().await.unwrap();

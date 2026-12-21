@@ -38,7 +38,6 @@ pub(crate) fn build_client() -> Result<Client, reqwest::Error> {
                 Err(reason) => attempt.error(reason),
             }
         }))
-        .tls_certs_only(crate::extension::api::http::bundled_roots())
         .build()
 }
 
