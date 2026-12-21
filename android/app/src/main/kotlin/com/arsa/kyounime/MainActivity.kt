@@ -12,8 +12,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?){
-        super.initTls(applicationContext)
         super.onCreate(savedInstanceState)
+	initTls(applicationContext)
     }
 
     private external fun initTls(ctx: Context)
