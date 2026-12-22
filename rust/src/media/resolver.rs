@@ -89,6 +89,7 @@ impl MediaResolverRegistry {
                 url: reference.url.clone(),
                 label: reference.label.clone(),
                 headers: net::forwardable_headers(&reference.headers),
+                format: reference.format,
             };
 
             return resolver.resolve(&embed_reference).await;
@@ -103,6 +104,17 @@ impl MediaResolverRegistry {
         Err(MediaResolveError::UnsupportedProvider(
             reference.url.clone(),
         ))
+    }
+
+    /// The name of the resolver that would handle `reference`, if it is a page
+    /// some registered resolver claims. Direct media has no resolver.
+    pub fn resolver_for(&self, reference: &MediaReference) -> Option<&'static str> {
+        let url = parse_http_url(&reference.url).ok()?;
+
+        self.resolvers
+            .iter()
+            .find(|resolver| resolver.supports(&url))
+            .map(|resolver| resolver.name())
     }
 
     /// Returns the registered resolver identifiers in registration order.
@@ -166,6 +178,7 @@ mod tests {
     async fn resolves_direct_media_without_a_provider_resolver() {
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
         let reference = MediaReference {
+            format: None,
             url: "https://cdn.example/video.m3u8?token=abc".into(),
             label: Some("1080p".into()),
             headers: BTreeMap::from([("referer".into(), "https://example.com".into())]),
@@ -183,6 +196,7 @@ mod tests {
     async fn reports_unknown_embed_provider() {
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
         let reference = MediaReference {
+            format: None,
             url: "https://unknown.example/embed/123".into(),
             label: None,
             headers: BTreeMap::new(),
@@ -201,6 +215,7 @@ mod tests {
             seen: Arc::clone(&seen),
         })]);
         let reference = MediaReference {
+            format: None,
             url: "https://embed.example/e/123".into(),
             label: None,
             headers: BTreeMap::from([
@@ -222,6 +237,7 @@ mod tests {
     async fn direct_media_keeps_every_header_for_the_player() {
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
         let reference = MediaReference {
+            format: None,
             url: "https://cdn.example/video.mp4".into(),
             label: None,
             headers: BTreeMap::from([("cookie".into(), "token=abc".into())]),
@@ -239,6 +255,7 @@ mod tests {
             unavailable: Some("tls setup failed".into()),
         };
         let reference = MediaReference {
+            format: None,
             url: "https://odvidhide.com/embed/123".into(),
             label: None,
             headers: BTreeMap::new(),
@@ -248,6 +265,45 @@ mod tests {
             registry.resolve(&reference).await,
             Err(MediaResolveError::Request(message)) if message.contains("tls setup failed")
         ));
+    }
+
+    #[tokio::test]
+    async fn a_format_hint_passes_an_extensionless_url_straight_through() {
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+        let reference = MediaReference {
+            url: "https://cdn.example/hls/abc/master.txt".into(),
+            label: Some("Server 1".into()),
+            headers: BTreeMap::from([("referer".into(), "https://embed.example/".into())]),
+            format: Some(MediaFormat::Hls),
+        };
+
+        let resolved = registry.resolve(&reference).await.unwrap();
+
+        assert_eq!(resolved.url, "https://cdn.example/hls/abc/master.txt");
+        assert_eq!(resolved.format, MediaFormat::Hls);
+        assert_eq!(resolved.label.as_deref(), Some("Server 1"));
+        assert_eq!(resolved.headers, reference.headers);
+    }
+
+    #[test]
+    fn names_the_resolver_that_claims_a_page() {
+        let registry = MediaResolverRegistry::new();
+        let reference = |url: &str| MediaReference {
+            url: url.into(),
+            label: None,
+            headers: BTreeMap::new(),
+            format: None,
+        };
+
+        assert_eq!(
+            registry.resolver_for(&reference("https://odvidhide.com/embed/a")),
+            Some("vidhide")
+        );
+        assert_eq!(
+            registry.resolver_for(&reference("https://x.test/embed")),
+            None
+        );
+        assert_eq!(registry.resolver_for(&reference("nonsense")), None);
     }
 
     #[test]

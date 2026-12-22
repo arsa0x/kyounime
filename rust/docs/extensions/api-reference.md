@@ -87,6 +87,13 @@ If any episode has the wrong shape (for example a missing `id`), the whole
 sent by the player or image loader (typically `referer`). For manga each item
 is one page image, in reading order.
 
+`format?` (`"hls"`, `"dash"`, `"mp4"` or `"webm"`): set it when `url` already is
+the stream but its file extension does not say so, such as an HLS playlist
+served as `master.txt`. The app then plays the URL as is. Without it, a URL
+that does not end in `.m3u8`, `.mpd`, `.mp4`, `.m4v` or `.webm` is treated as an
+embed page and needs a resolver. Any other value (including `"unknown"` or
+different casing) makes the whole result an _invalid result_.
+
 ---
 
 ## 2. What you receive

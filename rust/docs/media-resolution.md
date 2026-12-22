@@ -16,7 +16,7 @@ not execute a full embed player.
 The media subsystem is organized around provider-specific implementations of
 the MediaResolver trait:
 
-- types.rs contains shared input, output, provider, format, and error types.
+- types.rs contains shared input, output, format, and error types.
 - resolver.rs defines MediaResolver and MediaResolverRegistry.
 - resolvers/ contains one implementation per embed provider.
 - mod.rs exposes the public media API.
@@ -28,8 +28,11 @@ future so it remains object-safe without requiring an additional async-trait
 dependency.
 
 Direct HLS, DASH, MP4, and WebM URLs bypass provider resolvers and are returned
-with their source metadata intact. Embed URLs are delegated to the first
-registered resolver whose supports method accepts the URL.
+with their source metadata intact. A URL is direct when its file extension says
+so, or when the extension set `format` on the MediaSource (needed for streams
+such as an HLS playlist served as `master.txt`); the hint wins over the file
+extension. Embed URLs are delegated to the first registered resolver whose
+supports method accepts the URL.
 
 ## Current implementation
 
@@ -43,8 +46,9 @@ The default registry currently registers Vidhide. Its resolver:
 - Resolves relative stream URLs against the final embed-page URL.
 - Returns playback Referer, Origin, and User-Agent headers.
 
-MEGA and ODCdn are currently recognized by URL classification only. They do
-not have resolver implementations yet.
+The app has no list of embed hosts of its own: which provider owns a page is
+decided only by the resolvers' `supports` methods. MEGA and ODCdn pages
+therefore have no resolver and fail with an `UnsupportedMedia` error.
 
 ## Request rules
 

@@ -23,7 +23,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
 use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
 use rust_lib_kyounime::extension::models::{
-    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page,
+    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page, StreamFormat,
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
@@ -750,11 +750,25 @@ fn show_sources(name: &str, took: Duration, sources: &[MediaSource], args: &RunA
             )
         };
 
-        println!("    • {label}: {}{headers}", clip(&source.url, 100));
+        let format = source
+            .format
+            .map(|format| format!("  format: {}", stream_format_name(format)))
+            .unwrap_or_default();
+
+        println!("    • {label}: {}{headers}{format}", clip(&source.url, 100));
     }
 
     if sources.len() > args.limit {
         println!("    … {} more", sources.len() - args.limit);
+    }
+}
+
+fn stream_format_name(format: StreamFormat) -> &'static str {
+    match format {
+        StreamFormat::Hls => "hls",
+        StreamFormat::Dash => "dash",
+        StreamFormat::Mp4 => "mp4",
+        StreamFormat::Webm => "webm",
     }
 }
 
@@ -1133,10 +1147,11 @@ async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
         url: args.url,
         label: None,
         headers,
+        format: None,
     };
 
-    let provider = provider_name(&reference);
     let registry = MediaResolverRegistry::default();
+    let provider = provider_name(&registry, &reference);
 
     let started = Instant::now();
     let outcome = registry.resolve(&reference).await;
@@ -1167,12 +1182,25 @@ async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
     Ok(outcome.is_ok())
 }
 
-/// Display name of the provider that handles `reference`.
-fn provider_name(reference: &MediaReference) -> String {
+/// Display name of what handles `reference`: "Direct", the resolver that
+/// claims the page, or "Unknown".
+fn provider_name(registry: &MediaResolverRegistry, reference: &MediaReference) -> String {
     match classify(reference) {
-        Ok(MediaSourceKind::Embed(provider)) => format!("{provider:?}"),
         Ok(MediaSourceKind::Direct(_)) => "Direct".to_string(),
-        Ok(MediaSourceKind::Unknown) | Err(_) => "Unknown".to_string(),
+        Ok(MediaSourceKind::Embed) => registry
+            .resolver_for(reference)
+            .map(capitalize)
+            .unwrap_or_else(|| "Unknown".to_string()),
+        Err(_) => "Unknown".to_string(),
+    }
+}
+
+fn capitalize(name: &str) -> String {
+    let mut chars = name.chars();
+
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
     }
 }
 
@@ -1300,18 +1328,26 @@ mod media_tests {
 
     #[test]
     fn names_providers() {
+        let registry = MediaResolverRegistry::default();
         let reference = |url: &str| MediaReference {
             url: url.into(),
             label: None,
             headers: BTreeMap::new(),
+            format: None,
         };
 
         assert_eq!(
-            provider_name(&reference("https://odvidhide.com/embed/a")),
+            provider_name(&registry, &reference("https://odvidhide.com/embed/a")),
             "Vidhide"
         );
-        assert_eq!(provider_name(&reference("https://x.test/v.mp4")), "Direct");
-        assert_eq!(provider_name(&reference("https://x.test/embed")), "Unknown");
-        assert_eq!(provider_name(&reference("nonsense")), "Unknown");
+        assert_eq!(
+            provider_name(&registry, &reference("https://x.test/v.mp4")),
+            "Direct"
+        );
+        assert_eq!(
+            provider_name(&registry, &reference("https://x.test/embed")),
+            "Unknown"
+        );
+        assert_eq!(provider_name(&registry, &reference("nonsense")), "Unknown");
     }
 }

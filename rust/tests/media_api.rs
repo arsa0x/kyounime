@@ -10,6 +10,7 @@ fn source(url: &str) -> MediaSource {
         url: url.into(),
         label: Some("720p".into()),
         headers: HashMap::from([("referer".into(), "https://site.test/ep".into())]),
+        format: None,
     }
 }
 
@@ -28,6 +29,23 @@ async fn direct_urls_resolve_unchanged_without_initialization() {
         .await
         .unwrap();
     assert_eq!(mp4.format, MediaFormat::Mp4);
+}
+
+#[tokio::test]
+async fn a_format_hint_makes_an_extensionless_url_playable_as_is() {
+    let hinted = MediaSource {
+        format: Some(MediaFormat::Hls),
+        ..source("https://cdn.test/hls/abc/master.txt")
+    };
+
+    let media = resolve_media(hinted).await.unwrap();
+
+    assert_eq!(media.url, "https://cdn.test/hls/abc/master.txt");
+    assert_eq!(media.format, MediaFormat::Hls);
+    assert_eq!(media.headers["referer"], "https://site.test/ep");
+
+    let unhinted = resolve_media(source("https://cdn.test/hls/abc/master.txt")).await;
+    assert_eq!(unhinted.unwrap_err().kind, ErrorKind::UnsupportedMedia);
 }
 
 #[tokio::test]

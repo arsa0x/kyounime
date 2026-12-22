@@ -156,6 +156,9 @@ impl From<models::MediaSource> for MediaSource {
             url: source.url,
             label: source.label,
             headers: source.headers.into_iter().collect(),
+            format: source
+                .format
+                .map(|format| MediaFormat::from(crate::media::MediaFormat::from(format))),
         }
     }
 }
@@ -166,6 +169,19 @@ impl From<MediaSource> for crate::media::MediaReference {
             url: source.url,
             label: source.label,
             headers: source.headers.into_iter().collect(),
+            format: source.format.map(crate::media::MediaFormat::from),
+        }
+    }
+}
+
+impl From<MediaFormat> for crate::media::MediaFormat {
+    fn from(format: MediaFormat) -> Self {
+        match format {
+            MediaFormat::Hls => Self::Hls,
+            MediaFormat::Dash => Self::Dash,
+            MediaFormat::Mp4 => Self::Mp4,
+            MediaFormat::Webm => Self::Webm,
+            MediaFormat::Unknown => Self::Unknown,
         }
     }
 }
@@ -409,8 +425,21 @@ mod tests {
             url: "https://cdn.example/page.jpg".into(),
             label: Some("Page 1".into()),
             headers: BTreeMap::from([("referer".into(), "https://example.com".into())]),
+            format: None,
         });
         assert_eq!(media.label.as_deref(), Some("Page 1"));
+        assert_eq!(media.format, None);
+
+        let stream = MediaSource::from(models::MediaSource {
+            url: "https://cdn.example/hls/abc/master.txt".into(),
+            label: None,
+            headers: BTreeMap::new(),
+            format: Some(models::StreamFormat::Hls),
+        });
+        assert_eq!(stream.format, Some(MediaFormat::Hls));
+
+        let reference = crate::media::MediaReference::from(stream);
+        assert_eq!(reference.format, Some(crate::media::MediaFormat::Hls));
         assert_eq!(
             media.headers,
             HashMap::from([("referer".into(), "https://example.com".into())])

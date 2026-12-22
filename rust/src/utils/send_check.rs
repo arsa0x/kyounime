@@ -37,6 +37,7 @@ fn api_futures_are_send(sink: StreamSink<SourceSearchResult>) {
         url: String::new(),
         label: None,
         headers: Default::default(),
+        format: None,
     }));
     is_send(fetch_catalog(None));
     is_send(install_catalog_extension(None, String::new()));

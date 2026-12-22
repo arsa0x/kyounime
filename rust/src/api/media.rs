@@ -1,7 +1,8 @@
 //! Turn a `MediaSource` from an extension into something the player can open.
 //!
 //! Extensions return either a direct stream or an embed page. Direct HLS,
-//! DASH, MP4 and WebM URLs come back unchanged; embed pages of supported
+//! DASH, MP4 and WebM URLs (recognized by file extension, or by the `format`
+//! the extension sets) come back unchanged; embed pages of supported
 //! providers are fetched and unpacked in Rust. See `docs/media-resolution.md`.
 
 use super::types::*;

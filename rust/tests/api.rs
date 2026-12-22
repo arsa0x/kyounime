@@ -384,11 +384,13 @@ async fn results_arrive_in_dart_shaped_types() {
                 url: "https://cdn/42/e1".into(),
                 label: Some("720p".into()),
                 headers: HashMap::from([("referer".to_string(), "https://x".to_string())]),
+                format: None,
             },
             MediaSource {
                 url: "https://cdn/b".into(),
                 label: None,
-                headers: HashMap::new()
+                headers: HashMap::new(),
+                format: None,
             },
         ]
     );
