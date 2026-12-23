@@ -13,9 +13,11 @@ import 'types.dart';
 ///
 /// Call it when the user picks a source, right before playback, and pass the
 /// returned `headers` to the player: the URL is often signed and short lived.
-/// Does not require `init_extensions`. Failures have kind `UnsupportedMedia`
-/// (no resolver for this provider, or not an http(s) URL) or `MediaResolve`
-/// (network error, or no stream found in the page). One failing source never
-/// affects the others: resolve them independently.
+/// Direct URLs and built-in resolvers work without `init_extensions`; resolver
+/// packages are only consulted once it has run. Failures have kind
+/// `UnsupportedMedia` (no resolver for this provider, or not an http(s) URL)
+/// or `MediaResolve` (network error, no stream found in the page, or the
+/// resolver packages failed). One failing source never affects the others:
+/// resolve them independently.
 Future<ResolvedMedia> resolveMedia({required MediaSource source}) =>
     RustLib.instance.api.crateApiMediaResolveMedia(source: source);

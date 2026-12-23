@@ -1691,6 +1691,7 @@ impl SseDecode for crate::api::types::CapabilityKind {
             6 => crate::api::types::CapabilityKind::Upcoming,
             7 => crate::api::types::CapabilityKind::Details,
             8 => crate::api::types::CapabilityKind::Media,
+            9 => crate::api::types::CapabilityKind::Resolve,
             _ => unreachable!("Invalid variant for CapabilityKind: {}", inner),
         };
     }
@@ -2171,10 +2172,12 @@ impl SseDecode for crate::api::types::MediaSource {
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_label = <Option<String>>::sse_decode(deserializer);
         let mut var_headers = <std::collections::HashMap<String, String>>::sse_decode(deserializer);
+        let mut var_format = <Option<crate::api::types::MediaFormat>>::sse_decode(deserializer);
         return crate::api::types::MediaSource {
             url: var_url,
             label: var_label,
             headers: var_headers,
+            format: var_format,
         };
     }
 }
@@ -2243,6 +2246,17 @@ impl SseDecode for Option<f64> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<f64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::types::MediaFormat> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::types::MediaFormat>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -2509,6 +2523,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::CapabilityKind {
             Self::Upcoming => 6.into_dart(),
             Self::Details => 7.into_dart(),
             Self::Media => 8.into_dart(),
+            Self::Resolve => 9.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2892,6 +2907,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::MediaSource {
             self.url.into_into_dart().into_dart(),
             self.label.into_into_dart().into_dart(),
             self.headers.into_into_dart().into_dart(),
+            self.format.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3049,6 +3065,7 @@ impl SseEncode for crate::api::types::CapabilityKind {
                 crate::api::types::CapabilityKind::Upcoming => 6,
                 crate::api::types::CapabilityKind::Details => 7,
                 crate::api::types::CapabilityKind::Media => 8,
+                crate::api::types::CapabilityKind::Resolve => 9,
                 _ => {
                     unimplemented!("");
                 }
@@ -3418,6 +3435,7 @@ impl SseEncode for crate::api::types::MediaSource {
         <String>::sse_encode(self.url, serializer);
         <Option<String>>::sse_encode(self.label, serializer);
         <std::collections::HashMap<String, String>>::sse_encode(self.headers, serializer);
+        <Option<crate::api::types::MediaFormat>>::sse_encode(self.format, serializer);
     }
 }
 
@@ -3477,6 +3495,16 @@ impl SseEncode for Option<f64> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <f64>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::types::MediaFormat> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::types::MediaFormat>::sse_encode(value, serializer);
         }
     }
 }
