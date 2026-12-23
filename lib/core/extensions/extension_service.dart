@@ -660,14 +660,19 @@ class ExtensionService {
     );
   }
 
-  /// Turns an extension's [source] into a stream the player can open.
+  /// Turns a [source] from extension [extensionId] into a stream the player
+  /// can open.
   ///
-  /// Direct streams come back unchanged; embed pages of supported providers
-  /// are resolved in Rust. Does not need the extension manager, but is kept
-  /// behind the same initialization check as the rest of the service.
-  Future<types.ResolvedMedia> resolveMedia(types.MediaSource source) {
+  /// Direct streams come back unchanged; embed pages are resolved by that
+  /// extension, with the built-in Rust resolvers as a fallback.
+  Future<types.ResolvedMedia> resolveMedia({
+    required String extensionId,
+    required types.MediaSource source,
+  }) {
     _requireInitialized();
-    return _guard(() => rust_media.resolveMedia(source: source));
+    return _guard(
+      () => rust_media.resolveMedia(extensionId: extensionId, source: source),
+    );
   }
 
   Stream<types.SourceSearchResult> searchAllExtensions({
