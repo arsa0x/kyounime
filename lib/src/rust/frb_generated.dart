@@ -223,6 +223,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<ResolvedMedia> crateApiMediaResolveMedia({
+    required String extensionId,
     required MediaSource source,
   });
 
@@ -1318,12 +1319,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<ResolvedMedia> crateApiMediaResolveMedia({
+    required String extensionId,
     required MediaSource source,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(extensionId, serializer);
           sse_encode_box_autoadd_media_source(source, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -1337,14 +1340,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_extension_error,
         ),
         constMeta: kCrateApiMediaResolveMediaConstMeta,
-        argValues: [source],
+        argValues: [extensionId, source],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiMediaResolveMediaConstMeta =>
-      const TaskConstMeta(debugName: "resolve_media", argNames: ["source"]);
+  TaskConstMeta get kCrateApiMediaResolveMediaConstMeta => const TaskConstMeta(
+    debugName: "resolve_media",
+    argNames: ["extensionId", "source"],
+  );
 
   @override
   int crateApiExtensionsRunningExtensionCount() {
