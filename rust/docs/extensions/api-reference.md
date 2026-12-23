@@ -94,6 +94,18 @@ that does not end in `.m3u8`, `.mpd`, `.mp4`, `.m4v` or `.webm` is treated as an
 embed page and needs a resolver. Any other value (including `"unknown"` or
 different casing) makes the whole result an _invalid result_.
 
+### `resolve` (resolver packages)
+
+A resolver package (see [Manifest reference](manifest.md#resolver-packages))
+exports `resolve(source)`: `source` is the embed page as a `MediaSource`, with
+only the headers an embed page needs (`referer`, `origin`, `user-agent`,
+`accept-language`). Return the stream as a `MediaSource` (set `format` when the
+URL has no recognizable extension), or `null` to decline a page you do not
+understand. Throw to report that a page is yours but could not be resolved. The
+result is validated: an http(s) URL of at most 8 KiB, at most 16 headers of at
+most 4 KiB each, and none of the connection-level headers (`host`,
+`content-length`, ...).
+
 ---
 
 ## 2. What you receive
@@ -104,8 +116,9 @@ different casing) makes the whole result an _invalid result_.
 | search                                | `{ query: string, page: number }`          |
 | genres                                | `{ content_kind: ContentKind }`              |
 | genre_search                          | `{ genre_id: string, content_kind: ContentKind, page: number }` |
-| details                               | `{ id: string }` (a `MediaSummary.id`)     |
-| sources                               | `{ media_id: string, episode_id: string }` |
+| details                               | `{ id: string }` (a `ContentSummary.id`)   |
+| media                                 | `{ content_id: string, episode_id: string }` |
+| resolve                               | `{ url: string, label?: string, headers: Record<string, string> }` (a `MediaSource`) |
 
 ---
 

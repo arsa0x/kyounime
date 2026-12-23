@@ -675,6 +675,48 @@ impl ExtensionManager {
 }
 
 impl ExtensionManager {
+    /// Enabled extensions whose `resolve_hosts` claim `host`, most specific
+    /// claim first (ties broken by id, so the order is stable).
+    ///
+    /// Reads manifests only: no extension is started to answer this.
+    pub fn resolver_candidates(&self, host: &str) -> Vec<String> {
+        let state = lock(&self.inner.state);
+        let mut found: Vec<(usize, String)> = state
+            .registry
+            .values()
+            .filter(|manifest| !state.disabled.contains(&manifest.id))
+            .filter(|manifest| manifest.capabilities.contains(&Capability::Resolve))
+            .filter_map(|manifest| {
+                manifest
+                    .claims_host(host)
+                    .map(|specificity| (specificity, manifest.id.clone()))
+            })
+            .collect();
+
+        found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        found.into_iter().map(|(_, id)| id).collect()
+    }
+
+    /// Ask a resolver package to turn an embed page into a stream.
+    ///
+    /// `source` carries the page URL, its label and the few request headers
+    /// the caller decided to share. `Ok(None)` means the package declined: the
+    /// page is not one it understands.
+    pub async fn resolve(&self, id: &str, source: &MediaSource) -> Result<Option<MediaSource>> {
+        self.call(
+            id,
+            Capability::Resolve,
+            json!({
+                "url": source.url,
+                "label": source.label,
+                "headers": source.headers,
+            }),
+        )
+        .await
+    }
+}
+
+impl ExtensionManager {
     /// Search every installed source that can search (optionally only anime
     /// or only manga) and report each answer as soon as it arrives, in
     /// completion order.
@@ -866,7 +908,6 @@ fn commit(root: &Path, id: &str, mut staged: Staged) -> Result<()> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod enabled_tests {
     use super::*;
@@ -902,7 +943,9 @@ mod enabled_tests {
     #[test]
     fn cannot_change_enabled_state_for_an_unknown_extension() {
         let (manager, root) = manager_with_extension();
-        assert!(matches!(manager.set_enabled("missing", false), Err(Error::NotFound(id)) if id == "missing"));
+        assert!(
+            matches!(manager.set_enabled("missing", false), Err(Error::NotFound(id)) if id == "missing")
+        );
         let _ = fs::remove_dir_all(root);
     }
 

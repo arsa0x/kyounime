@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use rquickjs::{AsyncContext, AsyncRuntime, Ctx, JsLifetime, Promise, Value};
 
 use crate::extension;
+use crate::extension::image_headers::host_matches;
 use crate::extension::{
     Result,
     api::{
@@ -23,6 +24,9 @@ pub struct RuntimeConfig {
     /// Origins `new Http(...)` may target, normalized as `scheme://host[:port]`
     /// (see [`crate::manifest::normalize_origin`]). Empty means no network.
     pub allowed_origins: Vec<String>,
+    /// Host patterns (`host` or `*.domain`, lower case) whose `https` origins
+    /// `new Http(...)` may also target. These are the hosts a resolver claims.
+    pub resolve_hosts: Vec<String>,
 }
 
 impl Default for RuntimeConfig {
@@ -31,6 +35,7 @@ impl Default for RuntimeConfig {
             memory_limit: 64 * 1024 * 1024,
             max_stack_size: 256 * 1024,
             allowed_origins: Vec::new(),
+            resolve_hosts: Vec::new(),
         }
     }
 }
@@ -40,17 +45,40 @@ impl Default for RuntimeConfig {
 #[derive(JsLifetime)]
 struct HostPolicy {
     allowed_origins: Vec<String>,
+    resolve_hosts: Vec<String>,
+}
+
+impl HostPolicy {
+    fn allows(&self, origin: &str) -> bool {
+        self.allowed_origins.iter().any(|allowed| allowed == origin)
+            || self.claimed_by_resolver(origin)
+    }
+
+    /// An `https` origin on the default port whose host matches a claimed
+    /// pattern. Plain http and explicit ports stay opt-in through
+    /// `allowed_origins`.
+    fn claimed_by_resolver(&self, origin: &str) -> bool {
+        let Ok(url) = url::Url::parse(origin) else {
+            return false;
+        };
+
+        url.scheme() == "https"
+            && url.port().is_none()
+            && url.host_str().is_some_and(|host| {
+                let host = host.to_ascii_lowercase();
+
+                self.resolve_hosts
+                    .iter()
+                    .any(|pattern| host_matches(pattern, &host))
+            })
+    }
 }
 
 /// Whether `origin` (as produced by `Url::origin().ascii_serialization()`) is
 /// allowed. Fails closed: a context without a policy allows nothing.
 pub(crate) fn origin_allowed(ctx: &Ctx<'_>, origin: &str) -> bool {
-    ctx.userdata::<HostPolicy>().is_some_and(|policy| {
-        policy
-            .allowed_origins
-            .iter()
-            .any(|allowed| allowed == origin)
-    })
+    ctx.userdata::<HostPolicy>()
+        .is_some_and(|policy| policy.allows(origin))
 }
 
 /// Interrupts a script that runs past its deadline.
@@ -115,11 +143,15 @@ impl JavascriptRuntime {
 
         let context = AsyncContext::full(&runtime).await?;
         let allowed_origins = config.allowed_origins;
+        let resolve_hosts = config.resolve_hosts;
 
         context
             .async_with(async |ctx| -> Result<()> {
-                ctx.store_userdata(HostPolicy { allowed_origins })
-                    .map_err(|_| rquickjs::Error::Unknown)?;
+                ctx.store_userdata(HostPolicy {
+                    allowed_origins,
+                    resolve_hosts,
+                })
+                .map_err(|_| rquickjs::Error::Unknown)?;
 
                 let globals = ctx.globals();
 
@@ -232,6 +264,38 @@ mod tests {
                     new Http("https://example.com:443/some/path");
                     for (const url of ["https://evil.test", "http://example.com",
                                        "https://example.com:8443", "https://sub.example.com"]) {
+                        let blocked = false;
+                        try { new Http(url); } catch (e) {
+                            blocked = String(e.message).includes("allowed_origins");
+                        }
+                        if (!blocked) throw new Error("should be blocked: " + url);
+                    }
+                })()"#,
+            )
+            .await
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn claimed_resolver_hosts_allow_https_origins_only() {
+        let config = RuntimeConfig {
+            allowed_origins: vec!["https://api.example.com".into()],
+            resolve_hosts: vec!["odvidhide.com".into(), "*.player.test".into()],
+            ..RuntimeConfig::default()
+        };
+        let runtime = JavascriptRuntime::with_config(config).await.unwrap();
+
+        runtime
+            .run_script(
+                r#"(async () => {
+                    new Http("https://api.example.com");
+                    new Http("https://odvidhide.com");
+                    new Http("https://odvidhide.com/embed/abc");
+                    new Http("https://s1.player.test");
+                    new Http("https://a.b.player.test");
+                    for (const url of ["http://odvidhide.com", "https://odvidhide.com:8443",
+                                       "https://notodvidhide.com", "https://odvidhide.com.evil.test",
+                                       "https://player.test", "https://evil.test"]) {
                         let blocked = false;
                         try { new Http(url); } catch (e) {
                             blocked = String(e.message).includes("allowed_origins");

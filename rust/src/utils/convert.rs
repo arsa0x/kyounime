@@ -40,6 +40,7 @@ impl From<CapabilityKind> for Capability {
             CapabilityKind::GenreSearch => Capability::GenreSearch,
             CapabilityKind::Details => Capability::Details,
             CapabilityKind::Media => Capability::Media,
+            CapabilityKind::Resolve => Capability::Resolve,
         }
     }
 }
@@ -56,6 +57,7 @@ impl From<Capability> for CapabilityKind {
             Capability::GenreSearch => CapabilityKind::GenreSearch,
             Capability::Details => CapabilityKind::Details,
             Capability::Media => CapabilityKind::Media,
+            Capability::Resolve => CapabilityKind::Resolve,
         }
     }
 }
@@ -345,6 +347,7 @@ mod tests {
             (CapabilityKind::Search, Capability::Search),
             (CapabilityKind::Details, Capability::Details),
             (CapabilityKind::Media, Capability::Media),
+            (CapabilityKind::Resolve, Capability::Resolve),
         ] {
             assert_eq!(Capability::from(kind), capability);
             assert_eq!(CapabilityKind::from(capability), kind);

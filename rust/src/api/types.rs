@@ -35,6 +35,8 @@ pub enum CapabilityKind {
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
+    /// Turning an embed page of a claimed provider into a playable stream.
+    Resolve,
 }
 
 /// Public metadata for an installed extension. Internal manifest rules stay in Rust.

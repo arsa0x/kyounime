@@ -33,6 +33,7 @@ ignored. The file may be at most 64 KiB.
 | `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                                                                |
 | `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.                                                 |
 | `image_headers`   | no       | Image request headers grouped by exact host or `*.domain` subdomain wildcard. Default: no custom headers.                                                    |
+| `resolve_hosts`   | with `resolve` | Up to 16 hosts (`player.example.com`) or subdomain wildcards (`*.example.com`) whose embed pages the `resolve` capability handles. Required with `resolve`, not allowed without it. See [Resolver packages](#resolver-packages). |
 
 ## Capabilities
 
@@ -47,12 +48,54 @@ ignored. The file may be at most 64 KiB.
 | `genre_search` | `genre_search` | `{ genre_id, content_kind, page }` | `Page<ContentSummary>`                                          |
 | `details`  | `details`  | `{ id }`                     | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`    | `{ content_id, episode_id }` | `MediaSource[]` (page images for manga)                         |
+| `resolve`  | `resolve`  | `MediaSource` (`{ url, label?, headers }`) | `MediaSource` (the stream), or `null` to decline         |
 
 The app hides UI for capabilities an extension does not declare, so declare
 exactly what you implement. Genre support is optional: a source may omit both
 `genres` and `genre_search`; the app should offer genre browsing only when
 both are declared. These capabilities are independent from keyword `search`.
 Full types: [API reference](api-reference.md).
+
+## Resolver packages
+
+An embed page (a provider's player page) is not a stream: something has to
+read it and find the stream. That something is a **resolver package**, an
+extension that declares the `resolve` capability and the hosts it handles:
+
+```json
+{
+  "id": "resolver-vidhide",
+  "name": "Vidhide resolver",
+  "version": "1.0.0",
+  "api_version": 1,
+  "content_types": ["anime"],
+  "capabilities": ["resolve"],
+  "resolve_hosts": ["odvidhide.com", "*.odvidhide.com"]
+}
+```
+
+- Source extensions return embed pages from `media()` as usual. When the user
+  picks one, the app finds the packages whose `resolve_hosts` match the page's
+  host, from the most specific claim to the least (an exact host beats a
+  wildcard, a longer wildcard beats a shorter one), and calls their `resolve`.
+- `resolve` returns the stream as a `MediaSource` (set `format` when the URL
+  does not say what it is), or `null` when the page is not one it understands,
+  and the next package is asked. A thrown error counts as a failure and also
+  moves on; if nothing resolves the page, the user sees what each package
+  reported.
+- A resolver package is not a source: it has no listing, search or details, and
+  the app does not list it among sources.
+- `new Http(...)` may reach `https` origins on the claimed hosts without listing
+  them in `allowed_origins`, because providers rotate subdomains. Other hosts,
+  `http`, and explicit ports still need `allowed_origins`.
+- The package receives only the headers an embed page needs (`referer`,
+  `origin`, `user-agent`, `accept-language`); the source's cookies and tokens
+  are never shared.
+- What a package returns is validated: an http(s) URL, at most 16 headers, and
+  none of the connection-level headers (`host`, `content-length`, ...).
+
+Wildcards need a dot (`*.com` is rejected), but they cannot know about public
+suffixes such as `co.id`: claim only domains the provider owns.
 
 ## Origins
 

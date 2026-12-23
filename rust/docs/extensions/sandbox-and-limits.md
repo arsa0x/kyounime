@@ -14,8 +14,9 @@ resource is bounded. This page lists the guarantees and the numbers.
 ## What it cannot do
 
 - Touch files, other extensions, the app's storage or the device.
-- Contact a host that is not in `allowed_origins`. This is enforced in the
-  core when `new Http()` is constructed, so it cannot be bypassed from script.
+- Contact a host that is not in `allowed_origins` (or, for a resolver package,
+  an `https` host claimed in `resolve_hosts`). This is enforced in the core when
+  `new Http()` is constructed, so it cannot be bypassed from script.
 - Follow redirects automatically, use cookies or run a browser engine
   (JavaScript-rendered pages arrive as raw HTML).
 - Schedule work (`setTimeout`), import packages or use `console`.

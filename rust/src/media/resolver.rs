@@ -4,13 +4,29 @@ use std::{future::Future, pin::Pin};
 
 use reqwest::Url;
 
+use crate::extension::models::MediaSource;
+
 use super::{
+    external::{self, ExtensionResolvers},
     net,
     resolvers::VidhideResolver,
     types::{
         MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia, classify, parse_http_url,
     },
 };
+
+/// Longest failure message kept per resolver package in an error.
+const MAX_FAILURE_CHARS: usize = 300;
+
+fn clip(text: &str, limit: usize) -> String {
+    if text.chars().count() <= limit {
+        return text.to_owned();
+    }
+
+    let mut clipped: String = text.chars().take(limit).collect();
+    clipped.push('…');
+    clipped
+}
 
 /// A provider-specific implementation that turns an embed page into playable media.
 pub trait MediaResolver: Send + Sync {
@@ -62,10 +78,26 @@ impl MediaResolverRegistry {
     }
 
     /// Resolves direct media URLs immediately, otherwise delegates to the
-    /// first provider resolver that claims the URL.
+    /// first built-in resolver that claims the URL.
     pub async fn resolve(
         &self,
         reference: &MediaReference,
+    ) -> Result<ResolvedMedia, MediaResolveError> {
+        self.resolve_with(reference, None).await
+    }
+
+    /// Like [`resolve`](Self::resolve), but embed pages are offered first to
+    /// the resolver packages installed as extensions.
+    ///
+    /// Packages that claim the page's host are tried from the most specific
+    /// claim to the least. One that declines (returns `null`) or fails is
+    /// skipped; the first usable stream wins. The built-in resolvers come
+    /// last, so a package can replace one. If nothing resolves the page, the
+    /// error says what the packages reported.
+    pub async fn resolve_with(
+        &self,
+        reference: &MediaReference,
+        packages: Option<&dyn ExtensionResolvers>,
     ) -> Result<ResolvedMedia, MediaResolveError> {
         let url = parse_http_url(&reference.url)?;
 
@@ -78,21 +110,54 @@ impl MediaResolverRegistry {
             });
         }
 
+        // The source's headers belong to the source site. Resolvers only see
+        // the few that an embed page legitimately needs.
+        let embed_reference = MediaReference {
+            url: reference.url.clone(),
+            label: reference.label.clone(),
+            headers: net::forwardable_headers(&reference.headers),
+            format: reference.format,
+        };
+
+        let mut failures = Vec::new();
+
+        if let (Some(packages), Some(host)) = (packages, url.host_str()) {
+            for id in packages.candidates(host) {
+                let request = MediaSource {
+                    url: embed_reference.url.clone(),
+                    label: embed_reference.label.clone(),
+                    headers: embed_reference.headers.clone(),
+                    format: None,
+                };
+
+                match packages.resolve(&id, request).await {
+                    Ok(Some(stream)) => match external::into_resolved(stream) {
+                        Ok(media) => return Ok(media),
+                        Err(reason) => failures.push(format!("{id}: {reason}")),
+                    },
+                    Ok(None) => {}
+                    Err(error) => failures.push(format!("{id}: {error}")),
+                }
+            }
+        }
+
         if let Some(resolver) = self
             .resolvers
             .iter()
             .find(|resolver| resolver.supports(&url))
         {
-            // The source's headers belong to the source site. Resolvers only
-            // see the few that an embed page legitimately needs.
-            let embed_reference = MediaReference {
-                url: reference.url.clone(),
-                label: reference.label.clone(),
-                headers: net::forwardable_headers(&reference.headers),
-                format: reference.format,
-            };
-
             return resolver.resolve(&embed_reference).await;
+        }
+
+        if !failures.is_empty() {
+            return Err(MediaResolveError::Request(format!(
+                "resolver packages failed: {}",
+                failures
+                    .iter()
+                    .map(|failure| clip(failure, MAX_FAILURE_CHARS))
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            )));
         }
 
         if let Some(reason) = &self.unavailable {
@@ -141,6 +206,92 @@ mod tests {
 
     use super::*;
     use crate::media::MediaFormat;
+
+    /// What a fake resolver package does when asked.
+    #[derive(Clone)]
+    enum Behavior {
+        Stream(MediaSource),
+        Decline,
+        Fail(&'static str),
+    }
+
+    /// Fake resolver packages, tried in the order given. Records every
+    /// request so tests can see who was asked, and with what.
+    struct FakePackages {
+        packages: Vec<(&'static str, Behavior)>,
+        asked: Arc<Mutex<Vec<(String, MediaSource)>>>,
+    }
+
+    impl FakePackages {
+        fn new(packages: Vec<(&'static str, Behavior)>) -> Self {
+            Self {
+                packages,
+                asked: Arc::new(Mutex::new(Vec::new())),
+            }
+        }
+
+        fn asked_ids(&self) -> Vec<String> {
+            self.asked
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|(id, _)| id.clone())
+                .collect()
+        }
+    }
+
+    impl ExtensionResolvers for FakePackages {
+        fn candidates(&self, _host: &str) -> Vec<String> {
+            self.packages.iter().map(|(id, _)| id.to_string()).collect()
+        }
+
+        fn resolve<'a>(
+            &'a self,
+            id: &'a str,
+            source: MediaSource,
+        ) -> Pin<Box<dyn Future<Output = crate::extension::Result<Option<MediaSource>>> + Send + 'a>>
+        {
+            self.asked.lock().unwrap().push((id.to_string(), source));
+
+            let behavior = self
+                .packages
+                .iter()
+                .find(|(candidate, _)| *candidate == id)
+                .map(|(_, behavior)| behavior.clone())
+                .unwrap();
+
+            Box::pin(async move {
+                match behavior {
+                    Behavior::Stream(stream) => Ok(Some(stream)),
+                    Behavior::Decline => Ok(None),
+                    Behavior::Fail(message) => {
+                        Err(crate::extension::error::Error::Script(message.into()))
+                    }
+                }
+            })
+        }
+    }
+
+    fn stream(url: &str) -> Behavior {
+        Behavior::Stream(MediaSource {
+            url: url.into(),
+            label: None,
+            headers: BTreeMap::new(),
+            format: None,
+        })
+    }
+
+    fn embed(url: &str) -> MediaReference {
+        MediaReference {
+            url: url.into(),
+            label: Some("Server 1".into()),
+            headers: BTreeMap::from([
+                ("Referer".into(), "https://source.example/ep".into()),
+                ("Cookie".into(), "session=secret".into()),
+            ]),
+            format: None,
+        }
+    }
 
     /// Claims `https://embed.example/...` and records the headers it receives.
     struct RecordingResolver {
@@ -304,6 +455,183 @@ mod tests {
             None
         );
         assert_eq!(registry.resolver_for(&reference("nonsense")), None);
+    }
+
+    #[tokio::test]
+    async fn a_resolver_package_turns_an_embed_page_into_a_stream() {
+        let packages = FakePackages::new(vec![(
+            "vidhide-resolver",
+            stream("https://cdn.example/v.m3u8"),
+        )]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        let media = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .await
+            .unwrap();
+
+        assert_eq!(media.url, "https://cdn.example/v.m3u8");
+        assert_eq!(media.format, MediaFormat::Hls);
+    }
+
+    #[tokio::test]
+    async fn packages_only_receive_embed_relevant_headers_and_no_format() {
+        let packages = FakePackages::new(vec![("a", stream("https://cdn.example/v.m3u8"))]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .await
+            .unwrap();
+
+        let asked = packages.asked.lock().unwrap();
+        let (_, request) = &asked[0];
+
+        assert_eq!(request.url, "https://embed.example/e/1");
+        assert_eq!(request.label.as_deref(), Some("Server 1"));
+        assert_eq!(request.format, None);
+        assert_eq!(
+            request.headers,
+            BTreeMap::from([("referer".into(), "https://source.example/ep".into())])
+        );
+    }
+
+    #[tokio::test]
+    async fn the_first_package_that_resolves_wins_and_later_ones_are_not_asked() {
+        let packages = FakePackages::new(vec![
+            ("specific", stream("https://cdn.example/specific.m3u8")),
+            ("general", stream("https://cdn.example/general.m3u8")),
+        ]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        let media = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .await
+            .unwrap();
+
+        assert_eq!(media.url, "https://cdn.example/specific.m3u8");
+        assert_eq!(packages.asked_ids(), ["specific"]);
+    }
+
+    #[tokio::test]
+    async fn a_package_that_declines_or_fails_is_skipped() {
+        let packages = FakePackages::new(vec![
+            ("declines", Behavior::Decline),
+            ("breaks", Behavior::Fail("boom")),
+            ("works", stream("https://cdn.example/v.mp4")),
+        ]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        let media = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .await
+            .unwrap();
+
+        assert_eq!(media.url, "https://cdn.example/v.mp4");
+        assert_eq!(packages.asked_ids(), ["declines", "breaks", "works"]);
+    }
+
+    #[tokio::test]
+    async fn when_every_package_declines_the_provider_is_unsupported() {
+        let packages = FakePackages::new(vec![("a", Behavior::Decline), ("b", Behavior::Decline)]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        assert_eq!(
+            registry
+                .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+                .await,
+            Err(MediaResolveError::UnsupportedProvider(
+                "https://embed.example/e/1".into()
+            ))
+        );
+    }
+
+    #[tokio::test]
+    async fn failures_are_reported_per_package() {
+        let packages = FakePackages::new(vec![
+            ("breaks", Behavior::Fail("boom")),
+            ("lies", stream("file:///etc/passwd")),
+            ("declines", Behavior::Decline),
+        ]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        let error = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .await
+            .unwrap_err();
+
+        let MediaResolveError::Request(message) = error else {
+            panic!("expected a request error, got {error:?}");
+        };
+
+        assert!(
+            message.starts_with("resolver packages failed: "),
+            "{message}"
+        );
+        assert!(message.contains("breaks: "), "{message}");
+        assert!(message.contains("boom"), "{message}");
+        assert!(message.contains("lies: "), "{message}");
+        assert!(!message.contains("declines"), "{message}");
+    }
+
+    #[tokio::test]
+    async fn a_package_result_is_validated_before_it_reaches_the_player() {
+        let forbidden = Behavior::Stream(MediaSource {
+            url: "https://cdn.example/v.m3u8".into(),
+            label: None,
+            headers: BTreeMap::from([("host".into(), "evil.test".into())]),
+            format: None,
+        });
+        let packages = FakePackages::new(vec![("sneaky", forbidden)]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        assert!(matches!(
+            registry
+                .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+                .await,
+            Err(MediaResolveError::Request(message)) if message.contains("sneaky")
+        ));
+    }
+
+    #[tokio::test]
+    async fn built_in_resolvers_come_after_the_packages() {
+        let seen = Arc::new(Mutex::new(None));
+        let registry = MediaResolverRegistry::with_resolvers(vec![Box::new(RecordingResolver {
+            seen: Arc::clone(&seen),
+        })]);
+
+        // A package that declines leaves the page to the built-in resolver.
+        let declining = FakePackages::new(vec![("a", Behavior::Decline)]);
+        let media = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&declining))
+            .await
+            .unwrap();
+        assert_eq!(media.url, "https://cdn.example/video.m3u8");
+        assert!(seen.lock().unwrap().is_some());
+
+        // A package that resolves replaces it.
+        *seen.lock().unwrap() = None;
+        let resolving = FakePackages::new(vec![("a", stream("https://cdn.example/other.m3u8"))]);
+        let media = registry
+            .resolve_with(&embed("https://embed.example/e/1"), Some(&resolving))
+            .await
+            .unwrap();
+        assert_eq!(media.url, "https://cdn.example/other.m3u8");
+        assert!(seen.lock().unwrap().is_none());
+    }
+
+    #[tokio::test]
+    async fn direct_media_never_asks_the_packages() {
+        let packages = FakePackages::new(vec![("a", Behavior::Fail("must not run"))]);
+        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+
+        let media = registry
+            .resolve_with(&embed("https://cdn.example/video.mp4"), Some(&packages))
+            .await
+            .unwrap();
+
+        assert_eq!(media.format, MediaFormat::Mp4);
+        assert!(packages.asked_ids().is_empty());
     }
 
     #[test]

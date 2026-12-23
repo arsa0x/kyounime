@@ -349,6 +349,7 @@ async fn setup(source: &Source) -> Result<JavascriptRuntime> {
 
     let js = JavascriptRuntime::with_config(RuntimeConfig {
         allowed_origins: manifest.origins()?,
+        resolve_hosts: manifest.resolve_host_patterns()?,
         ..RuntimeConfig::default()
     })
     .await

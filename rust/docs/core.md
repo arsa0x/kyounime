@@ -122,6 +122,7 @@ let page = manager.ongoing("otakudesu", 1).await?;
 | `rescan()`                                                        | Re-read the folder (for hand-copied or edited extensions). |
 | `install(bytes)` / `uninstall(id)`                                | Add, update or remove.                                     |
 | `ongoing`, `trending`, `search`, `genres`, `genre_search`, `details`, `media` | Typed calls. |
+| `resolver_candidates(host)`, `resolve(id, source)`                | Resolver packages: who claims a host (manifests only), and asking one to resolve an embed page. |
 | `call`, `call_json`                                               | Generic call for any capability.                           |
 | `search_all(query, page, media_type, options, callback)`          | Fan out a search to many sources.                          |
 | `live_count`, `unload`, `unload_all`, `evict_idle`                | Memory management.                                         |

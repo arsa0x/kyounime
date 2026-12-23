@@ -6,10 +6,13 @@ Anime extensions return MediaSource values. A source can be a direct playable
 URL or a browser-oriented embed page. The player backend must receive a
 playable media URL, not an embed page.
 
-The Rust media subsystem owns provider selection and extraction. Flutter owns
-player UI and playback state. QuickJS may be used by a provider implementation
-when its extraction algorithm needs JavaScript; it is not a browser and does
-not execute a full embed player.
+The Rust media subsystem owns routing, validation and the request rules below.
+Knowing how to read a provider's embed page belongs to **resolver packages**:
+extensions installed like any other, so a provider that changes its player page
+is fixed by updating a package, not by releasing the app. Built-in resolvers
+remain only as a fallback while packages replace them. Flutter owns player UI
+and playback state. A package runs in QuickJS; it is not a browser and does not
+execute a full embed player.
 
 ## Architecture
 
@@ -26,6 +29,31 @@ resolves a MediaReference into ResolvedMedia. The registry stores heterogeneous
 resolver implementations behind trait objects. The trait returns a boxed
 future so it remains object-safe without requiring an additional async-trait
 dependency.
+
+## Resolver packages
+
+An extension with the `resolve` capability and `resolve_hosts` in its manifest
+is a resolver package (see the [manifest reference](extensions/manifest.md#resolver-packages)).
+`resolve_media` handles an embed page like this:
+
+1. Direct URLs return at once. No package is started.
+2. The request headers are reduced to the allow-list in
+   [Request rules](#request-rules).
+3. Installed, enabled packages whose `resolve_hosts` match the page's host are
+   tried from the most specific claim to the least. Matching reads manifests
+   only, so no extension is started to find candidates. Ties are broken by id.
+4. A package that returns `null` declines and the next one is asked. A package
+   that throws, or returns something invalid, is skipped and remembered.
+5. The first valid stream wins. Its URL must be http(s) and its headers
+   safe to give a player (see the [API reference](extensions/api-reference.md)).
+6. Built-in resolvers come last, so a package can replace one.
+7. If nothing resolved the page: `UnsupportedMedia` when no one claimed it or
+   everyone declined, `MediaResolve` listing what each failing package said.
+
+Packages are only consulted once `init_extensions` has run; direct URLs and the
+built-in resolvers work without it. Calls to one package are queued and share
+the usual per-call timeout, so resolve the server the user picked, not all of
+them at once.
 
 Direct HLS, DASH, MP4, and WebM URLs bypass provider resolvers and are returned
 with their source metadata intact. A URL is direct when its file extension says

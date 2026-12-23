@@ -34,7 +34,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 9] = [
+const ALL_CAPABILITIES: [Capability; 10] = [
     Capability::Ongoing,
     Capability::Complete,
     Capability::Trending,
@@ -44,6 +44,7 @@ const ALL_CAPABILITIES: [Capability; 9] = [
     Capability::GenreSearch,
     Capability::Details,
     Capability::Media,
+    Capability::Resolve,
 ];
 
 #[derive(Parser)]
@@ -109,6 +110,7 @@ enum Cap {
     GenreSearch,
     Details,
     Media,
+    Resolve,
 }
 
 impl From<Cap> for Capability {
@@ -123,6 +125,7 @@ impl From<Cap> for Capability {
             Cap::GenreSearch => Capability::GenreSearch,
             Cap::Details => Capability::Details,
             Cap::Media => Capability::Media,
+            Cap::Resolve => Capability::Resolve,
         }
     }
 }
@@ -169,6 +172,20 @@ struct RunArgs {
     /// Episode id for media
     #[arg(long)]
     episode: Option<String>,
+
+    /// Embed page URL for resolve (as returned in a MediaSource)
+    #[arg(long)]
+    url: Option<String>,
+
+    /// Request header handed to resolve, as "Name: value" (repeatable). kyx
+    /// passes exactly what you give; the app only shares referer, origin,
+    /// user-agent and accept-language with a resolver
+    #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
+    headers: Vec<String>,
+
+    /// Shortcut for --header "Referer: <url>"
+    #[arg(long)]
+    referer: Option<String>,
 
     /// Seconds allowed for each call
     #[arg(long, default_value_t = 30)]
@@ -465,6 +482,8 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let mut content_id = args.id.clone();
     let mut episode_id = args.episode.clone();
 
+    let resolve_headers = parse_headers(args.referer.as_deref(), &args.headers)?;
+
     for capability in ALL_CAPABILITIES {
         let selected = if explicit {
             requested.contains(&capability)
@@ -513,6 +532,11 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     "needs a title and episode id: pass --id and --episode, or also run details",
                 ),
             },
+            Capability::Resolve => args
+                .url
+                .as_ref()
+                .map(|url| json!({ "url": url, "headers": resolve_headers }))
+                .ok_or("pass --url (the embed page) to run it"),
         };
 
         let call_args = match call_args {
@@ -589,6 +613,20 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
 
                 match result {
                     Ok(sources) => show_sources(name, took, &sources, args),
+                    Err(error) => all_ok &= report_failure(name, took, &error),
+                }
+            }
+            Capability::Resolve => {
+                let (result, took) =
+                    invoke::<Option<MediaSource>>(&extension, capability, call_args, timeout).await;
+
+                match result {
+                    Ok(Some(stream)) if args.json => print_json(&stream),
+                    Ok(Some(stream)) => show_sources(name, took, &[stream], args),
+                    Ok(None) if args.json => print_json(&Value::Null),
+                    Ok(None) => {
+                        println!("✓ {name:<9} declined: the extension returned null  ({took:.0?})")
+                    }
                     Err(error) => all_ok &= report_failure(name, took, &error),
                 }
             }
@@ -1123,14 +1161,18 @@ fn init(args: InitArgs) -> Result<(), String> {
 // media resolve
 // ---------------------------------------------------------------------------
 
-async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
+/// Headers from `--referer` and repeated `--header "Name: value"` options.
+fn parse_headers(
+    referer: Option<&str>,
+    raw_headers: &[String],
+) -> Result<BTreeMap<String, String>, String> {
     let mut headers = BTreeMap::new();
 
-    if let Some(referer) = &args.referer {
-        headers.insert("referer".to_string(), referer.clone());
+    if let Some(referer) = referer {
+        headers.insert("referer".to_string(), referer.to_string());
     }
 
-    for raw in &args.headers {
+    for raw in raw_headers {
         let (name, value) = raw
             .split_once(':')
             .ok_or_else(|| format!("invalid header '{raw}': expected \"Name: value\""))?;
@@ -1142,6 +1184,12 @@ async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
 
         headers.insert(name, value.trim().to_string());
     }
+
+    Ok(headers)
+}
+
+async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
+    let headers = parse_headers(args.referer.as_deref(), &args.headers)?;
 
     let reference = MediaReference {
         url: args.url,
