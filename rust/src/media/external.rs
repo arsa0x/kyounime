@@ -1,28 +1,26 @@
-//! Resolver packages: installed extensions that turn embed pages into streams.
+//! The `resolve` capability of the extension that returned a source.
 //!
-//! The registry asks them through [`ExtensionResolvers`], so the media module
-//! does not depend on how extensions are run. A package claims hosts in its
-//! manifest (`resolve_hosts`) and exports `resolve(source)`, which returns the
-//! stream behind the page, or `null` when the page is not one it understands.
+//! The registry asks it through [`ExtensionResolver`], so the media module
+//! does not depend on how extensions are run. `resolve(source)` returns the
+//! stream behind an embed page, or `null` when the page is not one it
+//! understands.
 
 use std::{future::Future, pin::Pin};
 
 use super::types::{MediaFormat, ResolvedMedia, parse_http_url};
 use crate::extension::{
-    Result as ExtensionResult, image_headers::normalize_headers, manager::ExtensionManager,
-    models::MediaSource,
+    Result as ExtensionResult, error::Error, image_headers::normalize_headers,
+    manager::ExtensionManager, models::MediaSource,
 };
 
 const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 16;
 const MAX_HEADER_VALUE_BYTES: usize = 4 * 1024;
 
-/// Installed extensions that can resolve embed pages.
-pub trait ExtensionResolvers: Send + Sync {
-    /// Ids of the enabled extensions that claim `host`, most specific first.
-    fn candidates(&self, host: &str) -> Vec<String>;
-
-    /// Ask extension `id` to resolve `source`. `Ok(None)` means it declined.
+/// Installed extensions that can resolve their own embed pages.
+pub trait ExtensionResolver: Send + Sync {
+    /// Ask extension `id` to resolve `source`. `Ok(None)` means it has no
+    /// `resolve` capability, or declined.
     fn resolve<'a>(
         &'a self,
         id: &'a str,
@@ -30,23 +28,24 @@ pub trait ExtensionResolvers: Send + Sync {
     ) -> Pin<Box<dyn Future<Output = ExtensionResult<Option<MediaSource>>> + Send + 'a>>;
 }
 
-impl ExtensionResolvers for ExtensionManager {
-    fn candidates(&self, host: &str) -> Vec<String> {
-        self.resolver_candidates(host)
-    }
-
+impl ExtensionResolver for ExtensionManager {
     fn resolve<'a>(
         &'a self,
         id: &'a str,
         source: MediaSource,
     ) -> Pin<Box<dyn Future<Output = ExtensionResult<Option<MediaSource>>> + Send + 'a>> {
-        Box::pin(async move { ExtensionManager::resolve(self, id, &source).await })
+        Box::pin(async move {
+            match ExtensionManager::resolve(self, id, &source).await {
+                Err(Error::Unsupported { .. }) => Ok(None),
+                outcome => outcome,
+            }
+        })
     }
 }
 
-/// Checks what a resolver package returned and makes it playable media.
+/// Checks what an extension returned and makes it playable media.
 ///
-/// The package is third-party code, so nothing it returns is trusted: the URL
+/// The extension is third-party code, so nothing it returns is trusted: the URL
 /// must be http(s), and headers must be ones that are safe to hand to a
 /// player. `Err` holds the reason, for the error the user sees.
 pub(crate) fn into_resolved(source: MediaSource) -> Result<ResolvedMedia, String> {

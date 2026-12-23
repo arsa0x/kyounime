@@ -7,7 +7,7 @@ use reqwest::Url;
 use crate::extension::models::MediaSource;
 
 use super::{
-    external::{self, ExtensionResolvers},
+    external::{self, ExtensionResolver},
     net,
     resolvers::VidhideResolver,
     types::{
@@ -15,7 +15,7 @@ use super::{
     },
 };
 
-/// Longest failure message kept per resolver package in an error.
+/// Longest failure message of an extension kept in an error.
 const MAX_FAILURE_CHARS: usize = 300;
 
 fn clip(text: &str, limit: usize) -> String {
@@ -86,18 +86,16 @@ impl MediaResolverRegistry {
         self.resolve_with(reference, None).await
     }
 
-    /// Like [`resolve`](Self::resolve), but embed pages are offered first to
-    /// the resolver packages installed as extensions.
+    /// Like [`resolve`](Self::resolve), but an embed page is offered first to
+    /// `owner`: the extension that returned it, and its id.
     ///
-    /// Packages that claim the page's host are tried from the most specific
-    /// claim to the least. One that declines (returns `null`) or fails is
-    /// skipped; the first usable stream wins. The built-in resolvers come
-    /// last, so a package can replace one. If nothing resolves the page, the
-    /// error says what the packages reported.
+    /// If that extension has no `resolve`, declines (returns `null`) or fails,
+    /// a built-in resolver that claims the page is tried. If nothing resolves
+    /// it, the error says what the extension reported.
     pub async fn resolve_with(
         &self,
         reference: &MediaReference,
-        packages: Option<&dyn ExtensionResolvers>,
+        owner: Option<(&dyn ExtensionResolver, &str)>,
     ) -> Result<ResolvedMedia, MediaResolveError> {
         let url = parse_http_url(&reference.url)?;
 
@@ -110,34 +108,24 @@ impl MediaResolverRegistry {
             });
         }
 
-        // The source's headers belong to the source site. Resolvers only see
-        // the few that an embed page legitimately needs.
-        let embed_reference = MediaReference {
-            url: reference.url.clone(),
-            label: reference.label.clone(),
-            headers: net::forwardable_headers(&reference.headers),
-            format: reference.format,
-        };
+        let mut failure = None;
 
-        let mut failures = Vec::new();
+        if let Some((extension, id)) = owner {
+            // The extension made this source itself, so it gets all of it.
+            let request = MediaSource {
+                url: reference.url.clone(),
+                label: reference.label.clone(),
+                headers: reference.headers.clone(),
+                format: None,
+            };
 
-        if let (Some(packages), Some(host)) = (packages, url.host_str()) {
-            for id in packages.candidates(host) {
-                let request = MediaSource {
-                    url: embed_reference.url.clone(),
-                    label: embed_reference.label.clone(),
-                    headers: embed_reference.headers.clone(),
-                    format: None,
-                };
-
-                match packages.resolve(&id, request).await {
-                    Ok(Some(stream)) => match external::into_resolved(stream) {
-                        Ok(media) => return Ok(media),
-                        Err(reason) => failures.push(format!("{id}: {reason}")),
-                    },
-                    Ok(None) => {}
-                    Err(error) => failures.push(format!("{id}: {error}")),
-                }
+            match extension.resolve(id, request).await {
+                Ok(Some(stream)) => match external::into_resolved(stream) {
+                    Ok(media) => return Ok(media),
+                    Err(reason) => failure = Some(format!("{id}: {reason}")),
+                },
+                Ok(None) => {}
+                Err(error) => failure = Some(format!("{id}: {error}")),
             }
         }
 
@@ -146,17 +134,22 @@ impl MediaResolverRegistry {
             .iter()
             .find(|resolver| resolver.supports(&url))
         {
+            // A built-in resolver belongs to the provider, not the source site:
+            // it only sees the few headers an embed page legitimately needs.
+            let embed_reference = MediaReference {
+                url: reference.url.clone(),
+                label: reference.label.clone(),
+                headers: net::forwardable_headers(&reference.headers),
+                format: reference.format,
+            };
+
             return resolver.resolve(&embed_reference).await;
         }
 
-        if !failures.is_empty() {
+        if let Some(failure) = failure {
             return Err(MediaResolveError::Request(format!(
-                "resolver packages failed: {}",
-                failures
-                    .iter()
-                    .map(|failure| clip(failure, MAX_FAILURE_CHARS))
-                    .collect::<Vec<_>>()
-                    .join("; ")
+                "the extension could not resolve this page: {}",
+                clip(&failure, MAX_FAILURE_CHARS)
             )));
         }
 
@@ -207,7 +200,7 @@ mod tests {
     use super::*;
     use crate::media::MediaFormat;
 
-    /// What a fake resolver package does when asked.
+    /// What a fake extension does when asked to resolve.
     #[derive(Clone)]
     enum Behavior {
         Stream(MediaSource),
@@ -215,36 +208,26 @@ mod tests {
         Fail(&'static str),
     }
 
-    /// Fake resolver packages, tried in the order given. Records every
-    /// request so tests can see who was asked, and with what.
-    struct FakePackages {
-        packages: Vec<(&'static str, Behavior)>,
-        asked: Arc<Mutex<Vec<(String, MediaSource)>>>,
+    /// Records every request so tests can see who was asked, and with what.
+    struct FakeExtension {
+        behavior: Behavior,
+        asked: Mutex<Vec<(String, MediaSource)>>,
     }
 
-    impl FakePackages {
-        fn new(packages: Vec<(&'static str, Behavior)>) -> Self {
+    impl FakeExtension {
+        fn new(behavior: Behavior) -> Self {
             Self {
-                packages,
-                asked: Arc::new(Mutex::new(Vec::new())),
+                behavior,
+                asked: Mutex::new(Vec::new()),
             }
         }
 
-        fn asked_ids(&self) -> Vec<String> {
-            self.asked
-                .lock()
-                .unwrap()
-                .iter()
-                .map(|(id, _)| id.clone())
-                .collect()
+        fn owner(&self) -> Option<(&dyn ExtensionResolver, &str)> {
+            Some((self, "site"))
         }
     }
 
-    impl ExtensionResolvers for FakePackages {
-        fn candidates(&self, _host: &str) -> Vec<String> {
-            self.packages.iter().map(|(id, _)| id.to_string()).collect()
-        }
-
+    impl ExtensionResolver for FakeExtension {
         fn resolve<'a>(
             &'a self,
             id: &'a str,
@@ -252,13 +235,7 @@ mod tests {
         ) -> Pin<Box<dyn Future<Output = crate::extension::Result<Option<MediaSource>>> + Send + 'a>>
         {
             self.asked.lock().unwrap().push((id.to_string(), source));
-
-            let behavior = self
-                .packages
-                .iter()
-                .find(|(candidate, _)| *candidate == id)
-                .map(|(_, behavior)| behavior.clone())
-                .unwrap();
+            let behavior = self.behavior.clone();
 
             Box::pin(async move {
                 match behavior {
@@ -458,87 +435,33 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_resolver_package_turns_an_embed_page_into_a_stream() {
-        let packages = FakePackages::new(vec![(
-            "vidhide-resolver",
-            stream("https://cdn.example/v.m3u8"),
-        )]);
+    async fn the_owning_extension_resolves_its_own_source() {
+        let extension = FakeExtension::new(stream("https://cdn.example/v.m3u8"));
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
+        let reference = embed("https://embed.example/e/1");
 
         let media = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+            .resolve_with(&reference, extension.owner())
             .await
             .unwrap();
 
         assert_eq!(media.url, "https://cdn.example/v.m3u8");
         assert_eq!(media.format, MediaFormat::Hls);
+
+        let asked = extension.asked.lock().unwrap();
+        let (id, request) = &asked[0];
+        assert_eq!(id, "site");
+        assert_eq!(request.headers, reference.headers);
     }
 
     #[tokio::test]
-    async fn packages_only_receive_embed_relevant_headers_and_no_format() {
-        let packages = FakePackages::new(vec![("a", stream("https://cdn.example/v.m3u8"))]);
-        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
-
-        registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
-            .await
-            .unwrap();
-
-        let asked = packages.asked.lock().unwrap();
-        let (_, request) = &asked[0];
-
-        assert_eq!(request.url, "https://embed.example/e/1");
-        assert_eq!(request.label.as_deref(), Some("Server 1"));
-        assert_eq!(request.format, None);
-        assert_eq!(
-            request.headers,
-            BTreeMap::from([("referer".into(), "https://source.example/ep".into())])
-        );
-    }
-
-    #[tokio::test]
-    async fn the_first_package_that_resolves_wins_and_later_ones_are_not_asked() {
-        let packages = FakePackages::new(vec![
-            ("specific", stream("https://cdn.example/specific.m3u8")),
-            ("general", stream("https://cdn.example/general.m3u8")),
-        ]);
-        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
-
-        let media = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
-            .await
-            .unwrap();
-
-        assert_eq!(media.url, "https://cdn.example/specific.m3u8");
-        assert_eq!(packages.asked_ids(), ["specific"]);
-    }
-
-    #[tokio::test]
-    async fn a_package_that_declines_or_fails_is_skipped() {
-        let packages = FakePackages::new(vec![
-            ("declines", Behavior::Decline),
-            ("breaks", Behavior::Fail("boom")),
-            ("works", stream("https://cdn.example/v.mp4")),
-        ]);
-        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
-
-        let media = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
-            .await
-            .unwrap();
-
-        assert_eq!(media.url, "https://cdn.example/v.mp4");
-        assert_eq!(packages.asked_ids(), ["declines", "breaks", "works"]);
-    }
-
-    #[tokio::test]
-    async fn when_every_package_declines_the_provider_is_unsupported() {
-        let packages = FakePackages::new(vec![("a", Behavior::Decline), ("b", Behavior::Decline)]);
+    async fn when_the_extension_declines_the_provider_is_unsupported() {
+        let extension = FakeExtension::new(Behavior::Decline);
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
 
         assert_eq!(
             registry
-                .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
+                .resolve_with(&embed("https://embed.example/e/1"), extension.owner())
                 .await,
             Err(MediaResolveError::UnsupportedProvider(
                 "https://embed.example/e/1".into()
@@ -547,73 +470,55 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn failures_are_reported_per_package() {
-        let packages = FakePackages::new(vec![
-            ("breaks", Behavior::Fail("boom")),
-            ("lies", stream("file:///etc/passwd")),
-            ("declines", Behavior::Decline),
-        ]);
+    async fn extension_failures_and_unsafe_output_are_reported() {
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
 
-        let error = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
-            .await
-            .unwrap_err();
+        for behavior in [Behavior::Fail("boom"), stream("file:///etc/passwd")] {
+            let extension = FakeExtension::new(behavior);
+            let error = registry
+                .resolve_with(&embed("https://embed.example/e/1"), extension.owner())
+                .await
+                .unwrap_err();
 
-        let MediaResolveError::Request(message) = error else {
-            panic!("expected a request error, got {error:?}");
-        };
-
-        assert!(
-            message.starts_with("resolver packages failed: "),
-            "{message}"
-        );
-        assert!(message.contains("breaks: "), "{message}");
-        assert!(message.contains("boom"), "{message}");
-        assert!(message.contains("lies: "), "{message}");
-        assert!(!message.contains("declines"), "{message}");
+            assert!(
+                matches!(&error, MediaResolveError::Request(message) if message.contains("site: ")),
+                "{error:?}"
+            );
+        }
     }
 
     #[tokio::test]
-    async fn a_package_result_is_validated_before_it_reaches_the_player() {
-        let forbidden = Behavior::Stream(MediaSource {
-            url: "https://cdn.example/v.m3u8".into(),
-            label: None,
-            headers: BTreeMap::from([("host".into(), "evil.test".into())]),
-            format: None,
-        });
-        let packages = FakePackages::new(vec![("sneaky", forbidden)]);
-        let registry = MediaResolverRegistry::with_resolvers(Vec::new());
-
-        assert!(matches!(
-            registry
-                .resolve_with(&embed("https://embed.example/e/1"), Some(&packages))
-                .await,
-            Err(MediaResolveError::Request(message)) if message.contains("sneaky")
-        ));
-    }
-
-    #[tokio::test]
-    async fn built_in_resolvers_come_after_the_packages() {
+    async fn built_in_resolvers_are_the_fallback() {
         let seen = Arc::new(Mutex::new(None));
         let registry = MediaResolverRegistry::with_resolvers(vec![Box::new(RecordingResolver {
             seen: Arc::clone(&seen),
         })]);
 
-        // A package that declines leaves the page to the built-in resolver.
-        let declining = FakePackages::new(vec![("a", Behavior::Decline)]);
-        let media = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&declining))
-            .await
-            .unwrap();
-        assert_eq!(media.url, "https://cdn.example/video.m3u8");
-        assert!(seen.lock().unwrap().is_some());
+        for behavior in [Behavior::Decline, Behavior::Fail("boom")] {
+            let extension = FakeExtension::new(behavior);
+            let media = registry
+                .resolve_with(&embed("https://embed.example/e/1"), extension.owner())
+                .await
+                .unwrap();
 
-        // A package that resolves replaces it.
+            assert_eq!(media.url, "https://cdn.example/video.m3u8");
+        }
+
+        // The built-in resolver never sees the source's cookies.
+        assert!(
+            !seen
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .contains_key("Cookie")
+        );
+
+        // An extension that resolves replaces it.
         *seen.lock().unwrap() = None;
-        let resolving = FakePackages::new(vec![("a", stream("https://cdn.example/other.m3u8"))]);
+        let extension = FakeExtension::new(stream("https://cdn.example/other.m3u8"));
         let media = registry
-            .resolve_with(&embed("https://embed.example/e/1"), Some(&resolving))
+            .resolve_with(&embed("https://embed.example/e/1"), extension.owner())
             .await
             .unwrap();
         assert_eq!(media.url, "https://cdn.example/other.m3u8");
@@ -621,17 +526,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn direct_media_never_asks_the_packages() {
-        let packages = FakePackages::new(vec![("a", Behavior::Fail("must not run"))]);
+    async fn direct_media_never_asks_the_extension() {
+        let extension = FakeExtension::new(Behavior::Fail("must not run"));
         let registry = MediaResolverRegistry::with_resolvers(Vec::new());
 
         let media = registry
-            .resolve_with(&embed("https://cdn.example/video.mp4"), Some(&packages))
+            .resolve_with(&embed("https://cdn.example/video.mp4"), extension.owner())
             .await
             .unwrap();
 
         assert_eq!(media.format, MediaFormat::Mp4);
-        assert!(packages.asked_ids().is_empty());
+        assert!(extension.asked.lock().unwrap().is_empty());
     }
 
     #[test]

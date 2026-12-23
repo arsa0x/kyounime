@@ -6,13 +6,13 @@ Anime extensions return MediaSource values. A source can be a direct playable
 URL or a browser-oriented embed page. The player backend must receive a
 playable media URL, not an embed page.
 
-The Rust media subsystem owns routing, validation and the request rules below.
-Knowing how to read a provider's embed page belongs to **resolver packages**:
-extensions installed like any other, so a provider that changes its player page
-is fixed by updating a package, not by releasing the app. Built-in resolvers
-remain only as a fallback while packages replace them. Flutter owns player UI
-and playback state. A package runs in QuickJS; it is not a browser and does not
-execute a full embed player.
+The Rust media subsystem owns routing and validation. Knowing how to read a
+provider's embed page belongs to the **extension that returned it**, through its
+`resolve` capability, so a changed player page is fixed by updating that
+extension, not by releasing the app. Built-in resolvers remain only as a
+fallback until extensions replace them. Flutter owns player UI and playback
+state. Extensions run in QuickJS; it is not a browser and does not execute a
+full embed player.
 
 ## Architecture
 
@@ -30,30 +30,21 @@ resolver implementations behind trait objects. The trait returns a boxed
 future so it remains object-safe without requiring an additional async-trait
 dependency.
 
-## Resolver packages
+## Resolving through the extension
 
-An extension with the `resolve` capability and `resolve_hosts` in its manifest
-is a resolver package (see the [manifest reference](extensions/manifest.md#resolver-packages)).
-`resolve_media` handles an embed page like this:
+`resolve_media(extension_id, source)` handles an embed page like this:
 
-1. Direct URLs return at once. No package is started.
-2. The request headers are reduced to the allow-list in
-   [Request rules](#request-rules).
-3. Installed, enabled packages whose `resolve_hosts` match the page's host are
-   tried from the most specific claim to the least. Matching reads manifests
-   only, so no extension is started to find candidates. Ties are broken by id.
-4. A package that returns `null` declines and the next one is asked. A package
-   that throws, or returns something invalid, is skipped and remembered.
-5. The first valid stream wins. Its URL must be http(s) and its headers
-   safe to give a player (see the [API reference](extensions/api-reference.md)).
-6. Built-in resolvers come last, so a package can replace one.
-7. If nothing resolved the page: `UnsupportedMedia` when no one claimed it or
-   everyone declined, `MediaResolve` listing what each failing package said.
+1. Direct URLs return at once. The extension is not called.
+2. The extension's `resolve` is called with the source as `media` returned it.
+   Without that capability, or when it returns `null`, step 3 follows.
+3. A built-in resolver that claims the page is tried, with the headers reduced
+   to the allow-list in [Request rules](#request-rules).
+4. If nothing resolved the page: `UnsupportedMedia`, or `MediaResolve` with
+   what the extension reported.
 
-Packages are only consulted once `init_extensions` has run; direct URLs and the
-built-in resolvers work without it. Calls to one package are queued and share
-the usual per-call timeout, so resolve the server the user picked, not all of
-them at once.
+The extension is only consulted once `init_extensions` has run. Calls to one
+extension are queued and share the usual per-call timeout, so resolve the
+server the user picked, not all of them at once.
 
 Direct HLS, DASH, MP4, and WebM URLs bypass provider resolvers and are returned
 with their source metadata intact. A URL is direct when its file extension says
@@ -80,7 +71,7 @@ therefore have no resolver and fail with an `UnsupportedMedia` error.
 
 ## Request rules
 
-These apply to every provider resolver and live in `src/media/net.rs`.
+These apply to every built-in resolver and live in `src/media/net.rs`.
 
 - Only `referer`, `origin`, `user-agent`, and `accept-language` from the source
   headers reach a resolver. `cookie`, `authorization`, and any other header are
@@ -110,7 +101,7 @@ These apply to every provider resolver and live in `src/media/net.rs`.
 
 ## Design constraints
 
-- Resolver implementations are shared by all anime extensions.
+- Built-in resolver implementations are shared by all anime extensions.
 - A provider failure is isolated to that source; it must not discard other
   sources returned by the extension.
 - Prefer HTTP-based extraction. Use QuickJS only for JavaScript-specific

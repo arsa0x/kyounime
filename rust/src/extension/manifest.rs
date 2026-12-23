@@ -34,7 +34,6 @@ const MAX_ID_LEN: usize = 64;
 const MAX_NAME_LEN: usize = 100;
 const MAX_VERSION_LEN: usize = 32;
 const MAX_ORIGINS: usize = 16;
-const MAX_RESOLVE_HOSTS: usize = 16;
 
 /// Something an extension can do. An unknown string in a manifest fails
 /// deserialization, so an extension built for a newer host is rejected
@@ -60,8 +59,8 @@ pub enum Capability {
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
-    /// Turns an embed page of a provider the extension claims (see
-    /// `resolve_hosts`) into a playable stream.
+    /// Turns an embed page returned by this extension's own `media` into a
+    /// playable stream.
     Resolve,
 }
 
@@ -119,15 +118,6 @@ pub struct Manifest {
 
     #[serde(default, skip_serializing_if = "ImageHeaders::is_empty")]
     pub image_headers: ImageHeaders,
-
-    /// Hosts of the embed pages a `resolve` capability handles: exact hosts
-    /// (`player.example.com`) or subdomain wildcards (`*.example.com`, which
-    /// does not match `example.com` itself). Required with `resolve`, and only
-    /// allowed with it. The script may also reach `https` origins on these
-    /// hosts with `new Http(...)`, so subdomains that rotate need no entry in
-    /// `allowed_origins`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub resolve_hosts: Vec<String>,
 }
 
 fn default_entry() -> String {
@@ -217,70 +207,21 @@ impl Manifest {
             ));
         }
 
-        self.origins()?;
-
-        self.resolve_host_patterns().map(|_| ())
-    }
-
-    /// `resolve_hosts` lower-cased and checked, ready for matching.
-    pub fn resolve_host_patterns(&self) -> Result<Vec<String>> {
-        let resolves = self.capabilities.contains(&Capability::Resolve);
-
-        if resolves && self.resolve_hosts.is_empty() {
+        if self.capabilities.contains(&Capability::Resolve)
+            && !self.capabilities.contains(&Capability::Media)
+        {
             return Err(Error::Manifest(
-                "the resolve capability needs resolve_hosts: the hosts it handles".into(),
+                "the resolve capability needs the media capability: it resolves what media returns"
+                    .into(),
             ));
         }
 
-        if !resolves && !self.resolve_hosts.is_empty() {
-            return Err(Error::Manifest(
-                "resolve_hosts is only allowed together with the resolve capability".into(),
-            ));
-        }
-
-        if self.resolve_hosts.len() > MAX_RESOLVE_HOSTS {
-            return Err(Error::Manifest(format!(
-                "at most {MAX_RESOLVE_HOSTS} resolve_hosts are supported"
-            )));
-        }
-
-        let mut patterns: Vec<String> = Vec::with_capacity(self.resolve_hosts.len());
-
-        for host in &self.resolve_hosts {
-            let pattern =
-                normalize_host(host).map_err(|e| Error::Manifest(format!("resolve_hosts: {e}")))?;
-
-            if patterns.contains(&pattern) {
-                return Err(Error::Manifest(format!(
-                    "resolve_hosts lists '{pattern}' more than once"
-                )));
-            }
-
-            patterns.push(pattern);
-        }
-
-        Ok(patterns)
-    }
-
-    /// How specifically this extension claims `host` for resolving, or `None`
-    /// if it does not. Higher is more specific: an exact host beats any
-    /// wildcard, and a wildcard with more labels beats one with fewer.
-    pub fn claims_host(&self, host: &str) -> Option<usize> {
-        let host = host.to_ascii_lowercase();
-
-        self.resolve_host_patterns()
-            .ok()?
-            .iter()
-            .filter(|pattern| host_matches(pattern, &host))
-            .map(|pattern| match pattern.strip_prefix("*.") {
-                Some(domain) => domain.split('.').count(),
-                None => usize::MAX,
-            })
-            .max()
+        self.origins().map(|_| ())
     }
 
     /// `allowed_origins` normalized to the form `scheme://host[:port]`
-    /// (default ports dropped), so they can be compared as strings.
+    /// (default ports dropped), or `https://*.domain` for a wildcard. Match
+    /// against them with [`origin_matches`].
     pub fn origins(&self) -> Result<Vec<String>> {
         self.allowed_origins
             .iter()
@@ -292,6 +233,17 @@ impl Manifest {
 /// Normalize an origin, rejecting anything that is not a bare http(s) origin.
 pub fn normalize_origin(origin: &str) -> Result<String> {
     let invalid = |reason: &str| Error::Manifest(format!("allowed origin '{origin}' {reason}"));
+
+    if origin.contains('*') {
+        // Only `https://*.domain.tld`: default port, a whole leading label.
+        return origin
+            .strip_prefix("https://")
+            .map(|host| host.strip_suffix('/').unwrap_or(host))
+            .filter(|host| host.starts_with("*."))
+            .and_then(|host| normalize_host(host).ok())
+            .map(|pattern| format!("https://{pattern}"))
+            .ok_or_else(|| invalid("is not a valid wildcard: use https://*.domain.tld"));
+    }
 
     let url = reqwest::Url::parse(origin).map_err(|_| invalid("is not a valid URL"))?;
 
@@ -308,6 +260,27 @@ pub fn normalize_origin(origin: &str) -> Result<String> {
     }
 
     Ok(url.origin().ascii_serialization())
+}
+
+/// Whether `origin` (as produced by `Url::origin().ascii_serialization()`) is
+/// covered by `allowed`, a list normalized by [`normalize_origin`].
+///
+/// `https://*.example.com` covers any subdomain over https on the default
+/// port, but not `example.com` itself.
+pub fn origin_matches(allowed: &[String], origin: &str) -> bool {
+    allowed.iter().any(|entry| {
+        let Some(pattern) = entry
+            .strip_prefix("https://")
+            .filter(|pattern| pattern.starts_with("*."))
+        else {
+            return entry == origin;
+        };
+
+        origin
+            .strip_prefix("https://")
+            .filter(|host| !host.contains(':'))
+            .is_some_and(|host| host_matches(pattern, &host.to_ascii_lowercase()))
+    })
 }
 
 fn is_safe_relative_path(path: &str) -> bool {
@@ -450,74 +423,52 @@ mod tests {
         }
     }
 
-    fn resolver(hosts: &str) -> String {
-        manifest(&format!(r#","resolve_hosts":{hosts}"#)).replace(
+    fn with_capabilities(list: &str) -> String {
+        manifest("").replace(
             r#""capabilities":["search"]"#,
-            r#""capabilities":["resolve"]"#,
+            &format!(r#""capabilities":{list}"#),
         )
     }
 
     #[test]
-    fn parses_a_resolver_manifest_and_normalizes_its_hosts() {
-        let parsed =
-            Manifest::parse(&resolver(r#"["ODVidhide.com","*.Player.Example.com"]"#)).unwrap();
-
-        assert!(parsed.capabilities.contains(&Capability::Resolve));
-        assert_eq!(
-            parsed.resolve_host_patterns().unwrap(),
-            ["odvidhide.com", "*.player.example.com"]
-        );
+    fn resolve_needs_media() {
+        assert!(Manifest::parse(&with_capabilities(r#"["media","resolve"]"#)).is_ok());
+        assert!(Manifest::parse(&with_capabilities(r#"["resolve"]"#)).is_err());
     }
 
     #[test]
-    fn resolve_needs_hosts_and_hosts_need_resolve() {
-        let without_hosts = manifest("").replace(
-            r#""capabilities":["search"]"#,
-            r#""capabilities":["resolve"]"#,
-        );
-        assert!(Manifest::parse(&without_hosts).is_err());
-        assert!(Manifest::parse(&resolver("[]")).is_err());
+    fn wildcard_origins_cover_https_subdomains_only() {
+        let allowed = vec![normalize_origin("https://*.Player.Test/").unwrap()];
+        assert_eq!(allowed, ["https://*.player.test"]);
 
-        let hosts_without_resolve = manifest(r#","resolve_hosts":["odvidhide.com"]"#);
-        assert!(Manifest::parse(&hosts_without_resolve).is_err());
-    }
-
-    #[test]
-    fn rejects_bad_resolve_hosts() {
-        for hosts in [
-            r#"["https://odvidhide.com"]"#,
-            r#"["odvidhide.com:8443"]"#,
-            r#"["odvidhide.com/embed"]"#,
-            r#"["*.com"]"#,
-            r#"["*"]"#,
-            r#"["a.*.com"]"#,
-            r#"[""]"#,
-            r#"["odvidhide.com","ODVIDHIDE.com"]"#,
-        ] {
-            assert!(Manifest::parse(&resolver(hosts)).is_err(), "{hosts}");
+        for origin in ["https://a.player.test", "https://a.b.player.test"] {
+            assert!(origin_matches(&allowed, origin), "{origin}");
         }
 
-        let many: Vec<String> = (0..=MAX_RESOLVE_HOSTS)
-            .map(|index| format!("\"host{index}.example\""))
-            .collect();
-        assert!(Manifest::parse(&resolver(&format!("[{}]", many.join(",")))).is_err());
+        for origin in [
+            "https://player.test",
+            "https://notplayer.test",
+            "https://a.player.test.evil.test",
+            "http://a.player.test",
+            "https://a.player.test:8443",
+        ] {
+            assert!(!origin_matches(&allowed, origin), "{origin}");
+        }
     }
 
     #[test]
-    fn claims_hosts_with_the_most_specific_pattern_winning() {
-        let parsed = Manifest::parse(&resolver(
-            r#"["player.example.com","*.example.com","*.cdn.example.com"]"#,
-        ))
-        .unwrap();
-
-        // exact beats any wildcard
-        assert_eq!(parsed.claims_host("player.example.com"), Some(usize::MAX));
-        // a longer wildcard beats a shorter one
-        assert_eq!(parsed.claims_host("a.cdn.example.com"), Some(3));
-        assert_eq!(parsed.claims_host("A.Example.COM"), Some(2));
-        // a wildcard never matches its own apex, or look-alikes
-        assert_eq!(parsed.claims_host("example.com"), None);
-        assert_eq!(parsed.claims_host("notexample.com"), None);
-        assert_eq!(parsed.claims_host("example.com.evil.test"), None);
+    fn rejects_bad_wildcard_origins() {
+        for bad in [
+            "*",
+            "https://*",
+            "https://*.com",
+            "https://a.*.com",
+            "https://*player.test",
+            "http://*.player.test",
+            "https://*.player.test:8443",
+            "https://*.player.test/embed",
+        ] {
+            assert!(normalize_origin(bad).is_err(), "{bad}");
+        }
     }
 }

@@ -94,14 +94,12 @@ that does not end in `.m3u8`, `.mpd`, `.mp4`, `.m4v` or `.webm` is treated as an
 embed page and needs a resolver. Any other value (including `"unknown"` or
 different casing) makes the whole result an _invalid result_.
 
-### `resolve` (resolver packages)
+### `resolve`
 
-A resolver package (see [Manifest reference](manifest.md#resolver-packages))
-exports `resolve(source)`: `source` is the embed page as a `MediaSource`, with
-only the headers an embed page needs (`referer`, `origin`, `user-agent`,
-`accept-language`). Return the stream as a `MediaSource` (set `format` when the
-URL has no recognizable extension), or `null` to decline a page you do not
-understand. Throw to report that a page is yours but could not be resolved. The
+Turns an embed page your own `media()` returned into a stream. `source` is that
+`MediaSource`, headers included. Return the stream as a `MediaSource` (set
+`format` when the URL has no recognizable extension), or `null` to decline a
+page you do not understand. Throw to report that it could not be resolved. The
 result is validated: an http(s) URL of at most 8 KiB, at most 16 headers of at
 most 4 KiB each, and none of the connection-level headers (`host`,
 `content-length`, ...).

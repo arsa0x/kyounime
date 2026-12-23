@@ -675,33 +675,9 @@ impl ExtensionManager {
 }
 
 impl ExtensionManager {
-    /// Enabled extensions whose `resolve_hosts` claim `host`, most specific
-    /// claim first (ties broken by id, so the order is stable).
-    ///
-    /// Reads manifests only: no extension is started to answer this.
-    pub fn resolver_candidates(&self, host: &str) -> Vec<String> {
-        let state = lock(&self.inner.state);
-        let mut found: Vec<(usize, String)> = state
-            .registry
-            .values()
-            .filter(|manifest| !state.disabled.contains(&manifest.id))
-            .filter(|manifest| manifest.capabilities.contains(&Capability::Resolve))
-            .filter_map(|manifest| {
-                manifest
-                    .claims_host(host)
-                    .map(|specificity| (specificity, manifest.id.clone()))
-            })
-            .collect();
-
-        found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
-        found.into_iter().map(|(_, id)| id).collect()
-    }
-
-    /// Ask a resolver package to turn an embed page into a stream.
-    ///
-    /// `source` carries the page URL, its label and the few request headers
-    /// the caller decided to share. `Ok(None)` means the package declined: the
-    /// page is not one it understands.
+    /// Ask extension `id` to turn an embed page it returned from `media` into
+    /// a stream. `Ok(None)` means it declined: the page is not one it
+    /// understands.
     pub async fn resolve(&self, id: &str, source: &MediaSource) -> Result<Option<MediaSource>> {
         self.call(
             id,

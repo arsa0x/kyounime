@@ -10,7 +10,7 @@ mod resolver;
 mod resolvers;
 mod types;
 
-pub use external::ExtensionResolvers;
+pub use external::ExtensionResolver;
 pub use resolver::{MediaResolver, MediaResolverRegistry};
 pub use types::{
     MediaFormat, MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia, classify,

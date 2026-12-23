@@ -21,7 +21,9 @@ use std::time::{Duration, Instant, SystemTime};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
-use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
+use rust_lib_kyounime::extension::manifest::{
+    Capability, ContentType, is_valid_id, origin_matches,
+};
 use rust_lib_kyounime::extension::models::{
     ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page, StreamFormat,
 };
@@ -177,9 +179,8 @@ struct RunArgs {
     #[arg(long)]
     url: Option<String>,
 
-    /// Request header handed to resolve, as "Name: value" (repeatable). kyx
-    /// passes exactly what you give; the app only shares referer, origin,
-    /// user-agent and accept-language with a resolver
+    /// Request header handed to resolve, as "Name: value" (repeatable): give
+    /// the headers your media() puts on the source
     #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
     headers: Vec<String>,
 
@@ -890,7 +891,7 @@ fn lint(loaded: &Loaded) -> Result<Vec<String>, String> {
             };
             let origin = url.origin().ascii_serialization();
 
-            if !allowed.contains(&origin) {
+            if !origin_matches(&allowed, &origin) {
                 warnings.push(format!(
                     "{name}: `new Http(\"{literal}\")` will throw: '{origin}' is not in allowed_origins"
                 ));

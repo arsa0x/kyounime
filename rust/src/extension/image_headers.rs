@@ -98,7 +98,7 @@ pub(crate) fn normalize_headers(
 }
 
 /// Lowercases a host pattern and checks that it is a bare host, without a
-/// scheme, port or path. Shared with the manifest's `resolve_hosts`.
+/// scheme, port or path. Shared with wildcard origins.
 pub(crate) fn normalize_host(pattern: &str) -> Result<String, HeaderError> {
     let lower = pattern.to_ascii_lowercase();
     let invalid = || HeaderError::InvalidHost(pattern.to_owned());
