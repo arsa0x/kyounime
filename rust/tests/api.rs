@@ -193,15 +193,8 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
             name: "Drama".into()
         }]
     );
-    let (k, _) = kind(
-        search_by_genre(
-            "api-genres-only".into(),
-            "21".into(),
-            ContentKind::Anime,
-            1,
-        )
-        .await,
-    );
+    let (k, _) =
+        kind(search_by_genre("api-genres-only".into(), "21".into(), ContentKind::Anime, 1).await);
     assert_eq!(k, ErrorKind::Unsupported);
 
     install_extension(package(
@@ -220,9 +213,7 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
     .await
     .unwrap();
 
-    let (k, _) = kind(
-        fetch_genres("api-genre-search-only".into(), ContentKind::Anime).await,
-    );
+    let (k, _) = kind(fetch_genres("api-genre-search-only".into(), ContentKind::Anime).await);
     assert_eq!(k, ErrorKind::Unsupported);
     let page = search_by_genre(
         "api-genre-search-only".into(),
