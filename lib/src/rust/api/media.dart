@@ -14,11 +14,11 @@ import 'types.dart';
 ///
 /// Call it when the user picks a source, right before playback, and pass the
 /// returned `headers` to the player: the URL is often signed and short lived.
-/// Direct URLs and built-in resolvers work without `init_extensions`; the
-/// extension is only consulted once it has run. Failures have kind
+/// Direct URLs work without `init_extensions`; an embed page needs it, because
+/// only the extension can read it. Failures have kind
 /// `UnsupportedMedia` (nothing can resolve this page, or not an http(s) URL)
-/// or `MediaResolve` (network error, no stream found in the page, or the
-/// extension failed). One failing source never affects the others: resolve
+/// or `MediaResolve` (the extension failed, or returned a
+/// stream that is not safe to play). One failing source never affects the others: resolve
 /// them independently.
 Future<ResolvedMedia> resolveMedia({
   required String extensionId,
