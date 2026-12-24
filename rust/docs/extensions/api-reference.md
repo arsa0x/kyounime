@@ -87,6 +87,23 @@ If any episode has the wrong shape (for example a missing `id`), the whole
 sent by the player or image loader (typically `referer`). For manga each item
 is one page image, in reading order.
 
+`format?` (`"hls"`, `"dash"`, `"mp4"` or `"webm"`): set it when `url` already is
+the stream but its file extension does not say so, such as an HLS playlist
+served as `master.txt`. The app then plays the URL as is. Without it, a URL
+that does not end in `.m3u8`, `.mpd`, `.mp4`, `.m4v` or `.webm` is treated as an
+embed page and needs a resolver. Any other value (including `"unknown"` or
+different casing) makes the whole result an _invalid result_.
+
+### `resolve`
+
+Turns an embed page your own `media()` returned into a stream. `source` is that
+`MediaSource`, headers included. Return the stream as a `MediaSource` (set
+`format` when the URL has no recognizable extension), or `null` to decline a
+page you do not understand. Throw to report that it could not be resolved. The
+result is validated: an http(s) URL of at most 8 KiB, at most 16 headers of at
+most 4 KiB each, and none of the connection-level headers (`host`,
+`content-length`, ...).
+
 ---
 
 ## 2. What you receive
@@ -97,8 +114,9 @@ is one page image, in reading order.
 | search                                | `{ query: string, page: number }`          |
 | genres                                | `{ content_kind: ContentKind }`              |
 | genre_search                          | `{ genre_id: string, content_kind: ContentKind, page: number }` |
-| details                               | `{ id: string }` (a `MediaSummary.id`)     |
-| sources                               | `{ media_id: string, episode_id: string }` |
+| details                               | `{ id: string }` (a `ContentSummary.id`)   |
+| media                                 | `{ content_id: string, episode_id: string }` |
+| resolve                               | `{ url: string, label?: string, headers: Record<string, string> }` (a `MediaSource`) |
 
 ---
 

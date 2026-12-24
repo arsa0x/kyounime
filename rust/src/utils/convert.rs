@@ -40,6 +40,7 @@ impl From<CapabilityKind> for Capability {
             CapabilityKind::GenreSearch => Capability::GenreSearch,
             CapabilityKind::Details => Capability::Details,
             CapabilityKind::Media => Capability::Media,
+            CapabilityKind::Resolve => Capability::Resolve,
         }
     }
 }
@@ -56,6 +57,7 @@ impl From<Capability> for CapabilityKind {
             Capability::GenreSearch => CapabilityKind::GenreSearch,
             Capability::Details => CapabilityKind::Details,
             Capability::Media => CapabilityKind::Media,
+            Capability::Resolve => CapabilityKind::Resolve,
         }
     }
 }
@@ -156,6 +158,9 @@ impl From<models::MediaSource> for MediaSource {
             url: source.url,
             label: source.label,
             headers: source.headers.into_iter().collect(),
+            format: source
+                .format
+                .map(|format| MediaFormat::from(crate::media::MediaFormat::from(format))),
         }
     }
 }
@@ -166,6 +171,19 @@ impl From<MediaSource> for crate::media::MediaReference {
             url: source.url,
             label: source.label,
             headers: source.headers.into_iter().collect(),
+            format: source.format.map(crate::media::MediaFormat::from),
+        }
+    }
+}
+
+impl From<MediaFormat> for crate::media::MediaFormat {
+    fn from(format: MediaFormat) -> Self {
+        match format {
+            MediaFormat::Hls => Self::Hls,
+            MediaFormat::Dash => Self::Dash,
+            MediaFormat::Mp4 => Self::Mp4,
+            MediaFormat::Webm => Self::Webm,
+            MediaFormat::Unknown => Self::Unknown,
         }
     }
 }
@@ -201,7 +219,7 @@ impl From<crate::media::MediaResolveError> for ExtensionError {
 
         let kind = match error {
             Core::InvalidUrl(_) | Core::UnsupportedProvider(_) => ErrorKind::UnsupportedMedia,
-            Core::Request(_) | Core::StreamNotFound => ErrorKind::MediaResolve,
+            Core::Request(_) => ErrorKind::MediaResolve,
         };
 
         Self {
@@ -329,6 +347,7 @@ mod tests {
             (CapabilityKind::Search, Capability::Search),
             (CapabilityKind::Details, Capability::Details),
             (CapabilityKind::Media, Capability::Media),
+            (CapabilityKind::Resolve, Capability::Resolve),
         ] {
             assert_eq!(Capability::from(kind), capability);
             assert_eq!(CapabilityKind::from(capability), kind);
@@ -409,8 +428,21 @@ mod tests {
             url: "https://cdn.example/page.jpg".into(),
             label: Some("Page 1".into()),
             headers: BTreeMap::from([("referer".into(), "https://example.com".into())]),
+            format: None,
         });
         assert_eq!(media.label.as_deref(), Some("Page 1"));
+        assert_eq!(media.format, None);
+
+        let stream = MediaSource::from(models::MediaSource {
+            url: "https://cdn.example/hls/abc/master.txt".into(),
+            label: None,
+            headers: BTreeMap::new(),
+            format: Some(models::StreamFormat::Hls),
+        });
+        assert_eq!(stream.format, Some(MediaFormat::Hls));
+
+        let reference = crate::media::MediaReference::from(stream);
+        assert_eq!(reference.format, Some(crate::media::MediaFormat::Hls));
         assert_eq!(
             media.headers,
             HashMap::from([("referer".into(), "https://example.com".into())])

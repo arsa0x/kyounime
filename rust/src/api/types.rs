@@ -35,6 +35,8 @@ pub enum CapabilityKind {
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
+    /// Turning an embed page of a claimed provider into a playable stream.
+    Resolve,
 }
 
 /// Public metadata for an installed extension. Internal manifest rules stay in Rust.
@@ -132,6 +134,11 @@ pub struct MediaSource {
     pub label: Option<String>,
     /// Headers the player or image loader must send, such as `referer`.
     pub headers: HashMap<String, String>,
+    /// Set when `url` already is a playable stream whose file extension does
+    /// not say so (an HLS playlist named `master.txt`, for example).
+    /// `resolve_media` then returns it unchanged. `None` (or `Unknown`) means
+    /// the format is worked out from the URL.
+    pub format: Option<MediaFormat>,
 }
 
 /// Why a call failed. Branch on `kind`; show `message` to the user or log it.

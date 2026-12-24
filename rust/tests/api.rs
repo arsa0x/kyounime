@@ -193,15 +193,8 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
             name: "Drama".into()
         }]
     );
-    let (k, _) = kind(
-        search_by_genre(
-            "api-genres-only".into(),
-            "21".into(),
-            ContentKind::Anime,
-            1,
-        )
-        .await,
-    );
+    let (k, _) =
+        kind(search_by_genre("api-genres-only".into(), "21".into(), ContentKind::Anime, 1).await);
     assert_eq!(k, ErrorKind::Unsupported);
 
     install_extension(package(
@@ -220,9 +213,7 @@ async fn genre_capabilities_are_optional_and_exposed_to_dart() {
     .await
     .unwrap();
 
-    let (k, _) = kind(
-        fetch_genres("api-genre-search-only".into(), ContentKind::Anime).await,
-    );
+    let (k, _) = kind(fetch_genres("api-genre-search-only".into(), ContentKind::Anime).await);
     assert_eq!(k, ErrorKind::Unsupported);
     let page = search_by_genre(
         "api-genre-search-only".into(),
@@ -384,11 +375,13 @@ async fn results_arrive_in_dart_shaped_types() {
                 url: "https://cdn/42/e1".into(),
                 label: Some("720p".into()),
                 headers: HashMap::from([("referer".to_string(), "https://x".to_string())]),
+                format: None,
             },
             MediaSource {
                 url: "https://cdn/b".into(),
                 label: None,
-                headers: HashMap::new()
+                headers: HashMap::new(),
+                format: None,
             },
         ]
     );

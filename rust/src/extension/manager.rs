@@ -675,6 +675,24 @@ impl ExtensionManager {
 }
 
 impl ExtensionManager {
+    /// Ask extension `id` to turn an embed page it returned from `media` into
+    /// a stream. `Ok(None)` means it declined: the page is not one it
+    /// understands.
+    pub async fn resolve(&self, id: &str, source: &MediaSource) -> Result<Option<MediaSource>> {
+        self.call(
+            id,
+            Capability::Resolve,
+            json!({
+                "url": source.url,
+                "label": source.label,
+                "headers": source.headers,
+            }),
+        )
+        .await
+    }
+}
+
+impl ExtensionManager {
     /// Search every installed source that can search (optionally only anime
     /// or only manga) and report each answer as soon as it arrives, in
     /// completion order.
@@ -866,7 +884,6 @@ fn commit(root: &Path, id: &str, mut staged: Staged) -> Result<()> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod enabled_tests {
     use super::*;
@@ -902,7 +919,9 @@ mod enabled_tests {
     #[test]
     fn cannot_change_enabled_state_for_an_unknown_extension() {
         let (manager, root) = manager_with_extension();
-        assert!(matches!(manager.set_enabled("missing", false), Err(Error::NotFound(id)) if id == "missing"));
+        assert!(
+            matches!(manager.set_enabled("missing", false), Err(Error::NotFound(id)) if id == "missing")
+        );
         let _ = fs::remove_dir_all(root);
     }
 

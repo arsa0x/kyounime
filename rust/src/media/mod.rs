@@ -1,17 +1,15 @@
-//! Media-source classification and provider-specific resolution.
+//! Media-source classification and resolution.
 //!
-//! Direct media URLs are handled by the registry. Embed pages are delegated to
-//! provider implementations of [`MediaResolver`].
+//! Direct media URLs (recognized by file extension or by the format an
+//! extension states) are handled here. Embed pages are read by the `resolve`
+//! capability of the extension that returned them.
 
-mod net;
+mod external;
 mod resolver;
-mod resolvers;
 mod types;
 
-pub use resolver::{MediaResolver, MediaResolverRegistry};
+pub use external::ExtensionResolver;
+pub use resolver::resolve;
 pub use types::{
-    MediaFormat, MediaProvider, MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia,
-    classify,
+    MediaFormat, MediaReference, MediaResolveError, MediaSourceKind, ResolvedMedia, classify,
 };
-
-pub(crate) use types::parse_http_url;

@@ -111,6 +111,17 @@ pub struct Episode {
     pub date: Option<String>,
 }
 
+/// The streaming protocol or container of a [`MediaSource`] that is already
+/// playable, as an extension states it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StreamFormat {
+    Hls,
+    Dash,
+    Mp4,
+    Webm,
+}
+
 /// A playable stream (anime) or a page image (manga).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaSource {
@@ -121,6 +132,11 @@ pub struct MediaSource {
     /// Headers the player or image loader must send, such as `referer`.
     #[serde(default)]
     pub headers: BTreeMap<String, String>,
+    /// Set it when `url` already is the stream but its file extension does not
+    /// say so (an HLS playlist named `master.txt`, for example). The app then
+    /// plays the URL as is instead of treating it as an embed page.
+    #[serde(default)]
+    pub format: Option<StreamFormat>,
 }
 
 #[cfg(test)]
@@ -215,6 +231,36 @@ mod tests {
             media.headers.get("referer").map(String::as_str),
             Some("https://example.com")
         );
+    }
+
+    #[test]
+    fn media_source_format_is_optional_and_strict() {
+        let without: MediaSource =
+            serde_json::from_str(r#"{"url":"https://cdn.example/v"}"#).unwrap();
+        assert_eq!(without.format, None);
+
+        for (text, expected) in [
+            ("hls", StreamFormat::Hls),
+            ("dash", StreamFormat::Dash),
+            ("mp4", StreamFormat::Mp4),
+            ("webm", StreamFormat::Webm),
+        ] {
+            let source: MediaSource = serde_json::from_str(&format!(
+                r#"{{"url":"https://cdn.example/v","format":"{text}"}}"#
+            ))
+            .unwrap();
+            assert_eq!(source.format, Some(expected));
+        }
+
+        for bad in [r#""m3u8""#, r#""HLS""#, r#""unknown""#, "1", "true"] {
+            assert!(
+                serde_json::from_str::<MediaSource>(&format!(
+                    r#"{{"url":"https://cdn.example/v","format":{bad}}}"#
+                ))
+                .is_err(),
+                "{bad}"
+            );
+        }
     }
 
     #[test]

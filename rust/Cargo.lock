@@ -2072,7 +2072,6 @@ dependencies = [
  "http",
  "jni",
  "rcgen",
- "regex",
  "reqwest",
  "rquickjs",
  "rustls-platform-verifier",

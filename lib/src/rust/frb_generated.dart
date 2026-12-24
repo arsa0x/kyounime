@@ -223,6 +223,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<ResolvedMedia> crateApiMediaResolveMedia({
+    required String extensionId,
     required MediaSource source,
   });
 
@@ -1318,12 +1319,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<ResolvedMedia> crateApiMediaResolveMedia({
+    required String extensionId,
     required MediaSource source,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(extensionId, serializer);
           sse_encode_box_autoadd_media_source(source, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -1337,14 +1340,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_extension_error,
         ),
         constMeta: kCrateApiMediaResolveMediaConstMeta,
-        argValues: [source],
+        argValues: [extensionId, source],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiMediaResolveMediaConstMeta =>
-      const TaskConstMeta(debugName: "resolve_media", argNames: ["source"]);
+  TaskConstMeta get kCrateApiMediaResolveMediaConstMeta => const TaskConstMeta(
+    debugName: "resolve_media",
+    argNames: ["extensionId", "source"],
+  );
 
   @override
   int crateApiExtensionsRunningExtensionCount() {
@@ -1736,6 +1741,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MediaFormat dco_decode_box_autoadd_media_format(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_media_format(raw);
+  }
+
+  @protected
   MediaSource dco_decode_box_autoadd_media_source(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_media_source(raw);
@@ -2075,12 +2086,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MediaSource dco_decode_media_source(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return MediaSource(
       url: dco_decode_String(arr[0]),
       label: dco_decode_opt_String(arr[1]),
       headers: dco_decode_Map_String_String_None(arr[2]),
+      format: dco_decode_opt_box_autoadd_media_format(arr[3]),
     );
   }
 
@@ -2118,6 +2130,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
+  }
+
+  @protected
+  MediaFormat? dco_decode_opt_box_autoadd_media_format(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_media_format(raw);
   }
 
   @protected
@@ -2287,6 +2305,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_f_64(deserializer));
+  }
+
+  @protected
+  MediaFormat sse_decode_box_autoadd_media_format(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_media_format(deserializer));
   }
 
   @protected
@@ -2738,7 +2764,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_url = sse_decode_String(deserializer);
     var var_label = sse_decode_opt_String(deserializer);
     var var_headers = sse_decode_Map_String_String_None(deserializer);
-    return MediaSource(url: var_url, label: var_label, headers: var_headers);
+    var var_format = sse_decode_opt_box_autoadd_media_format(deserializer);
+    return MediaSource(
+      url: var_url,
+      label: var_label,
+      headers: var_headers,
+      format: var_format,
+    );
   }
 
   @protected
@@ -2810,6 +2842,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_f_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  MediaFormat? sse_decode_opt_box_autoadd_media_format(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_media_format(deserializer));
     } else {
       return null;
     }
@@ -3002,6 +3047,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_media_format(
+    MediaFormat self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_media_format(self, serializer);
   }
 
   @protected
@@ -3379,6 +3433,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.url, serializer);
     sse_encode_opt_String(self.label, serializer);
     sse_encode_Map_String_String_None(self.headers, serializer);
+    sse_encode_opt_box_autoadd_media_format(self.format, serializer);
   }
 
   @protected
@@ -3450,6 +3505,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_f_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_media_format(
+    MediaFormat? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_media_format(self, serializer);
     }
   }
 

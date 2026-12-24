@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::extension::{
     error::{Error, Result},
-    image_headers::ImageHeaders,
+    image_headers::{ImageHeaders, host_matches, normalize_host},
 };
 
 /// The only manifest/script contract version this host understands.
@@ -59,6 +59,9 @@ pub enum Capability {
     Details,
     /// Playable streams (anime) or page images (manga) of one episode or chapter.
     Media,
+    /// Turns an embed page returned by this extension's own `media` into a
+    /// playable stream.
+    Resolve,
 }
 
 impl Capability {
@@ -74,6 +77,7 @@ impl Capability {
             Self::GenreSearch => "genre_search",
             Self::Details => "details",
             Self::Media => "media",
+            Self::Resolve => "resolve",
         }
     }
 }
@@ -203,11 +207,21 @@ impl Manifest {
             ));
         }
 
+        if self.capabilities.contains(&Capability::Resolve)
+            && !self.capabilities.contains(&Capability::Media)
+        {
+            return Err(Error::Manifest(
+                "the resolve capability needs the media capability: it resolves what media returns"
+                    .into(),
+            ));
+        }
+
         self.origins().map(|_| ())
     }
 
     /// `allowed_origins` normalized to the form `scheme://host[:port]`
-    /// (default ports dropped), so they can be compared as strings.
+    /// (default ports dropped), or `https://*.domain` for a wildcard. Match
+    /// against them with [`origin_matches`].
     pub fn origins(&self) -> Result<Vec<String>> {
         self.allowed_origins
             .iter()
@@ -219,6 +233,17 @@ impl Manifest {
 /// Normalize an origin, rejecting anything that is not a bare http(s) origin.
 pub fn normalize_origin(origin: &str) -> Result<String> {
     let invalid = |reason: &str| Error::Manifest(format!("allowed origin '{origin}' {reason}"));
+
+    if origin.contains('*') {
+        // Only `https://*.domain.tld`: default port, a whole leading label.
+        return origin
+            .strip_prefix("https://")
+            .map(|host| host.strip_suffix('/').unwrap_or(host))
+            .filter(|host| host.starts_with("*."))
+            .and_then(|host| normalize_host(host).ok())
+            .map(|pattern| format!("https://{pattern}"))
+            .ok_or_else(|| invalid("is not a valid wildcard: use https://*.domain.tld"));
+    }
 
     let url = reqwest::Url::parse(origin).map_err(|_| invalid("is not a valid URL"))?;
 
@@ -235,6 +260,27 @@ pub fn normalize_origin(origin: &str) -> Result<String> {
     }
 
     Ok(url.origin().ascii_serialization())
+}
+
+/// Whether `origin` (as produced by `Url::origin().ascii_serialization()`) is
+/// covered by `allowed`, a list normalized by [`normalize_origin`].
+///
+/// `https://*.example.com` covers any subdomain over https on the default
+/// port, but not `example.com` itself.
+pub fn origin_matches(allowed: &[String], origin: &str) -> bool {
+    allowed.iter().any(|entry| {
+        let Some(pattern) = entry
+            .strip_prefix("https://")
+            .filter(|pattern| pattern.starts_with("*."))
+        else {
+            return entry == origin;
+        };
+
+        origin
+            .strip_prefix("https://")
+            .filter(|host| !host.contains(':'))
+            .is_some_and(|host| host_matches(pattern, &host.to_ascii_lowercase()))
+    })
 }
 
 fn is_safe_relative_path(path: &str) -> bool {
@@ -374,6 +420,55 @@ mod tests {
             "https://example.com/?q=1",
         ] {
             assert!(normalize_origin(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    fn with_capabilities(list: &str) -> String {
+        manifest("").replace(
+            r#""capabilities":["search"]"#,
+            &format!(r#""capabilities":{list}"#),
+        )
+    }
+
+    #[test]
+    fn resolve_needs_media() {
+        assert!(Manifest::parse(&with_capabilities(r#"["media","resolve"]"#)).is_ok());
+        assert!(Manifest::parse(&with_capabilities(r#"["resolve"]"#)).is_err());
+    }
+
+    #[test]
+    fn wildcard_origins_cover_https_subdomains_only() {
+        let allowed = vec![normalize_origin("https://*.Player.Test/").unwrap()];
+        assert_eq!(allowed, ["https://*.player.test"]);
+
+        for origin in ["https://a.player.test", "https://a.b.player.test"] {
+            assert!(origin_matches(&allowed, origin), "{origin}");
+        }
+
+        for origin in [
+            "https://player.test",
+            "https://notplayer.test",
+            "https://a.player.test.evil.test",
+            "http://a.player.test",
+            "https://a.player.test:8443",
+        ] {
+            assert!(!origin_matches(&allowed, origin), "{origin}");
+        }
+    }
+
+    #[test]
+    fn rejects_bad_wildcard_origins() {
+        for bad in [
+            "*",
+            "https://*",
+            "https://*.com",
+            "https://a.*.com",
+            "https://*player.test",
+            "http://*.player.test",
+            "https://*.player.test:8443",
+            "https://*.player.test/embed",
+        ] {
+            assert!(normalize_origin(bad).is_err(), "{bad}");
         }
     }
 }

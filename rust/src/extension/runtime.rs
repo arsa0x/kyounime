@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use rquickjs::{AsyncContext, AsyncRuntime, Ctx, JsLifetime, Promise, Value};
 
 use crate::extension;
+use crate::extension::manifest::origin_matches;
 use crate::extension::{
     Result,
     api::{
@@ -21,7 +22,7 @@ pub struct RuntimeConfig {
     /// Native stack the engine may use (guards against runaway recursion).
     pub max_stack_size: usize,
     /// Origins `new Http(...)` may target, normalized as `scheme://host[:port]`
-    /// (see [`crate::manifest::normalize_origin`]). Empty means no network.
+    /// or `https://*.domain` (see [`crate::manifest::normalize_origin`]). Empty means no network.
     pub allowed_origins: Vec<String>,
 }
 
@@ -45,12 +46,8 @@ struct HostPolicy {
 /// Whether `origin` (as produced by `Url::origin().ascii_serialization()`) is
 /// allowed. Fails closed: a context without a policy allows nothing.
 pub(crate) fn origin_allowed(ctx: &Ctx<'_>, origin: &str) -> bool {
-    ctx.userdata::<HostPolicy>().is_some_and(|policy| {
-        policy
-            .allowed_origins
-            .iter()
-            .any(|allowed| allowed == origin)
-    })
+    ctx.userdata::<HostPolicy>()
+        .is_some_and(|policy| origin_matches(&policy.allowed_origins, origin))
 }
 
 /// Interrupts a script that runs past its deadline.
@@ -232,6 +229,32 @@ mod tests {
                     new Http("https://example.com:443/some/path");
                     for (const url of ["https://evil.test", "http://example.com",
                                        "https://example.com:8443", "https://sub.example.com"]) {
+                        let blocked = false;
+                        try { new Http(url); } catch (e) {
+                            blocked = String(e.message).includes("allowed_origins");
+                        }
+                        if (!blocked) throw new Error("should be blocked: " + url);
+                    }
+                })()"#,
+            )
+            .await
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn wildcard_origins_are_enforced_by_http() {
+        let config = RuntimeConfig {
+            allowed_origins: vec!["https://*.player.test".into()],
+            ..RuntimeConfig::default()
+        };
+        let runtime = JavascriptRuntime::with_config(config).await.unwrap();
+
+        runtime
+            .run_script(
+                r#"(async () => {
+                    new Http("https://s1.player.test/embed/abc");
+                    for (const url of ["http://s1.player.test", "https://player.test",
+                                       "https://s1.player.test:8443", "https://evil.test"]) {
                         let blocked = false;
                         try { new Http(url); } catch (e) {
                             blocked = String(e.message).includes("allowed_origins");

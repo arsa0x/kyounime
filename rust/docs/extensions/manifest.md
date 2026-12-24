@@ -31,7 +31,7 @@ ignored. The file may be at most 64 KiB.
 | `content_types`   | yes      | Non-empty list containing `"anime"`, `"manga"`, or both.                                                                                                     |
 | `entry`           | no       | Main script, default `index.js`. Relative path, no `..`, must end in `.js` or `.mjs`.                                                                        |
 | `capabilities`    | yes      | Non-empty list from the table below. Each one must be exported by the script.                                                                                |
-| `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact. Default: none, i.e. no network.                                                 |
+| `allowed_origins` | no       | Up to 16 `scheme://host[:port]` URLs (http or https) the script may contact, or `https://*.domain` wildcards. Default: none, i.e. no network. |
 | `image_headers`   | no       | Image request headers grouped by exact host or `*.domain` subdomain wildcard. Default: no custom headers.                                                    |
 
 ## Capabilities
@@ -47,6 +47,7 @@ ignored. The file may be at most 64 KiB.
 | `genre_search` | `genre_search` | `{ genre_id, content_kind, page }` | `Page<ContentSummary>`                                          |
 | `details`  | `details`  | `{ id }`                     | `ContentDetails`, including its `episodes` (chapters for manga) |
 | `media`    | `media`    | `{ content_id, episode_id }` | `MediaSource[]` (page images for manga)                         |
+| `resolve`  | `resolve`  | `MediaSource` (`{ url, label?, headers }`) | `MediaSource` (the stream), or `null` to decline         |
 
 The app hides UI for capabilities an extension does not declare, so declare
 exactly what you implement. Genre support is optional: a source may omit both
@@ -54,8 +55,35 @@ exactly what you implement. Genre support is optional: a source may omit both
 both are declared. These capabilities are independent from keyword `search`.
 Full types: [API reference](api-reference.md).
 
+## Resolving embed pages
+
+`media()` may return an embed page (a provider's player page) instead of a
+stream. An extension that can read such pages also declares `resolve`, which
+requires `media`:
+
+```json
+{
+  "capabilities": ["search", "details", "media", "resolve"],
+  "allowed_origins": ["https://otakudesu.blog", "https://*.odvidhide.com", "https://odvidhide.com"]
+}
+```
+
+- When the user picks a source, the app calls `resolve` of the extension that
+  returned it. No other extension is asked.
+- `resolve` receives the source as `media()` returned it and returns the stream
+  as a `MediaSource` (set `format` when the URL does not say what it is), or
+  `null` when the page is not one it understands. Throw to report a failure.
+- The result is validated: an http(s) URL, at most 16 headers, and none of the
+  connection-level headers (`host`, `content-length`, ...).
+- Keep the work in `resolve` rather than `media()`: only the picked server is
+  resolved, so episodes load faster and signed URLs do not expire unused.
+
 ## Origins
 
+- `https://*.example.com` allows every subdomain of `example.com` over https on
+  the default port, but not `example.com` itself (list that separately). Use it
+  for providers that rotate subdomains. `*.com` is rejected; public suffixes
+  such as `co.id` cannot be detected, so claim only domains the provider owns.
 - Compared as `scheme://host[:port]`; default ports (80, 443) are dropped, so
   `https://example.com` and `https://example.com:443` are the same.
 - Paths, credentials, queries and fragments are not allowed in the manifest.

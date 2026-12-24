@@ -11,7 +11,10 @@ abstract interface class MediaGateway {
     required String episodeId,
   });
 
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source);
+  Future<rust.ResolvedMedia> resolveMedia({
+    required String extensionId,
+    required rust.MediaSource source,
+  });
 }
 
 /// Keeps media-related FRB calls behind the core service boundary.
@@ -38,6 +41,8 @@ final class ExtensionServiceMediaGateway implements MediaGateway {
   );
 
   @override
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) =>
-      service.resolveMedia(source);
+  Future<rust.ResolvedMedia> resolveMedia({
+    required String extensionId,
+    required rust.MediaSource source,
+  }) => service.resolveMedia(extensionId: extensionId, source: source);
 }

@@ -93,7 +93,9 @@ pub fn is_extension_enabled(id: String) -> Result<bool, ExtensionError> {
 /// immediately and prevents future capability calls.
 #[frb(sync)]
 pub fn set_extension_enabled(id: String, enabled: bool) -> Result<(), ExtensionError> {
-    state::manager()?.set_enabled(&id, enabled).map_err(call_error(&id))
+    state::manager()?
+        .set_enabled(&id, enabled)
+        .map_err(call_error(&id))
 }
 
 /// Resolve manifest-declared headers for an image URL.

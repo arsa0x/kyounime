@@ -105,7 +105,10 @@ final class ContentEntryController {
     resolveError.value = null;
 
     try {
-      final resolved = await _gateway.resolveMedia(source);
+      final resolved = await _gateway.resolveMedia(
+        extensionId: extensionId,
+        source: source,
+      );
       if (!_isCurrent(requestVersion)) return null;
       return resolved;
     } catch (cause) {

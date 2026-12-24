@@ -768,7 +768,6 @@ async fn typed_calls_reject_malformed_results() {
     assert_eq!(raw, json!("not an object"));
 }
 
-
 #[tokio::test]
 async fn disabling_an_extension_unloads_it_and_blocks_all_future_calls() {
     let dir = TempDir::new().unwrap();

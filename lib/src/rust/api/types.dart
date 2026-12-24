@@ -58,6 +58,9 @@ enum CapabilityKind {
 
   /// Playable streams (anime) or page images (manga) of one episode or chapter.
   media,
+
+  /// Turning an embed page of a claimed provider into a playable stream.
+  resolve,
 }
 
 /// An extension offered by the online catalog.
@@ -537,10 +540,22 @@ class MediaSource {
   /// Headers the player or image loader must send, such as `referer`.
   final Map<String, String> headers;
 
-  const MediaSource({required this.url, this.label, required this.headers});
+  /// Set when `url` already is a playable stream whose file extension does
+  /// not say so (an HLS playlist named `master.txt`, for example).
+  /// `resolve_media` then returns it unchanged. `None` (or `Unknown`) means
+  /// the format is worked out from the URL.
+  final MediaFormat? format;
+
+  const MediaSource({
+    required this.url,
+    this.label,
+    required this.headers,
+    this.format,
+  });
 
   @override
-  int get hashCode => url.hashCode ^ label.hashCode ^ headers.hashCode;
+  int get hashCode =>
+      url.hashCode ^ label.hashCode ^ headers.hashCode ^ format.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -549,7 +564,8 @@ class MediaSource {
           runtimeType == other.runtimeType &&
           url == other.url &&
           label == other.label &&
-          headers == other.headers;
+          headers == other.headers &&
+          format == other.format;
 }
 
 /// Whether persisted progress belongs to watching or reading.

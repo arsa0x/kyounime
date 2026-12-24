@@ -237,7 +237,10 @@ final class _FakeGateway implements MediaGateway {
   }
 
   @override
-  Future<rust.ResolvedMedia> resolveMedia(rust.MediaSource source) async {
+  Future<rust.ResolvedMedia> resolveMedia({
+    required String extensionId,
+    required rust.MediaSource source,
+  }) async {
     resolveRequests.add(source.url);
     if (resolveError case final error?) throw error;
     final completer = resolveCompleter;

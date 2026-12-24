@@ -1,17 +1,20 @@
-//! Shared types used by media-source resolvers.
+//! Shared types of media resolution.
 
 use std::collections::BTreeMap;
 
 use reqwest::Url;
 use thiserror::Error;
 
-use crate::extension::models::MediaSource;
+use crate::extension::models::{MediaSource, StreamFormat};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MediaReference {
     pub url: String,
     pub label: Option<String>,
     pub headers: BTreeMap<String, String>,
+    /// What the extension says `url` is, when it already is the stream.
+    /// `None` or `Unknown` means "work it out from the URL".
+    pub format: Option<MediaFormat>,
 }
 
 impl From<MediaSource> for MediaReference {
@@ -20,6 +23,7 @@ impl From<MediaSource> for MediaReference {
             url: source.url,
             label: source.label,
             headers: source.headers,
+            format: source.format.map(MediaFormat::from),
         }
     }
 }
@@ -41,18 +45,14 @@ pub enum MediaFormat {
     Unknown,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MediaProvider {
-    Vidhide,
-    Mega,
-    Odcdn,
-}
-
+/// What a [`MediaReference`] is, as far as the app can tell without asking an
+/// extension.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaSourceKind {
+    /// A stream the player can open as is.
     Direct(MediaFormat),
-    Embed(MediaProvider),
-    Unknown,
+    /// Anything else: a page that an extension has to turn into a stream.
+    Embed,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -63,8 +63,17 @@ pub enum MediaResolveError {
     UnsupportedProvider(String),
     #[error("media request failed: {0}")]
     Request(String),
-    #[error("could not find a playable source in the embed page")]
-    StreamNotFound,
+}
+
+impl From<StreamFormat> for MediaFormat {
+    fn from(format: StreamFormat) -> Self {
+        match format {
+            StreamFormat::Hls => Self::Hls,
+            StreamFormat::Dash => Self::Dash,
+            StreamFormat::Mp4 => Self::Mp4,
+            StreamFormat::Webm => Self::Webm,
+        }
+    }
 }
 
 impl MediaFormat {
@@ -92,30 +101,24 @@ pub(crate) fn parse_http_url(value: &str) -> Result<Url, MediaResolveError> {
     Ok(url)
 }
 
+/// Decides whether a reference can be played as is.
+///
+/// The `format` an extension sets wins over the file extension, so a stream
+/// such as `.../master.txt` can be handed over directly. Everything else is
+/// an embed page. Whether it can be read is up to the extension that
+/// returned it, not decided here.
 pub fn classify(reference: &MediaReference) -> Result<MediaSourceKind, MediaResolveError> {
     let url = parse_http_url(&reference.url)?;
 
-    if let Some(format) = MediaFormat::from_url(&url) {
-        return Ok(MediaSourceKind::Direct(format));
-    }
+    let format = reference
+        .format
+        .filter(|format| *format != MediaFormat::Unknown)
+        .or_else(|| MediaFormat::from_url(&url));
 
-    let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
-
-    if host == "odvidhide.com" || host.ends_with(".odvidhide.com") {
-        return Ok(MediaSourceKind::Embed(MediaProvider::Vidhide));
-    }
-
-    if host == "mega.nz" || host.ends_with(".mega.nz") {
-        return Ok(MediaSourceKind::Embed(MediaProvider::Mega));
-    }
-
-    if (host == "desustream.net" || host.ends_with(".desustream.net"))
-        && url.path().starts_with("/dstream/odcdn/")
-    {
-        return Ok(MediaSourceKind::Embed(MediaProvider::Odcdn));
-    }
-
-    Ok(MediaSourceKind::Unknown)
+    Ok(match format {
+        Some(format) => MediaSourceKind::Direct(format),
+        None => MediaSourceKind::Embed,
+    })
 }
 
 #[cfg(test)]
@@ -127,6 +130,14 @@ mod tests {
             url: url.into(),
             label: None,
             headers: BTreeMap::new(),
+            format: None,
+        }
+    }
+
+    fn with_format(url: &str, format: MediaFormat) -> MediaReference {
+        MediaReference {
+            format: Some(format),
+            ..reference(url)
         }
     }
 
@@ -151,38 +162,63 @@ mod tests {
     }
 
     #[test]
-    fn recognizes_the_initial_embed_providers() {
+    fn a_format_hint_makes_an_extensionless_url_direct() {
         assert_eq!(
-            classify(&reference("https://odvidhide.com/embed/wuhkg6zm68dr")).unwrap(),
-            MediaSourceKind::Embed(MediaProvider::Vidhide)
-        );
-        assert_eq!(
-            classify(&reference("https://mega.nz/embed/UUoUUAiA#key")).unwrap(),
-            MediaSourceKind::Embed(MediaProvider::Mega)
-        );
-        assert_eq!(
-            classify(&reference(
-                "https://desustream.net/dstream/odcdn/?id=example"
+            classify(&with_format(
+                "https://cdn.example/hls/abc/master.txt",
+                MediaFormat::Hls
             ))
             .unwrap(),
-            MediaSourceKind::Embed(MediaProvider::Odcdn)
+            MediaSourceKind::Direct(MediaFormat::Hls)
         );
     }
 
     #[test]
-    fn provider_matching_does_not_accept_lookalike_hosts() {
+    fn a_format_hint_wins_over_the_file_extension() {
         assert_eq!(
-            classify(&reference("https://notodvidhide.com/embed/id")).unwrap(),
-            MediaSourceKind::Unknown
+            classify(&with_format(
+                "https://cdn.example/video.mp4",
+                MediaFormat::Hls
+            ))
+            .unwrap(),
+            MediaSourceKind::Direct(MediaFormat::Hls)
+        );
+    }
+
+    #[test]
+    fn an_unknown_format_hint_is_ignored() {
+        assert_eq!(
+            classify(&with_format(
+                "https://x.example/embed/1",
+                MediaFormat::Unknown
+            ))
+            .unwrap(),
+            MediaSourceKind::Embed
         );
         assert_eq!(
-            classify(&reference("https://mega.nz.attacker.test/embed/id")).unwrap(),
-            MediaSourceKind::Unknown
+            classify(&with_format(
+                "https://cdn.example/video.mp4",
+                MediaFormat::Unknown
+            ))
+            .unwrap(),
+            MediaSourceKind::Direct(MediaFormat::Mp4)
         );
-        assert_eq!(
-            classify(&reference("https://desustream.net/other/path")).unwrap(),
-            MediaSourceKind::Unknown
-        );
+    }
+
+    #[test]
+    fn pages_without_a_stream_hint_are_embeds_whatever_the_host() {
+        for url in [
+            "https://player.example/embed/wuhkg6zm68dr",
+            "https://mega.nz/embed/UUoUUAiA#key",
+            "https://notplayer.example/embed/id",
+            "https://desustream.net/other/path",
+        ] {
+            assert_eq!(
+                classify(&reference(url)).unwrap(),
+                MediaSourceKind::Embed,
+                "{url}"
+            );
+        }
     }
 
     #[test]
@@ -190,21 +226,24 @@ mod tests {
         assert!(classify(&reference("file:///tmp/video.mp4")).is_err());
         assert!(classify(&reference("javascript:alert(1)")).is_err());
         assert!(classify(&reference("not a url")).is_err());
+        assert!(classify(&with_format("file:///tmp/video.mp4", MediaFormat::Mp4)).is_err());
     }
 
     #[test]
     fn keeps_reference_metadata_when_converted() {
         let source = MediaSource {
-            url: "https://odvidhide.com/embed/id".into(),
-            label: Some("Vidhide 360p".into()),
+            url: "https://player.example/embed/id".into(),
+            label: Some("Server 360p".into()),
             headers: BTreeMap::from([("referer".into(), "https://example.com/episode".into())]),
+            format: Some(StreamFormat::Hls),
         };
 
         let reference = MediaReference::from(source);
-        assert_eq!(reference.label.as_deref(), Some("Vidhide 360p"));
+        assert_eq!(reference.label.as_deref(), Some("Server 360p"));
         assert_eq!(
             reference.headers.get("referer").map(String::as_str),
             Some("https://example.com/episode")
         );
+        assert_eq!(reference.format, Some(MediaFormat::Hls));
     }
 }

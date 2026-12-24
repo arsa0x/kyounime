@@ -21,20 +21,19 @@ use std::time::{Duration, Instant, SystemTime};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use rust_lib_kyounime::extension::error::Error;
-use rust_lib_kyounime::extension::manifest::{Capability, ContentType, is_valid_id};
+use rust_lib_kyounime::extension::manifest::{
+    Capability, ContentType, is_valid_id, origin_matches,
+};
 use rust_lib_kyounime::extension::models::{
-    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page,
+    ContentDetails, ContentSummary, Episode, Genre, MediaSource, Page, StreamFormat,
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
-use rust_lib_kyounime::media::{
-    MediaFormat, MediaReference, MediaResolverRegistry, MediaSourceKind, ResolvedMedia, classify,
-};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const ALL_CAPABILITIES: [Capability; 9] = [
+const ALL_CAPABILITIES: [Capability; 10] = [
     Capability::Ongoing,
     Capability::Complete,
     Capability::Trending,
@@ -44,6 +43,7 @@ const ALL_CAPABILITIES: [Capability; 9] = [
     Capability::GenreSearch,
     Capability::Details,
     Capability::Media,
+    Capability::Resolve,
 ];
 
 #[derive(Parser)]
@@ -70,32 +70,6 @@ enum Command {
     Bundle(BundleArgs),
     /// Create a new extension from a template
     Init(InitArgs),
-    /// Work with media sources and embed providers
-    Media {
-        #[command(subcommand)]
-        command: MediaCommand,
-    },
-}
-
-#[derive(Subcommand)]
-enum MediaCommand {
-    /// Resolve an embed or media URL into a playable stream
-    Resolve(ResolveArgs),
-}
-
-#[derive(Args)]
-struct ResolveArgs {
-    /// Embed page or media URL (as returned in a MediaSource)
-    url: String,
-    /// Request header sent while resolving, as "Name: value" (repeatable)
-    #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
-    headers: Vec<String>,
-    /// Shortcut for --header "Referer: <url>"
-    #[arg(long)]
-    referer: Option<String>,
-    /// Print the result as JSON
-    #[arg(long)]
-    json: bool,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -109,6 +83,7 @@ enum Cap {
     GenreSearch,
     Details,
     Media,
+    Resolve,
 }
 
 impl From<Cap> for Capability {
@@ -123,6 +98,7 @@ impl From<Cap> for Capability {
             Cap::GenreSearch => Capability::GenreSearch,
             Cap::Details => Capability::Details,
             Cap::Media => Capability::Media,
+            Cap::Resolve => Capability::Resolve,
         }
     }
 }
@@ -169,6 +145,19 @@ struct RunArgs {
     /// Episode id for media
     #[arg(long)]
     episode: Option<String>,
+
+    /// Embed page URL for resolve (as returned in a MediaSource)
+    #[arg(long)]
+    url: Option<String>,
+
+    /// Request header handed to resolve, as "Name: value" (repeatable): give
+    /// the headers your media() puts on the source
+    #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
+    headers: Vec<String>,
+
+    /// Shortcut for --header "Referer: <url>"
+    #[arg(long)]
+    referer: Option<String>,
 
     /// Seconds allowed for each call
     #[arg(long, default_value_t = 30)]
@@ -264,9 +253,6 @@ async fn dispatch(command: Command) -> Result<bool, String> {
         Command::Check { path } => check(&path).await,
         Command::Bundle(args) => bundle(args).await,
         Command::Init(args) => init(args).map(|()| true),
-        Command::Media {
-            command: MediaCommand::Resolve(args),
-        } => media_resolve(args).await,
     }
 }
 
@@ -373,6 +359,33 @@ fn collect_files(dir: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
 // run
 // ---------------------------------------------------------------------------
 
+/// Headers from `--referer` and repeated `--header "Name: value"` options.
+fn parse_headers(
+    referer: Option<&str>,
+    raw_headers: &[String],
+) -> Result<BTreeMap<String, String>, String> {
+    let mut headers = BTreeMap::new();
+
+    if let Some(referer) = referer {
+        headers.insert("referer".to_string(), referer.to_string());
+    }
+
+    for raw in raw_headers {
+        let (name, value) = raw
+            .split_once(':')
+            .ok_or_else(|| format!("invalid header '{raw}': expected \"Name: value\""))?;
+        let name = name.trim().to_ascii_lowercase();
+
+        if name.is_empty() {
+            return Err(format!("invalid header '{raw}': empty name"));
+        }
+
+        headers.insert(name, value.trim().to_string());
+    }
+
+    Ok(headers)
+}
+
 async fn run(args: RunArgs) -> Result<bool, String> {
     if !args.watch {
         return run_once(&args).await;
@@ -465,6 +478,8 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
     let mut content_id = args.id.clone();
     let mut episode_id = args.episode.clone();
 
+    let resolve_headers = parse_headers(args.referer.as_deref(), &args.headers)?;
+
     for capability in ALL_CAPABILITIES {
         let selected = if explicit {
             requested.contains(&capability)
@@ -513,6 +528,11 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
                     "needs a title and episode id: pass --id and --episode, or also run details",
                 ),
             },
+            Capability::Resolve => args
+                .url
+                .as_ref()
+                .map(|url| json!({ "url": url, "headers": resolve_headers }))
+                .ok_or("pass --url (the embed page) to run it"),
         };
 
         let call_args = match call_args {
@@ -589,6 +609,20 @@ async fn run_once(args: &RunArgs) -> Result<bool, String> {
 
                 match result {
                     Ok(sources) => show_sources(name, took, &sources, args),
+                    Err(error) => all_ok &= report_failure(name, took, &error),
+                }
+            }
+            Capability::Resolve => {
+                let (result, took) =
+                    invoke::<Option<MediaSource>>(&extension, capability, call_args, timeout).await;
+
+                match result {
+                    Ok(Some(stream)) if args.json => print_json(&stream),
+                    Ok(Some(stream)) => show_sources(name, took, &[stream], args),
+                    Ok(None) if args.json => print_json(&Value::Null),
+                    Ok(None) => {
+                        println!("✓ {name:<9} declined: the extension returned null  ({took:.0?})")
+                    }
                     Err(error) => all_ok &= report_failure(name, took, &error),
                 }
             }
@@ -750,11 +784,25 @@ fn show_sources(name: &str, took: Duration, sources: &[MediaSource], args: &RunA
             )
         };
 
-        println!("    • {label}: {}{headers}", clip(&source.url, 100));
+        let format = source
+            .format
+            .map(|format| format!("  format: {}", stream_format_name(format)))
+            .unwrap_or_default();
+
+        println!("    • {label}: {}{headers}{format}", clip(&source.url, 100));
     }
 
     if sources.len() > args.limit {
         println!("    … {} more", sources.len() - args.limit);
+    }
+}
+
+fn stream_format_name(format: StreamFormat) -> &'static str {
+    match format {
+        StreamFormat::Hls => "hls",
+        StreamFormat::Dash => "dash",
+        StreamFormat::Mp4 => "mp4",
+        StreamFormat::Webm => "webm",
     }
 }
 
@@ -838,7 +886,7 @@ fn lint(loaded: &Loaded) -> Result<Vec<String>, String> {
             };
             let origin = url.origin().ascii_serialization();
 
-            if !allowed.contains(&origin) {
+            if !origin_matches(&allowed, &origin) {
                 warnings.push(format!(
                     "{name}: `new Http(\"{literal}\")` will throw: '{origin}' is not in allowed_origins"
                 ));
@@ -1103,215 +1151,4 @@ fn init(args: InitArgs) -> Result<(), String> {
     println!("  next: kyx run {} --query test", args.dir.display());
 
     Ok(())
-}
-
-// ---------------------------------------------------------------------------
-// media resolve
-// ---------------------------------------------------------------------------
-
-async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
-    let mut headers = BTreeMap::new();
-
-    if let Some(referer) = &args.referer {
-        headers.insert("referer".to_string(), referer.clone());
-    }
-
-    for raw in &args.headers {
-        let (name, value) = raw
-            .split_once(':')
-            .ok_or_else(|| format!("invalid header '{raw}': expected \"Name: value\""))?;
-        let name = name.trim().to_ascii_lowercase();
-
-        if name.is_empty() {
-            return Err(format!("invalid header '{raw}': empty name"));
-        }
-
-        headers.insert(name, value.trim().to_string());
-    }
-
-    let reference = MediaReference {
-        url: args.url,
-        label: None,
-        headers,
-    };
-
-    let provider = provider_name(&reference);
-    let registry = MediaResolverRegistry::default();
-
-    let started = Instant::now();
-    let outcome = registry.resolve(&reference).await;
-    let took = started.elapsed();
-
-    if args.json {
-        let value = match &outcome {
-            Ok(media) => json!({
-                "provider": provider,
-                "status": "resolved",
-                "format": format_name(media.format),
-                "url": media.url,
-                "headers": media.headers,
-                "resolution_ms": took.as_millis() as u64,
-            }),
-            Err(error) => json!({
-                "provider": provider,
-                "status": "failed",
-                "error": error.to_string(),
-                "resolution_ms": took.as_millis() as u64,
-            }),
-        };
-        print_json(&value);
-    } else {
-        print!("{}", render_resolution(&provider, &outcome, took));
-    }
-
-    Ok(outcome.is_ok())
-}
-
-/// Display name of the provider that handles `reference`.
-fn provider_name(reference: &MediaReference) -> String {
-    match classify(reference) {
-        Ok(MediaSourceKind::Embed(provider)) => format!("{provider:?}"),
-        Ok(MediaSourceKind::Direct(_)) => "Direct".to_string(),
-        Ok(MediaSourceKind::Unknown) | Err(_) => "Unknown".to_string(),
-    }
-}
-
-fn format_name(format: MediaFormat) -> &'static str {
-    match format {
-        MediaFormat::Hls => "HLS",
-        MediaFormat::Dash => "DASH",
-        MediaFormat::Mp4 => "MP4",
-        MediaFormat::Webm => "WebM",
-        MediaFormat::Unknown => "Unknown",
-    }
-}
-
-/// `user-agent` -> `User-Agent`.
-fn display_header(name: &str) -> String {
-    name.split('-')
-        .map(|part| {
-            let mut chars = part.chars();
-            match chars.next() {
-                Some(first) => first.to_uppercase().chain(chars).collect(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<String>>()
-        .join("-")
-}
-
-fn render_resolution(
-    provider: &str,
-    outcome: &Result<ResolvedMedia, rust_lib_kyounime::media::MediaResolveError>,
-    took: Duration,
-) -> String {
-    use std::fmt::Write as _;
-
-    let mut out = String::from("Media Resolver\n\n");
-    let _ = writeln!(out, "Provider: {provider}");
-
-    match outcome {
-        Ok(media) => {
-            let _ = writeln!(out, "Status:   Resolved\n");
-            let _ = writeln!(out, "Format:   {}", format_name(media.format));
-            let _ = writeln!(out, "URL:      {}", media.url);
-
-            if !media.headers.is_empty() {
-                let rows: Vec<(String, &String)> = media
-                    .headers
-                    .iter()
-                    .map(|(name, value)| (format!("{}:", display_header(name)), value))
-                    .collect();
-                let width = rows.iter().map(|(name, _)| name.len()).max().unwrap_or(0);
-
-                let _ = writeln!(out, "\nHeaders:");
-                for (name, value) in rows {
-                    let _ = writeln!(out, "  {name:<width$} {value}");
-                }
-            }
-        }
-        Err(error) => {
-            let _ = writeln!(out, "Status:   Failed\n");
-            let _ = writeln!(out, "Error:    {error}");
-        }
-    }
-
-    let _ = writeln!(out, "\nResolution time: {:.2}s", took.as_secs_f64());
-    out
-}
-
-#[cfg(test)]
-mod media_tests {
-    use super::*;
-    use rust_lib_kyounime::media::MediaResolveError;
-
-    fn resolved() -> ResolvedMedia {
-        ResolvedMedia {
-            url: "https://cdn.example/video.m3u8".into(),
-            label: None,
-            headers: BTreeMap::from([
-                ("referer".into(), "https://odvidhide.com/embed/x".into()),
-                ("origin".into(), "https://odvidhide.com".into()),
-                ("user-agent".into(), "Mozilla/5.0".into()),
-            ]),
-            format: MediaFormat::Hls,
-        }
-    }
-
-    #[test]
-    fn renders_the_documented_layout() {
-        let text = render_resolution("Vidhide", &Ok(resolved()), Duration::from_millis(1240));
-
-        assert_eq!(
-            text,
-            "Media Resolver\n\n\
-             Provider: Vidhide\n\
-             Status:   Resolved\n\n\
-             Format:   HLS\n\
-             URL:      https://cdn.example/video.m3u8\n\n\
-             Headers:\n\
-             \x20 Origin:     https://odvidhide.com\n\
-             \x20 Referer:    https://odvidhide.com/embed/x\n\
-             \x20 User-Agent: Mozilla/5.0\n\n\
-             Resolution time: 1.24s\n"
-        );
-    }
-
-    #[test]
-    fn renders_failures() {
-        let text = render_resolution(
-            "Vidhide",
-            &Err(MediaResolveError::StreamNotFound),
-            Duration::from_millis(50),
-        );
-
-        assert!(text.contains("Status:   Failed"));
-        assert!(text.contains("Error:    could not find a playable source"));
-        assert!(!text.contains("Headers:"));
-        assert!(text.ends_with("Resolution time: 0.05s\n"));
-    }
-
-    #[test]
-    fn capitalizes_header_names() {
-        assert_eq!(display_header("user-agent"), "User-Agent");
-        assert_eq!(display_header("referer"), "Referer");
-        assert_eq!(display_header("x-forwarded-for"), "X-Forwarded-For");
-    }
-
-    #[test]
-    fn names_providers() {
-        let reference = |url: &str| MediaReference {
-            url: url.into(),
-            label: None,
-            headers: BTreeMap::new(),
-        };
-
-        assert_eq!(
-            provider_name(&reference("https://odvidhide.com/embed/a")),
-            "Vidhide"
-        );
-        assert_eq!(provider_name(&reference("https://x.test/v.mp4")), "Direct");
-        assert_eq!(provider_name(&reference("https://x.test/embed")), "Unknown");
-        assert_eq!(provider_name(&reference("nonsense")), "Unknown");
-    }
 }

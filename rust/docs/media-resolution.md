@@ -6,86 +6,56 @@ Anime extensions return MediaSource values. A source can be a direct playable
 URL or a browser-oriented embed page. The player backend must receive a
 playable media URL, not an embed page.
 
-The Rust media subsystem owns provider selection and extraction. Flutter owns
-player UI and playback state. QuickJS may be used by a provider implementation
-when its extraction algorithm needs JavaScript; it is not a browser and does
-not execute a full embed player.
+The Rust media subsystem owns routing and validation only. Knowing how to read
+a provider's embed page belongs to the **extension that returned it**, through
+its `resolve` capability, so a changed player page is fixed by updating that
+extension, not by releasing the app. The core has no resolver for any provider.
+Flutter owns player UI and playback state. Extensions run in QuickJS; it is not
+a browser and does not execute a full embed player.
 
 ## Architecture
 
-The media subsystem is organized around provider-specific implementations of
-the MediaResolver trait:
+- `types.rs` contains shared input, output, format, and error types.
+- `resolver.rs` routes a source: direct media, or the owning extension.
+- `external.rs` calls that extension and checks what it returns.
+- `mod.rs` exposes the public media API.
 
-- types.rs contains shared input, output, provider, format, and error types.
-- resolver.rs defines MediaResolver and MediaResolverRegistry.
-- resolvers/ contains one implementation per embed provider.
-- mod.rs exposes the public media API.
+## Resolving through the extension
 
-A resolver reports its stable name, checks whether it supports a URL, and
-resolves a MediaReference into ResolvedMedia. The registry stores heterogeneous
-resolver implementations behind trait objects. The trait returns a boxed
-future so it remains object-safe without requiring an additional async-trait
-dependency.
+`resolve_media(extension_id, source)` handles a source like this:
 
-Direct HLS, DASH, MP4, and WebM URLs bypass provider resolvers and are returned
-with their source metadata intact. Embed URLs are delegated to the first
-registered resolver whose supports method accepts the URL.
+1. Direct URLs return at once, with their headers intact. The extension is not
+   called.
+2. Otherwise the extension's `resolve` is called with the source as `media`
+   returned it.
+3. The stream it returns is checked: an http(s) URL of at most 8 KiB, at most
+   16 headers with values of at most 4 KiB, and no header that a player must
+   not be handed (such as `host` or `content-length`).
 
-## Current implementation
+The outcome is `UnsupportedMedia` when the URL is not http(s), or nothing can
+read the page (no `resolve` capability, or it returned `null`), and
+`MediaResolve` when the extension failed or returned something unsafe.
 
-The default registry currently registers Vidhide. Its resolver:
+A URL is direct when its file extension says so (HLS, DASH, MP4, WebM), or
+when the extension set `format` on the MediaSource (needed for streams such as
+an HLS playlist served as `master.txt`); the hint wins over the file extension.
 
-- Fetches the embed page using the allow-listed source headers (see
-  [Request rules](#request-rules)) and a browser User-Agent.
-- Inspects script configuration for hls4, hls3, hls2, or an HLS-valued file
-  field.
-- Unpacks the common Dean Edwards Packer payload form when needed.
-- Resolves relative stream URLs against the final embed-page URL.
-- Returns playback Referer, Origin, and User-Agent headers.
+An embed page needs `init_extensions` to have run. Calls to one extension are
+queued and share the usual per-call timeout, so resolve the server the user
+picked, not all of them at once.
 
-MEGA and ODCdn are currently recognized by URL classification only. They do
-not have resolver implementations yet.
-
-## Request rules
-
-These apply to every provider resolver and live in `src/media/net.rs`.
-
-- Only `referer`, `origin`, `user-agent`, and `accept-language` from the source
-  headers reach a resolver. `cookie`, `authorization`, and any other header are
-  dropped because they belong to the source site, not the embed provider.
-  Direct media URLs are not affected: their headers go to the player intact.
-- Redirects are followed at most 5 times, and only to https URLs with a real
-  domain name. Plain http, IP literals, `localhost`, and `*.local` targets are
-  refused. A public name that resolves to a private address is not detected.
-- An embed page larger than 2 MiB is refused. The limit applies to the decoded
-  body.
-- A request has a 10 second connect timeout and a 20 second total timeout.
-- If the HTTP client cannot be built, embed resolution fails with an
-  `HTTP client unavailable` error instead of using an unconfigured client.
-  Direct media still works.
-
-## Limitations
-
-- Vidhide extraction is an initial port of the previous Dart strategy, not a
-  guarantee that every current Vidhide page variant is supported.
-- Packer extraction handles the common single- or double-quoted payload form.
-- No live provider request is performed by unit tests. Use sanitized captured
-  HTML fixtures for deterministic regression tests.
-- A resolved stream can still expire or require cookies/tokens not present in
-  the page response. Playback must use the returned headers.
-- The resolver does not execute arbitrary page JavaScript or load a browser
-  engine.
+The requests a `resolve` makes follow the same rules as the rest of the
+extension, including `allowed_origins`; see the
+[extension documentation](extensions/README.md).
 
 ## Design constraints
 
-- Resolver implementations are shared by all anime extensions.
 - A provider failure is isolated to that source; it must not discard other
   sources returned by the extension.
-- Prefer HTTP-based extraction. Use QuickJS only for JavaScript-specific
-  transformations or algorithms.
-- Do not launch a browser engine as part of the default resolver path.
-- Resolver HTTP requests validate URL schemes and preserve provider request
-  context. The registry already limits the headers a resolver receives; new
-  resolvers must not add sensitive headers of their own to requests.
 - Signed URLs and tokens may expire; do not persist resolved URLs as durable
   source identifiers.
+- A resolved stream can still require cookies or tokens that its headers do not
+  carry. Playback must use the returned headers.
+
+To try a `resolve` while writing an extension, run
+`kyx run <dir> -c resolve --url <page>`; see the [CLI](cli.md).
