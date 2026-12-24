@@ -29,9 +29,6 @@ use rust_lib_kyounime::extension::models::{
 };
 use rust_lib_kyounime::extension::package::Package;
 use rust_lib_kyounime::extension::{Extension, Source};
-use rust_lib_kyounime::media::{
-    MediaFormat, MediaReference, MediaResolverRegistry, MediaSourceKind, ResolvedMedia, classify,
-};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -73,32 +70,6 @@ enum Command {
     Bundle(BundleArgs),
     /// Create a new extension from a template
     Init(InitArgs),
-    /// Work with media sources and embed providers
-    Media {
-        #[command(subcommand)]
-        command: MediaCommand,
-    },
-}
-
-#[derive(Subcommand)]
-enum MediaCommand {
-    /// Resolve an embed or media URL into a playable stream
-    Resolve(ResolveArgs),
-}
-
-#[derive(Args)]
-struct ResolveArgs {
-    /// Embed page or media URL (as returned in a MediaSource)
-    url: String,
-    /// Request header sent while resolving, as "Name: value" (repeatable)
-    #[arg(short = 'H', long = "header", value_name = "NAME: VALUE")]
-    headers: Vec<String>,
-    /// Shortcut for --header "Referer: <url>"
-    #[arg(long)]
-    referer: Option<String>,
-    /// Print the result as JSON
-    #[arg(long)]
-    json: bool,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -282,9 +253,6 @@ async fn dispatch(command: Command) -> Result<bool, String> {
         Command::Check { path } => check(&path).await,
         Command::Bundle(args) => bundle(args).await,
         Command::Init(args) => init(args).map(|()| true),
-        Command::Media {
-            command: MediaCommand::Resolve(args),
-        } => media_resolve(args).await,
     }
 }
 
@@ -390,6 +358,33 @@ fn collect_files(dir: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
 // ---------------------------------------------------------------------------
 // run
 // ---------------------------------------------------------------------------
+
+/// Headers from `--referer` and repeated `--header "Name: value"` options.
+fn parse_headers(
+    referer: Option<&str>,
+    raw_headers: &[String],
+) -> Result<BTreeMap<String, String>, String> {
+    let mut headers = BTreeMap::new();
+
+    if let Some(referer) = referer {
+        headers.insert("referer".to_string(), referer.to_string());
+    }
+
+    for raw in raw_headers {
+        let (name, value) = raw
+            .split_once(':')
+            .ok_or_else(|| format!("invalid header '{raw}': expected \"Name: value\""))?;
+        let name = name.trim().to_ascii_lowercase();
+
+        if name.is_empty() {
+            return Err(format!("invalid header '{raw}': empty name"));
+        }
+
+        headers.insert(name, value.trim().to_string());
+    }
+
+    Ok(headers)
+}
 
 async fn run(args: RunArgs) -> Result<bool, String> {
     if !args.watch {
@@ -1156,247 +1151,4 @@ fn init(args: InitArgs) -> Result<(), String> {
     println!("  next: kyx run {} --query test", args.dir.display());
 
     Ok(())
-}
-
-// ---------------------------------------------------------------------------
-// media resolve
-// ---------------------------------------------------------------------------
-
-/// Headers from `--referer` and repeated `--header "Name: value"` options.
-fn parse_headers(
-    referer: Option<&str>,
-    raw_headers: &[String],
-) -> Result<BTreeMap<String, String>, String> {
-    let mut headers = BTreeMap::new();
-
-    if let Some(referer) = referer {
-        headers.insert("referer".to_string(), referer.to_string());
-    }
-
-    for raw in raw_headers {
-        let (name, value) = raw
-            .split_once(':')
-            .ok_or_else(|| format!("invalid header '{raw}': expected \"Name: value\""))?;
-        let name = name.trim().to_ascii_lowercase();
-
-        if name.is_empty() {
-            return Err(format!("invalid header '{raw}': empty name"));
-        }
-
-        headers.insert(name, value.trim().to_string());
-    }
-
-    Ok(headers)
-}
-
-async fn media_resolve(args: ResolveArgs) -> Result<bool, String> {
-    let headers = parse_headers(args.referer.as_deref(), &args.headers)?;
-
-    let reference = MediaReference {
-        url: args.url,
-        label: None,
-        headers,
-        format: None,
-    };
-
-    let registry = MediaResolverRegistry::default();
-    let provider = provider_name(&registry, &reference);
-
-    let started = Instant::now();
-    let outcome = registry.resolve(&reference).await;
-    let took = started.elapsed();
-
-    if args.json {
-        let value = match &outcome {
-            Ok(media) => json!({
-                "provider": provider,
-                "status": "resolved",
-                "format": format_name(media.format),
-                "url": media.url,
-                "headers": media.headers,
-                "resolution_ms": took.as_millis() as u64,
-            }),
-            Err(error) => json!({
-                "provider": provider,
-                "status": "failed",
-                "error": error.to_string(),
-                "resolution_ms": took.as_millis() as u64,
-            }),
-        };
-        print_json(&value);
-    } else {
-        print!("{}", render_resolution(&provider, &outcome, took));
-    }
-
-    Ok(outcome.is_ok())
-}
-
-/// Display name of what handles `reference`: "Direct", the resolver that
-/// claims the page, or "Unknown".
-fn provider_name(registry: &MediaResolverRegistry, reference: &MediaReference) -> String {
-    match classify(reference) {
-        Ok(MediaSourceKind::Direct(_)) => "Direct".to_string(),
-        Ok(MediaSourceKind::Embed) => registry
-            .resolver_for(reference)
-            .map(capitalize)
-            .unwrap_or_else(|| "Unknown".to_string()),
-        Err(_) => "Unknown".to_string(),
-    }
-}
-
-fn capitalize(name: &str) -> String {
-    let mut chars = name.chars();
-
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => String::new(),
-    }
-}
-
-fn format_name(format: MediaFormat) -> &'static str {
-    match format {
-        MediaFormat::Hls => "HLS",
-        MediaFormat::Dash => "DASH",
-        MediaFormat::Mp4 => "MP4",
-        MediaFormat::Webm => "WebM",
-        MediaFormat::Unknown => "Unknown",
-    }
-}
-
-/// `user-agent` -> `User-Agent`.
-fn display_header(name: &str) -> String {
-    name.split('-')
-        .map(|part| {
-            let mut chars = part.chars();
-            match chars.next() {
-                Some(first) => first.to_uppercase().chain(chars).collect(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<String>>()
-        .join("-")
-}
-
-fn render_resolution(
-    provider: &str,
-    outcome: &Result<ResolvedMedia, rust_lib_kyounime::media::MediaResolveError>,
-    took: Duration,
-) -> String {
-    use std::fmt::Write as _;
-
-    let mut out = String::from("Media Resolver\n\n");
-    let _ = writeln!(out, "Provider: {provider}");
-
-    match outcome {
-        Ok(media) => {
-            let _ = writeln!(out, "Status:   Resolved\n");
-            let _ = writeln!(out, "Format:   {}", format_name(media.format));
-            let _ = writeln!(out, "URL:      {}", media.url);
-
-            if !media.headers.is_empty() {
-                let rows: Vec<(String, &String)> = media
-                    .headers
-                    .iter()
-                    .map(|(name, value)| (format!("{}:", display_header(name)), value))
-                    .collect();
-                let width = rows.iter().map(|(name, _)| name.len()).max().unwrap_or(0);
-
-                let _ = writeln!(out, "\nHeaders:");
-                for (name, value) in rows {
-                    let _ = writeln!(out, "  {name:<width$} {value}");
-                }
-            }
-        }
-        Err(error) => {
-            let _ = writeln!(out, "Status:   Failed\n");
-            let _ = writeln!(out, "Error:    {error}");
-        }
-    }
-
-    let _ = writeln!(out, "\nResolution time: {:.2}s", took.as_secs_f64());
-    out
-}
-
-#[cfg(test)]
-mod media_tests {
-    use super::*;
-    use rust_lib_kyounime::media::MediaResolveError;
-
-    fn resolved() -> ResolvedMedia {
-        ResolvedMedia {
-            url: "https://cdn.example/video.m3u8".into(),
-            label: None,
-            headers: BTreeMap::from([
-                ("referer".into(), "https://odvidhide.com/embed/x".into()),
-                ("origin".into(), "https://odvidhide.com".into()),
-                ("user-agent".into(), "Mozilla/5.0".into()),
-            ]),
-            format: MediaFormat::Hls,
-        }
-    }
-
-    #[test]
-    fn renders_the_documented_layout() {
-        let text = render_resolution("Vidhide", &Ok(resolved()), Duration::from_millis(1240));
-
-        assert_eq!(
-            text,
-            "Media Resolver\n\n\
-             Provider: Vidhide\n\
-             Status:   Resolved\n\n\
-             Format:   HLS\n\
-             URL:      https://cdn.example/video.m3u8\n\n\
-             Headers:\n\
-             \x20 Origin:     https://odvidhide.com\n\
-             \x20 Referer:    https://odvidhide.com/embed/x\n\
-             \x20 User-Agent: Mozilla/5.0\n\n\
-             Resolution time: 1.24s\n"
-        );
-    }
-
-    #[test]
-    fn renders_failures() {
-        let text = render_resolution(
-            "Vidhide",
-            &Err(MediaResolveError::StreamNotFound),
-            Duration::from_millis(50),
-        );
-
-        assert!(text.contains("Status:   Failed"));
-        assert!(text.contains("Error:    could not find a playable source"));
-        assert!(!text.contains("Headers:"));
-        assert!(text.ends_with("Resolution time: 0.05s\n"));
-    }
-
-    #[test]
-    fn capitalizes_header_names() {
-        assert_eq!(display_header("user-agent"), "User-Agent");
-        assert_eq!(display_header("referer"), "Referer");
-        assert_eq!(display_header("x-forwarded-for"), "X-Forwarded-For");
-    }
-
-    #[test]
-    fn names_providers() {
-        let registry = MediaResolverRegistry::default();
-        let reference = |url: &str| MediaReference {
-            url: url.into(),
-            label: None,
-            headers: BTreeMap::new(),
-            format: None,
-        };
-
-        assert_eq!(
-            provider_name(&registry, &reference("https://odvidhide.com/embed/a")),
-            "Vidhide"
-        );
-        assert_eq!(
-            provider_name(&registry, &reference("https://x.test/v.mp4")),
-            "Direct"
-        );
-        assert_eq!(
-            provider_name(&registry, &reference("https://x.test/embed")),
-            "Unknown"
-        );
-        assert_eq!(provider_name(&registry, &reference("nonsense")), "Unknown");
-    }
 }

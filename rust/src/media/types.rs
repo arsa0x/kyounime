@@ -1,4 +1,4 @@
-//! Shared types used by media-source resolvers.
+//! Shared types of media resolution.
 
 use std::collections::BTreeMap;
 
@@ -45,13 +45,13 @@ pub enum MediaFormat {
     Unknown,
 }
 
-/// What a [`MediaReference`] is, as far as the app can tell without asking a
-/// provider resolver.
+/// What a [`MediaReference`] is, as far as the app can tell without asking an
+/// extension.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaSourceKind {
     /// A stream the player can open as is.
     Direct(MediaFormat),
-    /// Anything else: a page that a resolver has to turn into a stream.
+    /// Anything else: a page that an extension has to turn into a stream.
     Embed,
 }
 
@@ -63,8 +63,6 @@ pub enum MediaResolveError {
     UnsupportedProvider(String),
     #[error("media request failed: {0}")]
     Request(String),
-    #[error("could not find a playable source in the embed page")]
-    StreamNotFound,
 }
 
 impl From<StreamFormat> for MediaFormat {
@@ -107,8 +105,8 @@ pub(crate) fn parse_http_url(value: &str) -> Result<Url, MediaResolveError> {
 ///
 /// The `format` an extension sets wins over the file extension, so a stream
 /// such as `.../master.txt` can be handed over directly. Everything else is
-/// an embed page for a resolver. Which provider owns a page is the
-/// resolvers' business (`MediaResolver::supports`), not decided here.
+/// an embed page. Whether it can be read is up to the extension that
+/// returned it, not decided here.
 pub fn classify(reference: &MediaReference) -> Result<MediaSourceKind, MediaResolveError> {
     let url = parse_http_url(&reference.url)?;
 
@@ -210,9 +208,9 @@ mod tests {
     #[test]
     fn pages_without_a_stream_hint_are_embeds_whatever_the_host() {
         for url in [
-            "https://odvidhide.com/embed/wuhkg6zm68dr",
+            "https://player.example/embed/wuhkg6zm68dr",
             "https://mega.nz/embed/UUoUUAiA#key",
-            "https://notodvidhide.com/embed/id",
+            "https://notplayer.example/embed/id",
             "https://desustream.net/other/path",
         ] {
             assert_eq!(
@@ -234,14 +232,14 @@ mod tests {
     #[test]
     fn keeps_reference_metadata_when_converted() {
         let source = MediaSource {
-            url: "https://odvidhide.com/embed/id".into(),
-            label: Some("Vidhide 360p".into()),
+            url: "https://player.example/embed/id".into(),
+            label: Some("Server 360p".into()),
             headers: BTreeMap::from([("referer".into(), "https://example.com/episode".into())]),
             format: Some(StreamFormat::Hls),
         };
 
         let reference = MediaReference::from(source);
-        assert_eq!(reference.label.as_deref(), Some("Vidhide 360p"));
+        assert_eq!(reference.label.as_deref(), Some("Server 360p"));
         assert_eq!(
             reference.headers.get("referer").map(String::as_str),
             Some("https://example.com/episode")

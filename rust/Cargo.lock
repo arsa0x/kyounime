@@ -2082,7 +2082,6 @@ dependencies = [
  "flutter_rust_bridge",
  "http",
  "rcgen",
- "regex",
  "reqwest",
  "rquickjs",
  "serde",

@@ -68,10 +68,6 @@ async fn unsupported_and_invalid_sources_have_their_own_kind() {
 fn media_resolve_failures_are_a_separate_kind() {
     use rust_lib_kyounime::media::MediaResolveError;
 
-    let error = ExtensionError::from(MediaResolveError::StreamNotFound);
-    assert_eq!(error.kind, ErrorKind::MediaResolve);
-    assert!(error.message.contains("playable source"));
-
     let error = ExtensionError::from(MediaResolveError::Request("offline".into()));
     assert_eq!(error.kind, ErrorKind::MediaResolve);
 }

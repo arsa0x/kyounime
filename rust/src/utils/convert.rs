@@ -219,7 +219,7 @@ impl From<crate::media::MediaResolveError> for ExtensionError {
 
         let kind = match error {
             Core::InvalidUrl(_) | Core::UnsupportedProvider(_) => ErrorKind::UnsupportedMedia,
-            Core::Request(_) | Core::StreamNotFound => ErrorKind::MediaResolve,
+            Core::Request(_) => ErrorKind::MediaResolve,
         };
 
         Self {
