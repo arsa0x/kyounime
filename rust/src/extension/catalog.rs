@@ -18,7 +18,6 @@ use reqwest::{Client, Url};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use crate::extension::api::http::bundled_roots;
 use crate::extension::error::{Error, Result};
 use crate::extension::manifest::{Capability, ContentType, SUPPORTED_API_VERSION, is_valid_id};
 use crate::extension::package::MAX_PACKAGE_BYTES;
@@ -272,7 +271,6 @@ impl CatalogClient {
             .user_agent(concat!("kyounime/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(CONNECT_TIMEOUT)
             .redirect(redirects)
-            .tls_certs_only(bundled_roots())
             .build()
             .map_err(|error| Error::Network(error.to_string()))?;
 
