@@ -47,8 +47,14 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+
             isMinifyEnabled = true
             isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
@@ -57,6 +63,18 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
     }
+}
+
+repositories {
+    maven {
+        url = uri(
+            "https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/"
+        )
+    }
+}
+
+dependencies {
+    implementation("org.rustls:rustls-platform-verifier:0.2.0")
 }
 
 flutter {
